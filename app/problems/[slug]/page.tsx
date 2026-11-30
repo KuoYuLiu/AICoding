@@ -12,6 +12,7 @@ import { getOrCreateAttempt } from "@/lib/attempts/repository";
 import { getPublishedGrade } from "@/lib/grading/student";
 import { latestRunViews } from "@/lib/attempts/run";
 import { getLanguage } from "@/lib/languages";
+import { needsBinding } from "@/lib/roster/repository";
 import { findProblemId, getPublicProblem } from "@/lib/problems/repository";
 
 export default function ProblemPage({ params }: PageProps<"/problems/[slug]">) {
@@ -27,6 +28,8 @@ async function ProblemWorkspace({ params }: { params: Promise<{ slug: string }> 
   await connection();
   const session = await auth();
   if (!session?.user?.id) redirect("/");
+  // Unbound students bind their student number on the home page first.
+  if (await needsBinding(session.user)) redirect("/");
 
   const { slug } = await params;
   const [problem, problemId] = await Promise.all([getPublicProblem(slug), findProblemId(slug)]);

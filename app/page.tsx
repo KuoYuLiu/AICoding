@@ -3,10 +3,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { auth, signIn } from "@/auth";
 import { Brand } from "@/components/brand";
+import { BindForm } from "@/components/roster/bind-form";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { UserMenu } from "@/components/user-menu";
 import { listProblemsForUser } from "@/lib/attempts/repository";
 import { getLanguage } from "@/lib/languages";
+import { getBinding, getJoinCode } from "@/lib/roster/repository";
 
 export default function Home() {
   // The session is read at request time, so it streams in behind Suspense (cacheComponents).
@@ -24,16 +26,34 @@ async function HomeContent() {
   if (!session?.user?.id) return <SignedOut />;
 
   const isTeacher = session.user.role === "TEACHER";
+  const binding = isTeacher ? null : await getBinding(session.user.id);
+  const header = (
+    <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+        <Brand />
+        <UserMenu name={binding ? `${binding.studentNumber} ${binding.name}` : (session.user.name ?? session.user.email)} role={session.user.role} />
+      </div>
+    </header>
+  );
+
+  // A student links this Google account to the roster before seeing any problem.
+  if (!isTeacher && !binding) {
+    const joinCode = await getJoinCode();
+    return (
+      <div className="flex min-h-screen flex-col">
+        {header}
+        <main className="w-full flex-1 px-4 py-10 sm:px-6">
+          <BindForm email={session.user.email} open={joinCode !== null} />
+        </main>
+      </div>
+    );
+  }
+
   const problems = await listProblemsForUser(session.user.id);
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Brand />
-          <UserMenu name={session.user.name ?? session.user.email} role={session.user.role} />
-        </div>
-      </header>
+      {header}
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -49,6 +69,9 @@ async function HomeContent() {
             <div className="flex gap-2">
               <Link href="/teacher" className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">
                 審核作答
+              </Link>
+              <Link href="/teacher/roster" className="rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
+                修課名單
               </Link>
               <Link href="/teacher/usage" className="rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
                 用量與一致率
