@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readTextFile } from "@/lib/text-file";
 import path from "node:path";
 import { getLanguage } from "@/lib/languages";
 import { runTestCases, type CodeRunner, type TestCase, type TestCaseResult } from "@/lib/runner";
@@ -38,8 +39,8 @@ function readTestCases(dir: string, hidden: boolean): TestCase[] {
       }
       return {
         name: `${hidden ? "secret" : "sample"}-${base}`,
-        input: readFileSync(path.join(dir, file), "utf8"),
-        expectedOutput: readFileSync(answerPath, "utf8"),
+        input: readTextFile(path.join(dir, file)),
+        expectedOutput: readTextFile(answerPath),
         hidden,
       };
     });
@@ -68,8 +69,8 @@ export function loadProblemPackage(dir: string): ProblemPackage {
     title: meta.title,
     languageId: meta.languageId,
     variationHint: meta.variationHint ?? null,
-    statement: readFileSync(path.join(dir, "statement.md"), "utf8"),
-    referenceSolution: readFileSync(path.join(acceptedDir, solutions[0]), "utf8"),
+    statement: readTextFile(path.join(dir, "statement.md")),
+    referenceSolution: readTextFile(path.join(acceptedDir, solutions[0])),
     testCases,
   };
 }
