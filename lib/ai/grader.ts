@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { toRunView, type RunView, type StoredCase } from "@/lib/attempts/run";
 import { getDb } from "@/lib/db";
+import { readTextFile } from "@/lib/text-file";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import {
   applyIncompleteRule,
@@ -21,7 +21,7 @@ export const AI_GRADER_ACTOR = "ai-grader";
 
 let cachedMarkdown: string | null = null;
 function graderMarkdown(): string {
-  cachedMarkdown ??= readFileSync(path.join(process.cwd(), "prompts", "grader.md"), "utf8");
+  cachedMarkdown ??= readTextFile(path.join(process.cwd(), "prompts", "grader.md"));
   return cachedMarkdown;
 }
 

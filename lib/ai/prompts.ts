@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
+import { readTextFile } from "@/lib/text-file";
 import { composeSystemPrompt } from "./guards";
 
 /** Course name shown to the assistant. Stage 0 has a single course. */
@@ -10,13 +10,13 @@ const STATUS_POINTER = "（見對話最後的「目前狀態」）";
 let cachedTemplate: string | null = null;
 
 /** The main prompt: the first ```text block of prompts/assistant.md. */
-export function loadAssistantTemplate(): string {
-  if (cachedTemplate) return cachedTemplate;
-  const markdown = readFileSync(path.join(process.cwd(), "prompts", "assistant.md"), "utf8");
+export function loadAssistantTemplate(source?: string): string {
+  if (cachedTemplate && source === undefined) return cachedTemplate;
+  const markdown = source ?? readTextFile(path.join(process.cwd(), "prompts", "assistant.md"));
   const match = /## 主 prompt\s+```text\n([\s\S]*?)```/.exec(markdown);
   if (!match) throw new Error("prompts/assistant.md has no main prompt block");
-  cachedTemplate = match[1];
-  return cachedTemplate;
+  if (source === undefined) cachedTemplate = match[1];
+  return match[1];
 }
 
 export interface ProblemForPrompt {
