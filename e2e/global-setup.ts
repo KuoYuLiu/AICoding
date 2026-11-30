@@ -27,6 +27,8 @@ export default async function globalSetup() {
     // Courses the e2e teacher opened in earlier runs go away with their rosters; then one course
     // where the e2e student is already bound.
     await db.query(`DELETE FROM "RosterEntry" WHERE "userId" IN ($1, $2)`, [E2E_STUDENT.id, E2E_NEW_STUDENT.id]);
+    // Attempts keep a course from being deleted, so clear the ones in these courses first.
+    await db.query(`DELETE FROM "Attempt" WHERE "courseId" IN (SELECT id FROM "Course" WHERE "ownerId" IN ($1, $2))`, [E2E_TEACHER.id, E2E_NEW_STUDENT.id]);
     await db.query(`DELETE FROM "Course" WHERE "ownerId" IN ($1, $2)`, [E2E_TEACHER.id, E2E_NEW_STUDENT.id]);
     await db.query(
       `INSERT INTO "Course" (id, name, term, "languageId", "ownerId", "updatedAt") VALUES ($1, $2, '115-1', 'python-3', $3, now())`,
