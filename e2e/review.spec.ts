@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { resetStudentAttempts, withDb } from "./db";
 import { expect, focusEditor, test } from "./fixtures";
-import { E2E_STUDENT } from "./users";
+import { E2E_STUDENT, STUDENT_PROBLEM_URL } from "./users";
 
 // AI_PROVIDER=fake: the grader gives level 3 everywhere (75 points).
 test.describe.configure({ mode: "serial" });
@@ -19,7 +19,7 @@ async function gradeStatuses(): Promise<string[]> {
 
 /** The student solves the problem, finishes, and waits for the AI grade. */
 async function solveAndFinish(page: Page) {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await focusEditor(page);
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Backspace");

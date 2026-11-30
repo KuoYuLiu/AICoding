@@ -13,6 +13,7 @@ test("teacher opens a course, imports the roster and a new student joins with th
   await teacher.getByRole("textbox", { name: "學期" }).fill("115-2");
   await teacher.getByRole("button", { name: "開設課程" }).click();
   await expect(teacher.getByRole("heading", { name: courseName, level: 1 })).toBeVisible();
+  const courseId = teacher.url().split("/").pop() ?? "";
 
   // It imports a list (header row, Excel-style tab) and opens joining.
   await teacher.getByRole("textbox", { name: "名單內容" }).fill(`學號\t姓名\n${E2E_NEW_STUDENT_NUMBER}\t${E2E_NEW_STUDENT.name}`);
@@ -42,13 +43,23 @@ test("teacher opens a course, imports the roster and a new student joins with th
   await student.getByRole("button", { name: "加入課程" }).click();
   await expect(student.getByRole("alert").filter({ hasText: "不符" })).toBeVisible();
 
-  // The right name joins, and the problem list and the course appear.
+  // The right name joins; the course has no problems yet.
   await student.getByRole("textbox", { name: "姓名" }).fill(` ${E2E_NEW_STUDENT.name} `);
   await student.getByRole("button", { name: "加入課程" }).click();
   await expect(student.getByRole("heading", { name: "我的作業" })).toBeVisible();
-  await expect(student.getByTestId("membership")).toContainText(courseName);
-  await student.goto("/problems/sum-to-n");
-  await expect(student).toHaveURL(/\/problems\/sum-to-n$/);
+  const course = student.getByTestId("student-course").filter({ hasText: courseName });
+  await expect(course).toContainText("還沒有題目");
+  await student.goto(`/courses/${courseId}/problems/sum-to-n`);
+  await expect(student.getByText("找不到這個題目")).toBeVisible();
+
+  // The teacher assigns the problem, and the student can open it inside the course.
+  await teacher.getByRole("checkbox", { name: "從 1 加到 n" }).check();
+  await teacher.getByRole("button", { name: "儲存題目" }).click();
+  await expect(teacher.getByRole("status").filter({ hasText: "學生看得到 1 題" })).toBeVisible();
+  await student.goto("/");
+  await course.getByRole("link", { name: /從 1 加到 n/ }).click();
+  await expect(student).toHaveURL(new RegExp(`/courses/${courseId}/problems/sum-to-n$`));
+  await expect(student.locator(".monaco-editor")).toBeVisible();
 
   // The teacher sees the binding on the course page and the course list, and can undo it.
   await teacher.reload();

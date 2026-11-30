@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { resetStudentAttempts } from "./db";
 import { expect, focusEditor, test } from "./fixtures";
-import { E2E_STUDENT } from "./users";
+import { E2E_STUDENT, STUDENT_PROBLEM_URL } from "./users";
 
 test.describe.configure({ mode: "serial" });
 test.beforeAll(() => resetStudentAttempts(E2E_STUDENT.id));
@@ -16,7 +16,7 @@ async function replaceCode(page: Page, code: string) {
 const runPanel = (page: Page) => page.getByRole("tabpanel", { name: "執行結果" });
 
 test("running a correct program shows every sample passing", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await replaceCode(page, "n = int(input())\nprint(n * (n + 1) // 2)");
   await page.getByRole("button", { name: "執行" }).click();
 
@@ -25,7 +25,7 @@ test("running a correct program shows every sample passing", async ({ signedIn: 
 });
 
 test("a wrong answer shows expected and actual output side by side", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await replaceCode(page, "n = int(input())\nprint(n)");
   await page.keyboard.press("ControlOrMeta+Enter");
 
@@ -35,7 +35,7 @@ test("a wrong answer shows expected and actual output side by side", async ({ si
 });
 
 test("a crash is explained in plain Chinese with its line number", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await replaceCode(page, "n = int(input())\nprint(n / 0)");
   await page.getByRole("button", { name: "執行" }).click();
 
@@ -46,7 +46,7 @@ test("a crash is explained in plain Chinese with its line number", async ({ sign
 });
 
 test("submitting runs the hidden tests and reveals only verdicts", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await replaceCode(page, "n = int(input())\nprint(n * (n + 1) // 2)");
 
   const responsePromise = page.waitForResponse((response) => response.url().endsWith("/submit"));

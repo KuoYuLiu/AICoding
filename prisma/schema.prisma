@@ -57,8 +57,22 @@ model Course {
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
   roster     RosterEntry[]
+  problems   CourseProblem[]
+  attempts   Attempt[]
 
   @@index([ownerId])
+}
+
+/// 指派給課程的題目；學生只看得到自己課程裡的題目
+model CourseProblem {
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  problemId String
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([courseId, problemId])
+  @@index([problemId])
 }
 
 /// 修課名單：老師匯入學號與姓名；學生用 Google 登入後輸入課程代碼、學號與姓名綁定
@@ -104,6 +118,7 @@ model Problem {
   updatedAt         DateTime   @updatedAt
   testCases         TestCase[]
   attempts          Attempt[]
+  courses           CourseProblem[]
 }
 
 model TestCase {
@@ -125,6 +140,8 @@ model Attempt {
   user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   problemId  String
   problem    Problem       @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  courseId   String? /// 作答所屬課程；老師預覽題目時為 null
+  course     Course?       @relation(fields: [courseId], references: [id], onDelete: Restrict)
   status     AttemptStatus @default(IN_PROGRESS)
   code       String        @default("")
   stage      Int           @default(1) /// 目前引導階段 1–5
@@ -137,6 +154,7 @@ model Attempt {
   grades     Grade[]
 
   @@index([userId, problemId])
+  @@index([courseId])
 }
 
 model ChatMessage {

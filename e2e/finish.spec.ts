@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { resetStudentAttempts, withDb } from "./db";
 import { expect, focusEditor, test } from "./fixtures";
-import { E2E_STUDENT } from "./users";
+import { E2E_STUDENT, STUDENT_PROBLEM_URL } from "./users";
 
 // AI_PROVIDER=fake: the grader returns a fixed, valid result.
 test.describe.configure({ mode: "serial" });
@@ -25,7 +25,7 @@ async function latestGrade(): Promise<{ status: string; total: number | null } |
 }
 
 test("passing every hidden test opens reflection, and finishing sends the work to AI grading", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await replaceCode(page, "n = int(input())\nprint(n * (n + 1) // 2)");
   await page.getByRole("button", { name: "提交測試" }).click();
 
@@ -50,7 +50,7 @@ test("passing every hidden test opens reflection, and finishing sends the work t
 });
 
 test("finishing early warns first and ends as incomplete", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await page.getByRole("button", { name: "結束作答" }).click();
   const dialog = page.getByRole("dialog", { name: "測資還沒全部通過，確定要結束嗎？" });
   await expect(dialog).toContainText("學習反饋");

@@ -10,14 +10,17 @@ export interface AttemptView {
   updatedAt: string;
 }
 
-/** Stage 0 has no redo: a student keeps one attempt per problem. */
-export async function getOrCreateAttempt(userId: string, problemId: string): Promise<AttemptView> {
+/**
+ * No redo yet: a student keeps one attempt per problem in each course. A teacher's preview has no
+ * course (courseId null).
+ */
+export async function getOrCreateAttempt(userId: string, problemId: string, courseId: string | null): Promise<AttemptView> {
   const db = getDb();
   const existing = await db.attempt.findFirst({
-    where: { userId, problemId },
+    where: { userId, problemId, courseId },
     orderBy: { startedAt: "desc" },
   });
-  const attempt = existing ?? (await db.attempt.create({ data: { userId, problemId } }));
+  const attempt = existing ?? (await db.attempt.create({ data: { userId, problemId, courseId } }));
   return {
     id: attempt.id,
     status: attempt.status,
@@ -62,7 +65,8 @@ export interface ProblemSummary {
   publishedTotal: number | null;
 }
 
-export async function listProblemsForUser(userId: string): Promise<ProblemSummary[]> {
+/** The problem bank with the teacher's own preview attempts (no course). */
+export async function listProblemsForPreview(userId: string): Promise<ProblemSummary[]> {
   const problems = await getDb().problem.findMany({
     orderBy: { createdAt: "asc" },
     select: {
@@ -70,7 +74,7 @@ export async function listProblemsForUser(userId: string): Promise<ProblemSummar
       title: true,
       languageId: true,
       attempts: {
-        where: { userId },
+        where: { userId, courseId: null },
         orderBy: { startedAt: "desc" },
         take: 1,
         select: { status: true, grades: { where: { status: "PUBLISHED" }, orderBy: { version: "desc" }, take: 1, select: { total: true } } },

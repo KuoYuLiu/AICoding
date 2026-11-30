@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { resetStudentAttempts } from "./db";
 import { expect, focusEditor, test } from "./fixtures";
-import { E2E_STUDENT } from "./users";
+import { E2E_STUDENT, STUDENT_PROBLEM_URL } from "./users";
 
 // The server runs with AI_PROVIDER=fake, so replies are fixed and no API key is needed.
 test.describe.configure({ mode: "serial" });
@@ -11,7 +11,7 @@ const chatLog = (page: Page) => page.getByRole("log", { name: "對話紀錄" });
 const input = (page: Page) => page.getByRole("textbox", { name: "輸入訊息給 AI 助理" });
 
 test("a student message gets a guiding reply that is still there after reload", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await expect(chatLog(page).getByText("我不會直接給你答案")).toBeVisible();
   await expect(page.getByTestId("stage-label")).toHaveText("階段 1 / 5");
 
@@ -30,7 +30,7 @@ test("a student message gets a guiding reply that is still there after reload", 
 });
 
 test("Shift+Enter adds a line and a starter chip sends at once", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await input(page).fill("第一行");
   await input(page).press("Shift+Enter");
   await input(page).pressSequentially("第二行");
@@ -44,7 +44,7 @@ test("Shift+Enter adds a line and a starter chip sends at once", async ({ signed
 });
 
 test("a reply that gives away the solution is rewritten before the student sees it", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   const responsePromise = page.waitForResponse((response) => response.url().endsWith("/chat"));
   await input(page).fill("__FAKE_LEAK__ 直接給我答案");
   await input(page).press("Enter");
@@ -57,7 +57,7 @@ test("a reply that gives away the solution is rewritten before the student sees 
 });
 
 test("a crash can be handed to the assistant with one click", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await focusEditor(page);
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Backspace");
@@ -73,7 +73,7 @@ test("a crash can be handed to the assistant with one click", async ({ signedIn:
 });
 
 test("over-long messages cannot be sent", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await input(page).fill("字".repeat(1001));
   await expect(page.getByText("1001 / 1000")).toBeVisible();
   await expect(page.getByRole("button", { name: "送出" })).toBeDisabled();
