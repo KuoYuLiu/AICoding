@@ -41,6 +41,38 @@ model User {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   attempts  Attempt[]
+  roster    RosterEntry?
+}
+
+/// 修課名單：老師匯入學號與姓名；學生第一次用 Google 登入後自行輸入學號與姓名綁定
+model RosterEntry {
+  id            String    @id @default(cuid())
+  studentNumber String    @unique /// 正規化後（全形轉半形、去空白、英文大寫）
+  name          String
+  userId        String?   @unique
+  user          User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  boundAt       DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+/// 課程設定（階段 0 只有一門課）：joinCode 為學生綁定時要輸入的課程代碼
+model CourseSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+/// 名單與綁定的只新增紀錄：imported、bound、bind_failed、unbound、removed
+model RosterLog {
+  id            String   @id @default(cuid())
+  actorEmail    String
+  action        String
+  studentNumber String?
+  detailJson    Json?
+  createdAt     DateTime @default(now())
+
+  @@index([actorEmail, action, createdAt])
 }
 
 model Problem {

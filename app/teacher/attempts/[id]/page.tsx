@@ -58,6 +58,7 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
   const codeLines = detail.code.split("\n");
   const turns = detail.messages.reduce<number[]>((list, message) => [...list, (list.at(-1) ?? 0) + (message.role === "STUDENT" ? 1 : 0)], []);
   const current = detail.grades[0];
+  const student = detail.user.roster ? `${detail.user.roster.studentNumber} ${detail.user.roster.name}` : (detail.user.name ?? detail.user.email);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -69,12 +70,12 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
           </Link>
           <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
           <span aria-current="page" className="text-zinc-800 dark:text-zinc-200">
-            {detail.user.name ?? detail.user.email}
+            {student}
           </span>
         </nav>
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <h1 className="text-xl font-semibold tracking-tight">
-            {detail.user.name ?? detail.user.email} · {detail.problem.title}
+            {student} · {detail.problem.title}
           </h1>
           <StatusBadge status={detail.status} />
           <span className="text-sm text-zinc-500">

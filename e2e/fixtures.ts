@@ -7,7 +7,7 @@ const COOKIE = "authjs.session-token";
 type E2EUser = { id: string; email: string; name: string };
 
 /** Signs the browser in by minting the same JWT cookie Auth.js would set after Google sign-in. */
-async function signIn(page: Page, baseURL: string, user: E2EUser = E2E_STUDENT, role: "STUDENT" | "TEACHER" = "STUDENT") {
+export async function signIn(page: Page, baseURL: string, user: E2EUser = E2E_STUDENT, role: "STUDENT" | "TEACHER" = "STUDENT") {
   const secret = process.env.AUTH_SECRET;
   if (!secret) throw new Error("AUTH_SECRET is required for e2e tests");
   const value = await encode({

@@ -10,6 +10,8 @@ export interface QueueItem {
   attemptId: string;
   studentName: string;
   studentEmail: string;
+  /** Null until the student binds a roster entry. */
+  studentNumber: string | null;
   problemTitle: string;
   attemptStatus: AttemptStatus;
   finishedAt: string | null;
@@ -30,7 +32,7 @@ export async function listReviewQueue(): Promise<QueueItem[]> {
       id: true,
       status: true,
       finishedAt: true,
-      user: { select: { name: true, email: true } },
+      user: { select: { name: true, email: true, roster: { select: { studentNumber: true, name: true } } } },
       problem: { select: { title: true } },
       grades: { orderBy: { version: "desc" }, take: 1, select: { status: true, version: true, total: true } },
       _count: { select: { editEvents: { where: { flagged: true } } } },
@@ -40,8 +42,9 @@ export async function listReviewQueue(): Promise<QueueItem[]> {
     const grade = attempt.grades[0];
     return {
       attemptId: attempt.id,
-      studentName: attempt.user.name ?? attempt.user.email,
+      studentName: attempt.user.roster?.name ?? attempt.user.name ?? attempt.user.email,
       studentEmail: attempt.user.email,
+      studentNumber: attempt.user.roster?.studentNumber ?? null,
       problemTitle: attempt.problem.title,
       attemptStatus: attempt.status,
       finishedAt: attempt.finishedAt?.toISOString() ?? null,
@@ -204,7 +207,7 @@ export async function getReviewDetail(attemptId: string) {
       code: true,
       startedAt: true,
       finishedAt: true,
-      user: { select: { name: true, email: true } },
+      user: { select: { name: true, email: true, roster: { select: { studentNumber: true, name: true } } } },
       problem: { select: { title: true, slug: true, languageId: true } },
       messages: { orderBy: { createdAt: "asc" }, select: { id: true, role: true, content: true, createdAt: true } },
       editEvents: { orderBy: { createdAt: "asc" }, select: { insertedChars: true, deletedChars: true, kind: true, flagged: true, createdAt: true } },

@@ -62,7 +62,7 @@ async function ReviewQueue() {
                   <tr key={item.attemptId} data-testid="queue-row" className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
                     <td className="px-4 py-3">
                       <p className="font-medium">{item.studentName}</p>
-                      <p className="text-xs text-zinc-500">{item.studentEmail}</p>
+                      <p className="text-xs text-zinc-500">{item.studentNumber ? `${item.studentNumber} · ${item.studentEmail}` : item.studentEmail}</p>
                     </td>
                     <td className="px-4 py-3">{item.problemTitle}</td>
                     <td className="px-4 py-3">

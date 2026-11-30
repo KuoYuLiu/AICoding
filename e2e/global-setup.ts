@@ -1,7 +1,10 @@
 import { withDb } from "./db";
-import { E2E_STUDENT, E2E_TEACHER } from "./users";
+import { E2E_NEW_STUDENT, E2E_NEW_STUDENT_NUMBER, E2E_STUDENT, E2E_STUDENT_NUMBER, E2E_TEACHER } from "./users";
 
-/** A known student with no attempts, so every run starts from a blank editor, and a known teacher. */
+/**
+ * A known student with no attempts (so every run starts from a blank editor) who is already bound to
+ * the roster, a second student who is not, and a known teacher.
+ */
 export default async function globalSetup() {
   await withDb(async (db) => {
     await db.query(
@@ -14,7 +17,24 @@ export default async function globalSetup() {
        ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, role = 'TEACHER'`,
       [E2E_TEACHER.id, E2E_TEACHER.email, E2E_TEACHER.name],
     );
-    await db.query(`DELETE FROM "Attempt" WHERE "userId" = $1`, [E2E_STUDENT.id]);
+    await db.query(
+      `INSERT INTO "User" (id, email, name, role, "updatedAt") VALUES ($1, $2, $3, 'STUDENT', now())
+       ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, role = 'STUDENT'`,
+      [E2E_NEW_STUDENT.id, E2E_NEW_STUDENT.email, E2E_NEW_STUDENT.name],
+    );
+    await db.query(`DELETE FROM "RosterEntry" WHERE "studentNumber" IN ($1, $2) OR "userId" IN ($3, $4)`, [
+      E2E_STUDENT_NUMBER,
+      E2E_NEW_STUDENT_NUMBER,
+      E2E_STUDENT.id,
+      E2E_NEW_STUDENT.id,
+    ]);
+    await db.query(
+      `INSERT INTO "RosterEntry" (id, "studentNumber", name, "userId", "boundAt", "updatedAt") VALUES ('e2e-roster-1', $1, $2, $3, now(), now())`,
+      [E2E_STUDENT_NUMBER, E2E_STUDENT.name, E2E_STUDENT.id],
+    );
+    await db.query(`DELETE FROM "RosterLog" WHERE "actorEmail" = $1`, [E2E_NEW_STUDENT.email]);
+    await db.query(`DELETE FROM "CourseSetting" WHERE key = 'joinCode'`);
+    await db.query(`DELETE FROM "Attempt" WHERE "userId" IN ($1, $2)`, [E2E_STUDENT.id, E2E_NEW_STUDENT.id]);
     const { rowCount } = await db.query(`SELECT 1 FROM "Problem" WHERE slug = 'sum-to-n'`);
     if (!rowCount) throw new Error("Problem sum-to-n is missing: run `npm run seed` first");
   });
