@@ -1,0 +1,60 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Prisma } from "@/lib/generated/prisma/client";
+
+const db = vi.hoisted(() => ({
+  course: { create: vi.fn(), updateMany: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
+  rosterLog: { create: vi.fn() },
+  $transaction: vi.fn(),
+}));
+vi.mock("@/lib/db", () => ({ getDb: () => db }));
+
+import { createCourse, getTeacherCourse, parseCourseInput, setJoinCode, updateCourse } from "./repository";
+
+const OWNER = { id: "t1", email: "t@example.test" };
+const input = { name: "程式設計", term: "115-1", languageId: "python-3" };
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  db.$transaction.mockImplementation(async (fn: (client: typeof db) => unknown) => fn(db));
+  db.course.updateMany.mockResolvedValue({ count: 1 });
+});
+
+describe("parseCourseInput", () => {
+  it("cleans the form and rejects bad values", () => {
+    expect(parseCourseInput({ name: "  程式設計　（一） ", term: " ", languageId: "python-3" })).toEqual({ ok: true, value: { name: "程式設計 (一)", term: null, languageId: "python-3" } });
+    expect(parseCourseInput({ name: "", languageId: "python-3" })).toMatchObject({ ok: false });
+    expect(parseCourseInput({ name: "x".repeat(81), languageId: "python-3" })).toMatchObject({ ok: false });
+    expect(parseCourseInput({ name: "程式設計", languageId: "cobol" })).toEqual({ ok: false, error: "請選擇程式語言" });
+    expect(parseCourseInput(null)).toMatchObject({ ok: false });
+  });
+});
+
+describe("courses", () => {
+  it("creates a course owned by the teacher and logs it", async () => {
+    db.course.create.mockResolvedValue({ id: "c1" });
+    expect(await createCourse(OWNER, input)).toBe("c1");
+    expect(db.course.create).toHaveBeenCalledWith({ data: { ...input, ownerId: "t1" }, select: { id: true } });
+    expect(db.rosterLog.create.mock.calls[0][0].data).toMatchObject({ action: "course_created", courseId: "c1", actorEmail: "t@example.test" });
+  });
+
+  it("only lets the owner see or change a course", async () => {
+    db.course.findFirst.mockResolvedValue(null);
+    expect(await getTeacherCourse("c1", "t2")).toBeNull();
+    expect(db.course.findFirst.mock.calls[0][0].where).toEqual({ id: "c1", ownerId: "t2" });
+    db.course.updateMany.mockResolvedValueOnce({ count: 0 });
+    expect(await updateCourse("c1", { id: "t2", email: "x@example.test" }, input)).toBe(false);
+    expect(db.course.updateMany.mock.calls[0][0].where).toEqual({ id: "c1", ownerId: "t2" });
+    expect(db.rosterLog.create).not.toHaveBeenCalled();
+  });
+
+  it("sets a join code, retrying a collision, and never logs the code", async () => {
+    const collision = new Prisma.PrismaClientKnownRequestError("unique", { code: "P2002", clientVersion: "test" });
+    db.course.updateMany.mockRejectedValueOnce(collision).mockResolvedValueOnce({ count: 1 });
+    const codes = ["AAAAAA", "BBBBBB"];
+    expect(await setJoinCode("c1", OWNER, "generate", () => codes.shift() ?? "")).toEqual({ ok: true, joinCode: "BBBBBB" });
+    expect(db.rosterLog.create).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(db.rosterLog.create.mock.calls[0][0])).not.toContain("BBBBBB");
+    expect(await setJoinCode("c1", OWNER, "clear")).toEqual({ ok: true, joinCode: null });
+    expect(db.course.updateMany).toHaveBeenLastCalledWith({ where: { id: "c1", ownerId: "t1" }, data: { joinCode: null } });
+  });
+});

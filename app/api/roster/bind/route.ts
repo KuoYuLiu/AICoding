@@ -2,13 +2,12 @@ import { auth } from "@/auth";
 import { bindStudent } from "@/lib/roster/repository";
 
 const ERRORS = {
-  invalid_input: { status: 400, error: "請輸入學號和姓名" },
-  closed: { status: 409, error: "老師還沒開放綁定，請等老師公布課程代碼" },
+  invalid_input: { status: 400, error: "請輸入課程代碼、學號和姓名" },
   mismatch: { status: 400, error: "課程代碼、學號或姓名不符，或這個學號已經綁定其他帳號。請確認後再試，或請老師協助。" },
   rate_limited: { status: 429, error: "嘗試次數過多，請 15 分鐘後再試，或請老師協助。" },
 } as const;
 
-/** A student binds their Google account to a roster entry: join code, student number and name. */
+/** A student joins a course: the join code picks the course, student number and name pick the roster entry. */
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "請先登入" }, { status: 401 });
@@ -20,7 +19,7 @@ export async function POST(request: Request) {
     { id: session.user.id, email: session.user.email },
     { studentNumber: field("studentNumber"), name: field("name"), joinCode: field("joinCode") },
   );
-  if (outcome.ok) return Response.json({ studentNumber: outcome.studentNumber, name: outcome.name });
+  if (outcome.ok) return Response.json(outcome.membership);
   const failure = ERRORS[outcome.reason];
   return Response.json({ error: failure.error }, { status: failure.status });
 }

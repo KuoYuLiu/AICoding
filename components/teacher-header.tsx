@@ -3,10 +3,10 @@ import { Brand } from "@/components/brand";
 import { UserMenu } from "@/components/user-menu";
 import type { Role } from "@/lib/generated/prisma/enums";
 
-export function TeacherHeader({ name, role, current }: { name: string; role: Role; current: "review" | "roster" | "usage" | null }) {
+export function TeacherHeader({ name, role, current }: { name: string; role: Role; current: "review" | "courses" | "usage" | null }) {
   const links = [
     { id: "review", href: "/teacher", label: "審核作答" },
-    { id: "roster", href: "/teacher/roster", label: "修課名單" },
+    { id: "courses", href: "/teacher/courses", label: "我的課程" },
     { id: "usage", href: "/teacher/usage", label: "用量與一致率" },
   ] as const;
   return (

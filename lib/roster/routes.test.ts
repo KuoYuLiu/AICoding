@@ -1,24 +1,40 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ auth: vi.fn(), bind: vi.fn(), importRoster: vi.fn(), setJoinCode: vi.fn(), change: vi.fn() }));
-vi.mock("@/auth", () => ({ auth: mocks.auth }));
-vi.mock("@/lib/roster/repository", () => ({
-  bindStudent: mocks.bind,
-  importRoster: mocks.importRoster,
-  setJoinCode: mocks.setJoinCode,
-  changeRosterEntry: mocks.change,
-  generateJoinCode: () => "ABC234",
+const mocks = vi.hoisted(() => ({
+  auth: vi.fn(),
+  bind: vi.fn(),
+  importRoster: vi.fn(),
+  change: vi.fn(),
+  getCourse: vi.fn(),
+  createCourse: vi.fn(),
+  setJoinCode: vi.fn(),
 }));
+vi.mock("@/auth", () => ({ auth: mocks.auth }));
+vi.mock("@/lib/roster/repository", () => ({ bindStudent: mocks.bind, importRoster: mocks.importRoster, changeRosterEntry: mocks.change }));
+vi.mock("@/lib/courses/repository", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/courses/repository")>()),
+  getTeacherCourse: mocks.getCourse,
+  createCourse: mocks.createCourse,
+  setJoinCode: mocks.setJoinCode,
+  updateCourse: vi.fn(async () => true),
+}));
+vi.mock("@/lib/db", () => ({ getDb: () => ({}) }));
 
 import { POST as bind } from "@/app/api/roster/bind/route";
-import { POST as roster } from "@/app/api/teacher/roster/route";
-import { POST as entry } from "@/app/api/teacher/roster/[id]/route";
+import { POST as createCourse } from "@/app/api/teacher/courses/route";
+import { POST as course } from "@/app/api/teacher/courses/[id]/route";
+import { POST as entry } from "@/app/api/teacher/courses/[id]/roster/[entryId]/route";
 
 const post = (body: unknown) => new Request("http://localhost/x", { method: "POST", body: JSON.stringify(body) });
 const STUDENT = { user: { id: "s1", email: "s@example.test", role: "STUDENT" } };
 const TEACHER = { user: { id: "t1", email: "t@example.test", role: "TEACHER" } };
+const courseContext = { params: Promise.resolve({ id: "c1" }) };
+const entryContext = { params: Promise.resolve({ id: "c1", entryId: "r1" }) };
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.getCourse.mockResolvedValue({ id: "c1" });
+});
 
 describe("POST /api/roster/bind", () => {
   it("is for signed-in students and maps outcomes", async () => {
@@ -30,45 +46,63 @@ describe("POST /api/roster/bind", () => {
     mocks.auth.mockResolvedValue(STUDENT);
     mocks.bind.mockResolvedValueOnce({ ok: false, reason: "rate_limited" });
     expect((await bind(post({ studentNumber: "B1", name: "王", joinCode: "X" }))).status).toBe(429);
-    mocks.bind.mockResolvedValueOnce({ ok: true, studentNumber: "B1", name: "王小明" });
+    mocks.bind.mockResolvedValueOnce({ ok: true, membership: { courseId: "c1" } });
     const ok = await bind(post({ studentNumber: "B1", name: "王小明", joinCode: "ABC234", extra: 1 }));
-    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ courseId: "c1" });
     expect(mocks.bind).toHaveBeenLastCalledWith({ id: "s1", email: "s@example.test" }, { studentNumber: "B1", name: "王小明", joinCode: "ABC234" });
   });
 });
 
-describe("teacher roster routes", () => {
+describe("teacher course routes", () => {
   it("are for teachers only", async () => {
     mocks.auth.mockResolvedValue(STUDENT);
-    expect((await roster(post({ action: "import", text: "B1,王" }))).status).toBe(403);
-    expect((await entry(post({ action: "unbind" }), { params: Promise.resolve({ id: "r1" }) })).status).toBe(403);
+    expect((await createCourse(post({ name: "x", languageId: "python-3" }))).status).toBe(403);
+    expect((await course(post({ action: "import", text: "B1,王" }), courseContext)).status).toBe(403);
+    expect((await entry(post({ action: "unbind" }), entryContext)).status).toBe(403);
+    expect(mocks.createCourse).not.toHaveBeenCalled();
     expect(mocks.importRoster).not.toHaveBeenCalled();
     expect(mocks.change).not.toHaveBeenCalled();
   });
 
-  it("imports a valid list and rejects one with errors", async () => {
+  it("creates a course from a valid form", async () => {
     mocks.auth.mockResolvedValue(TEACHER);
-    const bad = await roster(post({ action: "import", text: "B1,王小明\nB2" }));
-    expect(bad.status).toBe(400);
-    expect((await bad.json()).lines).toEqual([{ line: 2, message: "缺少姓名" }]);
-    expect(mocks.importRoster).not.toHaveBeenCalled();
-
-    mocks.importRoster.mockResolvedValueOnce({ created: 1, updated: 0, unchanged: 0 });
-    const ok = await roster(post({ action: "import", text: "學號,姓名\nB1,王小明" }));
-    expect(await ok.json()).toEqual({ created: 1, updated: 0, unchanged: 0 });
-    expect(mocks.importRoster).toHaveBeenCalledWith([{ studentNumber: "B1", name: "王小明" }], "t@example.test");
+    expect((await createCourse(post({ name: "", languageId: "python-3" }))).status).toBe(400);
+    mocks.createCourse.mockResolvedValueOnce("c9");
+    const created = await createCourse(post({ name: "程式設計", term: "115-1", languageId: "python-3" }));
+    expect(created.status).toBe(201);
+    expect(await created.json()).toEqual({ id: "c9" });
+    expect(mocks.createCourse).toHaveBeenCalledWith({ id: "t1", email: "t@example.test" }, { name: "程式設計", term: "115-1", languageId: "python-3" });
   });
 
-  it("sets and clears the join code, and unbinds", async () => {
+  it("hides other teachers' courses", async () => {
     mocks.auth.mockResolvedValue(TEACHER);
-    expect(await (await roster(post({ action: "join_code", mode: "generate" }))).json()).toEqual({ joinCode: "ABC234" });
-    expect(await (await roster(post({ action: "join_code", mode: "clear" }))).json()).toEqual({ joinCode: null });
-    expect(mocks.setJoinCode.mock.calls).toEqual([
-      ["ABC234", "t@example.test"],
-      [null, "t@example.test"],
-    ]);
+    mocks.getCourse.mockResolvedValue(null);
+    expect((await course(post({ action: "import", text: "B1,王小明" }), courseContext)).status).toBe(404);
+    expect((await entry(post({ action: "unbind" }), entryContext)).status).toBe(404);
+    expect(mocks.importRoster).not.toHaveBeenCalled();
+    expect(mocks.change).not.toHaveBeenCalled();
+  });
+
+  it("imports a valid list into the course and rejects one with errors", async () => {
+    mocks.auth.mockResolvedValue(TEACHER);
+    const bad = await course(post({ action: "import", text: "B1,王小明\nB2" }), courseContext);
+    expect(bad.status).toBe(400);
+    expect((await bad.json()).lines).toEqual([{ line: 2, message: "缺少姓名" }]);
+    mocks.importRoster.mockResolvedValueOnce({ created: 1, updated: 0, unchanged: 0 });
+    const ok = await course(post({ action: "import", text: "學號,姓名\nB1,王小明" }), courseContext);
+    expect(await ok.json()).toEqual({ created: 1, updated: 0, unchanged: 0 });
+    expect(mocks.importRoster).toHaveBeenCalledWith("c1", [{ studentNumber: "B1", name: "王小明" }], "t@example.test");
+  });
+
+  it("sets the join code and unbinds", async () => {
+    mocks.auth.mockResolvedValue(TEACHER);
+    mocks.setJoinCode.mockResolvedValueOnce({ ok: true, joinCode: "ABC234" });
+    expect(await (await course(post({ action: "join_code", mode: "generate" }), courseContext)).json()).toEqual({ joinCode: "ABC234" });
+    expect(mocks.setJoinCode).toHaveBeenCalledWith("c1", { id: "t1", email: "t@example.test" }, "generate");
+    expect((await course(post({ action: "join_code", mode: "x" }), courseContext)).status).toBe(400);
     mocks.change.mockResolvedValueOnce(true);
-    expect((await entry(post({ action: "unbind" }), { params: Promise.resolve({ id: "r1" }) })).status).toBe(200);
-    expect((await entry(post({ action: "nope" }), { params: Promise.resolve({ id: "r1" }) })).status).toBe(400);
+    expect((await entry(post({ action: "unbind" }), entryContext)).status).toBe(200);
+    expect(mocks.change).toHaveBeenCalledWith("c1", "r1", "unbind", "t@example.test");
+    expect((await entry(post({ action: "nope" }), entryContext)).status).toBe(400);
   });
 });

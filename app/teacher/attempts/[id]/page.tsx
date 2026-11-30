@@ -58,7 +58,7 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
   const codeLines = detail.code.split("\n");
   const turns = detail.messages.reduce<number[]>((list, message) => [...list, (list.at(-1) ?? 0) + (message.role === "STUDENT" ? 1 : 0)], []);
   const current = detail.grades[0];
-  const student = detail.user.roster ? `${detail.user.roster.studentNumber} ${detail.user.roster.name}` : (detail.user.name ?? detail.user.email);
+  const student = detail.user.roster[0] ? `${detail.user.roster[0].studentNumber} ${detail.user.roster[0].name}` : (detail.user.name ?? detail.user.email);
 
   return (
     <div className="flex min-h-screen flex-col">

@@ -40,32 +40,49 @@ model User {
   role      Role      @default(STUDENT)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
-  attempts  Attempt[]
-  roster    RosterEntry?
+  attempts     Attempt[]
+  roster       RosterEntry[]
+  ownedCourses Course[]
 }
 
-/// 修課名單：老師匯入學號與姓名；學生第一次用 Google 登入後自行輸入學號與姓名綁定
+/// 課程：老師開設，有自己的修課名單與課程代碼
+model Course {
+  id         String        @id @default(cuid())
+  name       String
+  term       String? /// 學期，例如 115-1
+  languageId String /// config/languages 的 id
+  joinCode   String?       @unique /// 學生綁定時輸入；null 表示未開放綁定
+  ownerId    String
+  owner      User          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  roster     RosterEntry[]
+
+  @@index([ownerId])
+}
+
+/// 修課名單：老師匯入學號與姓名；學生用 Google 登入後輸入課程代碼、學號與姓名綁定
 model RosterEntry {
   id            String    @id @default(cuid())
-  studentNumber String    @unique /// 正規化後（全形轉半形、去空白、英文大寫）
+  courseId      String
+  course        Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  studentNumber String /// 正規化後（全形轉半形、去空白、英文大寫）
   name          String
-  userId        String?   @unique
+  userId        String?
   user          User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
   boundAt       DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+
+  @@unique([courseId, studentNumber])
+  @@unique([courseId, userId])
+  @@index([userId])
 }
 
-/// 課程設定（階段 0 只有一門課）：joinCode 為學生綁定時要輸入的課程代碼
-model CourseSetting {
-  key       String   @id
-  value     String
-  updatedAt DateTime @updatedAt
-}
-
-/// 名單與綁定的只新增紀錄：imported、bound、bind_failed、unbound、removed
+/// 課程、名單與綁定的只新增紀錄：course_created、course_updated、imported、bound、bind_failed、unbound、removed、join_code_set、join_code_cleared
 model RosterLog {
   id            String   @id @default(cuid())
+  courseId      String? /// 不設外鍵，課程刪除後紀錄仍保留
   actorEmail    String
   action        String
   studentNumber String?
