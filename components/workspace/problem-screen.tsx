@@ -1,0 +1,58 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { listChat } from "@/lib/ai/assistant";
+import { Brand } from "@/components/brand";
+import { UserMenu } from "@/components/user-menu";
+import { Workspace } from "@/components/workspace/workspace";
+import { getOrCreateAttempt } from "@/lib/attempts/repository";
+import { latestRunViews } from "@/lib/attempts/run";
+import type { Role } from "@/lib/generated/prisma/enums";
+import { getPublishedGrade } from "@/lib/grading/student";
+import { getLanguage } from "@/lib/languages";
+import { findProblemId, getPublicProblem } from "@/lib/problems/repository";
+
+/**
+ * The solving screen for one problem. `course` is where the attempt belongs; null is a teacher's
+ * preview outside any course.
+ */
+export async function ProblemScreen({ user, slug, course }: { user: { id: string; displayName: string; role: Role }; slug: string; course: { id: string; name: string } | null }) {
+  const [problem, problemId] = await Promise.all([getPublicProblem(slug), findProblemId(slug)]);
+  if (!problem || !problemId) notFound();
+
+  const attempt = await getOrCreateAttempt(user.id, problemId, course?.id ?? null);
+  const language = getLanguage(problem.languageId);
+  const [initialResults, initialChat, grade] = await Promise.all([
+    latestRunViews(attempt.id, language.id),
+    listChat(attempt.id),
+    attempt.status === "IN_PROGRESS" ? null : getPublishedGrade(attempt.id),
+  ]);
+
+  return (
+    <div className="flex h-dvh flex-col overflow-hidden">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-zinc-200 bg-white px-3 dark:border-zinc-800 dark:bg-zinc-950">
+        <nav aria-label="導覽路徑" className="flex min-w-0 items-center gap-2 text-sm">
+          <Brand compact />
+          <Link href="/" className="hidden shrink-0 text-zinc-500 hover:text-zinc-900 sm:inline dark:hover:text-zinc-100">
+            {course ? course.name : "題目總覽"}
+          </Link>
+          <span aria-hidden className="hidden text-zinc-300 sm:inline dark:text-zinc-700">
+            /
+          </span>
+          <span aria-current="page" className="truncate font-medium">
+            {problem.title}
+          </span>
+          {!course && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">預覽</span>}
+        </nav>
+        <UserMenu name={user.displayName} role={user.role} />
+      </header>
+      <Workspace
+        problem={problem}
+        attempt={attempt}
+        language={{ name: language.name, editorMode: language.editorMode, fileName: language.fileName, limits: language.limits }}
+        initialResults={initialResults}
+        initialChat={initialChat}
+        grade={grade}
+      />
+    </div>
+  );
+}

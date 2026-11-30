@@ -1,11 +1,11 @@
 import { resetStudentAttempts } from "./db";
 import { expect, focusEditor, test } from "./fixtures";
-import { E2E_STUDENT } from "./users";
+import { E2E_STUDENT, STUDENT_PROBLEM_URL } from "./users";
 
 test.beforeEach(() => resetStudentAttempts(E2E_STUDENT.id));
 
 test("narrow screens switch between problem, code and assistant tabs", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   const tabs = page.getByRole("tablist", { name: "解題區塊" });
   await expect(tabs).toBeVisible();
   await expect(page.locator(".monaco-editor")).toBeVisible();
@@ -19,7 +19,7 @@ test("narrow screens switch between problem, code and assistant tabs", async ({ 
 });
 
 test("asking about an error on a phone opens the assistant tab", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await focusEditor(page);
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Backspace");

@@ -1,7 +1,7 @@
 import { resetStudentAttempts, withDb } from "./db";
 import type { Page } from "@playwright/test";
 import { editorText, expect, focusEditor, test } from "./fixtures";
-import { E2E_STUDENT } from "./users";
+import { E2E_STUDENT, STUDENT_PROBLEM_URL } from "./users";
 
 test.describe.configure({ mode: "serial" });
 test.beforeAll(() => resetStudentAttempts(E2E_STUDENT.id));
@@ -20,7 +20,7 @@ test("student opens the problem from the assignment list", async ({ signedIn: pa
   await expect(page.getByRole("heading", { name: "我的作業" })).toBeVisible();
   await page.getByRole("link", { name: /從 1 加到 n/ }).click();
 
-  await expect(page).toHaveURL(/\/problems\/sum-to-n$/);
+  await expect(page).toHaveURL(/\/courses\/e2e-course\/problems\/sum-to-n$/);
   await expect(page.getByRole("heading", { level: 1, name: "從 1 加到 n" })).toBeVisible();
   await expect(page.getByText("範例 1")).toBeVisible();
   await expect(page.getByRole("heading", { name: "AI 助理" })).toBeVisible();
@@ -30,7 +30,7 @@ test("student opens the problem from the assignment list", async ({ signedIn: pa
 test("pasting with the keyboard is blocked", async ({ signedIn: page, context, browserName }) => {
   test.skip(browserName !== "chromium", "clipboard permissions are Chromium-only");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await focusEditor(page);
   await page.keyboard.type("n = 1");
   await page.evaluate(() => navigator.clipboard.writeText("print(sum(range(int(input()) + 1)))"));
@@ -43,7 +43,7 @@ test("pasting with the keyboard is blocked", async ({ signedIn: page, context, b
 });
 
 test("paste and drop events never reach the editor", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await focusEditor(page);
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Backspace");
@@ -66,13 +66,13 @@ test("paste and drop events never reach the editor", async ({ signedIn: page }) 
 });
 
 test("the right-click menu offers no paste", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await page.locator(".monaco-editor .view-lines").click({ button: "right" });
   await expect(page.locator(".monaco-menu")).toHaveCount(0);
 });
 
 test("code is saved automatically and survives a reload", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await focusEditor(page);
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Backspace");
@@ -87,7 +87,7 @@ test("code is saved automatically and survives a reload", async ({ signedIn: pag
 });
 
 test("typing is recorded as small edits, and a large insertion is flagged", async ({ signedIn: page }) => {
-  await page.goto("/problems/sum-to-n");
+  await page.goto(STUDENT_PROBLEM_URL);
   await focusEditor(page);
   await page.keyboard.press("End");
   const saved = waitForSave(page);

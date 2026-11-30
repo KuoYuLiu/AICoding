@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CourseForm } from "@/components/teacher/course-form";
+import { CourseProblems } from "@/components/teacher/course-problems";
 import { RosterManager } from "@/components/teacher/roster-manager";
 import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
+import { listAssignableProblems } from "@/lib/courses/problems";
 import { getTeacherCourse } from "@/lib/courses/repository";
 import { getLanguage, listLanguages } from "@/lib/languages";
 import { listRoster } from "@/lib/roster/repository";
@@ -22,7 +24,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const course = await getTeacherCourse(id, user.id);
   if (!course) notFound();
-  const entries = await listRoster(course.id);
+  const [entries, problems] = await Promise.all([listRoster(course.id), listAssignableProblems(course.id, course.languageId)]);
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name }));
 
   return (
@@ -47,6 +49,8 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
             </p>
           </div>
         </div>
+
+        <CourseProblems courseId={course.id} problems={problems} />
 
         <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} />
 
