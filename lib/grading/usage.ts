@@ -13,6 +13,7 @@ export function estimateCostUsd(inputTokens: number, outputTokens: number): numb
 }
 
 export interface ProblemUsage {
+  courseName: string;
   title: string;
   started: number;
   finished: number;
@@ -95,14 +96,18 @@ export function computeAgreement(published: { result: StoredGrade; audit: AuditE
   };
 }
 
-export async function getUsageReport(): Promise<{ problems: ProblemUsage[]; agreement: Agreement }> {
-  const problems = await getDb().problem.findMany({
+/** Usage per course and problem, and grading agreement, over the teacher's own courses. */
+export async function getUsageReport(ownerId: string): Promise<{ problems: ProblemUsage[]; agreement: Agreement }> {
+  const courses = await getDb().course.findMany({
+    where: { ownerId },
     orderBy: { createdAt: "asc" },
     select: {
-      title: true,
+      name: true,
       attempts: {
+        orderBy: { startedAt: "asc" },
         select: {
           status: true,
+          problem: { select: { title: true } },
           messages: { select: { role: true, content: true, inputTokens: true, outputTokens: true } },
           grades: { select: { status: true, resultJson: true, auditLogs: { orderBy: { createdAt: "asc" }, select: { action: true, detailJson: true } } } },
         },
@@ -111,49 +116,55 @@ export async function getUsageReport(): Promise<{ problems: ProblemUsage[]; agre
   });
 
   const published: { result: StoredGrade; audit: AuditEntry[] }[] = [];
-  const rows = problems.map((problem) => {
-    let studentTurns = 0;
-    let assistantInput = 0;
-    let assistantOutput = 0;
-    let graderInput = 0;
-    let graderOutput = 0;
-    let safeFallbacks = 0;
-    for (const attempt of problem.attempts) {
-      for (const message of attempt.messages) {
-        if (message.role === "STUDENT") studentTurns += 1;
-        assistantInput += message.inputTokens ?? 0;
-        assistantOutput += message.outputTokens ?? 0;
-        if (message.role === "ASSISTANT" && message.content === SAFE_FALLBACK_REPLY) safeFallbacks += 1;
-      }
-      for (const grade of attempt.grades) {
-        for (const entry of grade.auditLogs) {
-          if (entry.action === "ai_graded" || entry.action === "ai_failed") {
-            const tokens = tokensOf(entry.detailJson);
-            graderInput += tokens.input;
-            graderOutput += tokens.output;
+  const rows: ProblemUsage[] = [];
+  for (const course of courses) {
+    const byProblem = new Map<string, (typeof course.attempts)[number][]>();
+    for (const attempt of course.attempts) byProblem.set(attempt.problem.title, [...(byProblem.get(attempt.problem.title) ?? []), attempt]);
+    for (const [title, attempts] of byProblem) {
+      let studentTurns = 0;
+      let assistantInput = 0;
+      let assistantOutput = 0;
+      let graderInput = 0;
+      let graderOutput = 0;
+      let safeFallbacks = 0;
+      for (const attempt of attempts) {
+        for (const message of attempt.messages) {
+          if (message.role === "STUDENT") studentTurns += 1;
+          assistantInput += message.inputTokens ?? 0;
+          assistantOutput += message.outputTokens ?? 0;
+          if (message.role === "ASSISTANT" && message.content === SAFE_FALLBACK_REPLY) safeFallbacks += 1;
+        }
+        for (const grade of attempt.grades) {
+          for (const entry of grade.auditLogs) {
+            if (entry.action === "ai_graded" || entry.action === "ai_failed") {
+              const tokens = tokensOf(entry.detailJson);
+              graderInput += tokens.input;
+              graderOutput += tokens.output;
+            }
+          }
+          if (grade.status === "PUBLISHED" && grade.resultJson) {
+            published.push({ result: grade.resultJson as unknown as StoredGrade, audit: grade.auditLogs });
           }
         }
-        if (grade.status === "PUBLISHED" && grade.resultJson) {
-          published.push({ result: grade.resultJson as unknown as StoredGrade, audit: grade.auditLogs });
-        }
       }
+      const started = attempts.length;
+      const costUsd = estimateCostUsd(assistantInput + graderInput, assistantOutput + graderOutput);
+      rows.push({
+        courseName: course.name,
+        title,
+        started,
+        finished: attempts.filter((attempt) => attempt.status !== "IN_PROGRESS").length,
+        studentTurns,
+        avgTurns: started === 0 ? 0 : Math.round((studentTurns / started) * 10) / 10,
+        assistantInput,
+        assistantOutput,
+        graderInput,
+        graderOutput,
+        costUsd,
+        costPerAttemptUsd: started === 0 ? 0 : costUsd / started,
+        safeFallbacks,
+      });
     }
-    const started = problem.attempts.length;
-    const costUsd = estimateCostUsd(assistantInput + graderInput, assistantOutput + graderOutput);
-    return {
-      title: problem.title,
-      started,
-      finished: problem.attempts.filter((attempt) => attempt.status !== "IN_PROGRESS").length,
-      studentTurns,
-      avgTurns: started === 0 ? 0 : Math.round((studentTurns / started) * 10) / 10,
-      assistantInput,
-      assistantOutput,
-      graderInput,
-      graderOutput,
-      costUsd,
-      costPerAttemptUsd: started === 0 ? 0 : costUsd / started,
-      safeFallbacks,
-    };
-  });
+  }
   return { problems: rows, agreement: computeAgreement(published) };
 }

@@ -48,7 +48,7 @@ function Section({ title, children, aside }: { title: string; children: React.Re
 async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireTeacher();
   const { id } = await params;
-  const detail = await getReviewDetail(id);
+  const detail = await getReviewDetail(id, user.id);
   if (!detail) notFound();
 
   const submits = detail.runs.filter((run) => run.kind === "submit");
@@ -58,7 +58,7 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
   const codeLines = detail.code.split("\n");
   const turns = detail.messages.reduce<number[]>((list, message) => [...list, (list.at(-1) ?? 0) + (message.role === "STUDENT" ? 1 : 0)], []);
   const current = detail.grades[0];
-  const student = detail.user.roster[0] ? `${detail.user.roster[0].studentNumber} ${detail.user.roster[0].name}` : (detail.user.name ?? detail.user.email);
+  const student = detail.student;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -69,6 +69,14 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
             審核作答
           </Link>
           <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
+          {detail.course && (
+            <>
+              <Link href={`/teacher?course=${detail.course.id}`} className="hover:text-zinc-900 dark:hover:text-zinc-100">
+                {detail.course.name}
+              </Link>
+              <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
+            </>
+          )}
           <span aria-current="page" className="text-zinc-800 dark:text-zinc-200">
             {student}
           </span>

@@ -4,24 +4,31 @@ import { TeacherHeader } from "@/components/teacher-header";
 import { GradeStatusBadge } from "@/components/ui/grade-status-badge";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { requireTeacher } from "@/lib/auth/teacher";
+import { listTeacherCourses } from "@/lib/courses/repository";
 import { listReviewQueue } from "@/lib/grading/review";
 
-export default function TeacherPage() {
+export default function TeacherPage({ searchParams }: PageProps<"/teacher">) {
   return (
     <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
-      <ReviewQueue />
+      <ReviewQueue searchParams={searchParams} />
     </Suspense>
   );
 }
+
+const chip = (active: boolean) =>
+  `rounded-full px-3 py-1 text-sm ${active ? "bg-indigo-600 font-medium text-white" : "border border-zinc-300 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"}`;
 
 function formatTime(iso: string | null): string {
   if (!iso) return "—";
   return new Date(iso).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
-async function ReviewQueue() {
+async function ReviewQueue({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireTeacher();
-  const items = await listReviewQueue();
+  const courses = await listTeacherCourses(user.id);
+  const requested = (await searchParams).course;
+  const selected = courses.find((course) => course.id === requested) ?? null;
+  const items = await listReviewQueue(user.id, selected?.id);
   const waiting = items.filter((item) => item.gradeStatus === "AI_GRADED" || item.gradeStatus === "PENDING").length;
 
   return (
@@ -31,12 +38,25 @@ async function ReviewQueue() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">審核作答</h1>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">AI 評分後由你確認，按「公佈」學生才看得到成績。</p>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">你開設課程裡的作答。AI 評分後由你確認，按「公佈」學生才看得到成績。</p>
           </div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             待處理 <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{waiting}</span> 份，共 {items.length} 份
           </p>
         </div>
+
+        {courses.length > 1 && (
+          <nav aria-label="依課程篩選" className="mb-4 flex flex-wrap gap-2">
+            <Link href="/teacher" aria-current={selected === null ? "page" : undefined} className={chip(selected === null)}>
+              全部課程
+            </Link>
+            {courses.map((course) => (
+              <Link key={course.id} href={`/teacher?course=${course.id}`} aria-current={selected?.id === course.id ? "page" : undefined} className={chip(selected?.id === course.id)}>
+                {course.name}
+              </Link>
+            ))}
+          </nav>
+        )}
 
         {items.length === 0 ? (
           <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
@@ -49,7 +69,7 @@ async function ReviewQueue() {
               <thead className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/40">
                 <tr>
                   <th scope="col" className="px-4 py-2.5 font-medium">學生</th>
-                  <th scope="col" className="px-4 py-2.5 font-medium">題目</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">課程／題目</th>
                   <th scope="col" className="px-4 py-2.5 font-medium">作答</th>
                   <th scope="col" className="px-4 py-2.5 font-medium">結束時間</th>
                   <th scope="col" className="px-4 py-2.5 font-medium">成績狀態</th>
@@ -64,7 +84,10 @@ async function ReviewQueue() {
                       <p className="font-medium">{item.studentName}</p>
                       <p className="text-xs text-zinc-500">{item.studentNumber ? `${item.studentNumber} · ${item.studentEmail}` : item.studentEmail}</p>
                     </td>
-                    <td className="px-4 py-3">{item.problemTitle}</td>
+                    <td className="px-4 py-3">
+                      <p className="text-xs text-zinc-500">{item.courseName}</p>
+                      <p>{item.problemTitle}</p>
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <StatusBadge status={item.attemptStatus} />
