@@ -8,6 +8,8 @@ import { DIMENSION_NAMES, LEVEL_LABELS, toStoredGrade, validateGradeResult, type
 
 export interface QueueItem {
   attemptId: string;
+  courseId: string;
+  courseName: string;
   studentName: string;
   studentEmail: string;
   /** Null until the student binds a roster entry. */
@@ -23,28 +25,41 @@ export interface QueueItem {
 
 const QUEUE_ORDER: Record<string, number> = { AI_GRADED: 0, PENDING: 1, TEACHER_CONFIRMED: 2, PUBLISHED: 3, none: 4 };
 
-/** Finished attempts with their latest grade version, the ones needing the teacher first. */
-export async function listReviewQueue(): Promise<QueueItem[]> {
+/** The student's roster entry in the attempt's course, for showing student number and roster name. */
+function rosterIn<T extends { courseId: string }>(entries: T[], courseId: string | null): T | undefined {
+  return entries.find((entry) => entry.courseId === courseId);
+}
+
+/**
+ * Finished attempts in the teacher's own courses (optionally one course) with their latest grade
+ * version, the ones needing the teacher first. Teachers' previews (no course) are left out.
+ */
+export async function listReviewQueue(ownerId: string, courseId?: string): Promise<QueueItem[]> {
   const attempts = await getDb().attempt.findMany({
-    where: { status: { not: "IN_PROGRESS" } },
+    where: { status: { not: "IN_PROGRESS" }, course: { ownerId }, ...(courseId ? { courseId } : {}) },
     orderBy: { finishedAt: "desc" },
     select: {
       id: true,
       status: true,
       finishedAt: true,
-      user: { select: { name: true, email: true, roster: { orderBy: { boundAt: "asc" }, take: 1, select: { studentNumber: true, name: true } } } },
+      course: { select: { id: true, name: true } },
+      user: { select: { name: true, email: true, roster: { select: { courseId: true, studentNumber: true, name: true } } } },
       problem: { select: { title: true } },
       grades: { orderBy: { version: "desc" }, take: 1, select: { status: true, version: true, total: true } },
       _count: { select: { editEvents: { where: { flagged: true } } } },
     },
   });
-  const items = attempts.map((attempt) => {
+  const items = attempts.flatMap((attempt) => {
+    if (!attempt.course) return [];
     const grade = attempt.grades[0];
+    const entry = rosterIn(attempt.user.roster, attempt.course.id);
     return {
       attemptId: attempt.id,
-      studentName: attempt.user.roster[0]?.name ?? attempt.user.name ?? attempt.user.email,
+      courseId: attempt.course.id,
+      courseName: attempt.course.name,
+      studentName: entry?.name ?? attempt.user.name ?? attempt.user.email,
       studentEmail: attempt.user.email,
-      studentNumber: attempt.user.roster[0]?.studentNumber ?? null,
+      studentNumber: entry?.studentNumber ?? null,
       problemTitle: attempt.problem.title,
       attemptStatus: attempt.status,
       finishedAt: attempt.finishedAt?.toISOString() ?? null,
@@ -101,6 +116,12 @@ export function parseReviewAction(body: unknown): ReviewAction | null {
 
 function summary(stored: StoredGrade) {
   return { total: stored.total, levels: Object.fromEntries(stored.dimensions.map((item) => [item.name, item.level])), feedback: stored.feedback_to_student };
+}
+
+/** Whether the grade belongs to an attempt in one of this teacher's courses. */
+export async function teacherOwnsGrade(gradeId: string, ownerId: string): Promise<boolean> {
+  const grade = await getDb().grade.findFirst({ where: { id: gradeId, attempt: { course: { ownerId } } }, select: { id: true } });
+  return grade !== null;
 }
 
 /**
@@ -198,16 +219,19 @@ export const GRADE_STATUS_LABELS: Record<GradeStatus, string> = {
   PUBLISHED: "已公佈",
 };
 
-export async function getReviewDetail(attemptId: string) {
-  const attempt = await getDb().attempt.findUnique({
-    where: { id: attemptId },
+/** One attempt for review, only if it is in one of this teacher's courses. */
+export async function getReviewDetail(attemptId: string, ownerId: string) {
+  const attempt = await getDb().attempt.findFirst({
+    where: { id: attemptId, course: { ownerId } },
     select: {
       id: true,
       status: true,
+      courseId: true,
+      course: { select: { id: true, name: true } },
       code: true,
       startedAt: true,
       finishedAt: true,
-      user: { select: { name: true, email: true, roster: { orderBy: { boundAt: "asc" }, take: 1, select: { studentNumber: true, name: true } } } },
+      user: { select: { name: true, email: true, roster: { select: { courseId: true, studentNumber: true, name: true } } } },
       problem: { select: { title: true, slug: true, languageId: true } },
       messages: { orderBy: { createdAt: "asc" }, select: { id: true, role: true, content: true, createdAt: true } },
       editEvents: { orderBy: { createdAt: "asc" }, select: { insertedChars: true, deletedChars: true, kind: true, flagged: true, createdAt: true } },
@@ -234,7 +258,8 @@ export async function getReviewDetail(attemptId: string) {
     createdAt: grade.createdAt.toISOString(),
     audit: grade.auditLogs.map((entry) => ({ action: entry.action, actor: entry.actorEmail, at: entry.createdAt.toISOString(), detail: entry.detailJson })),
   }));
-  return { ...attempt, grades };
+  const entry = rosterIn(attempt.user.roster, attempt.courseId);
+  return { ...attempt, student: entry ? `${entry.studentNumber} ${entry.name}` : (attempt.user.name ?? attempt.user.email), grades };
 }
 
 export { LEVEL_LABELS };

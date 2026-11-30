@@ -74,11 +74,17 @@ test("teacher opens a course, imports the roster and a new student joins with th
   await context.close();
 });
 
-test("a teacher cannot open another teacher's course", async ({ teacher }) => {
+test("a teacher cannot see another teacher's course or its attempts", async ({ teacher }) => {
   // A course owned by another account (the new student's, standing in for another teacher).
   await withDb((db) =>
     db.query(
       `INSERT INTO "Course" (id, name, "languageId", "ownerId", "updatedAt") VALUES ('e2e-other-course', '別人的課', 'python-3', $1, now()) ON CONFLICT (id) DO NOTHING`,
+      [E2E_NEW_STUDENT.id],
+    ),
+  );
+  await withDb((db) =>
+    db.query(
+      `INSERT INTO "Attempt" (id, "userId", "problemId", "courseId", status, "finishedAt") SELECT 'e2e-other-attempt', $1, id, 'e2e-other-course', 'COMPLETED', now() FROM "Problem" WHERE slug = 'sum-to-n' ON CONFLICT (id) DO NOTHING`,
       [E2E_NEW_STUDENT.id],
     ),
   );
@@ -88,4 +94,9 @@ test("a teacher cannot open another teacher's course", async ({ teacher }) => {
   await expect(teacher.getByText("別人的課")).toHaveCount(0);
   await teacher.goto("/teacher/courses");
   await expect(teacher.getByTestId("course-card").filter({ hasText: "別人的課" })).toHaveCount(0);
+
+  await teacher.goto("/teacher/attempts/e2e-other-attempt");
+  await expect(teacher.getByText("404")).toBeVisible();
+  await teacher.goto("/teacher");
+  await expect(teacher.getByTestId("queue-row").filter({ hasText: "新同學" })).toHaveCount(0);
 });

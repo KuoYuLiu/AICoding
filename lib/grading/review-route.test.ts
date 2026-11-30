@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ auth: vi.fn(), apply: vi.fn() }));
+const mocks = vi.hoisted(() => ({ auth: vi.fn(), apply: vi.fn(), owns: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/grading/review", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./review")>()),
   applyReviewAction: mocks.apply,
+  teacherOwnsGrade: mocks.owns,
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => ({}) }));
 
@@ -17,6 +18,14 @@ describe("POST /api/teacher/grades/[id]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.auth.mockResolvedValue({ user: { id: "t1", email: "t@example.test", role: "TEACHER" } });
+    mocks.owns.mockResolvedValue(true);
+  });
+
+  it("hides grades from other teachers' courses", async () => {
+    mocks.owns.mockResolvedValueOnce(false);
+    expect((await POST(post({ action: "confirm" }), context)).status).toBe(404);
+    expect(mocks.owns).toHaveBeenCalledWith("g1", "t1");
+    expect(mocks.apply).not.toHaveBeenCalled();
   });
 
   it("is for teachers only", async () => {

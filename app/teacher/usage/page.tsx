@@ -29,7 +29,7 @@ function Stat({ label, value, hint, testId }: { label: string; value: string; hi
 
 async function UsageReport() {
   const user = await requireTeacher();
-  const { problems, agreement } = await getUsageReport();
+  const { problems, agreement } = await getUsageReport(user.id);
   const totals = problems.reduce(
     (sum, row) => ({ started: sum.started + row.started, turns: sum.turns + row.studentTurns, cost: sum.cost + row.costUsd, fallbacks: sum.fallbacks + row.safeFallbacks }),
     { started: 0, turns: 0, cost: 0, fallbacks: 0 },
@@ -41,7 +41,7 @@ async function UsageReport() {
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">用量與一致率</h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">試辦期間用來估算成本，並檢查進入階段 1 的兩個關卡：AI 沒有洩題、AI 評分與老師大致一致。</p>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">統計你開設課程裡的作答（不含預覽）。試辦期間用來估算成本，並檢查進入階段 1 的兩個關卡：AI 沒有洩題、AI 評分與老師大致一致。</p>
         </div>
 
         <section aria-labelledby="overview" className="space-y-3">
@@ -60,7 +60,7 @@ async function UsageReport() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/40">
                 <tr>
-                  <th scope="col" className="px-4 py-2.5 font-medium">題目</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">課程／題目</th>
                   <th scope="col" className="px-4 py-2.5 text-right font-medium">作答／結束</th>
                   <th scope="col" className="px-4 py-2.5 text-right font-medium">平均輪數</th>
                   <th scope="col" className="px-4 py-2.5 text-right font-medium">助理 tokens（入／出）</th>
@@ -70,9 +70,19 @@ async function UsageReport() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 tabular-nums dark:divide-zinc-800">
+                {problems.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-6 text-center text-zinc-500">
+                      還沒有學生作答
+                    </td>
+                  </tr>
+                )}
                 {problems.map((row) => (
-                  <tr key={row.title} data-testid="usage-row">
-                    <td className="px-4 py-3 font-medium">{row.title}</td>
+                  <tr key={`${row.courseName}/${row.title}`} data-testid="usage-row">
+                    <td className="px-4 py-3">
+                      <p className="text-xs text-zinc-500">{row.courseName}</p>
+                      <p className="font-medium">{row.title}</p>
+                    </td>
                     <td className="px-4 py-3 text-right">
                       {row.started} / {row.finished}
                     </td>

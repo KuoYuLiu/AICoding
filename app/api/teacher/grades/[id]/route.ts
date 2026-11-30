@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { applyReviewAction, parseReviewAction } from "@/lib/grading/review";
+import { applyReviewAction, parseReviewAction, teacherOwnsGrade } from "@/lib/grading/review";
 
 // A regrade waits for the AI grader.
 export const maxDuration = 120;
@@ -22,6 +22,8 @@ export async function POST(request: Request, context: RouteContext<"/api/teacher
   if (!action) return Response.json({ error: ERRORS.invalid_input.error }, { status: 400 });
 
   const { id } = await context.params;
+  // Another teacher's grade looks the same as a missing one.
+  if (!(await teacherOwnsGrade(id, session.user.id))) return Response.json({ error: ERRORS.not_found.error }, { status: 404 });
   const outcome = await applyReviewAction(id, session.user.email, action);
   if (outcome.ok) return Response.json({ gradeId: outcome.gradeId });
   const failure = ERRORS[outcome.reason];
