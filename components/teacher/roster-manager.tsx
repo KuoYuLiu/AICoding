@@ -25,7 +25,7 @@ async function post(url: string, body: unknown): Promise<{ ok: boolean; data: Re
   }
 }
 
-export function RosterManager({ entries, joinCode }: { entries: RosterView[]; joinCode: string | null }) {
+export function RosterManager({ courseId, entries, joinCode }: { courseId: string; entries: RosterView[]; joinCode: string | null }) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -52,7 +52,7 @@ export function RosterManager({ entries, joinCode }: { entries: RosterView[]; jo
   }
 
   const importRoster = () =>
-    run("import", "/api/teacher/roster", { action: "import", text }, (data) => {
+    run("import", `/api/teacher/courses/${courseId}`, { action: "import", text }, (data) => {
       setText("");
       return `匯入完成：新增 ${data.created} 位、更新姓名 ${data.updated} 位、未變動 ${data.unchanged} 位。`;
     });
@@ -85,17 +85,17 @@ export function RosterManager({ entries, joinCode }: { entries: RosterView[]; jo
               <p data-testid="join-code" className="mt-3 font-mono text-3xl font-semibold tracking-[0.3em]">
                 {joinCode}
               </p>
-              <p className="mt-2 text-xs text-zinc-500">只在課堂上公布。換新代碼後，舊代碼立刻失效，已綁定的學生不受影響。</p>
+              <p className="mt-2 text-xs text-zinc-500">只在課堂上公布。學生輸入這組代碼就會加入這門課。換新代碼後，舊代碼立刻失效，已綁定的學生不受影響。</p>
             </>
           ) : (
             <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">還沒有代碼，學生目前無法綁定。</p>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" className={primary} disabled={busy !== null} onClick={() => run("code", "/api/teacher/roster", { action: "join_code", mode: "generate" }, () => null)}>
+            <button type="button" className={primary} disabled={busy !== null} onClick={() => run("code", `/api/teacher/courses/${courseId}`, { action: "join_code", mode: "generate" }, () => null)}>
               {joinCode ? "換新代碼" : "產生代碼，開放綁定"}
             </button>
             {joinCode && (
-              <button type="button" className={secondary} disabled={busy !== null} onClick={() => run("code", "/api/teacher/roster", { action: "join_code", mode: "clear" }, () => "已關閉綁定。")}>
+              <button type="button" className={secondary} disabled={busy !== null} onClick={() => run("code", `/api/teacher/courses/${courseId}`, { action: "join_code", mode: "clear" }, () => "已關閉綁定。")}>
                 關閉綁定
               </button>
             )}
@@ -167,7 +167,7 @@ export function RosterManager({ entries, joinCode }: { entries: RosterView[]; jo
                           className="rounded-md px-2.5 py-1.5 text-sm text-rose-700 hover:bg-rose-50 disabled:opacity-60 dark:text-rose-300 dark:hover:bg-rose-500/15"
                           disabled={busy !== null}
                           aria-label={`解除 ${entry.studentNumber} ${entry.name} 的綁定`}
-                          onClick={() => run(entry.id, `/api/teacher/roster/${entry.id}`, { action: "unbind" }, () => `已解除 ${entry.studentNumber} 的綁定，學生可以重新綁定。`)}
+                          onClick={() => run(entry.id, `/api/teacher/courses/${courseId}/roster/${entry.id}`, { action: "unbind" }, () => `已解除 ${entry.studentNumber} 的綁定，學生可以重新綁定。`)}
                         >
                           解除綁定
                         </button>
@@ -177,7 +177,7 @@ export function RosterManager({ entries, joinCode }: { entries: RosterView[]; jo
                           className="rounded-md px-2.5 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 disabled:opacity-60 dark:text-zinc-400 dark:hover:bg-zinc-800"
                           disabled={busy !== null}
                           aria-label={`從名單移除 ${entry.studentNumber} ${entry.name}`}
-                          onClick={() => run(entry.id, `/api/teacher/roster/${entry.id}`, { action: "remove" }, () => `已從名單移除 ${entry.studentNumber}。`)}
+                          onClick={() => run(entry.id, `/api/teacher/courses/${courseId}/roster/${entry.id}`, { action: "remove" }, () => `已從名單移除 ${entry.studentNumber}。`)}
                         >
                           移除
                         </button>

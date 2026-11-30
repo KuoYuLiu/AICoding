@@ -3,12 +3,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { auth, signIn } from "@/auth";
 import { Brand } from "@/components/brand";
-import { BindForm } from "@/components/roster/bind-form";
+import { JoinCourseForm } from "@/components/roster/join-course-form";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { UserMenu } from "@/components/user-menu";
 import { listProblemsForUser } from "@/lib/attempts/repository";
 import { getLanguage } from "@/lib/languages";
-import { getBinding, getJoinCode } from "@/lib/roster/repository";
+import { listMemberships } from "@/lib/roster/repository";
 
 export default function Home() {
   // The session is read at request time, so it streams in behind Suspense (cacheComponents).
@@ -26,7 +26,8 @@ async function HomeContent() {
   if (!session?.user?.id) return <SignedOut />;
 
   const isTeacher = session.user.role === "TEACHER";
-  const binding = isTeacher ? null : await getBinding(session.user.id);
+  const memberships = isTeacher ? [] : await listMemberships(session.user.id);
+  const binding = memberships[0] ?? null;
   const header = (
     <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
@@ -36,14 +37,13 @@ async function HomeContent() {
     </header>
   );
 
-  // A student links this Google account to the roster before seeing any problem.
+  // A student joins a course (binding this Google account to its roster) before seeing any problem.
   if (!isTeacher && !binding) {
-    const joinCode = await getJoinCode();
     return (
       <div className="flex min-h-screen flex-col">
         {header}
         <main className="w-full flex-1 px-4 py-10 sm:px-6">
-          <BindForm email={session.user.email} open={joinCode !== null} />
+          <JoinCourseForm email={session.user.email} first />
         </main>
       </div>
     );
@@ -70,8 +70,8 @@ async function HomeContent() {
               <Link href="/teacher" className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">
                 審核作答
               </Link>
-              <Link href="/teacher/roster" className="rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
-                修課名單
+              <Link href="/teacher/courses" className="rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
+                我的課程
               </Link>
               <Link href="/teacher/usage" className="rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
                 用量與一致率
@@ -114,6 +114,22 @@ async function HomeContent() {
               </li>
             ))}
           </ul>
+        )}
+
+        {!isTeacher && (
+          <section aria-labelledby="my-courses" className="mt-10 space-y-3">
+            <h2 id="my-courses" className="text-sm font-semibold">我的課程</h2>
+            <ul className="flex flex-wrap gap-2">
+              {memberships.map((membership) => (
+                <li key={membership.courseId} data-testid="membership" className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+                  <span className="font-medium">{membership.courseName}</span>
+                  {membership.term && <span className="ml-1.5 text-zinc-500">{membership.term}</span>}
+                  <span className="ml-2 font-mono text-xs text-zinc-500">{membership.studentNumber}</span>
+                </li>
+              ))}
+            </ul>
+            <JoinCourseForm email={session.user.email} first={false} />
+          </section>
         )}
       </main>
     </div>
