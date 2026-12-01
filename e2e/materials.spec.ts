@@ -25,7 +25,9 @@ test("teacher adds a PDF note and a video link, and the student sees both while 
 
   // A PDF is read into the text box for review; the file name becomes the title.
   await section.getByLabel("從檔案讀入（選填）").setInputFiles({ name: "week4-loops.pdf", mimeType: "application/pdf", buffer: pdfWith("Accumulate inside the for loop") });
-  await expect(section.getByRole("status").filter({ hasText: "已讀入 1 頁" })).toBeVisible();
+  // The first PDF loads the PDF reader on the server, which can be slow on a cold CI machine.
+  // Matching the alert too shows the server's error message if reading fails.
+  await expect(section.getByRole("status").or(section.getByRole("alert")).first()).toContainText("已讀入 1 頁", { timeout: 30_000 });
   await expect(section.getByRole("textbox", { name: "講義內容" })).toHaveValue(/Accumulate inside the for loop/);
   await expect(section.getByRole("textbox", { name: "標題" })).toHaveValue("week4-loops");
   await section.getByRole("textbox", { name: "標題" }).fill("第 4 週講義：迴圈");
