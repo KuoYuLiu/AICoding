@@ -27,7 +27,9 @@ export async function finishAttempt(attemptId: string, userId: string, now: Date
   const [locked, grade] = await db.$transaction(async (tx) => {
     const updated = await tx.attempt.updateMany({ where: { id: attemptId, status: "IN_PROGRESS" }, data: { status, finishedAt: now } });
     if (updated.count === 0) return [false, null] as const;
-    const created = await tx.grade.create({ data: { attemptId, version: 1, status: "PENDING" }, select: { id: true } });
+    // An exam attempt a teacher unlocked already has a 0-point version; this one comes after it.
+    const previous = await tx.grade.findFirst({ where: { attemptId }, orderBy: { version: "desc" }, select: { version: true } });
+    const created = await tx.grade.create({ data: { attemptId, version: (previous?.version ?? 0) + 1, status: "PENDING" }, select: { id: true } });
     return [true, created] as const;
   });
   if (!locked || !grade) return { ok: false, reason: "closed" };

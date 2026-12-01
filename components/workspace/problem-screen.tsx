@@ -6,6 +6,7 @@ import { UserMenu } from "@/components/user-menu";
 import { Workspace } from "@/components/workspace/workspace";
 import { getOrCreateAttempt } from "@/lib/attempts/repository";
 import { listMaterials } from "@/lib/courses/materials";
+import { getExamSettings } from "@/lib/exam/repository";
 import { latestRunViews } from "@/lib/attempts/run";
 import type { Role } from "@/lib/generated/prisma/enums";
 import { getPublishedGrade } from "@/lib/grading/student";
@@ -22,11 +23,12 @@ export async function ProblemScreen({ user, slug, course }: { user: { id: string
 
   const attempt = await getOrCreateAttempt(user.id, problemId, course?.id ?? null);
   const language = getLanguage(problem.languageId);
-  const [initialResults, initialChat, grade, materials] = await Promise.all([
+  const [initialResults, initialChat, grade, materials, exam] = await Promise.all([
     latestRunViews(attempt.id, language.id),
     listChat(attempt.id),
     attempt.status === "IN_PROGRESS" ? null : getPublishedGrade(attempt.id),
     course ? listMaterials(course.id) : [],
+    getExamSettings(course?.id ?? null, problemId),
   ]);
 
   return (
@@ -55,6 +57,7 @@ export async function ProblemScreen({ user, slug, course }: { user: { id: string
         initialChat={initialChat}
         grade={grade}
         materials={materials}
+        exam={exam}
       />
     </div>
   );

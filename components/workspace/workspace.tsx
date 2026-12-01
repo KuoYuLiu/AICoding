@@ -12,6 +12,7 @@ import type { PublicProblem } from "@/lib/problems/public";
 import type { PublishedGradeView } from "@/lib/grading/student";
 import { AssistantPane } from "./assistant-pane";
 import { ClosedNotice } from "./closed-notice";
+import { ExamGuard } from "./exam-guard";
 import { CodeEditor, type BlockedInput } from "./code-editor";
 import { FinishDialog } from "./finish-dialog";
 import { OutputPane } from "./output-pane";
@@ -37,6 +38,8 @@ interface WorkspaceProps {
   grade: PublishedGradeView | null;
   /** The course's reference materials; empty in a teacher's preview. */
   materials?: MaterialView[];
+  /** Set when the problem is an exam in this course. */
+  exam?: { leaveLimit: number } | null;
 }
 
 function useMediaQuery(query: string): boolean | null {
@@ -58,7 +61,7 @@ const MOBILE_TABS = [
 ] as const;
 type MobileTab = (typeof MOBILE_TABS)[number]["id"];
 
-export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [] }: WorkspaceProps) {
+export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], exam = null }: WorkspaceProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const dark = useMediaQuery("(prefers-color-scheme: dark)") ?? false;
   const [mobileTab, setMobileTab] = useState<MobileTab>("code");
@@ -169,6 +172,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
           router.refresh();
         }}
       />
+      {exam && !readOnly && <ExamGuard attemptId={attempt.id} leaveLimit={exam.leaveLimit} initialLeaveCount={attempt.leaveCount} />}
       {toast && (
         <div
           key={toast.id}

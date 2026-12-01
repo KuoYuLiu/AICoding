@@ -199,6 +199,8 @@ export interface GradeVersionView {
   version: number;
   status: GradeStatus;
   result: StoredGrade | null;
+  /** Set without a result only for a locked exam attempt (0 points). */
+  total: number | null;
   createdAt: string;
   audit: { action: string; actor: string; at: string; detail: unknown }[];
 }
@@ -210,6 +212,8 @@ export const ACTION_LABELS: Record<string, string> = {
   regrade_requested: "老師請 AI 重改",
   confirmed: "老師確認",
   published: "已公佈",
+  exam_locked: "考試離開次數達上限，0 分鎖定",
+  exam_unlocked: "老師解鎖考試",
 };
 
 export const GRADE_STATUS_LABELS: Record<GradeStatus, string> = {
@@ -231,6 +235,8 @@ export async function getReviewDetail(attemptId: string, ownerId: string) {
       code: true,
       startedAt: true,
       finishedAt: true,
+      leaveCount: true,
+      examEvents: { orderBy: { createdAt: "asc" }, select: { kind: true, actor: true, createdAt: true } },
       user: { select: { name: true, email: true, roster: { select: { courseId: true, studentNumber: true, name: true } } } },
       problem: { select: { title: true, slug: true, languageId: true } },
       messages: { orderBy: { createdAt: "asc" }, select: { id: true, role: true, content: true, createdAt: true } },
@@ -243,6 +249,7 @@ export async function getReviewDetail(attemptId: string, ownerId: string) {
           version: true,
           status: true,
           resultJson: true,
+          total: true,
           createdAt: true,
           auditLogs: { orderBy: { createdAt: "asc" }, select: { action: true, actorEmail: true, createdAt: true, detailJson: true } },
         },
@@ -255,6 +262,7 @@ export async function getReviewDetail(attemptId: string, ownerId: string) {
     version: grade.version,
     status: grade.status,
     result: grade.resultJson as unknown as StoredGrade | null,
+    total: grade.total,
     createdAt: grade.createdAt.toISOString(),
     audit: grade.auditLogs.map((entry) => ({ action: entry.action, actor: entry.actorEmail, at: entry.createdAt.toISOString(), detail: entry.detailJson })),
   }));

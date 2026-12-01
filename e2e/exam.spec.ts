@@ -1,0 +1,99 @@
+import { withDb } from "./db";
+import { expect, signIn, test } from "./fixtures";
+import { E2E_TEACHER } from "./users";
+
+test.describe.configure({ mode: "serial" });
+
+const STUDENT = { id: "e2e-exam-student", email: "e2e-exam-student@example.test", name: "考試同學" };
+const COURSE = "e2e-exam-course";
+const URL = `/courses/${COURSE}/problems/sum-to-n`;
+
+test.beforeAll(async () => {
+  await withDb(async (db) => {
+    await db.query(
+      `INSERT INTO "User" (id, email, name, role, "updatedAt") VALUES ($1, $2, $3, 'STUDENT', now()) ON CONFLICT (id) DO NOTHING`,
+      [STUDENT.id, STUDENT.email, STUDENT.name],
+    );
+    await db.query(`DELETE FROM "Attempt" WHERE "courseId" = $1`, [COURSE]);
+    await db.query(`DELETE FROM "Course" WHERE id = $1`, [COURSE]);
+    await db.query(`INSERT INTO "Course" (id, name, "languageId", "ownerId", "updatedAt") VALUES ($1, '期中考', 'python-3', $2, now())`, [COURSE, E2E_TEACHER.id]);
+    await db.query(`INSERT INTO "CourseProblem" ("courseId", "problemId") SELECT $1, id FROM "Problem" WHERE slug = 'sum-to-n'`, [COURSE]);
+    await db.query(
+      `INSERT INTO "RosterEntry" (id, "courseId", "studentNumber", name, "userId", "boundAt", "updatedAt") VALUES ('e2e-exam-roster', $1, 'EXAM001', $2, $3, now(), now())`,
+      [COURSE, STUDENT.name, STUDENT.id],
+    );
+  });
+});
+
+test.afterAll(async () => {
+  await withDb(async (db) => {
+    await db.query(`DELETE FROM "Attempt" WHERE "courseId" = $1`, [COURSE]);
+    await db.query(`DELETE FROM "Course" WHERE id = $1`, [COURSE]);
+  });
+});
+
+/** What the browser does when the student switches to another window. */
+const leave = (page: import("@playwright/test").Page) => page.evaluate(() => window.dispatchEvent(new Event("blur")));
+
+test("an exam locks with 0 points after too many leaves, and the teacher can unlock it", async ({ teacher, browser, baseURL }) => {
+  // The teacher makes the problem an exam with two allowed leaves.
+  await teacher.goto(`/teacher/courses/${COURSE}`);
+  const row = teacher.getByRole("listitem").filter({ hasText: "從 1 加到 n" });
+  await row.getByRole("combobox", { name: "「從 1 加到 n」的類型" }).selectOption("EXAM");
+  await expect(row.getByRole("status")).toHaveText("已儲存");
+  await row.getByRole("spinbutton", { name: "「從 1 加到 n」可離開的次數" }).fill("2");
+  await row.getByRole("spinbutton", { name: "「從 1 加到 n」可離開的次數" }).blur();
+  await expect(row.getByRole("status")).toHaveText("已儲存");
+
+  // The student sees it as an exam and reads the rules before starting.
+  const context = await browser.newContext();
+  const student = await context.newPage();
+  await signIn(student, baseURL ?? "http://localhost:3100", STUDENT);
+  await student.goto("/");
+  await expect(student.getByTestId("student-course").filter({ hasText: "期中考" })).toContainText("考試");
+  await student.goto(URL);
+  const rules = student.getByRole("dialog", { name: "開始前請先閱讀" });
+  await expect(rules).toContainText("最多可離開 2 次");
+  await rules.getByRole("button", { name: "開始考試" }).click();
+  await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 已離開 0 / 2 次");
+
+  // Leaving once warns; the second leave locks the attempt.
+  await leave(student);
+  const warning = student.getByRole("alertdialog", { name: "你離開了考試畫面" });
+  await expect(warning).toContainText("第 1 次");
+  await expect(warning).toContainText("再離開 1 次，本題會以 0 分鎖定");
+  await warning.getByRole("button", { name: "回到考試" }).click();
+  await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 已離開 1 / 2 次");
+  await student.waitForTimeout(2_100); // events closer together count as one leave
+  await leave(student);
+  await expect(student.getByTestId("closed-notice")).toContainText("本題已鎖定");
+  await expect(student.getByRole("button", { name: "執行" })).toBeDisabled();
+  await student.goto("/");
+  await expect(student.getByTestId("student-course").filter({ hasText: "期中考" })).toContainText("已鎖定");
+
+  // The teacher sees the leaves and the 0-point grade, and unlocks.
+  const attemptId = await withDb(async (db) => (await db.query(`SELECT id FROM "Attempt" WHERE "courseId" = $1`, [COURSE])).rows[0].id as string);
+  await teacher.goto(`/teacher/attempts/${attemptId}`);
+  const events = teacher.getByTestId("exam-events");
+  await expect(events.getByRole("listitem")).toHaveCount(3);
+  await expect(events).toContainText("達到上限，已鎖定");
+  await expect(teacher.getByTestId("grade-total")).toContainText("0");
+  await expect(teacher.getByRole("note").filter({ hasText: "系統已記 0 分並鎖定" })).toBeVisible();
+  await teacher.getByRole("button", { name: "解鎖，讓學生繼續作答" }).click();
+  await teacher.getByRole("button", { name: "確定解鎖" }).click();
+  await expect(teacher).toHaveURL(/\/teacher$/);
+
+  // The student can continue, with the count reset.
+  await student.goto(URL);
+  await expect(student.getByRole("dialog", { name: "開始前請先閱讀" })).toContainText("最多可離開 2 次");
+  await student.getByRole("button", { name: "開始考試" }).click();
+  await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 已離開 0 / 2 次");
+  await context.close();
+});
+
+test("the leave report rejects unknown attempts and kinds", async ({ signedIn: student }) => {
+  const attempt = await student.request.post("/api/attempts/not-an-attempt/leave", { data: { kind: "blur" } });
+  expect(attempt.status()).toBe(404);
+  const bad = await student.request.post("/api/attempts/not-an-attempt/leave", { data: { kind: "sneeze" } });
+  expect(bad.status()).toBe(400);
+});

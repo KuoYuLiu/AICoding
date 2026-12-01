@@ -135,6 +135,8 @@ interface ProblemItem {
   languageId: string;
   attemptStatus: AttemptStatus | null;
   publishedTotal: number | null;
+  /** Students' list only: exams get a badge. */
+  mode?: "HOMEWORK" | "EXAM";
   href: string;
 }
 
@@ -150,6 +152,9 @@ function ProblemList({ items, preview = false }: { items: ProblemItem[]; preview
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="truncate font-medium">{problem.title}</h3>
+                {problem.mode === "EXAM" && (
+                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">考試</span>
+                )}
                 <StatusBadge status={problem.attemptStatus} />
                 {problem.publishedTotal !== null && (
                   <span data-testid="published-total" className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">

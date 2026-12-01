@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { GradePanel } from "@/components/teacher/grade-panel";
+import { UnlockExamButton } from "@/components/teacher/unlock-exam-button";
+import { EXAM_EVENT_LABELS } from "@/lib/exam/repository";
 import { TeacherHeader } from "@/components/teacher-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatEditSummary } from "@/lib/ai/grader";
@@ -93,6 +95,23 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
           <div className="min-w-0 space-y-5">
+            {(detail.examEvents.length > 0 || detail.status === "LOCKED") && (
+              <Section title="考試紀錄" aside={<span className="text-xs tabular-nums text-zinc-500">離開 {detail.leaveCount} 次</span>}>
+                <ol className="space-y-1 text-sm" data-testid="exam-events">
+                  {detail.examEvents.map((event, index) => (
+                    <li key={index} className="flex gap-3">
+                      <span className="w-24 shrink-0 tabular-nums text-zinc-500">{time(event.createdAt)}</span>
+                      <span className={event.kind === "locked" ? "font-medium text-rose-700 dark:text-rose-300" : ""}>
+                        {EXAM_EVENT_LABELS[event.kind] ?? event.kind}
+                        {event.actor ? `（${event.actor}）` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                {detail.status === "LOCKED" && current?.status !== "PUBLISHED" && <UnlockExamButton attemptId={detail.id} />}
+              </Section>
+            )}
+
             <Section title="最終程式碼">
               <pre className="overflow-x-auto rounded-lg bg-zinc-950 py-3 font-mono text-[13px] leading-6 text-zinc-100">
                 {codeLines.map((line, index) => (

@@ -5,6 +5,7 @@ const styles: Record<AttemptStatus | "NOT_STARTED", { label: string; className: 
   IN_PROGRESS: { label: "作答中", className: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300" },
   COMPLETED: { label: "已完成", className: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" },
   INCOMPLETE: { label: "未完成", className: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300" },
+  LOCKED: { label: "已鎖定", className: "bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-900" },
 };
 
 export function StatusBadge({ status }: { status: AttemptStatus | null }) {
