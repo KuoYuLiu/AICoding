@@ -39,7 +39,10 @@ test("an exam locks with 0 points after too many leaves, and the teacher can unl
   // The teacher makes the problem an exam with two allowed leaves.
   await teacher.goto(`/teacher/courses/${COURSE}`);
   const row = teacher.getByRole("listitem").filter({ hasText: "從 1 加到 n" });
-  await row.getByRole("combobox", { name: "「從 1 加到 n」的類型" }).selectOption("EXAM");
+  const mode = row.getByRole("combobox", { name: "「從 1 加到 n」的類型" });
+  // Change it only once React has hydrated the select; a change before that is lost (a cold server can be slow).
+  await expect.poll(() => mode.evaluate((element) => Object.keys(element).some((key) => key.startsWith("__reactProps$"))), { timeout: 20_000 }).toBe(true);
+  await mode.selectOption("EXAM");
   await expect(row.getByRole("status")).toHaveText("已儲存");
   await row.getByRole("spinbutton", { name: "「從 1 加到 n」可離開的次數" }).fill("2");
   await row.getByRole("spinbutton", { name: "「從 1 加到 n」可離開的次數" }).blur();
