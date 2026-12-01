@@ -11,6 +11,7 @@ import { listProblemsForPreview } from "@/lib/attempts/repository";
 import { listStudentCourses } from "@/lib/courses/problems";
 import type { AttemptStatus } from "@/lib/generated/prisma/enums";
 import { getLanguage } from "@/lib/languages";
+import { closeEndedExamsAndGrade } from "@/lib/exam/close-ended";
 
 export default function Home() {
   // The session is read at request time, so it streams in behind Suspense (cacheComponents).
@@ -75,6 +76,7 @@ async function HomeContent() {
     );
   }
 
+  await closeEndedExamsAndGrade({ userId: session.user.id });
   const courses = await listStudentCourses(session.user.id);
   const first = courses[0];
   // A student joins a course (binding this Google account to its roster) before seeing any problem.

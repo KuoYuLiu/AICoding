@@ -39,7 +39,7 @@ interface WorkspaceProps {
   /** The course's reference materials; empty in a teacher's preview. */
   materials?: MaterialView[];
   /** Set when the problem is an exam in this course. */
-  exam?: { leaveLimit: number } | null;
+  exam?: { leaveLimit: number; endsAt: string | null } | null;
 }
 
 function useMediaQuery(query: string): boolean | null {
@@ -172,7 +172,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
           router.refresh();
         }}
       />
-      {exam && !readOnly && <ExamGuard attemptId={attempt.id} leaveLimit={exam.leaveLimit} initialLeaveCount={attempt.leaveCount} />}
+      {exam && !readOnly && <ExamGuard attemptId={attempt.id} leaveLimit={exam.leaveLimit} endsAt={exam.endsAt} initialLeaveCount={attempt.leaveCount} />}
       {toast && (
         <div
           key={toast.id}

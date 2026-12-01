@@ -1,8 +1,9 @@
 import { auth } from "@/auth";
 import { respond } from "@/lib/ai/assistant";
+import { closeEndedExamsAndGrade } from "@/lib/exam/close-ended";
 
 // A turn can include one rewrite of the reply.
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 /** Sends one student message to the AI assistant and returns its checked reply. */
 export async function POST(request: Request, context: RouteContext<"/api/attempts/[id]/chat">) {
@@ -22,6 +23,8 @@ export async function POST(request: Request, context: RouteContext<"/api/attempt
   }
 
   const { id } = await context.params;
+  // An exam whose time is up is finished before anything else happens.
+  await closeEndedExamsAndGrade({ attemptId: id });
   let outcome;
   try {
     outcome = await respond(id, session.user.id, message);

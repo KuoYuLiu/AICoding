@@ -91,14 +91,23 @@ export function CourseProblems({ courseId, problems }: { courseId: string; probl
   );
 }
 
-/** Homework or exam, and how many times a student may leave the exam screen. Saves on change. */
+/** "2026-12-10T10:00" in the browser's time zone, for a datetime-local input. */
+function toLocalInput(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+type Settings = Pick<AssignableProblem, "mode" | "leaveLimit" | "testWeight" | "endsAt">;
+
+/** Homework or exam, with the exam's leave limit, test weight and end time. Saves on change. */
 function AssignmentSettings({ courseId, problem }: { courseId: string; problem: AssignableProblem }) {
-  const [mode, setMode] = useState(problem.mode);
-  const [limit, setLimit] = useState(problem.leaveLimit);
-  const [savedLimit, setSavedLimit] = useState(problem.leaveLimit);
+  const [saved, setSaved] = useState<Settings>({ mode: problem.mode, leaveLimit: problem.leaveLimit, testWeight: problem.testWeight, endsAt: problem.endsAt });
+  const [draft, setDraft] = useState({ leaveLimit: String(problem.leaveLimit), testWeight: String(problem.testWeight), endsAt: toLocalInput(problem.endsAt) });
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
-  async function save(next: { mode: AssignableProblem["mode"]; leaveLimit: number }) {
+  async function save(next: Settings) {
     setState("saving");
     try {
       const response = await fetch(`/api/teacher/courses/${courseId}`, {
@@ -107,47 +116,82 @@ function AssignmentSettings({ courseId, problem }: { courseId: string; problem: 
         body: JSON.stringify({ action: "assignment", problemId: problem.id, ...next }),
       });
       setState(response.ok ? "saved" : "error");
-      if (response.ok) setSavedLimit(next.leaveLimit);
+      if (response.ok) setSaved(next);
     } catch {
       setState("error");
     }
   }
 
+  /** Saves the typed values when they are valid and changed. */
+  function commit() {
+    const leaveLimit = Number(draft.leaveLimit);
+    const testWeight = Number(draft.testWeight);
+    const endsAt = draft.endsAt ? new Date(draft.endsAt).toISOString() : null;
+    if (!Number.isInteger(leaveLimit) || leaveLimit < 1 || leaveLimit > 20 || !Number.isInteger(testWeight) || testWeight < 0 || testWeight > 100) {
+      setState("error");
+      return;
+    }
+    const next = { ...saved, leaveLimit, testWeight, endsAt };
+    if (next.leaveLimit !== saved.leaveLimit || next.testWeight !== saved.testWeight || next.endsAt !== saved.endsAt) void save(next);
+  }
+
+  const inputClass = "rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm tabular-nums dark:border-zinc-700 dark:bg-zinc-950";
   return (
-    <span className="flex items-center gap-2 text-sm">
+    <span className="flex flex-wrap items-center justify-end gap-2 text-sm">
       <select
         aria-label={`「${problem.title}」的類型`}
-        value={mode}
-        onChange={(event) => {
-          const next = event.target.value as AssignableProblem["mode"];
-          setMode(next);
-          void save({ mode: next, leaveLimit: limit });
-        }}
-        className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+        value={saved.mode}
+        onChange={(event) => void save({ ...saved, mode: event.target.value as AssignableProblem["mode"] })}
+        className={inputClass}
       >
         <option value="HOMEWORK">作業</option>
         <option value="EXAM">考試</option>
       </select>
-      {mode === "EXAM" && (
-        <label className="flex items-center gap-1 text-zinc-600 dark:text-zinc-400">
-          容忍
-          <input
-            type="number"
-            min={1}
-            max={20}
-            value={limit}
-            aria-label={`「${problem.title}」可離開的次數`}
-            onChange={(event) => setLimit(Number(event.target.value))}
-            onBlur={() => {
-              if (Number.isInteger(limit) && limit >= 1 && limit <= 20 && limit !== savedLimit) void save({ mode, leaveLimit: limit });
-            }}
-            className="w-14 rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm tabular-nums dark:border-zinc-700 dark:bg-zinc-950"
-          />
-          次
-        </label>
+      {saved.mode === "EXAM" && (
+        <>
+          <label className="flex items-center gap-1 text-zinc-600 dark:text-zinc-400">
+            容忍
+            <input
+              type="number"
+              min={1}
+              max={20}
+              value={draft.leaveLimit}
+              aria-label={`「${problem.title}」可離開的次數`}
+              onChange={(event) => setDraft({ ...draft, leaveLimit: event.target.value })}
+              onBlur={commit}
+              className={`${inputClass} w-14`}
+            />
+            次
+          </label>
+          <label className="flex items-center gap-1 text-zinc-600 dark:text-zinc-400">
+            測資
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={draft.testWeight}
+              aria-label={`「${problem.title}」測資占幾分`}
+              onChange={(event) => setDraft({ ...draft, testWeight: event.target.value })}
+              onBlur={commit}
+              className={`${inputClass} w-16`}
+            />
+            % · 思路 {100 - (Number(draft.testWeight) || 0)}%
+          </label>
+          <label className="flex items-center gap-1 text-zinc-600 dark:text-zinc-400">
+            結束
+            <input
+              type="datetime-local"
+              value={draft.endsAt}
+              aria-label={`「${problem.title}」考試結束時間`}
+              onChange={(event) => setDraft({ ...draft, endsAt: event.target.value })}
+              onBlur={commit}
+              className={inputClass}
+            />
+          </label>
+        </>
       )}
       <span role="status" className={`w-12 text-xs ${state === "error" ? "text-rose-600" : "text-zinc-500"}`}>
-        {state === "saving" ? "儲存中" : state === "saved" ? "已儲存" : state === "error" ? "失敗" : ""}
+        {state === "saving" ? "儲存中" : state === "saved" ? "已儲存" : state === "error" ? "有誤" : ""}
       </span>
     </span>
   );

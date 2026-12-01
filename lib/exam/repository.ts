@@ -16,26 +16,43 @@ export interface ExamSettings {
   leaveCount: number;
 }
 
+export interface AssignmentSettings {
+  mode: AssignmentMode;
+  leaveLimit: number;
+  /** Exam points for hidden tests (0–100); the rubric gets the rest. */
+  testWeight: number;
+  /** When the exam ends; null means no end time. */
+  endsAt: Date | null;
+}
+
 /** The exam settings of the problem in the course, or null when it is homework (or a teacher's preview). */
-export async function getExamSettings(courseId: string | null, problemId: string): Promise<{ leaveLimit: number } | null> {
+export async function getExamSettings(courseId: string | null, problemId: string): Promise<{ leaveLimit: number; testWeight: number; endsAt: Date | null } | null> {
   if (!courseId) return null;
   const assignment = await getDb().courseProblem.findUnique({
     where: { courseId_problemId: { courseId, problemId } },
-    select: { mode: true, leaveLimit: true },
+    select: { mode: true, leaveLimit: true, testWeight: true, endsAt: true },
   });
-  return assignment?.mode === "EXAM" ? { leaveLimit: assignment.leaveLimit } : null;
+  return assignment?.mode === "EXAM" ? { leaveLimit: assignment.leaveLimit, testWeight: assignment.testWeight, endsAt: assignment.endsAt } : null;
 }
 
-export function parseAssignmentSettings(body: unknown): { mode: AssignmentMode; leaveLimit: number } | null {
+export function parseAssignmentSettings(body: unknown): AssignmentSettings | null {
   const raw = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
   if (raw.mode !== "HOMEWORK" && raw.mode !== "EXAM") return null;
   const leaveLimit = Number(raw.leaveLimit ?? 3);
   if (!Number.isInteger(leaveLimit) || leaveLimit < LEAVE_LIMIT_RANGE.min || leaveLimit > LEAVE_LIMIT_RANGE.max) return null;
-  return { mode: raw.mode, leaveLimit };
+  const testWeight = Number(raw.testWeight ?? 30);
+  if (!Number.isInteger(testWeight) || testWeight < 0 || testWeight > 100) return null;
+  let endsAt: Date | null = null;
+  if (raw.endsAt !== undefined && raw.endsAt !== null && raw.endsAt !== "") {
+    if (typeof raw.endsAt !== "string") return null;
+    endsAt = new Date(raw.endsAt);
+    if (Number.isNaN(endsAt.getTime())) return null;
+  }
+  return { mode: raw.mode, leaveLimit, testWeight, endsAt };
 }
 
 /** Sets one assigned problem to homework or exam. False when the problem is not assigned to the course. */
-export async function setAssignmentSettings(courseId: string, problemId: string, settings: { mode: AssignmentMode; leaveLimit: number }): Promise<boolean> {
+export async function setAssignmentSettings(courseId: string, problemId: string, settings: AssignmentSettings): Promise<boolean> {
   const { count } = await getDb().courseProblem.updateMany({ where: { courseId, problemId }, data: settings });
   return count > 0;
 }
@@ -105,6 +122,7 @@ export async function unlockAttempt(attemptId: string, ownerId: string, teacherE
 
 export const EXAM_EVENT_LABELS: Record<string, string> = {
   hidden: "切換分頁或縮小視窗",
+  time_up: "考試時間到，自動送出",
   blur: "切換到其他視窗",
   fullscreen_exit: "離開全螢幕",
   locked: "達到上限，已鎖定",

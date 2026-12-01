@@ -44,7 +44,7 @@ export async function POST(request: Request, context: RouteContext<"/api/teacher
       const settings = parseAssignmentSettings(body);
       if (typeof body.problemId !== "string" || !settings) return BAD_INPUT();
       return (await setAssignmentSettings(id, body.problemId, settings))
-        ? Response.json(settings)
+        ? Response.json({ ...settings, endsAt: settings.endsAt?.toISOString() ?? null })
         : Response.json({ error: "這一題還沒指派給這門課" }, { status: 404 });
     }
     default:

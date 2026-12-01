@@ -20,7 +20,20 @@ async function enterFullscreen() {
  * Exam mode for one attempt: the student starts in full screen, and every time they switch tab or
  * window or leave full screen the server records it. At the limit the attempt is locked with 0 points.
  */
-export function ExamGuard({ attemptId, leaveLimit, initialLeaveCount }: { attemptId: string; leaveLimit: number; initialLeaveCount: number }) {
+function formatEnd(iso: string): string {
+  return new Date(iso).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
+function formatRemaining(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
+}
+
+export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount }: { attemptId: string; leaveLimit: number; endsAt: string | null; initialLeaveCount: number }) {
   const router = useRouter();
   const [started, setStarted] = useState(false);
   const [leaveCount, setLeaveCount] = useState(initialLeaveCount);
@@ -29,6 +42,28 @@ export function ExamGuard({ attemptId, leaveLimit, initialLeaveCount }: { attemp
   const lastReport = useRef(0);
   const active = useRef(false);
   const returnButton = useRef<HTMLButtonElement>(null);
+  const [now, setNow] = useState<number | null>(null);
+
+  // Count down to the end time; from then on the page reloads every few seconds until the server
+  // (whose clock decides) has finished the attempt and this guard goes away.
+  useEffect(() => {
+    if (!endsAt) return;
+    const end = new Date(endsAt).getTime();
+    let lastRefresh = 0;
+    const tick = () => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= end && current - lastRefresh >= 5_000) {
+        lastRefresh = current;
+        active.current = false;
+        router.refresh();
+      }
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [endsAt, router]);
+  const remainingTime = endsAt && now !== null ? new Date(endsAt).getTime() - now : null;
 
   const report = useCallback(
     async (kind: LeaveKind) => {
@@ -97,6 +132,11 @@ export function ExamGuard({ attemptId, leaveLimit, initialLeaveCount }: { attemp
             <li>
               最多可離開 <strong>{leaveLimit}</strong> 次；達到上限時，本題以 0 分計並鎖定，不能再作答。
             </li>
+            {endsAt && (
+              <li>
+                考試在 <strong>{formatEnd(endsAt)}</strong> 結束，時間到會自動送出，依當時提交的結果評分。
+              </li>
+            )}
             {leaveCount > 0 && (
               <li>
                 你已離開 <strong data-testid="exam-leave-count">{leaveCount}</strong> 次。
@@ -123,6 +163,7 @@ export function ExamGuard({ attemptId, leaveLimit, initialLeaveCount }: { attemp
     <>
       <div className="pointer-events-none fixed bottom-3 left-3 z-40 rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 shadow dark:bg-amber-500/20 dark:text-amber-200" data-testid="exam-badge">
         考試模式 · 已離開 {leaveCount} / {leaveLimit} 次
+        {remainingTime !== null && <span data-testid="exam-remaining"> · 剩 {formatRemaining(remainingTime)}</span>}
       </div>
       {warning && (
         <div role="alertdialog" aria-modal="true" aria-labelledby="exam-warning-title" aria-describedby="exam-warning-text" className="fixed inset-0 z-50 flex items-center justify-center bg-rose-950/70 p-4 backdrop-blur-sm">

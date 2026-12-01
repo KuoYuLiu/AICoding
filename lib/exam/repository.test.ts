@@ -26,9 +26,17 @@ beforeEach(() => {
 });
 
 describe("parseAssignmentSettings", () => {
-  it("accepts homework or exam with a limit of 1–20", () => {
-    expect(parseAssignmentSettings({ mode: "EXAM", leaveLimit: 2 })).toEqual({ mode: "EXAM", leaveLimit: 2 });
-    expect(parseAssignmentSettings({ mode: "HOMEWORK" })).toEqual({ mode: "HOMEWORK", leaveLimit: 3 });
+  it("accepts homework or exam with a limit of 1–20, a test weight of 0–100 and an optional end time", () => {
+    expect(parseAssignmentSettings({ mode: "EXAM", leaveLimit: 2 })).toEqual({ mode: "EXAM", leaveLimit: 2, testWeight: 30, endsAt: null });
+    expect(parseAssignmentSettings({ mode: "HOMEWORK" })).toEqual({ mode: "HOMEWORK", leaveLimit: 3, testWeight: 30, endsAt: null });
+    expect(parseAssignmentSettings({ mode: "EXAM", testWeight: 40, endsAt: "2026-12-10T03:00:00.000Z" })).toEqual({
+      mode: "EXAM",
+      leaveLimit: 3,
+      testWeight: 40,
+      endsAt: new Date("2026-12-10T03:00:00.000Z"),
+    });
+    expect(parseAssignmentSettings({ mode: "EXAM", testWeight: 101 })).toBeNull();
+    expect(parseAssignmentSettings({ mode: "EXAM", endsAt: "next week" })).toBeNull();
     expect(parseAssignmentSettings({ mode: "EXAM", leaveLimit: 0 })).toBeNull();
     expect(parseAssignmentSettings({ mode: "EXAM", leaveLimit: 2.5 })).toBeNull();
     expect(parseAssignmentSettings({ mode: "QUIZ" })).toBeNull();

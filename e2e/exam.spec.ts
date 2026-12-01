@@ -1,5 +1,5 @@
 import { withDb } from "./db";
-import { expect, signIn, test } from "./fixtures";
+import { expect, focusEditor, signIn, test } from "./fixtures";
 import { E2E_TEACHER } from "./users";
 
 test.describe.configure({ mode: "serial" });
@@ -88,6 +88,46 @@ test("an exam locks with 0 points after too many leaves, and the teacher can unl
   await expect(student.getByRole("dialog", { name: "開始前請先閱讀" })).toContainText("最多可離開 2 次");
   await student.getByRole("button", { name: "開始考試" }).click();
   await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 已離開 0 / 2 次");
+  await context.close();
+});
+
+test("when the exam time is up, the answer is submitted and scored as tests 30% plus thinking 70%", async ({ teacher, browser, baseURL }) => {
+  await withDb(async (db) => {
+    await db.query(`DELETE FROM "Attempt" WHERE "courseId" = $1`, [COURSE]);
+    await db.query(`UPDATE "CourseProblem" SET mode = 'EXAM', "leaveLimit" = 5, "testWeight" = 30, "endsAt" = now() + interval '25 seconds' WHERE "courseId" = $1`, [COURSE]);
+  });
+
+  // The teacher sees the weight and end time.
+  await teacher.goto(`/teacher/courses/${COURSE}`);
+  const row = teacher.getByRole("listitem").filter({ hasText: "從 1 加到 n" });
+  await expect(row.getByRole("spinbutton", { name: "「從 1 加到 n」測資占幾分" })).toHaveValue("30");
+  await expect(row).toContainText("思路 70%");
+  await expect(row.getByLabel("「從 1 加到 n」考試結束時間")).not.toHaveValue("");
+
+  const context = await browser.newContext();
+  const student = await context.newPage();
+  await signIn(student, baseURL ?? "http://localhost:3100", STUDENT);
+  await student.goto(URL);
+  await expect(student.getByRole("dialog", { name: "開始前請先閱讀" })).toContainText("時間到會自動送出");
+  await student.getByRole("button", { name: "開始考試" }).click();
+  await expect(student.getByTestId("exam-remaining")).toContainText("剩 00:");
+
+  // The student submits a correct answer but never presses finish.
+  await focusEditor(student);
+  await student.keyboard.type("n = int(input())\nprint(n * (n + 1) // 2)");
+  await student.getByRole("button", { name: "提交測試" }).click();
+  await expect(student.getByTestId("reflection-banner")).toBeVisible({ timeout: 30_000 });
+
+  // Time runs out: the attempt is finished and graded.
+  await expect(student.getByTestId("closed-notice")).toContainText("作答已結束", { timeout: 40_000 });
+  const attemptId = await withDb(async (db) => (await db.query(`SELECT id FROM "Attempt" WHERE "courseId" = $1`, [COURSE])).rows[0].id as string);
+  await expect
+    .poll(async () => withDb(async (db) => (await db.query(`SELECT status FROM "Grade" WHERE "attemptId" = $1`, [attemptId])).rows[0]?.status), { timeout: 20_000 })
+    .toBe("AI_GRADED");
+  await teacher.goto(`/teacher/attempts/${attemptId}`);
+  await expect(teacher.getByTestId("exam-events")).toContainText("考試時間到，自動送出");
+  await expect(teacher.getByTestId("exam-breakdown")).toContainText("測資 30 / 30");
+  await expect(teacher.getByTestId("exam-breakdown")).toContainText("/ 70");
   await context.close();
 });
 

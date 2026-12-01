@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyIncompleteRule, computeTotal, DIMENSION_NAMES, DIMENSIONS, toStoredGrade, validateGradeResult } from "./rubric";
+import { applyIncompleteRule, computeExamScore, computeTotal, DIMENSION_NAMES, DIMENSIONS, toStoredGrade, validateGradeResult } from "./rubric";
 
 const valid = (level = 3) => ({
   dimensions: DIMENSION_NAMES.map((name) => ({ name, level, evidence: ["第 1 輪：「輸入是 n」"], comment: "不錯" })),
@@ -66,5 +66,27 @@ describe("incomplete attempts", () => {
     expect(stored.dimensions.find((item) => item.name === "學習反饋")?.level).toBe(1);
     expect(stored.dimensions.find((item) => item.name === "題目理解")?.level).toBe(4);
     expect(stored.total).toBe(88.8);
+  });
+});
+
+describe("exam scores", () => {
+  it("weights the share of hidden tests against the rubric", () => {
+    expect(computeExamScore(75, { testWeight: 30, passed: 6, totalTests: 6 })).toMatchObject({ testScore: 30, thinkingScore: 52.5, total: 82.5 });
+    expect(computeExamScore(75, { testWeight: 30, passed: 3, totalTests: 6 })).toMatchObject({ testScore: 15, thinkingScore: 52.5, total: 67.5 });
+    expect(computeExamScore(100, { testWeight: 30, passed: 0, totalTests: 0 })).toMatchObject({ testScore: 0, thinkingScore: 70, total: 70 });
+    expect(computeExamScore(50, { testWeight: 0, passed: 6, totalTests: 6 })).toMatchObject({ testScore: 0, thinkingScore: 50, total: 50 });
+  });
+
+  it("stores the breakdown with the grade", () => {
+    const result = {
+      dimensions: DIMENSION_NAMES.map((name) => ({ name, level: 3, evidence: ["x"], comment: "" })),
+      feedback_to_student: "好",
+      confidence: "高" as const,
+      flags: [],
+    };
+    expect(toStoredGrade(result).exam).toBeUndefined();
+    const stored = toStoredGrade(result, { testWeight: 30, passed: 6, totalTests: 6 });
+    expect(stored.total).toBe(82.5);
+    expect(stored.exam).toEqual({ testWeight: 30, passed: 6, totalTests: 6, testScore: 30, thinkingScore: 52.5, rubricTotal: 75 });
   });
 });

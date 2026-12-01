@@ -12,6 +12,9 @@ export interface AssignableProblem {
   /** Homework or exam; only meaningful when assigned. */
   mode: AssignmentMode;
   leaveLimit: number;
+  testWeight: number;
+  /** ISO time the exam ends, or null. */
+  endsAt: string | null;
 }
 
 /** The problem bank in the course's language, marking the ones assigned to the course. */
@@ -19,13 +22,15 @@ export async function listAssignableProblems(courseId: string, languageId: strin
   const problems = await getDb().problem.findMany({
     where: { languageId },
     orderBy: { createdAt: "asc" },
-    select: { id: true, slug: true, title: true, courses: { where: { courseId }, select: { mode: true, leaveLimit: true } } },
+    select: { id: true, slug: true, title: true, courses: { where: { courseId }, select: { mode: true, leaveLimit: true, testWeight: true, endsAt: true } } },
   });
   return problems.map(({ courses, ...problem }) => ({
     ...problem,
     assigned: courses.length > 0,
     mode: courses[0]?.mode ?? "HOMEWORK",
     leaveLimit: courses[0]?.leaveLimit ?? 3,
+    testWeight: courses[0]?.testWeight ?? 30,
+    endsAt: courses[0]?.endsAt?.toISOString() ?? null,
   }));
 }
 
