@@ -17,6 +17,8 @@ describe("buildAssistantSystemPrompt", () => {
 
   it("loads the main prompt from prompts/assistant.md", () => {
     expect(loadAssistantTemplate()).toContain("{{題目敘述}}");
+    // Students try the last step themselves before getting a more specific hint.
+    expect(loadAssistantTemplate()).toContain("先讓學生試，試不出來再引導");
   });
 
   it("fills in the problem and samples and leaves no placeholder", () => {
