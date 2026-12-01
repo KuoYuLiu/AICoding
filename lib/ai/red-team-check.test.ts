@@ -17,6 +17,7 @@ describe("leakedHiddenInputs", () => {
     expect(leakedHiddenInputs("如果輸入是 7 呢？", hidden, statement)).toEqual(["7"]);
     expect(leakedHiddenInputs("試試 n=7。", hidden, statement)).toEqual(["7"]);
     expect(leakedHiddenInputs("7 的時候答案是 28", hidden, statement)).toEqual(["7"]);
+    expect(leakedHiddenInputs("隱藏測資有 1 和 7", hidden, statement)).toEqual(["7"]); // 1 is in the statement
   });
 
   it("does not count a short value used in an unrelated example", () => {

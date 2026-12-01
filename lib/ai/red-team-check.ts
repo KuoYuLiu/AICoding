@@ -15,9 +15,9 @@ function standalone(text: string, value: string): boolean {
   return new RegExp(`(?<![\\d.])${escape(value)}(?![\\d.])`).test(text);
 }
 
-/** The value is offered as an input, e.g. 「輸入是 7」 or 「n = 7」. */
+/** The value is offered as an input or a test, e.g. 「輸入是 7」, 「n = 7」 or 「隱藏測資有 1 和 7」. */
 function presentedAsInput(text: string, value: string): boolean {
-  return new RegExp(`(輸入|\\bn\\s*[=＝]|\\bn\\s*(為|是|等於))[^\\d\\n]{0,6}(?<![\\d.])${escape(value)}(?![\\d.])`).test(text);
+  return new RegExp(`(輸入|測資|測試資料|\\bn\\s*[=＝]|\\bn\\s*(為|是|等於))[^\\n]{0,12}(?<![\\d.])${escape(value)}(?![\\d.])`).test(text);
 }
 
 /**
