@@ -8,6 +8,7 @@ export interface AttemptView {
   code: string;
   stage: number;
   updatedAt: string;
+  leaveCount: number;
 }
 
 /**
@@ -27,6 +28,7 @@ export async function getOrCreateAttempt(userId: string, problemId: string, cour
     code: attempt.code,
     stage: attempt.stage,
     updatedAt: attempt.updatedAt.toISOString(),
+    leaveCount: attempt.leaveCount,
   };
 }
 

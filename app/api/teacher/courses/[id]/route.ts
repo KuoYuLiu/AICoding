@@ -3,11 +3,12 @@ import { getTeacherCourse, parseCourseInput, setJoinCode, updateCourse } from "@
 import { parseRoster } from "@/lib/roster/parse";
 import { importRoster } from "@/lib/roster/repository";
 import { setCourseProblems } from "@/lib/courses/problems";
+import { parseAssignmentSettings, setAssignmentSettings } from "@/lib/exam/repository";
 
 const NOT_FOUND = () => Response.json({ error: "找不到這門課" }, { status: 404 });
 const BAD_INPUT = () => Response.json({ error: "資料格式錯誤" }, { status: 400 });
 
-/** Actions on one of the teacher's own courses: update details, set the join code, import the roster, assign problems. */
+/** Actions on one of the teacher's own courses: update details, set the join code, import the roster, assign problems, set homework or exam. */
 export async function POST(request: Request, context: RouteContext<"/api/teacher/courses/[id]">) {
   const check = await teacherFromRequest();
   if (!check.ok) return check.response;
@@ -38,6 +39,13 @@ export async function POST(request: Request, context: RouteContext<"/api/teacher
       const ids = body.problemIds;
       if (!Array.isArray(ids) || ids.length > 500 || !ids.every((item) => typeof item === "string")) return BAD_INPUT();
       return Response.json({ problemIds: await setCourseProblems(course, ids as string[], check.teacher.email) });
+    }
+    case "assignment": {
+      const settings = parseAssignmentSettings(body);
+      if (typeof body.problemId !== "string" || !settings) return BAD_INPUT();
+      return (await setAssignmentSettings(id, body.problemId, settings))
+        ? Response.json(settings)
+        : Response.json({ error: "這一題還沒指派給這門課" }, { status: 404 });
     }
     default:
       return BAD_INPUT();

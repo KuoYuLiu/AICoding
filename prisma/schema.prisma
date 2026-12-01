@@ -17,6 +17,13 @@ enum AttemptStatus {
   IN_PROGRESS
   COMPLETED
   INCOMPLETE
+  LOCKED /// 考試中離開作答畫面達容忍次數，該題 0 分且不能再作答
+}
+
+/// 指派給課程的題目是一般作業或考試
+enum AssignmentMode {
+  HOMEWORK
+  EXAM
 }
 
 /// 成績狀態：待評分 → AI 已評 → 教師已確認 → 已公佈
@@ -33,13 +40,13 @@ enum ChatRole {
 }
 
 model User {
-  id        String    @id @default(cuid())
-  email     String    @unique
-  name      String?
-  image     String?
-  role      Role      @default(STUDENT)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String?
+  image        String?
+  role         Role          @default(STUDENT)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
   attempts     Attempt[]
   roster       RosterEntry[]
   ownedCourses Course[]
@@ -47,15 +54,15 @@ model User {
 
 /// 課程：老師開設，有自己的修課名單與課程代碼
 model Course {
-  id         String        @id @default(cuid())
+  id         String           @id @default(cuid())
   name       String
   term       String? /// 學期，例如 115-1
   languageId String /// config/languages 的 id
-  joinCode   String?       @unique /// 學生綁定時輸入；null 表示未開放綁定
+  joinCode   String?          @unique /// 學生綁定時輸入；null 表示未開放綁定
   ownerId    String
-  owner      User          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  owner      User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
   roster     RosterEntry[]
   problems   CourseProblem[]
   attempts   Attempt[]
@@ -86,11 +93,13 @@ model CourseMaterial {
 
 /// 指派給課程的題目；學生只看得到自己課程裡的題目
 model CourseProblem {
-  courseId  String
-  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  problemId String
-  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  courseId   String
+  course     Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  problemId  String
+  problem    Problem        @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  mode       AssignmentMode @default(HOMEWORK)
+  leaveLimit Int            @default(3) /// 考試時可離開作答畫面的次數；達到即鎖定
+  createdAt  DateTime       @default(now())
 
   @@id([courseId, problemId])
   @@index([problemId])
@@ -128,15 +137,15 @@ model RosterLog {
 }
 
 model Problem {
-  id                String     @id @default(cuid())
-  slug              String     @unique
+  id                String          @id @default(cuid())
+  slug              String          @unique
   title             String
   statement         String /// Markdown
   languageId        String /// config/languages 的 id，例如 python-3
   referenceSolution String /// 只存在伺服器端，不送前端也不送 AI 助理
   variationHint     String? /// 學習反饋階段的變化題提示
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
   testCases         TestCase[]
   attempts          Attempt[]
   courses           CourseProblem[]
@@ -169,7 +178,9 @@ model Attempt {
   startedAt  DateTime      @default(now())
   updatedAt  DateTime      @default(now()) @updatedAt /// 最後一次自動儲存
   finishedAt DateTime?
+  leaveCount Int           @default(0) /// 考試中離開作答畫面的次數
   messages   ChatMessage[]
+  examEvents ExamEvent[]
   editEvents EditEvent[]
   runs       RunRecord[]
   grades     Grade[]
@@ -245,4 +256,16 @@ model GradeAuditLog {
   createdAt  DateTime @default(now())
 
   @@index([gradeId, createdAt])
+}
+
+/// 考試中的事件：離開作答畫面（hidden、blur、fullscreen_exit）、鎖定與老師解鎖。只新增。
+model ExamEvent {
+  id        String   @id @default(cuid())
+  attemptId String
+  attempt   Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  kind      String
+  actor     String? /// 老師解鎖時為老師 Email
+  createdAt DateTime @default(now())
+
+  @@index([attemptId, createdAt])
 }

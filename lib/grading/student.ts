@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { LOCKED_FEEDBACK } from "@/lib/exam/repository";
 import type { StoredGrade } from "./rubric";
 
 /** What a student sees once a grade is published: levels, total and feedback. No evidence, flags or confidence. */
@@ -21,7 +22,11 @@ export async function getPublishedGrade(attemptId: string): Promise<PublishedGra
   const grade = await getDb().grade.findFirst({
     where: { attemptId, status: "PUBLISHED" },
     orderBy: { version: "desc" },
-    select: { resultJson: true },
+    select: { resultJson: true, total: true, auditLogs: { where: { action: "exam_locked" }, select: { id: true }, take: 1 } },
   });
-  return grade?.resultJson ? toPublishedGradeView(grade.resultJson as unknown as StoredGrade) : null;
+  if (!grade) return null;
+  if (grade.resultJson) return toPublishedGradeView(grade.resultJson as unknown as StoredGrade);
+  // A locked exam attempt has a 0-point grade with no rubric levels.
+  if (grade.auditLogs.length > 0) return { total: grade.total ?? 0, levels: [], feedback: LOCKED_FEEDBACK };
+  return null;
 }

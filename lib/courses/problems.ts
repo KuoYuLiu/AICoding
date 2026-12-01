@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import type { AttemptStatus } from "@/lib/generated/prisma/enums";
+import type { AssignmentMode, AttemptStatus } from "@/lib/generated/prisma/enums";
 import { logRoster } from "@/lib/roster/repository";
 
 // ---------------------------------------------------------------- teacher
@@ -9,6 +9,9 @@ export interface AssignableProblem {
   slug: string;
   title: string;
   assigned: boolean;
+  /** Homework or exam; only meaningful when assigned. */
+  mode: AssignmentMode;
+  leaveLimit: number;
 }
 
 /** The problem bank in the course's language, marking the ones assigned to the course. */
@@ -16,9 +19,14 @@ export async function listAssignableProblems(courseId: string, languageId: strin
   const problems = await getDb().problem.findMany({
     where: { languageId },
     orderBy: { createdAt: "asc" },
-    select: { id: true, slug: true, title: true, courses: { where: { courseId }, select: { courseId: true } } },
+    select: { id: true, slug: true, title: true, courses: { where: { courseId }, select: { mode: true, leaveLimit: true } } },
   });
-  return problems.map(({ courses, ...problem }) => ({ ...problem, assigned: courses.length > 0 }));
+  return problems.map(({ courses, ...problem }) => ({
+    ...problem,
+    assigned: courses.length > 0,
+    mode: courses[0]?.mode ?? "HOMEWORK",
+    leaveLimit: courses[0]?.leaveLimit ?? 3,
+  }));
 }
 
 /**
@@ -42,6 +50,7 @@ export interface StudentProblem {
   slug: string;
   title: string;
   languageId: string;
+  mode: AssignmentMode;
   attemptStatus: AttemptStatus | null;
   /** Only a published grade's total; null until the teacher publishes. */
   publishedTotal: number | null;
@@ -72,6 +81,7 @@ export async function listStudentCourses(userId: string): Promise<StudentCourse[
           problems: {
             orderBy: { createdAt: "asc" },
             select: {
+              mode: true,
               problem: {
                 select: {
                   slug: true,
@@ -100,12 +110,13 @@ export async function listStudentCourses(userId: string): Promise<StudentCourse[
     term: course.term,
     studentNumber,
     name,
-    problems: course.problems.map(({ problem }) => {
+    problems: course.problems.map(({ problem, mode }) => {
       const attempt = problem.attempts.find((item) => item.courseId === course.id);
       return {
         slug: problem.slug,
         title: problem.title,
         languageId: problem.languageId,
+        mode,
         attemptStatus: attempt?.status ?? null,
         publishedTotal: attempt?.grades[0]?.total ?? null,
       };

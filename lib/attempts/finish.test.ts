@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const tx = vi.hoisted(() => ({ attempt: { updateMany: vi.fn() }, grade: { create: vi.fn() } }));
+const tx = vi.hoisted(() => ({ attempt: { updateMany: vi.fn() }, grade: { create: vi.fn(), findFirst: vi.fn() } }));
 const db = vi.hoisted(() => ({
   attempt: { findUnique: vi.fn() },
   runRecord: { findFirst: vi.fn() },

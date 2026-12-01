@@ -13,6 +13,8 @@ const ACTION_LABELS: Record<string, string> = {
   regrade_requested: "請 AI 重改",
   confirmed: "確認評分",
   published: "公佈成績",
+  exam_locked: "考試離開次數達上限，0 分鎖定",
+  exam_unlocked: "老師解鎖考試",
 };
 
 function time(iso: string): string {
@@ -85,6 +87,12 @@ export function GradePanel({ grades }: { grades: GradeVersionView[] }) {
             </p>
           )}
         </div>
+        {total === null && current.total !== null && current.status !== "PENDING" && (
+          <p className="text-right" data-testid="grade-total">
+            <span className="text-3xl font-semibold tabular-nums">{current.total}</span>
+            <span className="text-sm text-zinc-500"> / 100</span>
+          </p>
+        )}
         {total !== null && (
           <p className="text-right" data-testid="grade-total">
             <span className="text-3xl font-semibold tabular-nums">{total}</span>
@@ -105,6 +113,12 @@ export function GradePanel({ grades }: { grades: GradeVersionView[] }) {
             {busy === "retry" ? "評分中…" : "重新執行 AI 評分"}
           </button>
         </div>
+      )}
+
+      {!result && current.audit.some((entry) => entry.action === "exam_locked") && (
+        <p role="note" className="rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900">
+          考試期間離開作答畫面達到容忍次數，系統已記 0 分並鎖定。可以直接公佈，或在左側「考試紀錄」解鎖讓學生繼續作答。
+        </p>
       )}
 
       {result?.flags && result.flags.length > 0 && (
@@ -287,7 +301,7 @@ export function GradePanel({ grades }: { grades: GradeVersionView[] }) {
             <li key={grade.id} className="text-xs" data-testid="grade-version">
               <p className="flex items-center gap-2 font-medium">
                 第 {grade.version} 版 <GradeStatusBadge status={grade.status} />
-                {grade.result && <span className="tabular-nums text-zinc-500">{grade.result.total} 分</span>}
+                {(grade.result || grade.total !== null) && <span className="tabular-nums text-zinc-500">{grade.result?.total ?? grade.total} 分</span>}
               </p>
               <ul className="mt-1 space-y-0.5 border-l border-zinc-200 pl-3 text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
                 {grade.audit.map((entry, index) => (
