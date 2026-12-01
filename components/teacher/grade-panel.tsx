@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { GradeStatusBadge } from "@/components/ui/grade-status-badge";
-import { computeTotal, DIMENSIONS, LEVEL_LABELS } from "@/lib/grading/rubric";
+import { computeExamScore, computeTotal, DIMENSIONS, LEVEL_LABELS } from "@/lib/grading/rubric";
 import type { GradeVersionView, ReviewAction } from "@/lib/grading/review";
 
 const ACTION_LABELS: Record<string, string> = {
@@ -15,6 +15,7 @@ const ACTION_LABELS: Record<string, string> = {
   published: "公佈成績",
   exam_locked: "考試離開次數達上限，0 分鎖定",
   exam_unlocked: "老師解鎖考試",
+  exam_no_answer: "考試結束時沒有作答，0 分",
 };
 
 function time(iso: string): string {
@@ -41,7 +42,9 @@ export function GradePanel({ grades }: { grades: GradeVersionView[] }) {
     result !== null &&
     (feedback !== result.feedback_to_student ||
       result.dimensions.some((item) => levels[item.name] !== item.level || comments[item.name] !== item.comment));
-  const total = result ? computeTotal(DIMENSIONS.map((dimension) => ({ name: dimension.name, level: levels[dimension.name] ?? 0 }))) : null;
+  const rubricTotal = result ? computeTotal(DIMENSIONS.map((dimension) => ({ name: dimension.name, level: levels[dimension.name] ?? 0 }))) : null;
+  const exam = result?.exam && rubricTotal !== null ? computeExamScore(rubricTotal, result.exam) : null;
+  const total = exam ? exam.total : rubricTotal;
 
   async function act(action: ReviewAction) {
     if (!current) return;
@@ -113,6 +116,18 @@ export function GradePanel({ grades }: { grades: GradeVersionView[] }) {
             {busy === "retry" ? "評分中…" : "重新執行 AI 評分"}
           </button>
         </div>
+      )}
+
+      {exam && (
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200" data-testid="exam-breakdown">
+          考試計分：測資 {exam.testScore} / {exam.testWeight}（最後提交通過 {exam.passed}/{exam.totalTests}）＋ 解題思路 {exam.thinkingScore} / {100 - exam.testWeight}（尺規 {exam.rubricTotal} 分 × {100 - exam.testWeight}%）
+        </p>
+      )}
+
+      {!result && current.audit.some((entry) => entry.action === "exam_no_answer") && (
+        <p role="note" className="rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900">
+          考試時間結束時學生沒有寫程式也沒有提交，系統已記 0 分，不送 AI 評分。
+        </p>
       )}
 
       {!result && current.audit.some((entry) => entry.action === "exam_locked") && (

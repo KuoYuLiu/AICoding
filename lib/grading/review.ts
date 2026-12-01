@@ -156,7 +156,7 @@ export async function applyReviewAction(
         feedback_to_student: input.feedback,
       });
       if (!checked.ok) return { ok: false, reason: "invalid_input" };
-      const next = toStoredGrade(checked.result);
+      const next = toStoredGrade(checked.result, stored.exam);
       await db.$transaction([
         db.grade.update({ where: { id: gradeId }, data: { resultJson: next as unknown as Prisma.InputJsonValue, total: next.total } }),
         log("edited", { before: summary(stored), after: summary(next) } as Prisma.InputJsonValue),
@@ -214,6 +214,7 @@ export const ACTION_LABELS: Record<string, string> = {
   published: "已公佈",
   exam_locked: "考試離開次數達上限，0 分鎖定",
   exam_unlocked: "老師解鎖考試",
+  exam_no_answer: "考試結束時沒有作答，0 分",
 };
 
 export const GRADE_STATUS_LABELS: Record<GradeStatus, string> = {

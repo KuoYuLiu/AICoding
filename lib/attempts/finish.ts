@@ -8,11 +8,13 @@ export type FinishOutcome =
 /**
  * Ends an attempt and hands it to grading. It is COMPLETED when the latest submission passed every
  * hidden test, otherwise INCOMPLETE (reflection then scores 1). The attempt is locked from here on.
+ * Pass userId null when the system finishes it (an exam's time is up).
  */
-export async function finishAttempt(attemptId: string, userId: string, now: Date = new Date()): Promise<FinishOutcome> {
+export async function finishAttempt(attemptId: string, userId: string | null, now: Date = new Date()): Promise<FinishOutcome> {
   const db = getDb();
   const attempt = await db.attempt.findUnique({ where: { id: attemptId }, select: { userId: true, status: true } });
-  if (!attempt || attempt.userId !== userId) return { ok: false, reason: "not_found" };
+  // userId null: the system finishes it (an exam's time is up).
+  if (!attempt || (userId !== null && attempt.userId !== userId)) return { ok: false, reason: "not_found" };
   if (attempt.status !== "IN_PROGRESS") return { ok: false, reason: "closed" };
 
   const latestSubmit = await db.runRecord.findFirst({

@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { NO_ANSWER_FEEDBACK } from "@/lib/exam/deadline";
 import { LOCKED_FEEDBACK } from "@/lib/exam/repository";
 import type { StoredGrade } from "./rubric";
 
@@ -7,6 +8,8 @@ export interface PublishedGradeView {
   total: number;
   levels: { name: string; level: number }[];
   feedback: string;
+  /** Exams only: points for hidden tests and for thinking. */
+  exam?: { testScore: number; testWeight: number; thinkingScore: number; passed: number; totalTests: number };
 }
 
 export function toPublishedGradeView(stored: StoredGrade): PublishedGradeView {
@@ -14,6 +17,17 @@ export function toPublishedGradeView(stored: StoredGrade): PublishedGradeView {
     total: stored.total,
     levels: stored.dimensions.map((dimension) => ({ name: dimension.name, level: dimension.level })),
     feedback: stored.feedback_to_student,
+    ...(stored.exam
+      ? {
+          exam: {
+            testScore: stored.exam.testScore,
+            testWeight: stored.exam.testWeight,
+            thinkingScore: stored.exam.thinkingScore,
+            passed: stored.exam.passed,
+            totalTests: stored.exam.totalTests,
+          },
+        }
+      : {}),
   };
 }
 
@@ -22,11 +36,12 @@ export async function getPublishedGrade(attemptId: string): Promise<PublishedGra
   const grade = await getDb().grade.findFirst({
     where: { attemptId, status: "PUBLISHED" },
     orderBy: { version: "desc" },
-    select: { resultJson: true, total: true, auditLogs: { where: { action: "exam_locked" }, select: { id: true }, take: 1 } },
+    select: { resultJson: true, total: true, auditLogs: { where: { action: { in: ["exam_locked", "exam_no_answer"] } }, select: { action: true }, take: 1 } },
   });
   if (!grade) return null;
   if (grade.resultJson) return toPublishedGradeView(grade.resultJson as unknown as StoredGrade);
-  // A locked exam attempt has a 0-point grade with no rubric levels.
-  if (grade.auditLogs.length > 0) return { total: grade.total ?? 0, levels: [], feedback: LOCKED_FEEDBACK };
+  // A locked or unanswered exam attempt has a 0-point grade with no rubric levels.
+  const automatic = grade.auditLogs[0]?.action;
+  if (automatic) return { total: grade.total ?? 0, levels: [], feedback: automatic === "exam_locked" ? LOCKED_FEEDBACK : NO_ANSWER_FEEDBACK };
   return null;
 }

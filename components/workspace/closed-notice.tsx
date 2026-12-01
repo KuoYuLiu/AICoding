@@ -82,6 +82,11 @@ export function GradeCard({ grade }: { grade: PublishedGradeView }) {
           ))}
         </ul>
       )}
+      {grade.exam && (
+        <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400" data-testid="exam-breakdown">
+          測資 {grade.exam.testScore} / {grade.exam.testWeight} 分（通過 {grade.exam.passed}/{grade.exam.totalTests}）· 解題思路 {grade.exam.thinkingScore} / {100 - grade.exam.testWeight} 分
+        </p>
+      )}
       <p className="mt-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
         {grade.feedback}
       </p>

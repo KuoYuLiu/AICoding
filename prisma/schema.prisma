@@ -99,6 +99,8 @@ model CourseProblem {
   problem    Problem        @relation(fields: [problemId], references: [id], onDelete: Cascade)
   mode       AssignmentMode @default(HOMEWORK)
   leaveLimit Int            @default(3) /// 考試時可離開作答畫面的次數；達到即鎖定
+  testWeight Int            @default(30) /// 考試總分中隱藏測資占幾分（0–100），其餘給思路尺規
+  endsAt     DateTime? /// 考試結束時間；時間到自動送出仍在作答的學生
   createdAt  DateTime       @default(now())
 
   @@id([courseId, problemId])

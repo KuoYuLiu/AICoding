@@ -9,6 +9,7 @@ import {
   CONFIDENCE_VALUES,
   DIMENSION_NAMES,
   toStoredGrade,
+  type ExamScoreInput,
   validateGradeResult,
   type GradeResult,
   type StoredGrade,
@@ -279,6 +280,23 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
  * Grades one PENDING grade version and moves it to AI_GRADED. On failure the grade stays PENDING
  * and the failure is logged, so a teacher can retry.
  */
+/** For an exam attempt: the test weight and the latest hidden-test submission. Undefined for homework. */
+export async function loadExamScoreInput(attemptId: string): Promise<ExamScoreInput | undefined> {
+  const db = getDb();
+  const attempt = await db.attempt.findUniqueOrThrow({
+    where: { id: attemptId },
+    select: { courseId: true, problemId: true, runs: { where: { kind: "submit" }, orderBy: { createdAt: "desc" }, take: 1, select: { passedCount: true, totalCount: true } } },
+  });
+  if (!attempt.courseId) return undefined;
+  const assignment = await db.courseProblem.findUnique({
+    where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.problemId } },
+    select: { mode: true, testWeight: true },
+  });
+  if (assignment?.mode !== "EXAM") return undefined;
+  const submit = attempt.runs[0];
+  return { testWeight: assignment.testWeight, passed: submit?.passedCount ?? 0, totalTests: submit?.totalCount ?? 0 };
+}
+
 export async function gradeVersion(gradeId: string, model: GraderModel = createGraderModel(), teacherNote: string | null = null): Promise<StoredGrade | null> {
   const db = getDb();
   const grade = await db.grade.findUniqueOrThrow({ where: { id: gradeId }, select: { attemptId: true, status: true } });
@@ -294,7 +312,7 @@ export async function gradeVersion(gradeId: string, model: GraderModel = createG
     return null;
   }
 
-  const stored = toStoredGrade(record.incomplete ? applyIncompleteRule(outcome.result) : outcome.result);
+  const stored = toStoredGrade(record.incomplete ? applyIncompleteRule(outcome.result) : outcome.result, await loadExamScoreInput(grade.attemptId));
   await db.$transaction([
     db.grade.update({
       where: { id: gradeId },

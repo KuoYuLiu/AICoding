@@ -1,0 +1,61 @@
+import { finishAttempt } from "@/lib/attempts/finish";
+import { getDb } from "@/lib/db";
+
+export const NO_ANSWER_FEEDBACK = "考試結束時沒有作答（沒有程式碼也沒有提交），本題以 0 分計。";
+
+/** Which open exam attempts to check; omit all to check every course. */
+export interface EndedExamFilter {
+  attemptId?: string;
+  courseIds?: string[];
+  userId?: string;
+}
+
+/**
+ * Finishes open attempts of exams whose end time has passed. An attempt with no code and no
+ * submission gets a confirmed 0 points; the rest are finished as the student left them and get a
+ * pending grade. Returns how many closed and the pending grade ids, so the caller can start AI grading.
+ */
+export async function closeEndedExams(filter: EndedExamFilter, now: Date = new Date()): Promise<{ closed: number; pending: string[] }> {
+  const db = getDb();
+  const ended = await db.courseProblem.findMany({
+    where: { mode: "EXAM", endsAt: { lte: now }, ...(filter.courseIds ? { courseId: { in: filter.courseIds } } : {}) },
+    select: { courseId: true, problemId: true, endsAt: true },
+  });
+  if (ended.length === 0) return { closed: 0, pending: [] };
+  const attempts = await db.attempt.findMany({
+    where: {
+      status: "IN_PROGRESS",
+      ...(filter.attemptId ? { id: filter.attemptId } : {}),
+      ...(filter.userId ? { userId: filter.userId } : {}),
+      OR: ended.map(({ courseId, problemId }) => ({ courseId, problemId })),
+    },
+    select: { id: true, courseId: true, problemId: true, code: true, _count: { select: { runs: { where: { kind: "submit" } } } } },
+  });
+
+  const pending: string[] = [];
+  let closed = 0;
+  for (const attempt of attempts) {
+    const endsAt = ended.find((item) => item.courseId === attempt.courseId && item.problemId === attempt.problemId)?.endsAt ?? now;
+    if (attempt.code.trim() === "" && attempt._count.runs === 0) {
+      await db.$transaction(async (tx) => {
+        const updated = await tx.attempt.updateMany({ where: { id: attempt.id, status: "IN_PROGRESS" }, data: { status: "INCOMPLETE", finishedAt: endsAt } });
+        if (updated.count === 0) return;
+        await tx.examEvent.create({ data: { attemptId: attempt.id, kind: "time_up", createdAt: endsAt } });
+        const previous = await tx.grade.findFirst({ where: { attemptId: attempt.id }, orderBy: { version: "desc" }, select: { version: true } });
+        const grade = await tx.grade.create({
+          data: { attemptId: attempt.id, version: (previous?.version ?? 0) + 1, status: "TEACHER_CONFIRMED", total: 0 },
+          select: { id: true },
+        });
+        await tx.gradeAuditLog.create({ data: { gradeId: grade.id, actorEmail: "system", action: "exam_no_answer", detailJson: {} } });
+      });
+      closed++;
+      continue;
+    }
+    const outcome = await finishAttempt(attempt.id, null, endsAt);
+    if (!outcome.ok) continue;
+    await db.examEvent.create({ data: { attemptId: attempt.id, kind: "time_up", createdAt: endsAt } });
+    pending.push(outcome.gradeId);
+    closed++;
+  }
+  return { closed, pending };
+}

@@ -30,9 +30,44 @@ export interface GradeResult {
   flags: string[];
 }
 
+/** What an exam grade adds: the share of hidden tests passed, weighted against the rubric. */
+export interface ExamScoreInput {
+  /** Points for hidden tests out of 100; the rubric (thinking) gets the rest. */
+  testWeight: number;
+  passed: number;
+  totalTests: number;
+}
+
+export interface ExamScore extends ExamScoreInput {
+  testScore: number;
+  thinkingScore: number;
+  /** The rubric total out of 100 before weighting. */
+  rubricTotal: number;
+}
+
 /** Stored in Grade.resultJson. */
 export interface StoredGrade extends GradeResult {
   total: number;
+  /** Only for exams: total = testScore + thinkingScore. */
+  exam?: ExamScore;
+}
+
+const round1 = (value: number) => Math.round(value * 10) / 10;
+
+/** Exam total: testWeight × share of hidden tests passed, plus the rubric scaled to the remaining points. */
+export function computeExamScore(rubricTotal: number, input: ExamScoreInput): ExamScore & { total: number } {
+  const share = input.totalTests > 0 ? input.passed / input.totalTests : 0;
+  const testScore = round1(input.testWeight * share);
+  const thinkingScore = round1((rubricTotal * (100 - input.testWeight)) / 100);
+  return {
+    testWeight: input.testWeight,
+    passed: input.passed,
+    totalTests: input.totalTests,
+    testScore,
+    thinkingScore,
+    rubricTotal,
+    total: round1(testScore + thinkingScore),
+  };
 }
 
 /** Each dimension scores level ÷ 4 × weight; the total is rounded to one decimal. */
@@ -101,6 +136,9 @@ export function applyIncompleteRule(result: GradeResult): GradeResult {
   };
 }
 
-export function toStoredGrade(result: GradeResult): StoredGrade {
-  return { ...result, total: computeTotal(result.dimensions) };
+export function toStoredGrade(result: GradeResult, exam?: ExamScoreInput): StoredGrade {
+  const rubricTotal = computeTotal(result.dimensions);
+  if (!exam) return { ...result, total: rubricTotal };
+  const { total, ...score } = computeExamScore(rubricTotal, exam);
+  return { ...result, total, exam: score };
 }
