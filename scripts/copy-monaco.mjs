@@ -4,7 +4,17 @@ import { createRequire } from "node:module";
 import path from "node:path";
 
 const require = createRequire(import.meta.url);
-const source = path.join(path.dirname(require.resolve("monaco-editor/package.json")), "min", "vs");
+// monaco-editor 0.58+ does not export its package.json, so walk up from its entry point.
+function packageRoot(name) {
+  let dir = path.dirname(require.resolve(name));
+  while (!existsSync(path.join(dir, "package.json")) || path.basename(dir) !== name) {
+    const parent = path.dirname(dir);
+    if (parent === dir) throw new Error(`${name} not found`);
+    dir = parent;
+  }
+  return dir;
+}
+const source = path.join(packageRoot("monaco-editor"), "min", "vs");
 const target = path.join(process.cwd(), "public", "monaco", "vs");
 
 if (!existsSync(source)) {
