@@ -7,6 +7,7 @@ import type { AttemptView } from "@/lib/attempts/repository";
 import type { RunKind, RunView } from "@/lib/attempts/run";
 import type { EditSample } from "@/lib/attempts/edit-history";
 import type { ChatMessageView } from "@/lib/ai/chat-constants";
+import type { MaterialView } from "@/lib/courses/materials";
 import type { PublicProblem } from "@/lib/problems/public";
 import type { PublishedGradeView } from "@/lib/grading/student";
 import { AssistantPane } from "./assistant-pane";
@@ -34,6 +35,8 @@ interface WorkspaceProps {
   initialChat: ChatMessageView[];
   /** The published grade, if any. Unpublished grades never reach the student's browser. */
   grade: PublishedGradeView | null;
+  /** The course's reference materials; empty in a teacher's preview. */
+  materials?: MaterialView[];
 }
 
 function useMediaQuery(query: string): boolean | null {
@@ -55,7 +58,7 @@ const MOBILE_TABS = [
 ] as const;
 type MobileTab = (typeof MOBILE_TABS)[number]["id"];
 
-export function Workspace({ problem, attempt, language, initialResults, initialChat, grade }: WorkspaceProps) {
+export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [] }: WorkspaceProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const dark = useMediaQuery("(prefers-color-scheme: dark)") ?? false;
   const [mobileTab, setMobileTab] = useState<MobileTab>("code");
@@ -120,7 +123,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     return <div className="flex-1" aria-busy="true" />;
   }
 
-  const problemPane = <ProblemPane problem={problem} languageName={language.name} limits={language.limits} />;
+  const problemPane = <ProblemPane problem={problem} languageName={language.name} limits={language.limits} materials={materials} />;
   const editorPane = (
     <EditorPane
       fileName={language.fileName}

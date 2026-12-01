@@ -30,6 +30,15 @@ describe("buildAssistantSystemPrompt", () => {
     expect(prompt).toContain("見對話最後的「目前狀態」");
   });
 
+  it("uses the course name and materials, and keeps the safety rules after them", () => {
+    const withCourse = buildAssistantSystemPrompt(problem, { courseName: "程式設計（一）", materials: "\n<course_materials>\n【講義】\n迴圈\n</course_materials>" });
+    expect(withCourse).toContain("程式設計（一）");
+    expect(withCourse).toContain("【講義】\n迴圈");
+    expect(withCourse.indexOf("</course_materials>")).toBeLessThan(withCourse.indexOf(PLATFORM_SAFETY_RULES));
+    expect(withCourse.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
+    expect(prompt).toContain("（本課程尚未提供講義）");
+  });
+
   it("ends with the platform safety rules", () => {
     expect(prompt.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
     expect(prompt.indexOf("# 輸出格式")).toBeLessThan(prompt.indexOf(PLATFORM_SAFETY_RULES));

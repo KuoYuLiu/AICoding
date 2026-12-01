@@ -1,4 +1,5 @@
 import { latestRunViews } from "@/lib/attempts/run";
+import { loadCourseContext } from "@/lib/courses/materials";
 import { getDb } from "@/lib/db";
 import { getLanguage } from "@/lib/languages";
 import { CORRECTIONS, SAFE_FALLBACK_REPLY, checkReply } from "./guards";
@@ -52,6 +53,7 @@ export async function respond(
       status: true,
       stage: true,
       code: true,
+      courseId: true,
       problem: {
         select: {
           statement: true,
@@ -95,11 +97,15 @@ export async function respond(
 
   const language = getLanguage(attempt.problem.languageId);
   const { run, submit } = await latestRunViews(attemptId, language.id);
-  const system = buildAssistantSystemPrompt({
-    statement: attempt.problem.statement,
-    samples: attempt.problem.testCases,
-    variationHint: attempt.problem.variationHint,
-  });
+  const course = await loadCourseContext(attempt.courseId);
+  const system = buildAssistantSystemPrompt(
+    {
+      statement: attempt.problem.statement,
+      samples: attempt.problem.testCases,
+      variationHint: attempt.problem.variationHint,
+    },
+    course,
+  );
   const status = buildStatusMessage({ stage: attempt.stage, code: attempt.code, languageHints: language.aiHints, run, submit });
 
   const draft = await generateCheckedReply(model, { system, history, status }, attempt.problem.referenceSolution, attempt.code);

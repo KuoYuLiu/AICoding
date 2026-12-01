@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CourseForm } from "@/components/teacher/course-form";
+import { CourseMaterials } from "@/components/teacher/course-materials";
 import { CourseProblems } from "@/components/teacher/course-problems";
 import { RosterManager } from "@/components/teacher/roster-manager";
 import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
+import { listMaterials } from "@/lib/courses/materials";
 import { listAssignableProblems } from "@/lib/courses/problems";
 import { getTeacherCourse } from "@/lib/courses/repository";
 import { getLanguage, listLanguages } from "@/lib/languages";
@@ -24,7 +26,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const course = await getTeacherCourse(id, user.id);
   if (!course) notFound();
-  const [entries, problems] = await Promise.all([listRoster(course.id), listAssignableProblems(course.id, course.languageId)]);
+  const [entries, problems, materials] = await Promise.all([listRoster(course.id), listAssignableProblems(course.id, course.languageId), listMaterials(course.id)]);
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name }));
 
   return (
@@ -51,6 +53,8 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         <CourseProblems courseId={course.id} problems={problems} />
+
+        <CourseMaterials courseId={course.id} materials={materials} />
 
         <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} />
 

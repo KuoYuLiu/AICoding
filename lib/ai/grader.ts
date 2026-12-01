@@ -34,6 +34,8 @@ export function loadGraderTemplate(markdown = graderMarkdown()): { template: str
 }
 
 export interface GradingRecord {
+  /** The attempt's course; null for a teacher's preview. */
+  courseName?: string | null;
   statement: string;
   finalCode: string;
   /** Oldest first. Student identity is never part of this. */
@@ -103,7 +105,7 @@ export function formatTestSummary(record: Pick<GradingRecord, "latestRun" | "lat
 
 export function buildGraderPrompt(record: GradingRecord, loaded = loadGraderTemplate()): string {
   const values: Record<string, string> = {
-    課程名稱: COURSE_NAME,
+    課程名稱: record.courseName || COURSE_NAME,
     評量尺規: loaded.rubric,
     題目敘述: record.statement.trim(),
     測資結果摘要: formatTestSummary(record),
@@ -245,6 +247,7 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
       status: true,
       startedAt: true,
       finishedAt: true,
+      course: { select: { name: true } },
       problem: { select: { statement: true, languageId: true } },
       messages: { orderBy: { createdAt: "asc" }, select: { role: true, content: true } },
       editEvents: { orderBy: { createdAt: "asc" }, select: { insertedChars: true, deletedChars: true, kind: true, flagged: true, createdAt: true } },
@@ -256,6 +259,7 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
     return record ? toRunView(kind, record.resultJson as unknown as StoredCase[], attempt.problem.languageId, record.createdAt) : null;
   };
   return {
+    courseName: attempt.course?.name ?? null,
     statement: attempt.problem.statement,
     finalCode: attempt.code,
     messages: attempt.messages,
