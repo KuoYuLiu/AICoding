@@ -4,6 +4,9 @@ import type { AssistantModel, ModelRequest, ModelReply } from "./model";
 const db = vi.hoisted(() => ({
   attempt: { findUnique: vi.fn(), update: vi.fn() },
   chatMessage: { findMany: vi.fn(), create: vi.fn() },
+  courseProblem: { findUnique: vi.fn() },
+  course: { findUnique: vi.fn(async () => null) },
+  conceptObservation: { findMany: vi.fn(), createMany: vi.fn() },
   $transaction: vi.fn(),
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
@@ -35,7 +38,10 @@ function attemptRow(overrides: Record<string, unknown> = {}) {
     status: "IN_PROGRESS",
     stage: 1,
     code: "n = int(input())",
+    courseId: "c1",
+    problemId: "p1",
     problem: {
+      concepts: ["input", "for-range", "accumulator"],
       statement: "讀入 n，輸出 1 到 n 的總和。",
       languageId: "python-3",
       referenceSolution: REFERENCE,
@@ -52,7 +58,10 @@ beforeEach(() => {
   db.chatMessage.findMany.mockResolvedValue([]);
   db.chatMessage.create.mockImplementation(async () => ({ id: "m-new", createdAt: now }));
   db.attempt.update.mockResolvedValue({});
-  db.$transaction.mockImplementation(async (operations: Promise<unknown>[]) => Promise.all(operations));
+  db.$transaction.mockImplementation(async (run: (tx: typeof db) => Promise<unknown>) => run(db));
+  db.courseProblem.findUnique.mockResolvedValue({ mode: "HOMEWORK" });
+  db.conceptObservation.findMany.mockResolvedValue([]);
+  db.conceptObservation.createMany.mockResolvedValue({ count: 0 });
 });
 
 /** The data of the saved assistant message. */
@@ -128,5 +137,58 @@ describe("respond", () => {
     db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ stage: 5 }));
     const reflecting = await respond("a1", "u1", "我學到了迴圈", scripted({ stage: 2 }).model, now);
     expect(reflecting.ok && reflecting.stage).toBe(5);
+  });
+
+  it("diagnoses knowledge points in homework and personalizes with earlier weak concepts", async () => {
+    // Earlier attempts in the course: struggled with for-range (still), struggled then understood input.
+    db.conceptObservation.findMany
+      .mockResolvedValueOnce([
+        { conceptId: "input", signal: "STRUGGLING" },
+        { conceptId: "for-range", signal: "STRUGGLING" },
+        { conceptId: "input", signal: "UNDERSTOOD" },
+      ])
+      // This attempt so far: already noted accumulator as struggling.
+      .mockResolvedValueOnce([{ conceptId: "accumulator", signal: "STRUGGLING" }]);
+    const { model, calls } = scripted({
+      diagnosis: [
+        { concept: "for-range", signal: "struggling", evidence: "以為 range(1, n) 會包含 n" },
+        { concept: "accumulator", signal: "struggling", evidence: "重複" },
+        { concept: "teleport", signal: "understood", evidence: "不存在的知識點" },
+      ],
+    });
+    const outcome = await respond("a1", "u1", "range 是什麼我不懂", model, now);
+    expect(outcome.ok).toBe(true);
+
+    const [request] = calls;
+    expect(request.system).toContain("作答模式：課程模式（知識點診斷）");
+    expect(request.system).toContain("- for-range：for 迴圈與 range");
+    expect(request.status).toContain("這位學生在先前作業較弱的知識點：for 迴圈與 range（for-range）");
+    expect(request.status).not.toContain("讀取輸入 input（input）");
+    expect(db.conceptObservation.findMany.mock.calls[0][0].where).toEqual({ attempt: { userId: "u1", courseId: "c1", id: { not: "a1" } } });
+
+    expect(db.conceptObservation.createMany).toHaveBeenCalledWith({
+      data: [{ conceptId: "for-range", signal: "STRUGGLING", evidence: "以為 range(1, n) 會包含 n", attemptId: "a1", messageId: "m-new" }],
+    });
+  });
+
+  it("only guides in an exam: no diagnosis, no earlier weak concepts", async () => {
+    db.courseProblem.findUnique.mockResolvedValue({ mode: "EXAM" });
+    const { model, calls } = scripted({ diagnosis: [{ concept: "for-range", signal: "struggling", evidence: "x" }] });
+    const outcome = await respond("a1", "u1", "range 是什麼我不懂", model, now);
+    expect(outcome.ok).toBe(true);
+    expect(calls[0].system).toContain("作答模式：考試模式");
+    expect(calls[0].system).not.toContain("作答模式：課程模式");
+    expect(calls[0].status).not.toContain("較弱的知識點");
+    expect(db.conceptObservation.findMany).not.toHaveBeenCalled();
+    expect(db.conceptObservation.createMany).not.toHaveBeenCalled();
+  });
+
+  it("diagnoses in a teacher's preview without looking up a course", async () => {
+    db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ courseId: null }));
+    const { model, calls } = scripted({});
+    await respond("a1", "u1", "嗨", model, now);
+    expect(db.courseProblem.findUnique).not.toHaveBeenCalled();
+    expect(calls[0].system).toContain("作答模式：課程模式");
+    expect(calls[0].status).toContain("較弱的知識點：（目前沒有）");
   });
 });

@@ -1,5 +1,6 @@
 import path from "node:path";
 import { readTextFile } from "@/lib/text-file";
+import { getConceptCatalog } from "@/lib/concepts/catalog";
 import { NO_MATERIALS } from "@/lib/courses/materials";
 import { composeSystemPrompt } from "./guards";
 
@@ -8,28 +9,62 @@ export const COURSE_NAME = process.env.COURSE_NAME || "程式設計";
 
 const STATUS_POINTER = "（見對話最後的「目前狀態」）";
 
-let cachedTemplate: string | null = null;
+let cachedMarkdown: string | null = null;
+function assistantMarkdown(source?: string): string {
+  if (source !== undefined) return source;
+  cachedMarkdown ??= readTextFile(path.join(process.cwd(), "prompts", "assistant.md"));
+  return cachedMarkdown;
+}
 
-/** The main prompt: the first ```text block of prompts/assistant.md. */
-export function loadAssistantTemplate(source?: string): string {
-  if (cachedTemplate && source === undefined) return cachedTemplate;
-  const markdown = source ?? readTextFile(path.join(process.cwd(), "prompts", "assistant.md"));
-  const match = /## 主 prompt\s+```text\n([\s\S]*?)```/.exec(markdown);
-  if (!match) throw new Error("prompts/assistant.md has no main prompt block");
-  if (source === undefined) cachedTemplate = match[1];
+function textBlockUnder(markdown: string, heading: string): string {
+  const match = new RegExp(`## ${heading}\\s+[\\s\\S]*?\`\`\`text\\n([\\s\\S]*?)\`\`\``).exec(markdown);
+  if (!match) throw new Error(`prompts/assistant.md has no text block under "## ${heading}"`);
   return match[1];
+}
+
+/** The main prompt: the ```text block under "## 主 prompt" in prompts/assistant.md. */
+export function loadAssistantTemplate(source?: string): string {
+  return textBlockUnder(assistantMarkdown(source), "主 prompt");
+}
+
+export type AssignmentModeName = "HOMEWORK" | "EXAM";
+
+/** The block filled in for {{作答模式}}: knowledge point diagnosis for homework, guidance only for exams. */
+export function loadModeTemplate(mode: AssignmentModeName, source?: string): string {
+  return textBlockUnder(assistantMarkdown(source), mode === "EXAM" ? "考試模式" : "課程模式：知識點診斷");
 }
 
 export interface ProblemForPrompt {
   statement: string;
   samples: { input: string; expectedOutput: string }[];
   variationHint: string | null;
+  /** Needed for the knowledge point list; defaults to Python. */
+  languageId?: string;
+  /** The problem's knowledge point ids. */
+  concepts?: string[];
 }
 
-const OUTPUT_FORMAT = `# 輸出格式
+const OUTPUT_FORMAT_BASE = `# 輸出格式
 回覆一個 JSON 物件：
 - reply：給學生看的回覆，遵守上面所有規則。
 - stage：你判斷學生「現在」所在的階段，只能是 1 到 4。學生還沒達到下一階段的條件時維持原階段，一次最多前進一個階段。`;
+
+const DIAGNOSIS_FORMAT = {
+  HOMEWORK: `- diagnosis：這一輪看到的知識點證據，最多 3 筆；沒有明確證據就回傳空陣列。每筆包含 concept（知識點代號，例如 for-range）、signal（struggling 表示卡住，understood 表示已經理解）與 evidence（一句話說明依據，不超過 60 字，不寫學生姓名）。這個欄位只給老師看，不會顯示給學生。`,
+  EXAM: `- diagnosis：考試不做診斷，一律回傳空陣列。`,
+} as const;
+
+/** One line per concept: `- id：名稱——說明`. */
+export function formatProblemConcepts(languageId: string, ids: string[]): { listed: string; others: string } {
+  const catalog = getConceptCatalog(languageId);
+  const chosen = catalog.filter((concept) => ids.includes(concept.id));
+  const listed = chosen.length > 0 ? chosen.map((concept) => `- ${concept.id}：${concept.name}——${concept.description}`).join("\n") : "（本題沒有標註知識點）";
+  const others = catalog
+    .filter((concept) => !ids.includes(concept.id))
+    .map((concept) => `${concept.id}（${concept.name}）`)
+    .join("、");
+  return { listed, others: others || "（無）" };
+}
 
 /**
  * The stable system prompt for one problem. Everything that changes turn by turn
@@ -40,9 +75,17 @@ export interface CourseForPrompt {
   courseName?: string | null;
   /** Course materials, already formatted by formatMaterialsForPrompt. */
   materials?: string;
+  /** How the problem is assigned; a teacher's preview counts as homework. */
+  mode?: AssignmentModeName;
 }
 
 export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: CourseForPrompt = {}, template = loadAssistantTemplate()): string {
+  const mode = course.mode ?? "HOMEWORK";
+  const concepts = formatProblemConcepts(problem.languageId ?? "python-3", problem.concepts ?? []);
+  const modeBlock = loadModeTemplate(mode)
+    .replace("{{本題知識點}}", concepts.listed)
+    .replace("{{其他知識點}}", concepts.others)
+    .trim();
   const samples = problem.samples
     .map((sample, index) => `範例 ${index + 1}\n輸入：\n${sample.input.trimEnd()}\n輸出：\n${sample.expectedOutput.trimEnd()}`)
     .join("\n\n");
@@ -53,11 +96,13 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
     講義檢索結果: course.materials ?? NO_MATERIALS,
     老師補充: "（無）",
     變化題提示: problem.variationHint ?? "（換一個類似的條件）",
+    作答模式: modeBlock,
+    先前較弱的知識點: mode === "EXAM" ? "（考試不使用）" : STATUS_POINTER,
     目前階段: STATUS_POINTER,
     學生程式碼: STATUS_POINTER,
     執行結果: STATUS_POINTER,
     測資結果摘要: STATUS_POINTER,
   };
   const filled = template.replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
-  return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT}`);
+  return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${DIAGNOSIS_FORMAT[mode]}`);
 }

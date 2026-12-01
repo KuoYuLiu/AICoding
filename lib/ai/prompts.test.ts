@@ -93,3 +93,41 @@ describe("buildStatusMessage", () => {
     expect(status).toContain("還沒有提交測試");
   });
 });
+
+describe("assignment modes", () => {
+  const tagged = { ...problem, languageId: "python-3", concepts: ["for-range", "accumulator"] };
+
+  it("lists the problem's concepts and the rest of the catalog in homework", () => {
+    const homework = buildAssistantSystemPrompt(tagged, { mode: "HOMEWORK" });
+    expect(homework).toContain("作答模式：課程模式（知識點診斷）");
+    expect(homework).toContain("- for-range：for 迴圈與 range——");
+    expect(homework).toContain("- accumulator：累加與計數——");
+    expect(homework).toContain("print（輸出 print）");
+    expect(homework).toContain("- diagnosis：這一輪看到的知識點證據");
+    expect(homework).not.toMatch(/\{\{[^}]+\}\}/);
+    expect(homework.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
+  });
+
+  it("only guides in an exam and asks for an empty diagnosis", () => {
+    const exam = buildAssistantSystemPrompt(tagged, { mode: "EXAM" });
+    expect(exam).toContain("作答模式：考試模式");
+    expect(exam).toContain("以引導解題為主");
+    expect(exam).not.toContain("作答模式：課程模式");
+    expect(exam).not.toContain("- for-range：");
+    expect(exam).toContain("diagnosis：考試不做診斷，一律回傳空陣列");
+    expect(exam).toContain("（考試不使用）");
+    expect(exam).not.toMatch(/\{\{[^}]+\}\}/);
+    expect(exam.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
+  });
+
+  it("defaults to homework and says when a problem has no concepts", () => {
+    expect(buildAssistantSystemPrompt(problem)).toContain("（本題沒有標註知識點）");
+  });
+
+  it("lists earlier weak concepts in the status only when given", () => {
+    const base = { stage: 1, code: "", languageHints: "", run: null, submit: null };
+    expect(buildStatusMessage({ ...base, weakConcepts: ["for 迴圈與 range（for-range）"] })).toContain("較弱的知識點：for 迴圈與 range（for-range）");
+    expect(buildStatusMessage({ ...base, weakConcepts: [] })).toContain("較弱的知識點：（目前沒有）");
+    expect(buildStatusMessage(base)).not.toContain("較弱的知識點");
+  });
+});

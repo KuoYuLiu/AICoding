@@ -2,7 +2,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DockerRunner } from "@/lib/runner/docker";
 import type { CodeRunner } from "@/lib/runner";
-import { findFailingTestCases, loadAllProblemPackages, loadProblemPackage } from "./package";
+import { findFailingTestCases, loadAllProblemPackages, loadProblemPackage, resolveConcepts } from "./package";
 
 const root = path.join(process.cwd(), "problems");
 const sumToN = loadProblemPackage(path.join(root, "sum-to-n"));
@@ -17,6 +17,17 @@ describe("loadProblemPackage", () => {
       "sample-02",
     ]);
     expect(sumToN.testCases.filter((testCase) => testCase.hidden)).toHaveLength(6);
+  });
+
+  it("tags concepts from the reference solution", () => {
+    expect(sumToN.concepts).toContain("for-range");
+    expect(sumToN.concepts).toContain("accumulator");
+  });
+
+  it("uses hand-picked concepts and rejects unknown ones", () => {
+    const meta = { slug: "x", languageId: "python-3" };
+    expect(resolveConcepts({ ...meta, concepts: ["debugging", "print", "print"] }, "print(1)")).toEqual(["debugging", "print"]);
+    expect(() => resolveConcepts({ ...meta, concepts: ["teleport"] }, "")).toThrow(/unknown concepts: teleport/);
   });
 
   it("finds every problem folder", () => {

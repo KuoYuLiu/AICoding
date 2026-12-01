@@ -9,6 +9,7 @@ import { EXAM_EVENT_LABELS } from "@/lib/exam/repository";
 import { TeacherHeader } from "@/components/teacher-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatEditSummary } from "@/lib/ai/grader";
+import { conceptMap } from "@/lib/concepts/catalog";
 import { verdictOf, type StoredCase } from "@/lib/attempts/run";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { getReviewDetail } from "@/lib/grading/review";
@@ -61,6 +62,8 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
   const turns = detail.messages.reduce<number[]>((list, message) => [...list, (list.at(-1) ?? 0) + (message.role === "STUDENT" ? 1 : 0)], []);
   const current = detail.grades[0];
   const student = detail.student;
+  const concepts = conceptMap(detail.problem.languageId);
+  const turnOfMessage = new Map(detail.messages.map((message, index) => [message.id, turns[index]]));
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -165,6 +168,29 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
                 {formatEditSummary({ edits: detail.editEvents, startedAt: detail.startedAt, finishedAt: detail.finishedAt ?? new Date() })}
               </p>
             </Section>
+
+            {detail.observations.length > 0 && (
+              <Section title="知識點診斷（AI 助理在對話中記下）" aside={<span className="text-xs text-zinc-500">{detail.observations.length} 筆</span>}>
+                <ol className="space-y-1.5 text-sm" data-testid="concept-observations">
+                  {detail.observations.map((item) => (
+                    <li key={item.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span className="w-16 shrink-0 tabular-nums text-xs text-zinc-500">{item.messageId && turnOfMessage.has(item.messageId) ? `第 ${turnOfMessage.get(item.messageId)} 輪` : time(item.createdAt)}</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                          item.signal === "STRUGGLING"
+                            ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+                            : "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
+                        }`}
+                      >
+                        {item.signal === "STRUGGLING" ? "卡住" : "理解"}
+                      </span>
+                      <span className="font-medium">{concepts.get(item.conceptId)?.name ?? item.conceptId}</span>
+                      <span className="text-zinc-600 dark:text-zinc-400">{item.evidence}</span>
+                    </li>
+                  ))}
+                </ol>
+              </Section>
+            )}
 
             <Section title="AI 助理對話全文" aside={<span className="text-xs text-zinc-500">{detail.messages.filter((message) => message.role === "STUDENT").length} 輪</span>}>
               {detail.messages.length === 0 ? (
