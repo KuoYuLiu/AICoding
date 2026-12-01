@@ -59,8 +59,29 @@ model Course {
   roster     RosterEntry[]
   problems   CourseProblem[]
   attempts   Attempt[]
+  materials  CourseMaterial[]
 
   @@index([ownerId])
+}
+
+enum MaterialKind {
+  TEXT /// 講義文字（貼上或由 .txt/.md/.pdf 取出）
+  LINK /// 外部連結（影片、網頁），附老師寫的說明
+}
+
+/// 老師提供的課程參考資料：學生在解題畫面看得到，AI 助理引導時也會參考。
+model CourseMaterial {
+  id        String       @id @default(cuid())
+  courseId  String
+  course    Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  kind      MaterialKind
+  title     String
+  url       String? /// 只有 LINK 有
+  content   String /// TEXT 的內文；LINK 的說明
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([courseId, createdAt])
 }
 
 /// 指派給課程的題目；學生只看得到自己課程裡的題目

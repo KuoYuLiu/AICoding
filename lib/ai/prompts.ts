@@ -1,8 +1,9 @@
 import path from "node:path";
 import { readTextFile } from "@/lib/text-file";
+import { NO_MATERIALS } from "@/lib/courses/materials";
 import { composeSystemPrompt } from "./guards";
 
-/** Course name shown to the assistant. Stage 0 has a single course. */
+/** Course name for a teacher's preview outside any course. */
 export const COURSE_NAME = process.env.COURSE_NAME || "程式設計";
 
 const STATUS_POINTER = "（見對話最後的「目前狀態」）";
@@ -35,15 +36,21 @@ const OUTPUT_FORMAT = `# 輸出格式
  * (code, run results, stage) goes in the status message instead, so this stays cacheable.
  * Never pass the reference solution, hidden tests or student identity here.
  */
-export function buildAssistantSystemPrompt(problem: ProblemForPrompt, template = loadAssistantTemplate()): string {
+export interface CourseForPrompt {
+  courseName?: string | null;
+  /** Course materials, already formatted by formatMaterialsForPrompt. */
+  materials?: string;
+}
+
+export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: CourseForPrompt = {}, template = loadAssistantTemplate()): string {
   const samples = problem.samples
     .map((sample, index) => `範例 ${index + 1}\n輸入：\n${sample.input.trimEnd()}\n輸出：\n${sample.expectedOutput.trimEnd()}`)
     .join("\n\n");
   const values: Record<string, string> = {
-    課程名稱: COURSE_NAME,
+    課程名稱: course.courseName || COURSE_NAME,
     題目敘述: problem.statement.trim(),
     範例測資: samples,
-    講義檢索結果: "（本課程尚未提供講義）",
+    講義檢索結果: course.materials ?? NO_MATERIALS,
     老師補充: "（無）",
     變化題提示: problem.variationHint ?? "（換一個類似的條件）",
     目前階段: STATUS_POINTER,
