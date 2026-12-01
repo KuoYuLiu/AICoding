@@ -54,19 +54,20 @@ model User {
 
 /// 課程：老師開設，有自己的修課名單與課程代碼
 model Course {
-  id         String           @id @default(cuid())
-  name       String
-  term       String? /// 學期，例如 115-1
-  languageId String /// config/languages 的 id
-  joinCode   String?          @unique /// 學生綁定時輸入；null 表示未開放綁定
-  ownerId    String
-  owner      User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  createdAt  DateTime         @default(now())
-  updatedAt  DateTime         @updatedAt
-  roster     RosterEntry[]
-  problems   CourseProblem[]
-  attempts   Attempt[]
-  materials  CourseMaterial[]
+  id                 String           @id @default(cuid())
+  name               String
+  term               String? /// 學期，例如 115-1
+  languageId         String /// config/languages 的 id
+  joinCode           String?          @unique /// 學生綁定時輸入；null 表示未開放綁定
+  reportsPublishedAt DateTime? /// 老師公佈學習報告的時間；null 表示學生還看不到
+  ownerId            String
+  owner              User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  roster             RosterEntry[]
+  problems           CourseProblem[]
+  attempts           Attempt[]
+  materials          CourseMaterial[]
 
   @@index([ownerId])
 }
