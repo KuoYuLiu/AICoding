@@ -119,15 +119,15 @@ export function LearningReport({ report, catalog, audience }: { report: StudentR
                 const notes = report.notes.get(id) ?? [];
                 return (
                   <tr key={id} className="align-top">
-                    <th scope="row" className="py-2 pr-3 font-medium">{name(id)}</th>
+                    <th scope="row" className="whitespace-nowrap py-2 pr-3 font-medium">{name(id)}</th>
                     <td className="py-2 pr-3">
                       <LevelBadge level={item?.level ?? "UNPRACTICED"}>
                         {MASTERY_LABELS[item?.level ?? "UNPRACTICED"]}
                         {item?.score !== null && item?.score !== undefined ? ` ${percent(item.score)}` : ""}
                       </LevelBadge>
                     </td>
-                    <td className="py-2 pr-3 tabular-nums">{item?.attempts ?? 0} 次</td>
-                    <td className="py-2 pr-3 tabular-nums">
+                    <td className="whitespace-nowrap py-2 pr-3 tabular-nums">{item?.attempts ?? 0} 次</td>
+                    <td className="whitespace-nowrap py-2 pr-3 tabular-nums">
                       {item?.struggled ?? 0} ／ {item?.reinforced ?? 0}
                     </td>
                     <td className="py-2 text-zinc-600 dark:text-zinc-400">

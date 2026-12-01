@@ -33,6 +33,7 @@ export function ConceptMap({ catalog, depths, covered, nodes, label }: { catalog
 
   return (
     <div className="space-y-3">
+      <p className="text-xs text-zinc-500 sm:hidden">左右滑動可看完整地圖。</p>
       <div className="overflow-x-auto">
         <svg role="img" aria-label={label} viewBox={`0 0 ${width} ${height}`} width={width} height={height} className="max-w-none" data-testid="concept-map">
           <defs>
@@ -106,6 +107,6 @@ export function MasteryLegend() {
 }
 
 export function LevelBadge({ level, children }: { level: MasteryLevel; children?: React.ReactNode }) {
-  return <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-medium ${LEVEL_CELL[level]}`}>{children ?? MASTERY_LABELS[level]}</span>;
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ${LEVEL_CELL[level]}`}>{children ?? MASTERY_LABELS[level]}</span>;
 }
 

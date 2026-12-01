@@ -65,6 +65,8 @@ export interface StudentCourse {
   courseId: string;
   courseName: string;
   term: string | null;
+  /** The teacher has published learning reports. */
+  reportsPublished: boolean;
   studentNumber: string;
   name: string;
   problems: StudentProblem[];
@@ -83,6 +85,7 @@ export async function listStudentCourses(userId: string): Promise<StudentCourse[
           id: true,
           name: true,
           term: true,
+          reportsPublishedAt: true,
           problems: {
             orderBy: { createdAt: "asc" },
             select: {
@@ -113,6 +116,7 @@ export async function listStudentCourses(userId: string): Promise<StudentCourse[
     courseId: course.id,
     courseName: course.name,
     term: course.term,
+    reportsPublished: Boolean(course.reportsPublishedAt),
     studentNumber,
     name,
     problems: course.problems.map(({ problem, mode }) => {

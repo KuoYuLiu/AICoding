@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ConceptMap, LevelBadge } from "@/components/learning/concept-map";
 import { ReportSection, StatTile } from "@/components/learning/learning-report";
 import { percent } from "@/components/learning/levels";
+import { PublishReports } from "@/components/learning/publish-reports";
 import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { MASTERY_LABELS } from "@/lib/concepts/mastery";
@@ -46,6 +47,8 @@ async function LearningMap({ params }: { params: Promise<{ id: string }> }) {
             依指派的作業整理出本課程涵蓋的知識點，並結合作答結果與 AI 助理在一般作業對話中的診斷，估計每位學生的掌握度。點學生姓名看個人學習報表。
           </p>
         </div>
+
+        <PublishReports courseId={data.course.id} publishedAt={data.course.reportsPublishedAt?.toISOString() ?? null} />
 
         <details className="rounded-xl border border-zinc-200 bg-white text-sm shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <summary className="cursor-pointer rounded-xl px-5 py-3 font-medium outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40">掌握度怎麼算？</summary>

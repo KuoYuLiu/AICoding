@@ -26,7 +26,7 @@ AICoding 是給程式設計初學者的 AI 輔助學習平台。老師建立課�
 
 階段 0 另含成績匯出（2026-12-01 使用者決定提前，`lib/export`）：老師在課程頁勾選範圍（作業／考試）、題目與欄位，下載 CSV（UTF-8 BOM，Excel 可開）；每位名單學生每題一列，取最新成績版本；儲存格開頭為 = + - @ 時加上單引號避免被當成公式。
 
-階段 0 另含知識點診斷（2026-12-01 使用者決定提前，`lib/concepts`）：每種語言一份內建知識點表（`config/concepts/<語言>.json`，含先備關係與辨識用的 regex），題目的知識點由 `problem.json` 的 `concepts` 指定，沒指定就由參考解答自動辨識（只在 seed 時用 regex，不送 AI）。課程模式（一般作業）的 AI 助理每輪回傳 `diagnosis`（卡住／理解＋一句依據），存成只新增的 `ConceptObservation`，卡住時先補強觀念再回到題目，並參考學生在同課程先前作業較弱的知識點；考試模式只引導解題，不診斷、不補強、不存診斷。診斷只給老師看（審核頁），學生看到的報告要老師公佈。老師在課程頁的「學習地圖與報表」（`/teacher/courses/[id]/learning`）看全班知識點地圖、作業涵蓋的知識點與掌握度熱度圖，點學生看個人學習報表；掌握度規則在 `lib/concepts/mastery.ts`（純函式），資料整理在 `lib/concepts/report.ts`。
+階段 0 另含知識點診斷（2026-12-01 使用者決定提前，`lib/concepts`）：每種語言一份內建知識點表（`config/concepts/<語言>.json`，含先備關係與辨識用的 regex），題目的知識點由 `problem.json` 的 `concepts` 指定，沒指定就由參考解答自動辨識（只在 seed 時用 regex，不送 AI）。課程模式（一般作業）的 AI 助理每輪回傳 `diagnosis`（卡住／理解＋一句依據），存成只新增的 `ConceptObservation`，卡住時先補強觀念再回到題目，並參考學生在同課程先前作業較弱的知識點；考試模式只引導解題，不診斷、不補強、不存診斷。診斷只給老師看（審核頁），學生看到的報告要老師公佈。老師在課程頁的「學習地圖與報表」（`/teacher/courses/[id]/learning`）看全班知識點地圖、作業涵蓋的知識點與掌握度熱度圖，點學生看個人學習報表；掌握度規則在 `lib/concepts/mastery.ts`（純函式），資料整理在 `lib/concepts/report.ts`。老師在學習地圖頁按「公佈學習報告給學生」（`Course.reportsPublishedAt`，可收回）後，學生在首頁看到「我的學習報告」（`/courses/[courseId]/report`），內容與老師看的個人報表相同，但只列已公佈的成績。
 
 不在階段 0 範圍：共同授課、名單欄位自訂、DOMjudge 匯入、講義向量檢索（pgvector）、作業期限、多校管理。遇到這些需求先記在 `docs/plan.md`，不要提前實作。
 

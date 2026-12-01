@@ -1,7 +1,7 @@
 import type { Client } from "pg";
-import { withDb } from "./db";
-import { expect, test } from "./fixtures";
-import { E2E_COURSE } from "./users";
+import { resetStudentAttempts, withDb } from "./db";
+import { expect, signIn, test } from "./fixtures";
+import { E2E_COURSE, E2E_STUDENT } from "./users";
 
 test.describe.configure({ mode: "serial" });
 
@@ -71,9 +71,14 @@ async function seed(db: Client) {
   }
 }
 
-test.beforeAll(() => withDb(seed));
+test.beforeAll(async () => {
+  // Earlier specs leave the e2e student's attempts behind; this spec counts only its own students.
+  await resetStudentAttempts(E2E_STUDENT.id);
+  await withDb(seed);
+});
 test.afterAll(() =>
   withDb(async (db) => {
+    await db.query(`UPDATE "Course" SET "reportsPublishedAt" = NULL WHERE id = $1`, [E2E_COURSE.id]);
     await db.query(`DELETE FROM "Attempt" WHERE "userId" = ANY($1)`, [STUDENTS.map((student) => student.id)]);
     await db.query(`DELETE FROM "RosterEntry" WHERE "userId" = ANY($1)`, [STUDENTS.map((student) => student.id)]);
   }),
@@ -113,4 +118,54 @@ test("students cannot open the learning map or a report", async ({ signedIn: stu
   await expect(student).toHaveURL(/\/$/);
   await student.goto(`/teacher/courses/${E2E_COURSE.id}/students/${STUDENTS[0].id}-roster`);
   await expect(student).toHaveURL(/\/$/);
+});
+
+test("after the teacher publishes, a student sees only their own report with published grades", async ({ teacher, browser, baseURL }) => {
+  const [first] = STUDENTS;
+  // Only 王小明's grade is published; the others stay AI-graded.
+  await withDb((db) => db.query(`UPDATE "Grade" SET status = 'PUBLISHED' WHERE id = $1`, [`${first.id}-attempt-g`]));
+  const context = await browser.newContext();
+  const student = await context.newPage();
+  await signIn(student, baseURL ?? "http://localhost:3100", { id: first.id, email: `${first.id}@example.test`, name: first.name });
+
+  await student.goto(`/courses/${E2E_COURSE.id}/report`);
+  await expect(student.getByTestId("report-not-published")).toContainText("老師還沒有公佈學習報告");
+  await student.goto("/");
+  await expect(student.getByRole("link", { name: "我的學習報告" })).toHaveCount(0);
+
+  await teacher.goto(`/teacher/courses/${E2E_COURSE.id}/learning`);
+  const panel = teacher.getByTestId("publish-reports");
+  await expect(panel).toContainText("學生還看不到學習報告");
+  await expect.poll(() => panel.getByRole("button").evaluate((element) => Object.keys(element).some((key) => key.startsWith("__reactProps$"))), { timeout: 20_000 }).toBe(true);
+  await panel.getByRole("button", { name: "公佈學習報告給學生" }).click();
+  await expect(panel).toContainText("學生已看得到自己的學習報告");
+
+  await student.goto("/");
+  await student.getByRole("link", { name: "我的學習報告" }).click();
+  await expect(student.getByRole("heading", { level: 1, name: "我的學習報告" })).toBeVisible();
+  await expect(student.getByTestId("report-concepts")).toContainText("能說明 range(1, n + 1) 會跑到 n");
+  await expect(student.getByTestId("report-dimensions")).toContainText("4 優秀");
+  await expect(student.getByTestId("report-tiles")).toContainText("已掌握");
+  await expect(student.getByText("陳小美")).toHaveCount(0);
+  await student.screenshot({ path: "test-results/learning-student.png", fullPage: true });
+
+  // A classmate's report keeps unpublished grades out.
+  await signIn(student, baseURL ?? "http://localhost:3100", { id: STUDENTS[2].id, email: `${STUDENTS[2].id}@example.test`, name: STUDENTS[2].name });
+  await student.goto(`/courses/${E2E_COURSE.id}/report`);
+  await expect(student.getByTestId("report-dimensions")).toContainText("還沒有公佈的評分");
+  await expect(student.getByTestId("timeline-item")).not.toContainText("成績");
+
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const mobile = await phone.newPage();
+  await signIn(mobile, baseURL ?? "http://localhost:3100", { id: first.id, email: `${first.id}@example.test`, name: first.name });
+  await mobile.goto(`/courses/${E2E_COURSE.id}/report`);
+  await expect(mobile.getByTestId("report-map")).toBeVisible();
+  await mobile.screenshot({ path: "test-results/learning-student-mobile.png", fullPage: true });
+  await phone.close();
+
+  await panel.getByRole("button", { name: "收回學習報告" }).click();
+  await expect(panel).toContainText("學生還看不到學習報告");
+  await student.goto(`/courses/${E2E_COURSE.id}/report`);
+  await expect(student.getByTestId("report-not-published")).toBeVisible();
+  await context.close();
 });

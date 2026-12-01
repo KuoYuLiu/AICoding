@@ -36,7 +36,7 @@ describe("student side", () => {
     ];
     db.rosterEntry.findMany.mockResolvedValue([
       { studentNumber: "B1", name: "王小明", course: { id: "c1", name: "程設一", term: null, problems: [problem(attempts)] } },
-      { studentNumber: "B1", name: "王小明", course: { id: "c2", name: "程設二", term: "115-2", problems: [problem(attempts)] } },
+      { studentNumber: "B1", name: "王小明", course: { id: "c2", name: "程設二", term: "115-2", reportsPublishedAt: new Date(), problems: [problem(attempts)] } },
       { studentNumber: "B1", name: "王小明", course: { id: "c3", name: "程設三", term: null, problems: [problem(attempts)] } },
     ]);
     const courses = await listStudentCourses("u1");
@@ -45,6 +45,7 @@ describe("student side", () => {
       ["c2", "COMPLETED", 90],
       ["c3", null, null],
     ]);
+    expect(courses.map((course) => course.reportsPublished)).toEqual([false, true, false]);
   });
 
   it("opens a problem only for a member of the course where it is assigned", async () => {
