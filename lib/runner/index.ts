@@ -7,11 +7,11 @@ export * from "./types";
 export { outputsMatch, runTestCases } from "./judge";
 
 /**
- * CODE_RUNNER=judge0 (default) sends code to Judge0.
+ * CODE_RUNNER=judge0 (default, also when unset or empty) sends code to Judge0.
  * CODE_RUNNER=docker runs it in a local container and is for development only.
  */
 export function createRunner(env: NodeJS.ProcessEnv = process.env): CodeRunner {
-  const kind = env.CODE_RUNNER ?? "judge0";
+  const kind = env.CODE_RUNNER?.trim() || "judge0";
 
   if (kind === "docker") {
     // CODE_RUNNER_ALLOW_DOCKER_IN_PRODUCTION exists for CI end-to-end tests against `next start`, never for real deployments.

@@ -70,6 +70,9 @@ describe("createRunner", () => {
   it("defaults to Judge0 and needs JUDGE0_URL", () => {
     expect(() => createRunner({ NODE_ENV: "development" })).toThrow("JUDGE0_URL");
     expect(createRunner({ NODE_ENV: "development", JUDGE0_URL: "http://localhost:2358" }).constructor.name).toBe("Judge0Runner");
+    // An empty value, as in .env.example, also means Judge0.
+    expect(createRunner({ NODE_ENV: "production", CODE_RUNNER: "", JUDGE0_URL: "http://localhost:2358" }).constructor.name).toBe("Judge0Runner");
+    expect(createRunner({ NODE_ENV: "production", CODE_RUNNER: "  ", JUDGE0_URL: "http://localhost:2358" }).constructor.name).toBe("Judge0Runner");
   });
 
   it("allows the Docker runner only outside production", () => {
