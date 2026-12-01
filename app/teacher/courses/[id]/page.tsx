@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { CourseForm } from "@/components/teacher/course-form";
 import { CourseMaterials } from "@/components/teacher/course-materials";
 import { CourseProblems } from "@/components/teacher/course-problems";
+import { GradeExport } from "@/components/teacher/grade-export";
 import { RosterManager } from "@/components/teacher/roster-manager";
 import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
@@ -53,6 +54,8 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         <CourseProblems courseId={course.id} problems={problems} />
+
+        <GradeExport courseId={course.id} problems={problems.filter((problem) => problem.assigned).map((problem) => ({ id: problem.id, title: problem.title, mode: problem.mode }))} />
 
         <CourseMaterials courseId={course.id} materials={materials} />
 
