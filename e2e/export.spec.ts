@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { withDb } from "./db";
-import { expect, test } from "./fixtures";
+import { expect, openCourseTab, test } from "./fixtures";
 import { E2E_TEACHER } from "./users";
 
 const STUDENT = { id: "e2e-export-student", email: "e2e-export-student@example.test", name: "匯出同學" };
@@ -51,6 +51,7 @@ test.afterAll(async () => {
 
 test("the teacher picks columns and downloads the course's grades as CSV", async ({ teacher }) => {
   await teacher.goto(`/teacher/courses/${COURSE}`);
+  await openCourseTab(teacher, "匯出成績");
   const section = teacher.getByRole("region", { name: "匯出成績" });
   await section.getByRole("radio", { name: "只有考試" }).check();
   await expect(section.getByRole("checkbox", { name: "從 1 加到 n" })).toBeChecked();

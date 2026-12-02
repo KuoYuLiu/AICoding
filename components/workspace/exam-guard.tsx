@@ -1,5 +1,6 @@
 "use client";
 
+import { formatTaipeiShort } from "@/lib/format/time";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -20,9 +21,7 @@ async function enterFullscreen() {
  * Exam mode for one attempt: the student starts in full screen, and every time they switch tab or
  * window or leave full screen the server records it. At the limit the attempt is locked with 0 points.
  */
-function formatEnd(iso: string): string {
-  return new Date(iso).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
-}
+const formatEnd = formatTaipeiShort;
 
 function formatRemaining(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
