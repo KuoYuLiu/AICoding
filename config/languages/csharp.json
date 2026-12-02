@@ -1,0 +1,28 @@
+{
+  "id": "csharp",
+  "name": "C#",
+  "editorMode": "csharp",
+  "fileName": "Main.cs",
+  "judge0LanguageId": 51,
+  "docker": {
+    "image": "mono:6.12",
+    "tmpfs": "rw,exec,size=32m",
+    "command": [
+      "sh",
+      "-c",
+      "mcs -debug -out:/tmp/main.exe Main.cs || { echo __AICODING_COMPILE_ERROR__ >&2; exit 1; }; exec mono --debug /tmp/main.exe"
+    ]
+  },
+  "limits": {
+    "timeSec": 5,
+    "memoryMb": 256
+  },
+  "aiHints": "初學者常見錯誤：Console.ReadLine() 讀到的是字串要用 int.Parse 轉型、一行有多個數字時要先 Split、陣列索引超出範圍（IndexOutOfRangeException）、整數除法捨去小數、忘了分號或大括號不成對、Main 要寫成 static void Main()。",
+  "promptTerms": {
+    "language": "C#",
+    "keywords": "for、if、int、Console.ReadLine",
+    "fillIn": "迴圈條件要寫 < 還是 <=",
+    "print": "Console.WriteLine",
+    "change": "如果把 i <= n 改成 i < n，結果會怎樣？"
+  }
+}

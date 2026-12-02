@@ -1,5 +1,6 @@
 import c from "@/config/languages/c.json";
 import cpp from "@/config/languages/cpp.json";
+import csharp from "@/config/languages/csharp.json";
 import java from "@/config/languages/java.json";
 import python from "@/config/languages/python.json";
 
@@ -17,6 +18,8 @@ export interface LanguageConfig {
   docker: { image: string; command: string[]; tmpfs?: string };
   limits: { timeSec: number; memoryMb: number };
   aiHints: string;
+  /** Wording for the default AI prompts: each fills a [[…]] marker in prompts/*.md. */
+  promptTerms: { language: string; keywords: string; fillIn: string; print: string; change: string };
 }
 
 /** Every language a course can use, in the order teachers see them. */
@@ -25,6 +28,7 @@ const languages: Record<string, LanguageConfig> = {
   [c.id]: c,
   [cpp.id]: cpp,
   [java.id]: java,
+  [csharp.id]: csharp,
 };
 
 export function getLanguage(id: string): LanguageConfig {

@@ -24,9 +24,9 @@ export function parseCourseInput(body: unknown): { ok: true; value: CourseInput 
   if (name.length > 80) return { ok: false, error: "課程名稱最多 80 個字" };
   if (term.length > 20) return { ok: false, error: "學期最多 20 個字" };
   if (!listLanguages().some((language) => language.id === languageId)) return { ok: false, error: "請選擇程式語言" };
-  const assistantPrompt = parseCoursePrompt(raw.assistantPrompt, "assistant");
+  const assistantPrompt = parseCoursePrompt(raw.assistantPrompt, "assistant", languageId);
   if (!assistantPrompt.ok) return assistantPrompt;
-  const graderPrompt = parseCoursePrompt(raw.graderPrompt, "grader");
+  const graderPrompt = parseCoursePrompt(raw.graderPrompt, "grader", languageId);
   if (!graderPrompt.ok) return graderPrompt;
   return { ok: true, value: { name, term: term || null, languageId, assistantPrompt: assistantPrompt.value, graderPrompt: graderPrompt.value } };
 }

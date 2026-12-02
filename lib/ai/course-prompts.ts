@@ -1,5 +1,6 @@
+import { listLanguages } from "@/lib/languages";
 import { loadGraderTemplate } from "./grader";
-import { loadAssistantTemplate } from "./prompts";
+import { applyLanguageTerms, loadAssistantTemplate } from "./prompts";
 import { PROMPT_LABEL, PROMPT_MAX_CHARS, PROMPT_PLACEHOLDERS, REQUIRED_PLACEHOLDERS, type PromptKind } from "./prompt-placeholders";
 
 export { PROMPT_MAX_CHARS, PROMPT_PLACEHOLDERS, REQUIRED_PLACEHOLDERS, type PromptKind };
@@ -10,8 +11,13 @@ export { PROMPT_MAX_CHARS, PROMPT_PLACEHOLDERS, REQUIRED_PLACEHOLDERS, type Prom
  * reach it. The platform safety rules and the grader's output format are added in code and cannot
  * be edited away here.
  */
-export function defaultPrompt(kind: PromptKind): string {
-  return (kind === "assistant" ? loadAssistantTemplate() : loadGraderTemplate().template).trim();
+export function defaultPrompt(kind: PromptKind, languageId?: string): string {
+  return applyLanguageTerms(kind === "assistant" ? loadAssistantTemplate() : loadGraderTemplate().template, languageId).trim();
+}
+
+/** The default prompts in every course language, for the course form. */
+export function defaultPromptsByLanguage(): Record<string, { assistant: string; grader: string }> {
+  return Object.fromEntries(listLanguages().map((language) => [language.id, { assistant: defaultPrompt("assistant", language.id), grader: defaultPrompt("grader", language.id) }]));
 }
 
 function clean(text: string): string {
@@ -23,11 +29,11 @@ export function placeholdersIn(text: string): string[] {
 }
 
 /** Validates one prompt from the course form; empty or the same as the default is stored as null. */
-export function parseCoursePrompt(raw: unknown, kind: PromptKind): { ok: true; value: string | null } | { ok: false; error: string } {
+export function parseCoursePrompt(raw: unknown, kind: PromptKind, languageId?: string): { ok: true; value: string | null } | { ok: false; error: string } {
   if (raw === undefined || raw === null) return { ok: true, value: null };
   if (typeof raw !== "string") return { ok: false, error: "資料格式錯誤" };
   const text = clean(raw);
-  if (!text || text === clean(defaultPrompt(kind))) return { ok: true, value: null };
+  if (!text || text === clean(defaultPrompt(kind, languageId))) return { ok: true, value: null };
   if (text.length > PROMPT_MAX_CHARS) return { ok: false, error: `${PROMPT_LABEL[kind]}最多 ${PROMPT_MAX_CHARS.toLocaleString("en-US")} 字` };
   const used = placeholdersIn(text);
   const unknown = used.filter((name) => !(name in PROMPT_PLACEHOLDERS[kind]));

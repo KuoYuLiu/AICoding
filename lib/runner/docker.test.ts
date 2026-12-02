@@ -135,7 +135,7 @@ describe.runIf(process.env.DOCKER_TESTS === "1")("DockerRunner with real Docker"
   });
 });
 
-// Needs DOCKER_TESTS=1 and the gcc:14 and eclipse-temurin:21-jdk images.
+// Needs DOCKER_TESTS=1 and the gcc:14, eclipse-temurin:21-jdk and mono:6.12 images.
 describe.runIf(process.env.DOCKER_TESTS === "1")("compiled languages with real Docker", () => {
   const runner = new DockerRunner();
   const run = (id: string, sourceCode: string, stdin = "10\n") => runner.run({ language: getLanguage(id), sourceCode, stdin });
@@ -144,11 +144,18 @@ describe.runIf(process.env.DOCKER_TESTS === "1")("compiled languages with real D
     expect(await run("c-gcc", '#include <stdio.h>\nint main(){int n;scanf("%d",&n);printf("%d\\n",n*(n+1)/2);return 0;}')).toMatchObject({ status: "ok", stdout: "55\n" });
     expect(await run("cpp-gpp", "#include <iostream>\nint main(){long long n;std::cin>>n;std::cout<<n*(n+1)/2<<std::endl;}")).toMatchObject({ status: "ok", stdout: "55\n" });
     expect(await run("java", "import java.util.*;\npublic class Main{public static void main(String[] a){long n=new Scanner(System.in).nextLong();System.out.println(n*(n+1)/2);}}")).toMatchObject({ status: "ok", stdout: "55\n" });
+    expect(await run("csharp", "using System;\nclass Program{static void Main(){long n=long.Parse(Console.ReadLine());Console.WriteLine(n*(n+1)/2);}}")).toMatchObject({ status: "ok", stdout: "55\n" });
   }, 60_000);
 
   it("reports compile errors and crashes", async () => {
     expect((await run("c-gcc", "int main(){int x}")).status).toBe("compile_error");
     expect(await run("c-gcc", "int main(){int *p=0;*p=1;return 0;}")).toMatchObject({ status: "runtime_error", stderr: "Segmentation fault (SIGSEGV)" });
     expect((await run("java", "public class Main{public static void main(String[] a){int x=0}}")).status).toBe("compile_error");
+    const broken = await run("csharp", "class P{static void Main(){int x=0}}");
+    expect(broken.status).toBe("compile_error");
+    expect(broken.stderr).toMatch(/Main\.cs\(1,\d+\): error CS/);
+    const crash = await run("csharp", "using System;\nclass P{static void Main(){\nint[] a=new int[2];\nConsole.WriteLine(a[5]);}}");
+    expect(crash.status).toBe("runtime_error");
+    expect(crash.stderr).toMatch(/IndexOutOfRangeException[\s\S]*Main\.cs:4/);
   }, 60_000);
 });

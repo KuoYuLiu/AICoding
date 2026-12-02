@@ -7,11 +7,22 @@
   "docker": {
     "image": "eclipse-temurin:21-jdk",
     "tmpfs": "rw,exec,size=32m",
-    "command": ["sh", "-c", "javac -J-Xshare:off -d /tmp/out Main.java || { echo __AICODING_COMPILE_ERROR__ >&2; exit 1; }; exec java -Xshare:off -XX:-UsePerfData -cp /tmp/out Main"]
+    "command": [
+      "sh",
+      "-c",
+      "javac -J-Xshare:off -d /tmp/out Main.java || { echo __AICODING_COMPILE_ERROR__ >&2; exit 1; }; exec java -Xshare:off -XX:-UsePerfData -cp /tmp/out Main"
+    ]
   },
   "limits": {
     "timeSec": 5,
     "memoryMb": 256
   },
-  "aiHints": "初學者常見錯誤：公開類別必須叫 Main、Scanner 的 nextInt 與 nextLine 混用時讀到空行、陣列索引超出範圍（ArrayIndexOutOfBoundsException）、整數除法捨去小數、字串用 == 比較而不是 equals、忘了分號或大括號不成對。"
+  "aiHints": "初學者常見錯誤：公開類別必須叫 Main、Scanner 的 nextInt 與 nextLine 混用時讀到空行、陣列索引超出範圍（ArrayIndexOutOfBoundsException）、整數除法捨去小數、字串用 == 比較而不是 equals、忘了分號或大括號不成對。",
+  "promptTerms": {
+    "language": "Java",
+    "keywords": "for、if、int、Scanner",
+    "fillIn": "迴圈條件要寫 < 還是 <=",
+    "print": "System.out.println",
+    "change": "如果把 i <= n 改成 i < n，結果會怎樣？"
+  }
 }

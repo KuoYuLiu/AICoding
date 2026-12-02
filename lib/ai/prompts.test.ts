@@ -99,4 +99,14 @@ describe("buildStatusMessage", () => {
     expect(custom).not.toContain("先讓學生試，試不出來再引導");
     expect(custom.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
   });
+
+  it("words the default prompt for the problem's language", () => {
+    expect(buildAssistantSystemPrompt(problem)).toContain("Python 程式學習助教");
+    expect(buildAssistantSystemPrompt(problem)).toContain("如果把 range(1, n) 改成 range(n)");
+    const csharp = buildAssistantSystemPrompt(problem, { languageId: "csharp" });
+    expect(csharp).toContain("C# 程式學習助教");
+    expect(csharp).toContain("Console.WriteLine 觀察變數");
+    expect(csharp).not.toMatch(/range|\[\[/);
+    for (const id of ["c-gcc", "cpp-gpp", "java"]) expect(buildAssistantSystemPrompt(problem, { languageId: id })).not.toMatch(/range\(|print 觀察|\[\[/);
+  });
 });

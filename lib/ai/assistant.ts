@@ -104,7 +104,7 @@ export async function respond(
       samples: attempt.problem.testCases,
       variationHint: attempt.problem.variationHint,
     },
-    course,
+    { ...course, languageId: language.id },
   );
   const status = buildStatusMessage({ stage: attempt.stage, code: attempt.code, languageHints: language.aiHints, run, submit });
 

@@ -38,6 +38,30 @@ const JAVA_EXCEPTIONS: Record<string, Explanation> = {
 
 const FALLBACK: Explanation = { title: "執行時發生錯誤", detail: "程式在執行途中停止了。看看下方的原始錯誤訊息，它通常會說明原因。" };
 
+const CSHARP_EXCEPTIONS: Record<string, Explanation> = {
+  DivideByZeroException: { title: "除以零", detail: "程式做了整數除以 0 的運算。想想看什麼情況下除數會變成 0。" },
+  IndexOutOfRangeException: { title: "索引超出範圍", detail: "用了不存在的位置去取陣列元素。記得索引從 0 開始，最後一個是長度減 1。" },
+  ArgumentOutOfRangeException: { title: "索引超出範圍", detail: "用了不存在的位置去取字串或清單的內容。記得索引從 0 開始，最後一個是長度減 1。" },
+  NullReferenceException: { title: "使用了空的物件", detail: "某個變數是 null（還沒有指向物件）就被拿來用，例如 Console.ReadLine() 已經讀不到輸入。檢查它在使用之前有沒有值。" },
+  ArgumentNullException: { title: "讀不到更多輸入", detail: "要轉換的文字是 null，通常是 Console.ReadLine() 已經讀不到輸入。對照題目的輸入格式，看看要讀幾行。" },
+  FormatException: { title: "數字格式錯誤", detail: "要把文字轉成數字，但內容不是數字，例如 int.Parse 讀到空白、文字或一整行好幾個數字。" },
+  OverflowException: { title: "數值超出範圍", detail: "數字太大，超出這個型別能存的範圍。想想看要不要改用 long。" },
+  StackOverflowException: { title: "遞迴太深", detail: "函式一直呼叫自己停不下來。檢查遞迴有沒有正確的結束條件。" },
+  OutOfMemoryException: { title: "記憶體不足", detail: "程式用了太多記憶體，例如建立了非常大的陣列。" },
+};
+
+/** C# (Mono mcs): "Main.cs(6,3): error CS1002: ; expected"; a runtime stack trace has "Main.cs:N" when built with -debug. */
+export function explainCSharpError(status: "compile_error" | "runtime_error", stderr: string, fileName: string): ErrorExplanation {
+  if (status === "compile_error") {
+    const line = new RegExp(`${escape(fileName)}\\((\\d+),\\d+\\): error`).exec(stderr)?.[1];
+    if (/error CS5001/.test(stderr)) return { title: "找不到 Main", detail: "程式要有一個 static void Main() 方法，執行時會從那裡開始。", line: null };
+    return { ...COMPILE, line: line ? Number(line) : null };
+  }
+  const name = /System\.(\w+Exception)\b/.exec(stderr)?.[1] ?? "";
+  const line = new RegExp(`${escape(fileName)}:(\\d+)`).exec(stderr)?.[1];
+  return { ...(CSHARP_EXCEPTIONS[name] ?? FALLBACK), line: line ? Number(line) : null };
+}
+
 /** C and C++ (gcc / g++). */
 export function explainCError(status: "compile_error" | "runtime_error", stderr: string, fileName: string): ErrorExplanation {
   if (status === "compile_error") return { ...COMPILE, line: firstErrorLine(stderr, fileName) };
