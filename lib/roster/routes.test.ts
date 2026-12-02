@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
   getCourse: vi.fn(),
   createCourse: vi.fn(),
   setJoinCode: vi.fn(),
-  setProblems: vi.fn(),
 }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/roster/repository", () => ({ bindStudent: mocks.bind, importRoster: mocks.importRoster, changeRosterEntry: mocks.change }));
@@ -19,7 +18,6 @@ vi.mock("@/lib/courses/repository", async (importOriginal) => ({
   setJoinCode: mocks.setJoinCode,
   updateCourse: vi.fn(async () => true),
 }));
-vi.mock("@/lib/courses/problems", () => ({ setCourseProblems: mocks.setProblems }));
 vi.mock("@/lib/db", () => ({ getDb: () => ({}) }));
 
 import { POST as bind } from "@/app/api/roster/bind/route";
@@ -106,14 +104,5 @@ describe("teacher course routes", () => {
     expect((await entry(post({ action: "unbind" }), entryContext)).status).toBe(200);
     expect(mocks.change).toHaveBeenCalledWith("c1", "r1", "unbind", "t@example.test");
     expect((await entry(post({ action: "nope" }), entryContext)).status).toBe(400);
-  });
-
-  it("assigns problems", async () => {
-    mocks.auth.mockResolvedValue(TEACHER);
-    expect((await course(post({ action: "problems", problemIds: "p1" }), courseContext)).status).toBe(400);
-    expect((await course(post({ action: "problems", problemIds: [1] }), courseContext)).status).toBe(400);
-    mocks.setProblems.mockResolvedValueOnce(["p1"]);
-    expect(await (await course(post({ action: "problems", problemIds: ["p1"] }), courseContext)).json()).toEqual({ problemIds: ["p1"] });
-    expect(mocks.setProblems).toHaveBeenCalledWith({ id: "c1", languageId: "python-3" }, ["p1"], "t@example.test");
   });
 });

@@ -1,0 +1,186 @@
+import { getDb } from "@/lib/db";
+import type { AssignmentMode } from "@/lib/generated/prisma/enums";
+import { logRoster } from "@/lib/roster/repository";
+
+/**
+ * Assignments: a teacher groups problems of the bank into homework or an exam, with a start and an
+ * end time. A problem appears at most once in a course, so it belongs to at most one assignment.
+ */
+export const ASSIGNMENT_LIMITS = {
+  title: 80,
+  problems: { min: 1, max: 50 },
+  leaveLimit: { min: 1, max: 20 },
+} as const;
+
+export interface AssignmentInput {
+  title: string;
+  mode: AssignmentMode;
+  /** null: open as soon as it is saved. */
+  startsAt: Date | null;
+  /** null: no deadline. */
+  endsAt: Date | null;
+  leaveLimit: number;
+  /** Exam points for hidden tests (0–100); the rubric gets the rest. */
+  testWeight: number;
+  problemIds: string[];
+}
+
+type Parsed = { ok: true; value: AssignmentInput } | { ok: false; error: string };
+
+function parseTime(value: unknown): Date | null | "invalid" {
+  if (value === undefined || value === null || value === "") return null;
+  if (typeof value !== "string") return "invalid";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "invalid" : date;
+}
+
+export function parseAssignmentInput(body: unknown): Parsed {
+  const data = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
+  const title = typeof data.title === "string" ? data.title.trim() : "";
+  if (!title) return { ok: false, error: "請輸入作業名稱" };
+  if (title.length > ASSIGNMENT_LIMITS.title) return { ok: false, error: `作業名稱最多 ${ASSIGNMENT_LIMITS.title} 字` };
+  if (data.mode !== "HOMEWORK" && data.mode !== "EXAM") return { ok: false, error: "請選擇作業或考試" };
+
+  const startsAt = parseTime(data.startsAt);
+  const endsAt = parseTime(data.endsAt);
+  if (startsAt === "invalid" || endsAt === "invalid") return { ok: false, error: "時間格式錯誤" };
+  if (startsAt && endsAt && endsAt <= startsAt) return { ok: false, error: "截止時間要晚於開始時間" };
+
+  const leaveLimit = Number(data.leaveLimit ?? 3);
+  if (!Number.isInteger(leaveLimit) || leaveLimit < ASSIGNMENT_LIMITS.leaveLimit.min || leaveLimit > ASSIGNMENT_LIMITS.leaveLimit.max) {
+    return { ok: false, error: `可離開次數要是 ${ASSIGNMENT_LIMITS.leaveLimit.min} 到 ${ASSIGNMENT_LIMITS.leaveLimit.max} 的整數` };
+  }
+  const testWeight = Number(data.testWeight ?? 30);
+  if (!Number.isInteger(testWeight) || testWeight < 0 || testWeight > 100) return { ok: false, error: "測資比例要是 0 到 100 的整數" };
+
+  const ids = data.problemIds;
+  if (!Array.isArray(ids) || !ids.every((item) => typeof item === "string")) return { ok: false, error: "資料格式錯誤" };
+  const problemIds = [...new Set(ids as string[])];
+  if (problemIds.length < ASSIGNMENT_LIMITS.problems.min) return { ok: false, error: "請至少選一題" };
+  if (problemIds.length > ASSIGNMENT_LIMITS.problems.max) return { ok: false, error: `一份作業最多 ${ASSIGNMENT_LIMITS.problems.max} 題` };
+
+  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveLimit, testWeight, problemIds } };
+}
+
+export type AssignmentState = "upcoming" | "open" | "closed";
+
+/** Before the start, between start and end, or after the end. */
+export function assignmentState(window: { startsAt: Date | null; endsAt: Date | null }, now: Date = new Date()): AssignmentState {
+  if (window.startsAt && now < window.startsAt) return "upcoming";
+  if (window.endsAt && now >= window.endsAt) return "closed";
+  return "open";
+}
+
+// ---------------------------------------------------------------- teacher
+
+export interface TeacherAssignment {
+  id: string;
+  title: string;
+  mode: AssignmentMode;
+  startsAt: string | null;
+  endsAt: string | null;
+  leaveLimit: number;
+  testWeight: number;
+  state: AssignmentState;
+  problems: { id: string; slug: string; title: string }[];
+}
+
+export interface BankChoice {
+  id: string;
+  slug: string;
+  title: string;
+  /** The assignment in this course that already holds the problem, if any. */
+  assignmentId: string | null;
+}
+
+/** The course's assignments (by start time, then creation) and the bank problems in its language. */
+export async function listCourseAssignments(courseId: string, languageId: string, now: Date = new Date()): Promise<{ assignments: TeacherAssignment[]; bank: BankChoice[] }> {
+  const db = getDb();
+  const [assignments, bank] = await Promise.all([
+    db.assignment.findMany({
+      where: { courseId },
+      orderBy: [{ startsAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
+      select: {
+        id: true,
+        title: true,
+        mode: true,
+        startsAt: true,
+        endsAt: true,
+        leaveLimit: true,
+        testWeight: true,
+        problems: { orderBy: { order: "asc" }, select: { problem: { select: { id: true, slug: true, title: true } } } },
+      },
+    }),
+    db.problem.findMany({
+      where: { languageId },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, slug: true, title: true, courses: { where: { courseId }, select: { assignmentId: true } } },
+    }),
+  ]);
+  return {
+    assignments: assignments.map((assignment) => ({
+      ...assignment,
+      startsAt: assignment.startsAt?.toISOString() ?? null,
+      endsAt: assignment.endsAt?.toISOString() ?? null,
+      state: assignmentState(assignment, now),
+      problems: assignment.problems.map((item) => item.problem),
+    })),
+    bank: bank.map(({ courses, ...problem }) => ({ ...problem, assignmentId: courses[0]?.assignmentId ?? null })),
+  };
+}
+
+export type SaveOutcome = { ok: true; id: string } | { ok: false; reason: "not_found" } | { ok: false; reason: "invalid"; error: string };
+
+function settings(input: AssignmentInput) {
+  return { title: input.title, mode: input.mode, startsAt: input.startsAt, endsAt: input.endsAt, leaveLimit: input.leaveLimit, testWeight: input.testWeight };
+}
+
+/**
+ * Creates an assignment, or replaces one's settings and problems when `assignmentId` is given.
+ * Problems taken out leave the course; students' attempts and grades on them are kept.
+ */
+export async function saveAssignment(course: { id: string; languageId: string }, input: AssignmentInput, teacherEmail: string, assignmentId?: string): Promise<SaveOutcome> {
+  return getDb().$transaction(async (tx) => {
+    if (assignmentId && !(await tx.assignment.findFirst({ where: { id: assignmentId, courseId: course.id }, select: { id: true } }))) {
+      return { ok: false, reason: "not_found" } as const;
+    }
+    const problems = await tx.problem.findMany({ where: { id: { in: input.problemIds }, languageId: course.languageId }, select: { id: true } });
+    if (problems.length !== input.problemIds.length) return { ok: false, reason: "invalid", error: "有題目不在題庫或不是這門課的語言" } as const;
+    const taken = await tx.courseProblem.findMany({
+      where: { courseId: course.id, problemId: { in: input.problemIds }, ...(assignmentId ? { assignmentId: { not: assignmentId } } : {}) },
+      select: { problem: { select: { title: true } }, assignment: { select: { title: true } } },
+    });
+    if (taken.length > 0) {
+      const names = taken.map((item) => `「${item.problem.title}」已在「${item.assignment.title}」`).join("、");
+      return { ok: false, reason: "invalid", error: `${names}，同一題在一門課只能放在一份作業` } as const;
+    }
+
+    const saved = assignmentId
+      ? await tx.assignment.update({ where: { id: assignmentId }, data: settings(input), select: { id: true } })
+      : await tx.assignment.create({ data: { courseId: course.id, ...settings(input) }, select: { id: true } });
+    await tx.courseProblem.deleteMany({ where: { assignmentId: saved.id, problemId: { notIn: input.problemIds } } });
+    for (const [order, problemId] of input.problemIds.entries()) {
+      await tx.courseProblem.upsert({
+        where: { courseId_problemId: { courseId: course.id, problemId } },
+        create: { courseId: course.id, problemId, assignmentId: saved.id, order },
+        update: { order },
+      });
+    }
+    await logRoster(tx, {
+      actorEmail: teacherEmail,
+      action: assignmentId ? "assignment_updated" : "assignment_created",
+      courseId: course.id,
+      detail: { assignmentId: saved.id, problemIds: input.problemIds },
+    });
+    return { ok: true, id: saved.id } as const;
+  });
+}
+
+/** Deletes an assignment; its problems leave the course, students' attempts and grades stay. */
+export async function deleteAssignment(courseId: string, assignmentId: string, teacherEmail: string): Promise<boolean> {
+  const db = getDb();
+  const { count } = await db.assignment.deleteMany({ where: { id: assignmentId, courseId } });
+  if (count === 0) return false;
+  await logRoster(db, { actorEmail: teacherEmail, action: "assignment_deleted", courseId, detail: { assignmentId } });
+  return true;
+}

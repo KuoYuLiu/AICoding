@@ -49,15 +49,17 @@ test("teacher opens a course, imports the roster and a new student joins with th
   await student.getByRole("button", { name: "加入課程" }).click();
   await expect(student.getByRole("heading", { name: "我的作業" })).toBeVisible();
   const course = student.getByTestId("student-course").filter({ hasText: courseName });
-  await expect(course).toContainText("還沒有題目");
+  await expect(course).toContainText("還沒有作業");
   await student.goto(`/courses/${courseId}/problems/sum-to-n`);
   await expect(student.getByText("找不到這個題目")).toBeVisible();
 
-  // The teacher assigns the problem, and the student can open it inside the course.
-  await openCourseTab(teacher, "題目");
+  // The teacher creates an assignment with the problem, and the student can open it inside the course.
+  await openCourseTab(teacher, "作業");
+  await teacher.getByRole("button", { name: "＋ 建立作業" }).click();
+  await teacher.getByRole("textbox", { name: "作業名稱" }).fill("第一次作業");
   await teacher.getByRole("checkbox", { name: "從 1 加到 n" }).check();
-  await teacher.getByRole("button", { name: "儲存題目" }).click();
-  await expect(teacher.getByRole("status").filter({ hasText: "學生看得到 1 題" })).toBeVisible();
+  await teacher.getByRole("button", { name: "儲存作業" }).click();
+  await expect(teacher.getByRole("status").filter({ hasText: "已建立「第一次作業」，共 1 題" })).toBeVisible();
   await student.goto("/");
   await course.getByRole("link", { name: /從 1 加到 n/ }).click();
   await expect(student).toHaveURL(new RegExp(`/courses/${courseId}/problems/sum-to-n$`));

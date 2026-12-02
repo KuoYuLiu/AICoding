@@ -52,9 +52,9 @@ export async function exportCourseGrades(courseId: string, ownerId: string, requ
       name: true,
       roster: { orderBy: { studentNumber: "asc" }, select: { studentNumber: true, name: true, userId: true, user: { select: { email: true } } } },
       problems: {
-        where: { ...(request.scope === "all" ? {} : { mode: request.scope }), ...(request.problemIds.length > 0 ? { problemId: { in: request.problemIds } } : {}) },
-        orderBy: { createdAt: "asc" },
-        select: { problemId: true, mode: true, problem: { select: { title: true } } },
+        where: { ...(request.scope === "all" ? {} : { assignment: { mode: request.scope } }), ...(request.problemIds.length > 0 ? { problemId: { in: request.problemIds } } : {}) },
+        orderBy: [{ assignment: { createdAt: "asc" } }, { order: "asc" }],
+        select: { problemId: true, assignment: { select: { title: true, mode: true } }, problem: { select: { title: true } } },
       },
     },
   });
@@ -80,8 +80,9 @@ export async function exportCourseGrades(courseId: string, ownerId: string, requ
 
   const rows: (string | number | null)[][] = [header(request.fields)];
   for (const student of course.roster) {
-    for (const assignment of course.problems) {
-      const attempt = attemptOf(student.userId, assignment.problemId);
+    for (const item of course.problems) {
+      const { assignment } = item;
+      const attempt = attemptOf(student.userId, item.problemId);
       const grade = attempt?.grades[0];
       const result = (grade?.resultJson ?? null) as unknown as StoredGrade | null;
       const submit = attempt?.runs[0];
@@ -95,8 +96,10 @@ export async function exportCourseGrades(courseId: string, ownerId: string, requ
               return [student.name];
             case "email":
               return [student.user?.email ?? ""];
+            case "assignment":
+              return [assignment.title];
             case "problem":
-              return [assignment.problem.title];
+              return [item.problem.title];
             case "mode":
               return [MODE_LABELS[assignment.mode]];
             case "status":

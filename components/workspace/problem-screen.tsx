@@ -12,7 +12,7 @@ import type { Role } from "@/lib/generated/prisma/enums";
 import { getPublishedGrade } from "@/lib/grading/student";
 import { getLanguage } from "@/lib/languages";
 import { findProblemId, getPublicProblem } from "@/lib/problems/repository";
-import { closeEndedExamsAndGrade } from "@/lib/exam/close-ended";
+import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
 /**
  * The solving screen for one problem. `course` is where the attempt belongs; null is a teacher's
@@ -24,7 +24,7 @@ export async function ProblemScreen({ user, slug, course }: { user: { id: string
 
   let attempt = await getOrCreateAttempt(user.id, problemId, course?.id ?? null);
   // An exam whose time is up is finished (and graded) before it is shown.
-  if (course && (await closeEndedExamsAndGrade({ attemptId: attempt.id })) > 0) attempt = await getOrCreateAttempt(user.id, problemId, course.id);
+  if (course && (await closeEndedAssignmentsAndGrade({ attemptId: attempt.id })) > 0) attempt = await getOrCreateAttempt(user.id, problemId, course.id);
   const language = getLanguage(problem.languageId);
   const [initialResults, initialChat, grade, materials, exam] = await Promise.all([
     latestRunViews(attempt.id, language.id),

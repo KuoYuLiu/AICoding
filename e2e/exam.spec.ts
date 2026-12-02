@@ -1,4 +1,4 @@
-import { withDb } from "./db";
+import { assignSumToN, withDb } from "./db";
 import { expect, focusEditor, signIn, test } from "./fixtures";
 import { E2E_TEACHER } from "./users";
 
@@ -17,7 +17,7 @@ test.beforeAll(async () => {
     await db.query(`DELETE FROM "Attempt" WHERE "courseId" = $1`, [COURSE]);
     await db.query(`DELETE FROM "Course" WHERE id = $1`, [COURSE]);
     await db.query(`INSERT INTO "Course" (id, name, "languageId", "ownerId", "updatedAt") VALUES ($1, '期中考', 'python-3', $2, now())`, [COURSE, E2E_TEACHER.id]);
-    await db.query(`INSERT INTO "CourseProblem" ("courseId", "problemId") SELECT $1, id FROM "Problem" WHERE slug = 'sum-to-n'`, [COURSE]);
+    await assignSumToN(db, COURSE, { title: "期中考" });
     await db.query(
       `INSERT INTO "RosterEntry" (id, "courseId", "studentNumber", name, "userId", "boundAt", "updatedAt") VALUES ('e2e-exam-roster', $1, 'EXAM001', $2, $3, now(), now())`,
       [COURSE, STUDENT.name, STUDENT.id],
@@ -36,17 +36,19 @@ test.afterAll(async () => {
 const leave = (page: import("@playwright/test").Page) => page.evaluate(() => window.dispatchEvent(new Event("blur")));
 
 test("an exam locks with 0 points after too many leaves, and the teacher can unlock it", async ({ teacher, browser, baseURL }) => {
-  // The teacher makes the problem an exam with two allowed leaves.
+  // The teacher makes the assignment an exam with two allowed leaves.
   await teacher.goto(`/teacher/courses/${COURSE}`);
-  const row = teacher.getByRole("listitem").filter({ hasText: "從 1 加到 n" });
-  const mode = row.getByRole("combobox", { name: "「從 1 加到 n」的類型" });
-  // Change it only once React has hydrated the select; a change before that is lost (a cold server can be slow).
-  await expect.poll(() => mode.evaluate((element) => Object.keys(element).some((key) => key.startsWith("__reactProps$"))), { timeout: 20_000 }).toBe(true);
-  await mode.selectOption("EXAM");
-  await expect(row.getByRole("status")).toHaveText("已儲存");
-  await row.getByRole("spinbutton", { name: "「從 1 加到 n」可離開的次數" }).fill("2");
-  await row.getByRole("spinbutton", { name: "「從 1 加到 n」可離開的次數" }).blur();
-  await expect(row.getByRole("status")).toHaveText("已儲存");
+  const card = teacher.getByTestId("assignment-card").filter({ hasText: "期中考" });
+  // Click only once React has hydrated the page (a cold server can be slow).
+  await expect(async () => {
+    await card.getByRole("button", { name: "編輯「期中考」" }).click();
+    await expect(teacher.getByRole("heading", { name: "編輯作業" })).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await teacher.getByRole("combobox", { name: "類型" }).selectOption("EXAM");
+  await teacher.getByRole("spinbutton", { name: "可離開作答畫面的次數" }).fill("2");
+  await teacher.getByRole("button", { name: "儲存作業" }).click();
+  await expect(teacher.getByRole("status").filter({ hasText: "已更新「期中考」" })).toBeVisible();
+  await expect(card).toContainText("容忍離開 2 次 · 測資 30% · 思路 70%");
 
   // The student sees it as an exam and reads the rules before starting.
   const context = await browser.newContext();
@@ -97,15 +99,15 @@ test("an exam locks with 0 points after too many leaves, and the teacher can unl
 test("when the exam time is up, the answer is submitted and scored as tests 30% plus thinking 70%", async ({ teacher, browser, baseURL }) => {
   await withDb(async (db) => {
     await db.query(`DELETE FROM "Attempt" WHERE "courseId" = $1`, [COURSE]);
-    await db.query(`UPDATE "CourseProblem" SET mode = 'EXAM', "leaveLimit" = 5, "testWeight" = 30, "endsAt" = now() + interval '25 seconds' WHERE "courseId" = $1`, [COURSE]);
+    await db.query(`UPDATE "Assignment" SET mode = 'EXAM', "leaveLimit" = 5, "testWeight" = 30, "endsAt" = now() + interval '25 seconds' WHERE "courseId" = $1`, [COURSE]);
   });
 
   // The teacher sees the weight and end time.
   await teacher.goto(`/teacher/courses/${COURSE}`);
-  const row = teacher.getByRole("listitem").filter({ hasText: "從 1 加到 n" });
-  await expect(row.getByRole("spinbutton", { name: "「從 1 加到 n」測資占幾分" })).toHaveValue("30");
-  await expect(row).toContainText("思路 70%");
-  await expect(row.getByLabel("「從 1 加到 n」考試結束時間")).not.toHaveValue("");
+  const card = teacher.getByTestId("assignment-card").filter({ hasText: "期中考" });
+  await expect(card).toContainText("測資 30% · 思路 70%");
+  await expect(card.getByTestId("assignment-window")).toContainText("截止");
+  await expect(card.getByTestId("assignment-state")).toHaveText("進行中");
 
   const context = await browser.newContext();
   const student = await context.newPage();

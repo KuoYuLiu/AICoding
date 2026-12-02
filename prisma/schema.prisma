@@ -55,19 +55,20 @@ model User {
 
 /// 課程：老師開設，有自己的修課名單與課程代碼
 model Course {
-  id         String           @id @default(cuid())
-  name       String
-  term       String? /// 學期，例如 115-1
-  languageId String /// config/languages 的 id
-  joinCode   String?          @unique /// 學生綁定時輸入；null 表示未開放綁定
-  ownerId    String
-  owner      User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  createdAt  DateTime         @default(now())
-  updatedAt  DateTime         @updatedAt
-  roster     RosterEntry[]
-  problems   CourseProblem[]
-  attempts   Attempt[]
-  materials  CourseMaterial[]
+  id          String           @id @default(cuid())
+  name        String
+  term        String? /// 學期，例如 115-1
+  languageId  String /// config/languages 的 id
+  joinCode    String?          @unique /// 學生綁定時輸入；null 表示未開放綁定
+  ownerId     String
+  owner       User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  roster      RosterEntry[]
+  problems    CourseProblem[]
+  assignments Assignment[]
+  attempts    Attempt[]
+  materials   CourseMaterial[]
 
   @@index([ownerId])
 }
@@ -93,19 +94,38 @@ model CourseMaterial {
 }
 
 /// 指派給課程的題目；學生只看得到自己課程裡的題目
-model CourseProblem {
+/// 老師在課程裡建立的作業或考試：一組題目，加上開始與截止時間。
+model Assignment {
+  id         String          @id @default(cuid())
   courseId   String
-  course     Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  problemId  String
-  problem    Problem        @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  mode       AssignmentMode @default(HOMEWORK)
-  leaveLimit Int            @default(3) /// 考試時可離開作答畫面的次數；達到即鎖定
-  testWeight Int            @default(30) /// 考試總分中隱藏測資占幾分（0–100），其餘給思路尺規
-  endsAt     DateTime? /// 考試結束時間；時間到自動送出仍在作答的學生
-  createdAt  DateTime       @default(now())
+  course     Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title      String
+  mode       AssignmentMode  @default(HOMEWORK)
+  startsAt   DateTime? /// 開始時間；之前學生看不到題目，null 表示建立後就開放
+  endsAt     DateTime? /// 截止時間；時間到自動送出仍在作答的學生，null 表示不截止
+  leaveLimit Int             @default(3) /// 考試時可離開作答畫面的次數；達到即鎖定
+  testWeight Int             @default(30) /// 考試總分中隱藏測資占幾分（0–100），其餘給思路尺規
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  problems   CourseProblem[]
+
+  @@index([courseId])
+}
+
+/// 課程裡的一題：屬於課程中的一份作業。同一題在一門課只會出現一次。
+model CourseProblem {
+  courseId     String
+  course       Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  problemId    String
+  problem      Problem    @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  assignmentId String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  order        Int        @default(0) /// 在作業裡的順序
+  createdAt    DateTime   @default(now())
 
   @@id([courseId, problemId])
   @@index([problemId])
+  @@index([assignmentId])
 }
 
 /// 修課名單：老師匯入學號與姓名；學生用 Google 登入後輸入課程代碼、學號與姓名綁定
