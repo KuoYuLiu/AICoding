@@ -59,7 +59,7 @@ beforeEach(() => {
   db.chatMessage.create.mockImplementation(async () => ({ id: "m-new", createdAt: now }));
   db.attempt.update.mockResolvedValue({});
   db.$transaction.mockImplementation(async (run: (tx: typeof db) => Promise<unknown>) => run(db));
-  db.courseProblem.findUnique.mockResolvedValue({ mode: "HOMEWORK" });
+  db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK" } });
   db.conceptObservation.findMany.mockResolvedValue([]);
   db.conceptObservation.createMany.mockResolvedValue({ count: 0 });
 });
@@ -172,7 +172,7 @@ describe("respond", () => {
   });
 
   it("only guides in an exam: no diagnosis, no earlier weak concepts", async () => {
-    db.courseProblem.findUnique.mockResolvedValue({ mode: "EXAM" });
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "EXAM" } });
     const { model, calls } = scripted({ diagnosis: [{ concept: "for-range", signal: "struggling", evidence: "x" }] });
     const outcome = await respond("a1", "u1", "range 是什麼我不懂", model, now);
     expect(outcome.ok).toBe(true);

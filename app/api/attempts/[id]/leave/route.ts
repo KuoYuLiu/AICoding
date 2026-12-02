@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { LEAVE_KINDS, recordLeave, type LeaveKind } from "@/lib/exam/repository";
-import { closeEndedExamsAndGrade } from "@/lib/exam/close-ended";
+import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
 
 // An exam whose time is up is graded by AI after the response.
@@ -13,7 +13,7 @@ export async function POST(request: Request, context: RouteContext<"/api/attempt
   if (!LEAVE_KINDS.includes(body?.kind as LeaveKind)) return Response.json({ error: "資料格式錯誤" }, { status: 400 });
   const { id } = await context.params;
   // An exam whose time is up is finished before anything else happens.
-  await closeEndedExamsAndGrade({ attemptId: id });
+  await closeEndedAssignmentsAndGrade({ attemptId: id });
   const outcome = await recordLeave(id, session.user.id, body?.kind as LeaveKind);
   if (!outcome.ok) {
     if (outcome.reason === "not_found") return Response.json({ error: "找不到這份作答" }, { status: 404 });

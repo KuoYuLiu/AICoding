@@ -49,9 +49,10 @@ test("a teacher adds a problem to the bank only once the reference solution pass
   await expect(teacher.getByText("-8", { exact: true }).filter({ visible: true })).toHaveCount(0);
   await expect(teacher.getByText("20", { exact: true }).filter({ visible: true })).toHaveCount(0);
 
-  // It can be assigned in a course of the same language.
+  // It can be picked for an assignment in a course of the same language.
   await teacher.goto(`/teacher/courses/${E2E_COURSE.id}`);
-  await openCourseTab(teacher, "題目");
+  await openCourseTab(teacher, "作業");
+  await teacher.getByRole("button", { name: "＋ 建立作業" }).click();
   await expect(teacher.getByRole("checkbox", { name: TITLE })).toBeVisible();
 
   // The author edits it; the reference solution is checked again.
@@ -78,4 +79,43 @@ test("other teachers' and seeded problems cannot be edited or deleted", async ({
   expect((await teacher.request.put(`/api/teacher/problems/${seeded}`, { data: {} })).status()).toBe(404);
   await teacher.goto(`/teacher/problems/${seeded}/edit`);
   await expect(teacher.getByText("404")).toBeVisible();
+});
+
+test("a DOMjudge problem package fills the form, then saves after the usual check", async ({ teacher }) => {
+  test.setTimeout(90_000);
+  const { strToU8, zipSync } = await import("fflate");
+  const files: Record<string, string> = {
+    "triple/problem.yaml": "name: E2E 三倍\n",
+    "triple/statement/problem.md": "讀入 n，輸出 3n。",
+    "triple/data/sample/1.in": "2\n",
+    "triple/data/sample/1.ans": "6\n",
+    "triple/data/secret/1.in": "5\n",
+    "triple/data/secret/1.ans": "15\n",
+    "triple/data/secret/2.in": "0\n",
+    "triple/data/secret/2.ans": "0\n",
+    "triple/submissions/accepted/a.py": "print(int(input()) * 3)\n",
+    "triple/submissions/accepted/b.py": "n = int(input())\nprint(n + n + n)\n",
+  };
+  const buffer = Buffer.from(zipSync(Object.fromEntries(Object.entries(files).map(([name, text]) => [name, strToU8(text)]))));
+
+  await teacher.goto("/teacher/problems/new");
+  const importer = teacher.getByRole("region", { name: "從 DOMjudge 題目檔匯入（選用）" });
+  const fileInput = teacher.getByLabel("DOMjudge 題目 zip 檔");
+  // Choose a file only once React has hydrated the input; a change before that is lost.
+  await expect.poll(() => fileInput.evaluate((element) => Object.keys(element).some((key) => key.startsWith("__reactProps$"))), { timeout: 20_000 }).toBe(true);
+  // A file that is not a zip is refused.
+  await teacher.getByLabel("DOMjudge 題目 zip 檔").setInputFiles({ name: "notes.zip", mimeType: "application/zip", buffer: Buffer.from("hello") });
+  await expect(importer.getByRole("alert")).toHaveText("這不是 zip 檔");
+
+  await teacher.getByLabel("DOMjudge 題目 zip 檔").setInputFiles({ name: "triple.zip", mimeType: "application/zip", buffer });
+  await expect(importer.getByRole("status")).toContainText("已讀入「E2E 三倍」：範例 1 筆、隱藏 2 筆");
+  await expect(teacher.getByTestId("import-notes")).toContainText("有 2 份正確解答，使用 a.py 當參考解答");
+  await expect(teacher.getByRole("textbox", { name: "題目名稱" })).toHaveValue("E2E 三倍");
+  await expect(teacher.getByRole("textbox", { name: "題目說明（Markdown）" })).toHaveValue("讀入 n，輸出 3n。");
+  await expect(teacher.getByRole("textbox", { name: "隱藏測資 2預期輸出" })).toHaveValue("0\n");
+  await expect(teacher.getByRole("textbox", { name: "參考解答程式碼" })).toHaveValue("print(int(input()) * 3)\n");
+
+  await teacher.getByRole("button", { name: "驗證並新增到題庫" }).click();
+  await expect(teacher.getByRole("status")).toContainText("題目已通過驗證並加入題庫", { timeout: 30_000 });
+  await expect(teacher.getByTestId("bank-problem").filter({ hasText: "E2E 三倍" })).toContainText("範例 1 筆、隱藏 2 筆");
 });

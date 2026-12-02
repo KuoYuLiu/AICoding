@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
 // No exam has ended in these tests.
-vi.mock("@/lib/exam/close-ended", () => ({ closeEndedExamsAndGrade: async () => 0 }));
+vi.mock("@/lib/exam/close-ended", () => ({ closeEndedAssignmentsAndGrade: async () => 0 }));
 vi.mock("@/lib/db", () => ({
   getDb: () => ({
     attempt: { findUnique: mocks.findUnique, update: mocks.update },

@@ -1,4 +1,4 @@
-import { withDb } from "./db";
+import { assignSumToN, withDb } from "./db";
 import { E2E_COURSE, E2E_NEW_STUDENT, E2E_STUDENT, E2E_STUDENT_NUMBER, E2E_TEACHER } from "./users";
 
 /**
@@ -34,7 +34,7 @@ export default async function globalSetup() {
       `INSERT INTO "Course" (id, name, term, "languageId", "ownerId", "updatedAt") VALUES ($1, $2, '115-1', 'python-3', $3, now())`,
       [E2E_COURSE.id, E2E_COURSE.name, E2E_TEACHER.id],
     );
-    await db.query(`INSERT INTO "CourseProblem" ("courseId", "problemId") SELECT $1, id FROM "Problem" WHERE slug = 'sum-to-n'`, [E2E_COURSE.id]);
+    await assignSumToN(db, E2E_COURSE.id);
     await db.query(
       `INSERT INTO "RosterEntry" (id, "courseId", "studentNumber", name, "userId", "boundAt", "updatedAt") VALUES ('e2e-roster-1', $1, $2, $3, $4, now(), now())`,
       [E2E_COURSE.id, E2E_STUDENT_NUMBER, E2E_STUDENT.name, E2E_STUDENT.id],

@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { listTeacherCourses } from "@/lib/courses/repository";
 import { listReviewQueue } from "@/lib/grading/review";
-import { closeEndedExamsAndGrade } from "@/lib/exam/close-ended";
+import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
 export default function TeacherPage({ searchParams }: PageProps<"/teacher">) {
   return (
@@ -30,7 +30,7 @@ async function ReviewQueue({ searchParams }: { searchParams: Promise<Record<stri
   const requested = (await searchParams).course;
   const selected = courses.find((course) => course.id === requested) ?? null;
   // Exams whose time is up are finished and sent to AI grading before listing.
-  await closeEndedExamsAndGrade({ courseIds: courses.map((course) => course.id) });
+  await closeEndedAssignmentsAndGrade({ courseIds: courses.map((course) => course.id) });
   const items = await listReviewQueue(user.id, selected?.id);
   const waiting = items.filter((item) => item.gradeStatus === "AI_GRADED" || item.gradeStatus === "PENDING").length;
 

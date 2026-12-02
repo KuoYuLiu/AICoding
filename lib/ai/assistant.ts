@@ -103,7 +103,12 @@ export async function respond(
   const course = await loadCourseContext(attempt.courseId);
   // Exams only guide toward a solution; homework (and a teacher's preview) also diagnoses knowledge points.
   const mode = attempt.courseId
-    ? ((await db.courseProblem.findUnique({ where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.problemId } }, select: { mode: true } }))?.mode ?? "HOMEWORK")
+    ? ((
+        await db.courseProblem.findUnique({
+          where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.problemId } },
+          select: { assignment: { select: { mode: true } } },
+        })
+      )?.assignment.mode ?? "HOMEWORK")
     : "HOMEWORK";
   const diagnosing = mode === "HOMEWORK";
   const system = buildAssistantSystemPrompt(
