@@ -14,6 +14,7 @@ import {
   type GradeResult,
   type StoredGrade,
 } from "@/lib/grading/rubric";
+import { graderModelId } from "./models";
 import { applyLanguageTerms, COURSE_NAME } from "./prompts";
 
 export const AI_GRADER_ACTOR = "ai-grader";
@@ -140,6 +141,8 @@ export interface GraderReply {
 }
 
 export interface GraderModel {
+  /** The Claude model id, recorded with the tokens so the usage page can price them. */
+  readonly modelId?: string;
   grade(prompt: string, retryNote?: string): Promise<GraderReply>;
 }
 
@@ -168,11 +171,36 @@ const GRADE_SCHEMA = {
   additionalProperties: false,
 };
 
+/** The grading request, shared by direct calls and batches (which cannot set fallbacks). */
+export function graderRequest(prompt: string, retryNote?: string, model: string = graderModelId()) {
+  return {
+    model,
+    max_tokens: 8000,
+    // Grading is read once by a teacher: worth more thought than a chat turn.
+    output_config: { effort: "medium" as const, format: { type: "json_schema" as const, schema: GRADE_SCHEMA } },
+    messages: [{ role: "user" as const, content: retryNote ? `${prompt}\n\n# 上一次輸出的問題\n${retryNote}` : prompt }],
+  };
+}
+
+/** Parsed JSON and token counts of a grader reply; null value when it is not JSON. */
+export function readGraderMessage(response: { content: { type: string; text?: string }[]; usage: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null } }): GraderReply {
+  const usage = response.usage;
+  const inputTokens = usage.input_tokens + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0);
+  const text = response.content.flatMap((block) => (block.type === "text" && block.text ? [block.text] : [])).join("");
+  let value: unknown = null;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    value = null;
+  }
+  return { value, inputTokens, outputTokens: usage.output_tokens };
+}
+
 export class ClaudeGraderModel implements GraderModel {
   private readonly client: Anthropic;
 
   constructor(
-    private readonly model = process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
+    readonly modelId = graderModelId(),
     client?: Anthropic,
   ) {
     this.client = client ?? new Anthropic();
@@ -180,24 +208,11 @@ export class ClaudeGraderModel implements GraderModel {
 
   async grade(prompt: string, retryNote?: string): Promise<GraderReply> {
     const response = await this.client.beta.messages.create({
-      model: this.model,
-      max_tokens: 8000,
+      ...graderRequest(prompt, retryNote, this.modelId),
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      // Grading is read once by a teacher: worth more thought than a chat turn.
-      output_config: { effort: "medium", format: { type: "json_schema", schema: GRADE_SCHEMA } },
-      messages: [{ role: "user", content: retryNote ? `${prompt}\n\n# 上一次輸出的問題\n${retryNote}` : prompt }],
     });
-    const usage = response.usage;
-    const inputTokens = usage.input_tokens + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0);
-    const text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
-    let value: unknown = null;
-    try {
-      value = JSON.parse(text);
-    } catch {
-      value = null;
-    }
-    return { value, inputTokens, outputTokens: usage.output_tokens };
+    return readGraderMessage(response);
   }
 }
 
@@ -227,6 +242,11 @@ export function createGraderModel(env: NodeJS.ProcessEnv = process.env): GraderM
   return env.AI_PROVIDER === "fake" ? new FakeGraderModel() : new ClaudeGraderModel();
 }
 
+/** What the grader is told when its first reply did not match the format. */
+export function retryNoteFor(errors: string[]): string {
+  return `格式不符：${errors.join("；")}。請修正後重新輸出完整 JSON。`;
+}
+
 /** Calls the grader, validates the JSON, and retries once with the validation errors. */
 export async function runGrader(
   model: GraderModel,
@@ -236,7 +256,7 @@ export async function runGrader(
   let outputTokens = 0;
   let errors: string[] = [];
   for (let attempt = 1; attempt <= 2; attempt += 1) {
-    const reply = await model.grade(prompt, attempt > 1 ? `格式不符：${errors.join("；")}。請修正後重新輸出完整 JSON。` : undefined);
+    const reply = await model.grade(prompt, attempt > 1 ? retryNoteFor(errors) : undefined);
     inputTokens += reply.inputTokens;
     outputTokens += reply.outputTokens;
     const checked = validateGradeResult(reply.value);
@@ -320,23 +340,42 @@ export async function gradeVersion(gradeId: string, model: GraderModel = createG
   const usage = { inputTokens: outcome.inputTokens, outputTokens: outcome.outputTokens };
   if (!outcome.ok) {
     await db.gradeAuditLog.create({
-      data: { gradeId, actorEmail: AI_GRADER_ACTOR, action: "ai_failed", detailJson: { errors: outcome.errors, ...usage } },
+      data: { gradeId, actorEmail: AI_GRADER_ACTOR, action: "ai_failed", detailJson: { errors: outcome.errors, ...(model.modelId ? { model: model.modelId } : {}), ...usage } },
     });
     return null;
   }
 
-  const stored = toStoredGrade(record.incomplete ? applyIncompleteRule(outcome.result) : outcome.result, await loadExamScoreInput(grade.attemptId));
+  return saveGrade(gradeId, grade.attemptId, record, outcome.result, {
+    attempts: outcome.attempts,
+    ...(model.modelId ? { model: model.modelId } : {}),
+    ...usage,
+  });
+}
+
+/**
+ * Stores a validated AI grade: the incomplete rule, the exam score, status AI_GRADED and an audit entry
+ * whose detail carries the token counts (and, for the usage page, the model and whether it was a batch).
+ */
+export async function saveGrade(
+  gradeId: string,
+  attemptId: string,
+  record: Pick<GradingRecord, "incomplete" | "graderPrompt">,
+  result: GradeResult,
+  detail: Record<string, string | number | boolean>,
+): Promise<StoredGrade> {
+  const db = getDb();
+  const stored = toStoredGrade(record.incomplete ? applyIncompleteRule(result) : result, await loadExamScoreInput(attemptId));
   await db.$transaction([
     db.grade.update({
       where: { id: gradeId },
-      data: { status: "AI_GRADED", resultJson: stored as unknown as Prisma.InputJsonValue, total: stored.total },
+      data: { status: "AI_GRADED", resultJson: stored as unknown as Prisma.InputJsonValue, total: stored.total, aiBatchId: null },
     }),
     db.gradeAuditLog.create({
       data: {
         gradeId,
         actorEmail: AI_GRADER_ACTOR,
         action: "ai_graded",
-        detailJson: { total: stored.total, attempts: outcome.attempts, prompt: record.graderPrompt ? "course" : "default", ...usage } as Prisma.InputJsonValue,
+        detailJson: { total: stored.total, prompt: record.graderPrompt ? "course" : "default", ...detail } as Prisma.InputJsonValue,
       },
     }),
   ]);

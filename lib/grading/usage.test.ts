@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DIMENSION_NAMES, toStoredGrade } from "./rubric";
-import { aiLevelsOf, computeAgreement, estimateCostUsd } from "./usage";
+import { aiLevelsOf, computeAgreement, estimateCostUsd, graderEntryCostUsd } from "./usage";
 
 const grade = (level: number) =>
   toStoredGrade({
@@ -12,10 +12,21 @@ const grade = (level: number) =>
 const levels = (level: number) => Object.fromEntries(DIMENSION_NAMES.map((name) => [name, level]));
 
 describe("estimateCostUsd", () => {
-  it("uses Opus 5.5 list prices", () => {
-    expect(estimateCostUsd(1_000_000, 0)).toBe(4);
-    expect(estimateCostUsd(0, 1_000_000)).toBe(20);
-    expect(estimateCostUsd(50_000, 2_000)).toBeCloseTo(0.24);
+  it("uses each model's list price, halved for batches", () => {
+    expect(estimateCostUsd(1_000_000, 0, "claude-opus-5-5")).toBe(4);
+    expect(estimateCostUsd(0, 1_000_000, "claude-opus-5-5")).toBe(20);
+    expect(estimateCostUsd(50_000, 2_000, "claude-opus-5-5")).toBeCloseTo(0.24);
+    expect(estimateCostUsd(1_000_000, 1_000_000, "claude-sonnet-5-5")).toBe(12);
+    expect(estimateCostUsd(1_000_000, 1_000_000, "claude-opus-5-5", true)).toBe(12);
+    // An unknown model is priced as Opus, so the estimate stays an upper bound.
+    expect(estimateCostUsd(1_000_000, 0, "some-other-model")).toBe(4);
+  });
+
+  it("prices a grader audit entry by its model and batch flag; old entries as direct Opus calls", () => {
+    expect(graderEntryCostUsd({ inputTokens: 1_000_000, outputTokens: 0 })).toBe(4);
+    expect(graderEntryCostUsd({ inputTokens: 1_000_000, outputTokens: 0, model: "claude-opus-5-5", batch: true })).toBe(2);
+    expect(graderEntryCostUsd({ inputTokens: 0, outputTokens: 1_000_000, model: "claude-sonnet-5-5" })).toBe(10);
+    expect(graderEntryCostUsd(null)).toBe(0);
   });
 });
 

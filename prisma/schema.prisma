@@ -266,11 +266,13 @@ model Grade {
   status     GradeStatus     @default(PENDING)
   resultJson Json? /// AI 評分員輸出（各面向等級、證據、回饋、信心、flags）
   total      Float?
+  aiBatchId  String? /// 送出中的 Claude 批次評分（Message Batches）；收到結果後清空
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
   auditLogs  GradeAuditLog[]
 
   @@unique([attemptId, version])
+  @@index([aiBatchId])
 }
 
 /// 只新增、不修改的稽核紀錄

@@ -1,10 +1,10 @@
 import { after } from "next/server";
 import { auth } from "@/auth";
-import { gradeVersion } from "@/lib/ai/grader";
+import { startGrading } from "@/lib/ai/grade-batch";
 import { finishAttempt } from "@/lib/attempts/finish";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
-// AI grading runs after the response, within this function's time budget.
+// AI grading is queued (or, with batches off, runs) after the response, within this function's time budget.
 export const maxDuration = 120;
 
 /** Ends the attempt and starts AI grading in the background. */
@@ -23,13 +23,8 @@ export async function POST(_request: Request, context: RouteContext<"/api/attemp
       : Response.json({ error: "找不到這份作答" }, { status: 404 });
   }
 
-  // Grading takes a while; the student does not wait for it. A failure leaves the grade pending for the teacher to retry.
-  after(async () => {
-    try {
-      await gradeVersion(outcome.gradeId);
-    } catch (error) {
-      console.error("grading failed", error instanceof Error ? error.message : error);
-    }
-  });
+  // Grading takes a while (a batch, usually within an hour); the student does not wait for it.
+  // A failure leaves the grade pending for the teacher to retry.
+  after(() => startGrading([outcome.gradeId]));
   return Response.json({ status: outcome.status });
 }
