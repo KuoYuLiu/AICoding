@@ -1,5 +1,6 @@
 "use client";
 
+import { formatTaipeiShort } from "@/lib/format/time";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent } from "react";
 import type { RosterView } from "@/lib/roster/repository";
@@ -10,9 +11,7 @@ const primary = `${button} bg-indigo-600 text-white shadow-sm hover:bg-indigo-50
 const secondary = `${button} border border-zinc-300 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800`;
 const card = "rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
 
-function time(iso: string): string {
-  return new Date(iso).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
-}
+const time = formatTaipeiShort;
 
 type Message = { tone: "ok" | "error"; text: string; lines?: { line: number; message: string }[] };
 

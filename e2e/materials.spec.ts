@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, openCourseTab, test } from "./fixtures";
 import { E2E_COURSE, STUDENT_PROBLEM_URL } from "./users";
 
 test.describe.configure({ mode: "serial" });
@@ -20,6 +20,7 @@ trailer<</Root 1 0 R>>
 
 test("teacher adds a PDF note and a video link, and the student sees both while solving", async ({ teacher, signedIn: student }) => {
   await teacher.goto(`/teacher/courses/${E2E_COURSE.id}`);
+  await openCourseTab(teacher, "參考資料");
   const section = teacher.getByRole("region", { name: "參考資料" });
   await expect(section).toContainText("還沒有參考資料");
 

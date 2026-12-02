@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CourseForm } from "@/components/teacher/course-form";
 import { CourseMaterials } from "@/components/teacher/course-materials";
+import { CourseTabs } from "@/components/teacher/course-tabs";
 import { CourseProblems } from "@/components/teacher/course-problems";
 import { GradeExport } from "@/components/teacher/grade-export";
 import { RosterManager } from "@/components/teacher/roster-manager";
@@ -28,12 +29,13 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
   const course = await getTeacherCourse(id, user.id);
   if (!course) notFound();
   const [entries, problems, materials] = await Promise.all([listRoster(course.id), listAssignableProblems(course.id, course.languageId), listMaterials(course.id)]);
+  const assigned = problems.filter((problem) => problem.assigned);
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name }));
 
   return (
     <div className="flex min-h-screen flex-col">
       <TeacherHeader name={user.name ?? user.email} role={user.role} current="courses" />
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6">
         <div>
           <nav aria-label="導覽路徑" className="mb-3 text-sm text-zinc-500">
             <Link href="/teacher/courses" className="hover:text-zinc-900 dark:hover:text-zinc-100">
@@ -53,20 +55,26 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </div>
 
-        <CourseProblems courseId={course.id} problems={problems} />
-
-        <GradeExport courseId={course.id} problems={problems.filter((problem) => problem.assigned).map((problem) => ({ id: problem.id, title: problem.title, mode: problem.mode }))} />
-
-        <CourseMaterials courseId={course.id} materials={materials} />
-
-        <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} />
-
-        <details className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <summary className="cursor-pointer rounded-xl px-5 py-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40">課程設定</summary>
-          <div className="px-5 pb-5">
-            <CourseForm courseId={course.id} initial={{ name: course.name, term: course.term, languageId: course.languageId }} languages={languages} />
-          </div>
-        </details>
+        <CourseTabs
+          tabs={[
+            { id: "problems", label: "題目", badge: String(assigned.length), content: <CourseProblems courseId={course.id} problems={problems} /> },
+            { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, content: <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} /> },
+            { id: "materials", label: "參考資料", badge: String(materials.length), content: <CourseMaterials courseId={course.id} materials={materials} /> },
+            { id: "export", label: "匯出成績", content: <GradeExport courseId={course.id} problems={assigned.map((problem) => ({ id: problem.id, title: problem.title, mode: problem.mode }))} /> },
+            {
+              id: "settings",
+              label: "課程設定",
+              content: (
+                <section aria-labelledby="course-settings" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                  <h2 id="course-settings" className="text-sm font-semibold">課程設定</h2>
+                  <div className="mt-4">
+                    <CourseForm courseId={course.id} initial={{ name: course.name, term: course.term, languageId: course.languageId }} languages={languages} />
+                  </div>
+                </section>
+              ),
+            },
+          ]}
+        />
       </main>
     </div>
   );
