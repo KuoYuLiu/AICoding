@@ -1,5 +1,5 @@
 import { withDb } from "./db";
-import { expect, signIn, test } from "./fixtures";
+import { expect, openCourseTab, signIn, test } from "./fixtures";
 import { E2E_NEW_STUDENT, E2E_NEW_STUDENT_NUMBER } from "./users";
 
 test.describe.configure({ mode: "serial" });
@@ -16,6 +16,7 @@ test("teacher opens a course, imports the roster and a new student joins with th
   const courseId = teacher.url().split("/").pop() ?? "";
 
   // It imports a list (header row, Excel-style tab) and opens joining.
+  await openCourseTab(teacher, "名單");
   await teacher.getByRole("textbox", { name: "名單內容" }).fill(`學號\t姓名\n${E2E_NEW_STUDENT_NUMBER}\t${E2E_NEW_STUDENT.name}`);
   await teacher.getByRole("button", { name: "匯入", exact: true }).click();
   await expect(teacher.getByRole("status").filter({ hasText: "新增 1 位" })).toBeVisible();
@@ -53,6 +54,7 @@ test("teacher opens a course, imports the roster and a new student joins with th
   await expect(student.getByText("找不到這個題目")).toBeVisible();
 
   // The teacher assigns the problem, and the student can open it inside the course.
+  await openCourseTab(teacher, "題目");
   await teacher.getByRole("checkbox", { name: "從 1 加到 n" }).check();
   await teacher.getByRole("button", { name: "儲存題目" }).click();
   await expect(teacher.getByRole("status").filter({ hasText: "學生看得到 1 題" })).toBeVisible();
@@ -63,6 +65,7 @@ test("teacher opens a course, imports the roster and a new student joins with th
 
   // The teacher sees the binding on the course page and the course list, and can undo it.
   await teacher.reload();
+  await openCourseTab(teacher, "名單");
   await expect(row).toContainText(E2E_NEW_STUDENT.email);
   await expect(teacher.getByTestId("bound-count")).toHaveText("1");
   await row.getByRole("button", { name: /解除/ }).click();

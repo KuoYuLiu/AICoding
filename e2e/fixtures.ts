@@ -44,3 +44,12 @@ export async function editorText(page: Page): Promise<string> {
 export async function focusEditor(page: Page) {
   await page.locator(".monaco-editor .view-lines").click();
 }
+
+/** Opens a tab on the teacher's course page (tried again until the page has hydrated). */
+export async function openCourseTab(page: Page, label: string) {
+  const tab = page.getByRole("tab", { name: new RegExp(`^${label}`) });
+  await expect(async () => {
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+}
