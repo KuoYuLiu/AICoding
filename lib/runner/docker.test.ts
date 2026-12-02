@@ -9,9 +9,9 @@ function outcome(partial: Partial<ExecOutcome>): ExecOutcome {
   return { exitCode: 0, stdout: "", stderr: "", watchdogFired: false, ...partial };
 }
 
-describe("buildDockerArgs", () => {
-  const args = buildDockerArgs(python, "c1");
+const args = buildDockerArgs(python, "c1");
 
+describe("buildDockerArgs", () => {
   it("locks the container down", () => {
     expect(args.join(" ")).toContain("--network none");
     expect(args.join(" ")).toContain("--memory 128m --memory-swap 128m");
@@ -32,7 +32,24 @@ describe("buildDockerArgs", () => {
   });
 });
 
+describe("compiled languages", () => {
+  it("lets C, C++ and Java build into an exec-able /tmp; Python keeps the default", () => {
+    for (const id of ["c-gcc", "cpp-gpp", "java"]) expect(buildDockerArgs(getLanguage(id), "c1").join(" ")).toContain("--tmpfs /tmp:rw,exec,size=32m");
+    expect(args.join(" ")).toContain("--tmpfs /tmp:rw,size=16m");
+  });
+});
+
 describe("mapDockerOutcome", () => {
+  it("reports a failed build as a compile error without the marker", () => {
+    const result = mapDockerOutcome(outcome({ exitCode: 1, stderr: "main.c:3:1: error: expected ';'\n__AICODING_COMPILE_ERROR__\n" }));
+    expect(result).toEqual({ status: "compile_error", stdout: "", stderr: "main.c:3:1: error: expected ';'", timeSec: null, memoryKb: null });
+  });
+
+  it("names crashes by signal when there is no stderr", () => {
+    expect(mapDockerOutcome(outcome({ exitCode: 139 }))).toMatchObject({ status: "runtime_error", stderr: "Segmentation fault (SIGSEGV)" });
+    expect(mapDockerOutcome(outcome({ exitCode: 136 }))).toMatchObject({ status: "runtime_error", stderr: "Floating point exception (SIGFPE)" });
+  });
+
   it("maps exit codes to statuses", () => {
     expect(mapDockerOutcome(outcome({ exitCode: 0, stdout: "55\n" }))).toMatchObject({ status: "ok", stdout: "55\n" });
     expect(mapDockerOutcome(outcome({ exitCode: 1 })).status).toBe("runtime_error");
@@ -116,4 +133,22 @@ describe.runIf(process.env.DOCKER_TESTS === "1")("DockerRunner with real Docker"
     );
     expect(result).toMatchObject({ status: "ok", stdout: "None\noffline\n" });
   });
+});
+
+// Needs DOCKER_TESTS=1 and the gcc:14 and eclipse-temurin:21-jdk images.
+describe.runIf(process.env.DOCKER_TESTS === "1")("compiled languages with real Docker", () => {
+  const runner = new DockerRunner();
+  const run = (id: string, sourceCode: string, stdin = "10\n") => runner.run({ language: getLanguage(id), sourceCode, stdin });
+
+  it("compiles and runs C, C++ and Java", async () => {
+    expect(await run("c-gcc", '#include <stdio.h>\nint main(){int n;scanf("%d",&n);printf("%d\\n",n*(n+1)/2);return 0;}')).toMatchObject({ status: "ok", stdout: "55\n" });
+    expect(await run("cpp-gpp", "#include <iostream>\nint main(){long long n;std::cin>>n;std::cout<<n*(n+1)/2<<std::endl;}")).toMatchObject({ status: "ok", stdout: "55\n" });
+    expect(await run("java", "import java.util.*;\npublic class Main{public static void main(String[] a){long n=new Scanner(System.in).nextLong();System.out.println(n*(n+1)/2);}}")).toMatchObject({ status: "ok", stdout: "55\n" });
+  }, 60_000);
+
+  it("reports compile errors and crashes", async () => {
+    expect((await run("c-gcc", "int main(){int x}")).status).toBe("compile_error");
+    expect(await run("c-gcc", "int main(){int *p=0;*p=1;return 0;}")).toMatchObject({ status: "runtime_error", stderr: "Segmentation fault (SIGSEGV)" });
+    expect((await run("java", "public class Main{public static void main(String[] a){int x=0}}")).status).toBe("compile_error");
+  }, 60_000);
 });

@@ -50,7 +50,7 @@ describe("readDomjudgeZip", () => {
         "data/secret/01.in": "5 3\n",
         "data/secret/02.in": "no answer\n",
         "data/secret/01.ans": "5\n",
-        "submissions/accepted/sol.cpp": "int main(){}",
+        "submissions/accepted/sol.rb": "puts 1",
         "output_validators/check/check.cpp": "",
         "../evil.in": "x",
       }),
@@ -63,6 +63,14 @@ describe("readDomjudgeZip", () => {
     expect(result.notes.join("\n")).toContain("由 HTML 轉成純文字");
     expect(result.notes.join("\n")).toContain("沒有本平台支援的語言");
     expect(result.notes.join("\n")).toContain("output_validators");
+  });
+
+  it("takes the language from the accepted solution's extension", async () => {
+    const base = { "data/sample/1.in": "1", "data/sample/1.ans": "1", "data/secret/1.in": "2", "data/secret/1.ans": "2" };
+    for (const [file, id] of [["a.c", "c-gcc"], ["a.cpp", "cpp-gpp"], ["Main.java", "java"]]) {
+      const result = await readDomjudgeZip(zip({ ...base, [`submissions/accepted/${file}`]: "code" }), "x.zip");
+      expect(result.ok && result.draft.languageId).toBe(id);
+    }
   });
 
   it("keeps the form's limits and falls back to the file name", async () => {

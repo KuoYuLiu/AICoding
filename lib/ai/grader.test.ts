@@ -86,6 +86,17 @@ describe("grader prompt", () => {
   });
 });
 
+describe("course grader prompt", () => {
+  it("uses the course's own prompt with the platform rubric and rules after it", () => {
+    const prompt = buildGraderPrompt({ ...record, graderPrompt: "請嚴格評分。\n{{評量尺規}}\n{{題目敘述}}\n{{最終程式碼}}\n{{對話紀錄}}" });
+    expect(prompt.startsWith("請嚴格評分。\n| 面向（權重）")).toBe(true);
+    expect(prompt).not.toContain("你不與學生對話");
+    expect(prompt).not.toMatch(/\{\{[^}]+\}\}/);
+    expect(prompt.indexOf("# 平台評分規則")).toBeGreaterThan(prompt.indexOf("</transcript>"));
+    expect(prompt).not.toContain(SECRET);
+  });
+});
+
 describe("runGrader", () => {
   it("retries once with the validation errors", async () => {
     const notes: (string | undefined)[] = [];

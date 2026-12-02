@@ -92,6 +92,18 @@ describe("buildStatusMessage", () => {
     expect(status).toContain("還沒有執行過");
     expect(status).toContain("還沒有提交測試");
   });
+
+  it("uses the course's own prompt and still ends with the safety rules", () => {
+    const custom = buildAssistantSystemPrompt(problem, { courseName: "C 語言", assistantPrompt: "你是「{{課程名稱}}」的助教，只用提問引導。\n題目：{{題目敘述}}" });
+    expect(custom.startsWith("你是「C 語言」的助教，只用提問引導。\n題目：# 從 1 加到 n")).toBe(true);
+    expect(custom).not.toContain("先讓學生試，試不出來再引導");
+    expect(custom.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
+    // A custom prompt without {{作答模式}} still gets the mode's rules, so exams only guide.
+    expect(custom).toContain("作答模式：課程模式");
+    const exam = buildAssistantSystemPrompt(problem, { assistantPrompt: "題目：{{題目敘述}}", mode: "EXAM" });
+    expect(exam).toContain("作答模式：考試模式");
+    expect(exam.indexOf("作答模式：考試模式")).toBeLessThan(exam.indexOf(PLATFORM_SAFETY_RULES));
+  });
 });
 
 describe("assignment modes", () => {

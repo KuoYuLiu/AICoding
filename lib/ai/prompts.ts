@@ -77,6 +77,8 @@ export interface CourseForPrompt {
   materials?: string;
   /** How the problem is assigned; a teacher's preview counts as homework. */
   mode?: AssignmentModeName;
+  /** The teacher's own main prompt for the course; null or missing uses the default. */
+  assistantPrompt?: string | null;
 }
 
 export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: CourseForPrompt = {}, template = loadAssistantTemplate()): string {
@@ -103,6 +105,14 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
     執行結果: STATUS_POINTER,
     測資結果摘要: STATUS_POINTER,
   };
-  const filled = template.replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
-  return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${DIAGNOSIS_FORMAT[mode]}`);
+  // A teacher's own prompt may leave out {{作答模式}}; the mode block is then added after it, so exams still only guide.
+  const main = course.assistantPrompt || template;
+  const withMode = main.includes("{{作答模式}}") ? main : `${main.trim()}
+
+{{作答模式}}`;
+  const filled = withMode.replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
+  return composeSystemPrompt(`${filled.trim()}
+
+${OUTPUT_FORMAT_BASE}
+${DIAGNOSIS_FORMAT[mode]}`);
 }

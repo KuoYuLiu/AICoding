@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
+import { PROMPT_LABEL, PROMPT_MAX_CHARS, PROMPT_PLACEHOLDERS, REQUIRED_PLACEHOLDERS, type PromptKind } from "@/lib/ai/prompt-placeholders";
 
 const field =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
@@ -10,18 +11,95 @@ export interface CourseFormValues {
   name: string;
   term: string | null;
   languageId: string;
+  /** null: the default prompt. */
+  assistantPrompt: string | null;
+  graderPrompt: string | null;
+}
+
+export interface DefaultPrompts {
+  assistant: string;
+  grader: string;
+}
+
+const HELP: Record<PromptKind, string> = {
+  assistant: "學生在解題畫面和 AI 助理對話時使用。平台安全規則（不給完整解答、不洩漏隱藏測資等）會自動附在最後，不能被覆蓋。",
+  grader: "學生結束作答後，AI 評分員依這段 prompt 和平台的五面向尺規評分。評分輸出格式與平台評分規則會自動附在最後。",
+};
+
+/** One editable prompt, prefilled with the default, with a way back to it. */
+function PromptField({ kind, value, defaultValue, onChange }: { kind: PromptKind; value: string; defaultValue: string; onChange: (value: string) => void }) {
+  const id = useId();
+  const custom = value.trim() !== defaultValue.trim();
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-medium">
+          {PROMPT_LABEL[kind]}
+          <span data-testid={`${kind}-prompt-state`} className={`ml-2 rounded-full px-2 py-0.5 text-xs font-normal ${custom ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200" : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"}`}>
+            {custom ? "已自訂" : "使用預設"}
+          </span>
+        </label>
+        <button
+          type="button"
+          disabled={!custom}
+          onClick={() => onChange(defaultValue)}
+          className="rounded-lg border border-zinc-300 px-3 py-1 text-xs font-medium transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+        >
+          還原預設
+        </button>
+      </div>
+      <p id={`${id}-help`} className="text-xs text-zinc-600 dark:text-zinc-400">
+        {HELP[kind]}
+      </p>
+      <textarea
+        id={id}
+        name={`${kind}Prompt`}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        maxLength={PROMPT_MAX_CHARS}
+        rows={14}
+        spellCheck={false}
+        aria-describedby={`${id}-help ${id}-vars`}
+        className={`${field} font-mono text-xs leading-relaxed`}
+      />
+      <details id={`${id}-vars`} className="text-xs text-zinc-600 dark:text-zinc-400">
+        <summary className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-indigo-600">可用的變數（系統執行時自動填入）</summary>
+        <ul className="mt-1 grid gap-x-4 gap-y-0.5 sm:grid-cols-2">
+          {Object.entries(PROMPT_PLACEHOLDERS[kind]).map(([name, meaning]) => (
+            <li key={name}>
+              <code className="font-mono">{`{{${name}}}`}</code>：{meaning}
+              {REQUIRED_PLACEHOLDERS[kind].includes(name) && <span className="text-rose-700 dark:text-rose-300">（必須保留）</span>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
 }
 
 /** Opens a new course, or edits one when `courseId` is given. */
-export function CourseForm({ courseId, initial, languages }: { courseId?: string; initial?: CourseFormValues; languages: { id: string; name: string }[] }) {
+export function CourseForm({
+  courseId,
+  initial,
+  languages,
+  defaultPrompts,
+}: {
+  courseId?: string;
+  initial?: CourseFormValues;
+  languages: { id: string; name: string }[];
+  defaultPrompts: DefaultPrompts;
+}) {
   const router = useRouter();
+  const [assistantPrompt, setAssistantPrompt] = useState(initial?.assistantPrompt ?? defaultPrompts.assistant);
+  const [graderPrompt, setGraderPrompt] = useState(initial?.graderPrompt ?? defaultPrompts.grader);
+  const customised = Boolean(initial?.assistantPrompt || initial?.graderPrompt);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const values = { name: form.get("name"), term: form.get("term"), languageId: form.get("languageId") };
+    const values = { name: form.get("name"), term: form.get("term"), languageId: form.get("languageId"), assistantPrompt, graderPrompt };
     setBusy(true);
     setMessage(null);
     try {
@@ -75,6 +153,15 @@ export function CourseForm({ courseId, initial, languages }: { courseId?: string
       >
         {busy ? "儲存中…" : courseId ? "儲存" : "開設課程"}
       </button>
+      <details open={customised} className="rounded-xl border border-zinc-200 p-4 sm:col-span-4 dark:border-zinc-800">
+        <summary className="cursor-pointer text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+          AI 助理與 AI 評分的 prompt（選用，預設已填好）
+        </summary>
+        <div className="mt-4 space-y-6">
+          <PromptField kind="assistant" value={assistantPrompt} defaultValue={defaultPrompts.assistant} onChange={setAssistantPrompt} />
+          <PromptField kind="grader" value={graderPrompt} defaultValue={defaultPrompts.grader} onChange={setGraderPrompt} />
+        </div>
+      </details>
       {message && (
         <p role={message.tone === "error" ? "alert" : "status"} className={`text-sm sm:col-span-4 ${message.tone === "error" ? "text-rose-700 dark:text-rose-300" : "text-emerald-700 dark:text-emerald-300"}`}>
           {message.text}

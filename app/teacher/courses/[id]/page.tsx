@@ -8,6 +8,7 @@ import { CourseTabs } from "@/components/teacher/course-tabs";
 import { GradeExport } from "@/components/teacher/grade-export";
 import { RosterManager } from "@/components/teacher/roster-manager";
 import { TeacherHeader } from "@/components/teacher-header";
+import { defaultPrompt } from "@/lib/ai/course-prompts";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { listMaterials } from "@/lib/courses/materials";
 import { listCourseAssignments } from "@/lib/courses/assignments";
@@ -68,7 +69,12 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
                 <section aria-labelledby="course-settings" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <h2 id="course-settings" className="text-sm font-semibold">課程設定</h2>
                   <div className="mt-4">
-                    <CourseForm courseId={course.id} initial={{ name: course.name, term: course.term, languageId: course.languageId }} languages={languages} />
+                    <CourseForm
+                      courseId={course.id}
+                      initial={{ name: course.name, term: course.term, languageId: course.languageId, assistantPrompt: course.assistantPrompt, graderPrompt: course.graderPrompt }}
+                      languages={languages}
+                      defaultPrompts={{ assistant: defaultPrompt("assistant"), grader: defaultPrompt("grader") }}
+                    />
                   </div>
                 </section>
               ),
