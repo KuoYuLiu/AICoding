@@ -50,6 +50,7 @@ model User {
   attempts     Attempt[]
   roster       RosterEntry[]
   ownedCourses Course[]
+  problems     Problem[]
 }
 
 /// 課程：老師開設，有自己的修課名單與課程代碼
@@ -146,6 +147,8 @@ model Problem {
   languageId        String /// config/languages 的 id，例如 python-3
   referenceSolution String /// 只存在伺服器端，不送前端也不送 AI 助理
   variationHint     String? /// 學習反饋階段的變化題提示
+  authorId          String? /// 在網站上新增題目的老師；null 表示由 problems/ 目錄 seed
+  author            User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
   testCases         TestCase[]

@@ -58,6 +58,9 @@ async function HomeContent() {
               <Link href="/teacher/courses" className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">
                 我的課程
               </Link>
+              <Link href="/teacher/problems" className={secondaryLink}>
+                題庫
+              </Link>
               <Link href="/teacher" className={secondaryLink}>
                 審核作答
               </Link>
@@ -67,7 +70,7 @@ async function HomeContent() {
             </div>
           </div>
           {problems.length === 0 ? (
-            <Empty title="目前沒有題目" body="在專案目錄執行 npm run seed 建立題目。" />
+            <Empty title="目前沒有題目" body="到「題庫」新增題目。" />
           ) : (
             <ProblemList items={problems.map((problem) => ({ ...problem, href: `/problems/${problem.slug}` }))} preview />
           )}
