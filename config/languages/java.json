@@ -24,5 +24,219 @@
     "fillIn": "迴圈條件要寫 < 還是 <=",
     "print": "System.out.println",
     "change": "如果把 i <= n 改成 i < n，結果會怎樣？"
-  }
+  },
+  "completions": [
+    {
+      "label": "boolean",
+      "kind": "keyword"
+    },
+    {
+      "label": "break",
+      "kind": "keyword"
+    },
+    {
+      "label": "case",
+      "kind": "keyword"
+    },
+    {
+      "label": "char",
+      "kind": "keyword"
+    },
+    {
+      "label": "class",
+      "kind": "keyword"
+    },
+    {
+      "label": "continue",
+      "kind": "keyword"
+    },
+    {
+      "label": "default",
+      "kind": "keyword"
+    },
+    {
+      "label": "do",
+      "kind": "keyword"
+    },
+    {
+      "label": "double",
+      "kind": "keyword"
+    },
+    {
+      "label": "else",
+      "kind": "keyword"
+    },
+    {
+      "label": "false",
+      "kind": "keyword"
+    },
+    {
+      "label": "final",
+      "kind": "keyword"
+    },
+    {
+      "label": "for",
+      "kind": "keyword"
+    },
+    {
+      "label": "if",
+      "kind": "keyword"
+    },
+    {
+      "label": "import",
+      "kind": "keyword"
+    },
+    {
+      "label": "int",
+      "kind": "keyword"
+    },
+    {
+      "label": "long",
+      "kind": "keyword"
+    },
+    {
+      "label": "new",
+      "kind": "keyword"
+    },
+    {
+      "label": "null",
+      "kind": "keyword"
+    },
+    {
+      "label": "private",
+      "kind": "keyword"
+    },
+    {
+      "label": "public",
+      "kind": "keyword"
+    },
+    {
+      "label": "return",
+      "kind": "keyword"
+    },
+    {
+      "label": "static",
+      "kind": "keyword"
+    },
+    {
+      "label": "String",
+      "kind": "keyword"
+    },
+    {
+      "label": "switch",
+      "kind": "keyword"
+    },
+    {
+      "label": "true",
+      "kind": "keyword"
+    },
+    {
+      "label": "void",
+      "kind": "keyword"
+    },
+    {
+      "label": "while",
+      "kind": "keyword"
+    },
+    {
+      "label": "Main",
+      "kind": "class",
+      "detail": "放 main 的公開類別要叫 Main"
+    },
+    {
+      "label": "main",
+      "kind": "function",
+      "detail": "public static void main(String[] args)：程式從這裡開始"
+    },
+    {
+      "label": "Scanner",
+      "kind": "class",
+      "detail": "讀取輸入，需要 import java.util.Scanner"
+    },
+    {
+      "label": "java.util.Scanner",
+      "kind": "module",
+      "detail": "Scanner 的完整名稱"
+    },
+    {
+      "label": "System.in",
+      "kind": "constant",
+      "detail": "標準輸入"
+    },
+    {
+      "label": "System.out.println",
+      "kind": "function",
+      "detail": "印出內容並換行"
+    },
+    {
+      "label": "System.out.print",
+      "kind": "function",
+      "detail": "印出內容，不換行"
+    },
+    {
+      "label": "System.out.printf",
+      "kind": "function",
+      "detail": "格式化輸出"
+    },
+    {
+      "label": "nextInt",
+      "kind": "method",
+      "detail": "Scanner：讀一個整數"
+    },
+    {
+      "label": "nextLong",
+      "kind": "method",
+      "detail": "Scanner：讀一個長整數"
+    },
+    {
+      "label": "nextDouble",
+      "kind": "method",
+      "detail": "Scanner：讀一個浮點數"
+    },
+    {
+      "label": "nextLine",
+      "kind": "method",
+      "detail": "Scanner：讀一整行"
+    },
+    {
+      "label": "next",
+      "kind": "method",
+      "detail": "Scanner：讀一個字（到空白為止）"
+    },
+    {
+      "label": "hasNext",
+      "kind": "method",
+      "detail": "Scanner：還有沒有輸入"
+    },
+    {
+      "label": "length",
+      "kind": "method",
+      "detail": "字串長度用 length()，陣列用 length"
+    },
+    {
+      "label": "equals",
+      "kind": "method",
+      "detail": "比較兩個字串內容是否相同"
+    },
+    {
+      "label": "Math.max",
+      "kind": "function",
+      "detail": "較大值"
+    },
+    {
+      "label": "Math.min",
+      "kind": "function",
+      "detail": "較小值"
+    },
+    {
+      "label": "Math.abs",
+      "kind": "function",
+      "detail": "絕對值"
+    },
+    {
+      "label": "Integer.parseInt",
+      "kind": "function",
+      "detail": "字串轉整數"
+    }
+  ]
 }

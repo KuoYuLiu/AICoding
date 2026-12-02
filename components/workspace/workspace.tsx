@@ -13,6 +13,7 @@ import type { PublishedGradeView } from "@/lib/grading/student";
 import { AssistantPane } from "./assistant-pane";
 import { ClosedNotice } from "./closed-notice";
 import { ExamGuard } from "./exam-guard";
+import type { CompletionEntry } from "@/lib/languages";
 import { CodeEditor, type BlockedInput } from "./code-editor";
 import { FinishDialog } from "./finish-dialog";
 import { OutputPane } from "./output-pane";
@@ -26,6 +27,8 @@ export interface WorkspaceLanguage {
   editorMode: string;
   fileName: string;
   limits: { timeSec: number; memoryMb: number };
+  /** Editor suggestions; null when the assignment turns them off. */
+  completions: CompletionEntry[] | null;
 }
 
 interface WorkspaceProps {
@@ -145,6 +148,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
         onChange={handleChange}
         onBlockedInput={handleBlocked}
         onRunShortcut={runSamples}
+        completions={language.completions}
       />
     </EditorPane>
   );

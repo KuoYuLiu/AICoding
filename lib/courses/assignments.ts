@@ -22,6 +22,8 @@ export interface AssignmentInput {
   leaveLimit: number;
   /** Exam points for hidden tests (0–100); the rubric gets the rest. */
   testWeight: number;
+  /** Editor suggestions for students. */
+  codeHints: boolean;
   problemIds: string[];
 }
 
@@ -53,13 +55,17 @@ export function parseAssignmentInput(body: unknown): Parsed {
   const testWeight = Number(data.testWeight ?? 30);
   if (!Number.isInteger(testWeight) || testWeight < 0 || testWeight > 100) return { ok: false, error: "測資比例要是 0 到 100 的整數" };
 
+  if (data.codeHints !== undefined && typeof data.codeHints !== "boolean") return { ok: false, error: "資料格式錯誤" };
+  // Missing: on for homework, off for an exam.
+  const codeHints = typeof data.codeHints === "boolean" ? data.codeHints : data.mode !== "EXAM";
+
   const ids = data.problemIds;
   if (!Array.isArray(ids) || !ids.every((item) => typeof item === "string")) return { ok: false, error: "資料格式錯誤" };
   const problemIds = [...new Set(ids as string[])];
   if (problemIds.length < ASSIGNMENT_LIMITS.problems.min) return { ok: false, error: "請至少選一題" };
   if (problemIds.length > ASSIGNMENT_LIMITS.problems.max) return { ok: false, error: `一份作業最多 ${ASSIGNMENT_LIMITS.problems.max} 題` };
 
-  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveLimit, testWeight, problemIds } };
+  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveLimit, testWeight, codeHints, problemIds } };
 }
 
 export type AssignmentState = "upcoming" | "open" | "closed";
@@ -81,6 +87,7 @@ export interface TeacherAssignment {
   endsAt: string | null;
   leaveLimit: number;
   testWeight: number;
+  codeHints: boolean;
   state: AssignmentState;
   problems: { id: string; slug: string; title: string }[];
 }
@@ -108,6 +115,7 @@ export async function listCourseAssignments(courseId: string, languageId: string
         endsAt: true,
         leaveLimit: true,
         testWeight: true,
+        codeHints: true,
         problems: { orderBy: { order: "asc" }, select: { problem: { select: { id: true, slug: true, title: true } } } },
       },
     }),
@@ -132,7 +140,7 @@ export async function listCourseAssignments(courseId: string, languageId: string
 export type SaveOutcome = { ok: true; id: string } | { ok: false; reason: "not_found" } | { ok: false; reason: "invalid"; error: string };
 
 function settings(input: AssignmentInput) {
-  return { title: input.title, mode: input.mode, startsAt: input.startsAt, endsAt: input.endsAt, leaveLimit: input.leaveLimit, testWeight: input.testWeight };
+  return { title: input.title, mode: input.mode, startsAt: input.startsAt, endsAt: input.endsAt, leaveLimit: input.leaveLimit, testWeight: input.testWeight, codeHints: input.codeHints };
 }
 
 /**
@@ -183,4 +191,16 @@ export async function deleteAssignment(courseId: string, assignmentId: string, t
   if (count === 0) return false;
   await logRoster(db, { actorEmail: teacherEmail, action: "assignment_deleted", courseId, detail: { assignmentId } });
   return true;
+}
+
+// ---------------------------------------------------------------- student
+
+/** Whether the editor offers suggestions for this problem: the assignment decides; a teacher's preview has them. */
+export async function codeHintsFor(courseId: string | null, problemId: string): Promise<boolean> {
+  if (!courseId) return true;
+  const row = await getDb().courseProblem.findUnique({
+    where: { courseId_problemId: { courseId, problemId } },
+    select: { assignment: { select: { codeHints: true } } },
+  });
+  return row?.assignment.codeHints ?? true;
 }

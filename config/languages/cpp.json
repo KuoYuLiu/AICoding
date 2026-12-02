@@ -24,5 +24,195 @@
     "fillIn": "迴圈條件要寫 < 還是 <=",
     "print": "cout",
     "change": "如果把 i <= n 改成 i < n，結果會怎樣？"
-  }
+  },
+  "completions": [
+    {
+      "label": "auto",
+      "kind": "keyword"
+    },
+    {
+      "label": "bool",
+      "kind": "keyword"
+    },
+    {
+      "label": "break",
+      "kind": "keyword"
+    },
+    {
+      "label": "case",
+      "kind": "keyword"
+    },
+    {
+      "label": "char",
+      "kind": "keyword"
+    },
+    {
+      "label": "const",
+      "kind": "keyword"
+    },
+    {
+      "label": "continue",
+      "kind": "keyword"
+    },
+    {
+      "label": "default",
+      "kind": "keyword"
+    },
+    {
+      "label": "do",
+      "kind": "keyword"
+    },
+    {
+      "label": "double",
+      "kind": "keyword"
+    },
+    {
+      "label": "else",
+      "kind": "keyword"
+    },
+    {
+      "label": "false",
+      "kind": "keyword"
+    },
+    {
+      "label": "float",
+      "kind": "keyword"
+    },
+    {
+      "label": "for",
+      "kind": "keyword"
+    },
+    {
+      "label": "if",
+      "kind": "keyword"
+    },
+    {
+      "label": "int",
+      "kind": "keyword"
+    },
+    {
+      "label": "long",
+      "kind": "keyword"
+    },
+    {
+      "label": "namespace",
+      "kind": "keyword"
+    },
+    {
+      "label": "return",
+      "kind": "keyword"
+    },
+    {
+      "label": "sizeof",
+      "kind": "keyword"
+    },
+    {
+      "label": "static",
+      "kind": "keyword"
+    },
+    {
+      "label": "struct",
+      "kind": "keyword"
+    },
+    {
+      "label": "switch",
+      "kind": "keyword"
+    },
+    {
+      "label": "true",
+      "kind": "keyword"
+    },
+    {
+      "label": "using",
+      "kind": "keyword"
+    },
+    {
+      "label": "void",
+      "kind": "keyword"
+    },
+    {
+      "label": "while",
+      "kind": "keyword"
+    },
+    {
+      "label": "#include",
+      "kind": "keyword",
+      "detail": "引入標頭檔"
+    },
+    {
+      "label": "iostream",
+      "kind": "module",
+      "detail": "標準輸入輸出（cin、cout）"
+    },
+    {
+      "label": "vector",
+      "kind": "class",
+      "detail": "可變長度陣列"
+    },
+    {
+      "label": "string",
+      "kind": "class",
+      "detail": "字串"
+    },
+    {
+      "label": "algorithm",
+      "kind": "module",
+      "detail": "演算法（sort、max、min）"
+    },
+    {
+      "label": "std",
+      "kind": "module",
+      "detail": "標準函式庫的命名空間"
+    },
+    {
+      "label": "main",
+      "kind": "function",
+      "detail": "程式從這裡開始執行"
+    },
+    {
+      "label": "cin",
+      "kind": "constant",
+      "detail": "標準輸入，搭配 >>"
+    },
+    {
+      "label": "cout",
+      "kind": "constant",
+      "detail": "標準輸出，搭配 <<"
+    },
+    {
+      "label": "endl",
+      "kind": "constant",
+      "detail": "換行"
+    },
+    {
+      "label": "push_back",
+      "kind": "method",
+      "detail": "在 vector 尾端加入元素"
+    },
+    {
+      "label": "size",
+      "kind": "method",
+      "detail": "元素個數"
+    },
+    {
+      "label": "sort",
+      "kind": "function",
+      "detail": "排序"
+    },
+    {
+      "label": "max",
+      "kind": "function",
+      "detail": "較大值"
+    },
+    {
+      "label": "min",
+      "kind": "function",
+      "detail": "較小值"
+    },
+    {
+      "label": "getline",
+      "kind": "function",
+      "detail": "讀入一整行"
+    }
+  ]
 }

@@ -14,7 +14,7 @@ import { assignmentState, deleteAssignment, listCourseAssignments, parseAssignme
 const COURSE = { id: "c1", languageId: "python-3" };
 const START = "2026-12-03T01:00:00.000Z";
 const END = "2026-12-10T15:59:00.000Z";
-const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveLimit: 3, testWeight: 30, problemIds: ["p1", "p2"] };
+const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveLimit: 3, testWeight: 30, codeHints: true, problemIds: ["p1", "p2"] };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -32,6 +32,13 @@ describe("parseAssignmentInput", () => {
   it("trims the name, drops repeated problems and fills exam defaults", () => {
     expect(parseAssignmentInput(body)).toEqual({ ok: true, value: input });
     expect(parseAssignmentInput({ ...body, startsAt: "", endsAt: null })).toMatchObject({ ok: true, value: { startsAt: null, endsAt: null } });
+  });
+
+  it("turns editor suggestions on for homework and off for exams unless the teacher says otherwise", () => {
+    expect(parseAssignmentInput({ ...body, mode: "EXAM" })).toMatchObject({ ok: true, value: { codeHints: false } });
+    expect(parseAssignmentInput({ ...body, mode: "EXAM", codeHints: true })).toMatchObject({ ok: true, value: { codeHints: true } });
+    expect(parseAssignmentInput({ ...body, codeHints: false })).toMatchObject({ ok: true, value: { codeHints: false } });
+    expect(parseAssignmentInput({ ...body, codeHints: "yes" })).toEqual({ ok: false, error: "資料格式錯誤" });
   });
 
   it("explains what is wrong", () => {
