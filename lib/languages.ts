@@ -4,6 +4,14 @@ import csharp from "@/config/languages/csharp.json";
 import java from "@/config/languages/java.json";
 import python from "@/config/languages/python.json";
 
+/** One editor suggestion: a keyword, a common function, or a dotted name such as Console.WriteLine. */
+export interface CompletionEntry {
+  label: string;
+  kind: string;
+  /** Short Traditional Chinese note shown beside the suggestion. */
+  detail?: string;
+}
+
 export interface LanguageConfig {
   id: string;
   name: string;
@@ -20,6 +28,8 @@ export interface LanguageConfig {
   aiHints: string;
   /** Wording for the default AI prompts: each fills a [[…]] marker in prompts/*.md. */
   promptTerms: { language: string; keywords: string; fillIn: string; print: string; change: string };
+  /** Editor suggestions; single names only, never multi-line snippets. */
+  completions: CompletionEntry[];
 }
 
 /** Every language a course can use, in the order teachers see them. */

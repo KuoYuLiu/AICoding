@@ -22,5 +22,230 @@
     "fillIn": "range 要填什麼",
     "print": "print",
     "change": "如果把 range(1, n) 改成 range(n)，結果會怎樣？"
-  }
+  },
+  "completions": [
+    {
+      "label": "False",
+      "kind": "keyword"
+    },
+    {
+      "label": "None",
+      "kind": "keyword"
+    },
+    {
+      "label": "True",
+      "kind": "keyword"
+    },
+    {
+      "label": "and",
+      "kind": "keyword"
+    },
+    {
+      "label": "as",
+      "kind": "keyword"
+    },
+    {
+      "label": "break",
+      "kind": "keyword"
+    },
+    {
+      "label": "class",
+      "kind": "keyword"
+    },
+    {
+      "label": "continue",
+      "kind": "keyword"
+    },
+    {
+      "label": "def",
+      "kind": "keyword"
+    },
+    {
+      "label": "elif",
+      "kind": "keyword"
+    },
+    {
+      "label": "else",
+      "kind": "keyword"
+    },
+    {
+      "label": "except",
+      "kind": "keyword"
+    },
+    {
+      "label": "finally",
+      "kind": "keyword"
+    },
+    {
+      "label": "for",
+      "kind": "keyword"
+    },
+    {
+      "label": "from",
+      "kind": "keyword"
+    },
+    {
+      "label": "if",
+      "kind": "keyword"
+    },
+    {
+      "label": "import",
+      "kind": "keyword"
+    },
+    {
+      "label": "in",
+      "kind": "keyword"
+    },
+    {
+      "label": "is",
+      "kind": "keyword"
+    },
+    {
+      "label": "lambda",
+      "kind": "keyword"
+    },
+    {
+      "label": "not",
+      "kind": "keyword"
+    },
+    {
+      "label": "or",
+      "kind": "keyword"
+    },
+    {
+      "label": "pass",
+      "kind": "keyword"
+    },
+    {
+      "label": "return",
+      "kind": "keyword"
+    },
+    {
+      "label": "try",
+      "kind": "keyword"
+    },
+    {
+      "label": "while",
+      "kind": "keyword"
+    },
+    {
+      "label": "with",
+      "kind": "keyword"
+    },
+    {
+      "label": "print",
+      "kind": "function",
+      "detail": "印出內容，預設結尾換行"
+    },
+    {
+      "label": "input",
+      "kind": "function",
+      "detail": "讀入一行文字（字串）"
+    },
+    {
+      "label": "int",
+      "kind": "function",
+      "detail": "轉成整數"
+    },
+    {
+      "label": "float",
+      "kind": "function",
+      "detail": "轉成浮點數"
+    },
+    {
+      "label": "str",
+      "kind": "function",
+      "detail": "轉成字串"
+    },
+    {
+      "label": "len",
+      "kind": "function",
+      "detail": "長度（元素個數）"
+    },
+    {
+      "label": "range",
+      "kind": "function",
+      "detail": "整數序列，常用在 for 迴圈"
+    },
+    {
+      "label": "list",
+      "kind": "function",
+      "detail": "建立串列"
+    },
+    {
+      "label": "dict",
+      "kind": "function",
+      "detail": "建立字典"
+    },
+    {
+      "label": "set",
+      "kind": "function",
+      "detail": "建立集合"
+    },
+    {
+      "label": "tuple",
+      "kind": "function",
+      "detail": "建立元組"
+    },
+    {
+      "label": "sum",
+      "kind": "function",
+      "detail": "加總"
+    },
+    {
+      "label": "max",
+      "kind": "function",
+      "detail": "最大值"
+    },
+    {
+      "label": "min",
+      "kind": "function",
+      "detail": "最小值"
+    },
+    {
+      "label": "abs",
+      "kind": "function",
+      "detail": "絕對值"
+    },
+    {
+      "label": "round",
+      "kind": "function",
+      "detail": "四捨五入"
+    },
+    {
+      "label": "sorted",
+      "kind": "function",
+      "detail": "排序後的新串列"
+    },
+    {
+      "label": "enumerate",
+      "kind": "function",
+      "detail": "同時取得索引與元素"
+    },
+    {
+      "label": "map",
+      "kind": "function",
+      "detail": "對每個元素套用函式"
+    },
+    {
+      "label": "split",
+      "kind": "method",
+      "detail": "字串依空白或分隔字元切開"
+    },
+    {
+      "label": "strip",
+      "kind": "method",
+      "detail": "去掉字串頭尾空白"
+    },
+    {
+      "label": "append",
+      "kind": "method",
+      "detail": "在串列尾端加入元素"
+    },
+    {
+      "label": "join",
+      "kind": "method",
+      "detail": "用字串把串列接起來"
+    }
+  ]
 }

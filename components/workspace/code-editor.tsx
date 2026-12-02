@@ -5,6 +5,8 @@ import type * as MonacoApi from "monaco-editor";
 import type { editor } from "monaco-editor";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { EditSample } from "@/lib/attempts/edit-history";
+import { suggestionsAt } from "@/lib/editor/completions";
+import type { CompletionEntry } from "@/lib/languages";
 
 // Self-hosted copy (scripts/copy-monaco.mjs): no third-party CDN on school networks.
 loader.config({ paths: { vs: "/monaco/vs" } });
@@ -21,6 +23,8 @@ interface CodeEditorProps {
   onBlockedInput: (kind: BlockedInput) => void;
   /** Ctrl/Cmd + Enter. */
   onRunShortcut?: () => void;
+  /** Suggestions to offer (Tab accepts); null turns them off, as in an exam that does not allow them. */
+  completions?: CompletionEntry[] | null;
 }
 
 type Callbacks = Pick<CodeEditorProps, "initialValue" | "onChange" | "onBlockedInput" | "onRunShortcut">;
@@ -44,15 +48,60 @@ const OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   pasteAs: { enabled: false },
   // A plain textarea keeps the paste/drop DOM events below reliable across browsers.
   editContext: false,
-  // Beginners learn more from typing than from completions.
+  // Suggestions are off unless the assignment allows them (see HINT_OPTIONS); words come from our own provider.
   quickSuggestions: false,
   suggestOnTriggerCharacters: false,
   wordBasedSuggestions: "off",
+  snippetSuggestions: "none",
   inlineSuggest: { enabled: false },
   parameterHints: { enabled: false },
   accessibilitySupport: "auto",
   ariaLabel: "程式編輯器",
 };
+
+/** Suggestions as in VS Code, but Tab (not Enter) accepts one, so Enter always starts a new line. */
+const HINT_OPTIONS: editor.IEditorOptions = {
+  quickSuggestions: { other: "on", comments: "off", strings: "off" },
+  quickSuggestionsDelay: 150,
+  suggestOnTriggerCharacters: true,
+  acceptSuggestionOnEnter: "off",
+  tabCompletion: "off",
+  suggest: { showWords: false, showSnippets: false, preview: true, filterGraceful: true },
+};
+
+const KIND: Record<string, keyof typeof MonacoApi.languages.CompletionItemKind> = {
+  keyword: "Keyword",
+  function: "Function",
+  method: "Method",
+  class: "Class",
+  module: "Module",
+  constant: "Constant",
+  variable: "Variable",
+};
+
+/** Our suggestions for one language; returns what removes them. */
+function registerSuggestions(monaco: typeof MonacoApi, language: string, entries: CompletionEntry[]): MonacoApi.IDisposable {
+  return monaco.languages.registerCompletionItemProvider(language, {
+    triggerCharacters: ["."],
+    provideCompletionItems(model, position) {
+      const linePrefix = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
+      const result = suggestionsAt(entries, linePrefix, model.getValue());
+      const range = new monaco.Range(position.lineNumber, position.column - result.replace, position.lineNumber, position.column);
+      return {
+        suggestions: result.suggestions.map((item, index) => ({
+          label: item.label,
+          insertText: item.insertText,
+          filterText: item.insertText,
+          kind: monaco.languages.CompletionItemKind[KIND[item.kind] ?? "Text"],
+          detail: item.detail,
+          // Keywords and functions of the language first, then the student's own names.
+          sortText: String(index).padStart(4, "0"),
+          range,
+        })),
+      };
+    },
+  });
+}
 
 /** Wires up the paste/drop guards and change reporting; returns what undoes it. */
 function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi, callbacks: RefObject<Callbacks>): () => void {
@@ -128,7 +177,7 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
  * pages the student navigated away from mounted but hidden, and shows them again on the way back;
  * a wrapper that reuses its first editor then hits a disposed one ("InstantiationService has been disposed").
  */
-export function CodeEditor({ initialValue, language, dark, readOnly = false, onChange, onBlockedInput, onRunShortcut }: CodeEditorProps) {
+export function CodeEditor({ initialValue, language, dark, readOnly = false, onChange, onBlockedInput, onRunShortcut, completions = null }: CodeEditorProps) {
   const container = useRef<HTMLDivElement>(null);
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
   const monacoRef = useRef<typeof MonacoApi | null>(null);
@@ -138,9 +187,9 @@ export function CodeEditor({ initialValue, language, dark, readOnly = false, onC
     callbacks.current = { initialValue, onChange, onBlockedInput, onRunShortcut };
   });
   // Read when the editor is created; later changes go through the effects below.
-  const settings = useRef({ dark, readOnly });
+  const settings = useRef({ dark, readOnly, completions });
   useEffect(() => {
-    settings.current = { dark, readOnly };
+    settings.current = { dark, readOnly, completions };
   });
 
   useEffect(() => {
@@ -151,11 +200,21 @@ export function CodeEditor({ initialValue, language, dark, readOnly = false, onC
       .then((monaco) => {
         const node = container.current;
         if (cancelled || !node) return;
-        const instance = monaco.editor.create(node, { ...OPTIONS, value: "", language, readOnly: settings.current.readOnly, theme: settings.current.dark ? "vs-dark" : "vs" });
+        const hints = settings.current.completions;
+        const instance = monaco.editor.create(node, {
+          ...OPTIONS,
+          ...(hints ? HINT_OPTIONS : {}),
+          value: "",
+          language,
+          readOnly: settings.current.readOnly,
+          theme: settings.current.dark ? "vs-dark" : "vs",
+        });
         editorRef.current = instance;
         monacoRef.current = monaco;
         const detach = attach(instance, monaco, callbacks);
+        const provider = hints ? registerSuggestions(monaco, language, hints) : null;
         teardown = () => {
+          provider?.dispose();
           detach();
           const model = instance.getModel();
           instance.dispose();
