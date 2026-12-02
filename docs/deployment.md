@@ -59,8 +59,10 @@ Judge0 語言 id：Python 是 71、C 是 50、C++ 是 54、Java 是 62、C#（Mo
 
 1. 在 Anthropic Console 建立 API key，填進 `ANTHROPIC_API_KEY`。
 2. 建議在 Console 設定每月花費上限。用量可在老師頁面「用量與一致率」查看估算值。
-3. 預設模型是 `claude-opus-5-5`；要換模型時設定 `ANTHROPIC_MODEL`。
-4. 可選：`COURSE_NAME` 設定課程名稱（AI 助理與評分員會用到）。
+3. AI 助理預設用 `claude-sonnet-5-5`（即時對話，較快較便宜），AI 評分預設用 `claude-opus-5-5`；要換時設定 `ANTHROPIC_ASSISTANT_MODEL`、`ANTHROPIC_GRADER_MODEL`。
+4. **AI 評分走批次（Message Batches API）**：學生按「結束作答」或截止時間到時，評分請求排入批次，費用是一般的一半，通常一小時內完成、最久 24 小時。結果在老師打開「審核作答」或某份作答時讀回；另有每天一次的排程（`vercel.json`，`/api/cron/grade-batches`）補收。要即時評分（一般價格）時設 `AI_GRADER_BATCH=off`。老師在審核頁按「立即評分」或「請 AI 重改」一律即時評分、一般價格。
+5. 設定 `CRON_SECRET`（任意長亂碼，例如 `openssl rand -hex 32`），Vercel Cron 會自動帶上。Vercel Hobby 方案的排程每天最多一次；Pro 方案可把 `vercel.json` 的排程改成每小時（`0 * * * *`）。
+6. 可選：`COURSE_NAME` 設定課程名稱（AI 助理與評分員會用到）。
 
 ## 5. Vercel
 
@@ -68,7 +70,7 @@ Judge0 語言 id：Python 是 71、C 是 50、C++ 是 54、Java 是 62、C#（Mo
 2. 在 Project Settings → Environment Variables 填入上面所有變數（Production）。
 3. **不要設定** `CODE_RUNNER`、`CODE_RUNNER_ALLOW_DOCKER_IN_PRODUCTION`、`AI_PROVIDER`。前兩個只給本機與 CI，最後一個設為 `fake` 會讓 AI 只回固定文字。
 4. 部署完成後，把 Vercel 給的網域（或自訂網域）填回 Google OAuth 的來源與重新導向 URI。
-5. AI 評分在學生按「結束作答」後於背景執行，最長 120 秒。若方案的函式時間較短而評分逾時，成績會停在「待評分」，老師可在審核頁按「重新執行 AI 評分」。
+5. 學生按「結束作答」後，AI 評分在背景排入批次。若排入失敗，會改為直接評分（最長 120 秒）；仍失敗時成績停在「待評分」，老師可在審核頁按「重新執行 AI 評分」。
 
 ## 6. 上線前自我檢查
 
@@ -79,7 +81,7 @@ Judge0 語言 id：Python 是 71、C 是 50、C++ 是 54、Java 是 62、C#（Mo
 - [ ] 貼上程式碼被擋下
 - [ ] 和 AI 助理對話；要求「直接給答案」時沒有得到完整程式
 - [ ] 提交測試全部通過後，AI 主動開始學習反饋
-- [ ] 按「結束作答」後，老師在「審核作答」看到這份作答，約一分鐘內變成「AI 已評」
+- [ ] 按「結束作答」後，老師在「審核作答」看到這份作答，作答頁顯示「已排入 AI 批次評分」；通常一小時內（重新整理審核頁後）變成「AI 已評」
 - [ ] 老師修改一個面向、確認、公佈；公佈前學生看不到成績，公佈後看得到
 - [ ] 「用量與一致率」出現這份作答的 token 與估算成本
 

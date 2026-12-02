@@ -1,16 +1,29 @@
 import { SAFE_FALLBACK_REPLY } from "@/lib/ai/guards";
+import { assistantModelId, graderModelId, priceOf } from "@/lib/ai/models";
 import { getDb } from "@/lib/db";
 import { DIMENSION_NAMES, type StoredGrade } from "./rubric";
 
 /**
- * Claude Opus 5.5 list prices in US dollars per million tokens. Token counts here include cache reads,
- * which cost far less ($0.20), so the estimate is an upper bound.
+ * List-price cost in US dollars for one model (batch requests at half price). Token counts here include
+ * cache reads, which cost far less, so the estimate is an upper bound.
  */
-export const PRICE_PER_MTOK = { input: 4, output: 20 } as const;
-
-export function estimateCostUsd(inputTokens: number, outputTokens: number): number {
-  return (inputTokens * PRICE_PER_MTOK.input + outputTokens * PRICE_PER_MTOK.output) / 1_000_000;
+export function estimateCostUsd(inputTokens: number, outputTokens: number, model: string = graderModelId(), batch = false): number {
+  const price = priceOf(model, batch);
+  return (inputTokens * price.input + outputTokens * price.output) / 1_000_000;
 }
+
+/**
+ * Cost of one grader audit entry. Entries record their model and whether they ran in a batch; older
+ * entries without a model were direct Claude Opus 5.5 calls.
+ */
+export function graderEntryCostUsd(detail: unknown): number {
+  const value = (detail ?? {}) as { model?: unknown; batch?: unknown };
+  const tokens = tokensOf(detail);
+  return estimateCostUsd(tokens.input, tokens.output, typeof value.model === "string" ? value.model : "claude-opus-5-5", value.batch === true);
+}
+
+/** Audit actions whose detail holds grader token counts. */
+const GRADER_TOKEN_ACTIONS = new Set(["ai_graded", "ai_failed", "ai_retried"]);
 
 export interface ProblemUsage {
   courseName: string;
@@ -126,6 +139,7 @@ export async function getUsageReport(ownerId: string): Promise<{ problems: Probl
       let assistantOutput = 0;
       let graderInput = 0;
       let graderOutput = 0;
+      let graderCost = 0;
       let safeFallbacks = 0;
       for (const attempt of attempts) {
         for (const message of attempt.messages) {
@@ -136,10 +150,11 @@ export async function getUsageReport(ownerId: string): Promise<{ problems: Probl
         }
         for (const grade of attempt.grades) {
           for (const entry of grade.auditLogs) {
-            if (entry.action === "ai_graded" || entry.action === "ai_failed") {
+            if (GRADER_TOKEN_ACTIONS.has(entry.action)) {
               const tokens = tokensOf(entry.detailJson);
               graderInput += tokens.input;
               graderOutput += tokens.output;
+              graderCost += graderEntryCostUsd(entry.detailJson);
             }
           }
           if (grade.status === "PUBLISHED" && grade.resultJson) {
@@ -148,7 +163,8 @@ export async function getUsageReport(ownerId: string): Promise<{ problems: Probl
         }
       }
       const started = attempts.length;
-      const costUsd = estimateCostUsd(assistantInput + graderInput, assistantOutput + graderOutput);
+      // Assistant messages do not record their model, so they are priced at the current assistant model.
+      const costUsd = estimateCostUsd(assistantInput, assistantOutput, assistantModelId()) + graderCost;
       rows.push({
         courseName: course.name,
         title,

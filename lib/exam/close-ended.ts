@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { gradeVersion } from "@/lib/ai/grader";
+import { startGrading } from "@/lib/ai/grade-batch";
 import { closeEndedAssignments, type EndedAttemptFilter } from "./deadline";
 
 /**
@@ -9,15 +9,8 @@ import { closeEndedAssignments, type EndedAttemptFilter } from "./deadline";
 export async function closeEndedAssignmentsAndGrade(filter: EndedAttemptFilter): Promise<number> {
   const { closed, pending } = await closeEndedAssignments(filter);
   if (pending.length > 0) {
-    after(async () => {
-      for (const gradeId of pending) {
-        try {
-          await gradeVersion(gradeId);
-        } catch (error) {
-          console.error("grading failed", error instanceof Error ? error.message : error);
-        }
-      }
-    });
+    // One batch for the whole class when a deadline closes many attempts at once.
+    after(() => startGrading(pending));
   }
   return closed;
 }

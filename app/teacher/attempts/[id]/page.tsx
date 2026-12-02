@@ -12,6 +12,7 @@ import { formatEditSummary } from "@/lib/ai/grader";
 import { verdictOf, type StoredCase } from "@/lib/attempts/run";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { getReviewDetail } from "@/lib/grading/review";
+import { collectGradeBatchesQuietly } from "@/lib/ai/grade-batch";
 
 export default function ReviewPage({ params }: PageProps<"/teacher/attempts/[id]">) {
   return (
@@ -50,6 +51,7 @@ function Section({ title, children, aside }: { title: string; children: React.Re
 async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireTeacher();
   const { id } = await params;
+  await collectGradeBatchesQuietly();
   const detail = await getReviewDetail(id, user.id);
   if (!detail) notFound();
 
