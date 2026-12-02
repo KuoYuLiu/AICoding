@@ -66,7 +66,8 @@ export class Judge0Runner implements CodeRunner {
     return {
       status,
       stdout: data.stdout ?? "",
-      stderr: data.compile_output ?? data.stderr ?? "",
+      // A crash by signal (e.g. "Runtime Error (SIGSEGV)") often has no stderr: keep Judge0's description.
+      stderr: data.compile_output || data.stderr || (status === "runtime_error" ? data.status.description : ""),
       timeSec: data.time === null ? null : Number(data.time),
       memoryKb,
     };

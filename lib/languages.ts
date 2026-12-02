@@ -1,3 +1,6 @@
+import c from "@/config/languages/c.json";
+import cpp from "@/config/languages/cpp.json";
+import java from "@/config/languages/java.json";
 import python from "@/config/languages/python.json";
 
 export interface LanguageConfig {
@@ -6,14 +9,22 @@ export interface LanguageConfig {
   editorMode: string;
   fileName: string;
   judge0LanguageId: number;
-  /** Image and command for the dev-only DockerRunner. The command runs in the folder holding `fileName`. */
-  docker: { image: string; command: string[] };
+  /**
+   * Image and command for the dev-only DockerRunner. The command runs in the folder holding `fileName`.
+   * Compiled languages build into /tmp, so their tmpfs allows exec; a failed build prints
+   * COMPILE_ERROR_MARKER to stderr so the runner can report a compile error.
+   */
+  docker: { image: string; command: string[]; tmpfs?: string };
   limits: { timeSec: number; memoryMb: number };
   aiHints: string;
 }
 
+/** Every language a course can use, in the order teachers see them. */
 const languages: Record<string, LanguageConfig> = {
   [python.id]: python,
+  [c.id]: c,
+  [cpp.id]: cpp,
+  [java.id]: java,
 };
 
 export function getLanguage(id: string): LanguageConfig {
