@@ -87,19 +87,42 @@ export function CourseForm({
   courseId?: string;
   initial?: CourseFormValues;
   languages: { id: string; name: string }[];
-  defaultPrompts: DefaultPrompts;
+  /** The default prompts for each language id. */
+  defaultPrompts: Record<string, DefaultPrompts>;
 }) {
   const router = useRouter();
-  const [assistantPrompt, setAssistantPrompt] = useState(initial?.assistantPrompt ?? defaultPrompts.assistant);
-  const [graderPrompt, setGraderPrompt] = useState(initial?.graderPrompt ?? defaultPrompts.grader);
+  const [languageId, setLanguageId] = useState(initial?.languageId ?? languages[0]?.id ?? "");
+  const defaults = defaultPrompts[languageId] ?? { assistant: "", grader: "" };
+  const [assistantPrompt, setAssistantPrompt] = useState(initial?.assistantPrompt ?? defaults.assistant);
+  const [graderPrompt, setGraderPrompt] = useState(initial?.graderPrompt ?? defaults.grader);
+  const [languageNote, setLanguageNote] = useState<string | null>(null);
   const customised = Boolean(initial?.assistantPrompt || initial?.graderPrompt);
+
+  /** A prompt still at the old language's default follows the new language; one the teacher edited stays. */
+  function changeLanguage(next: string) {
+    const before = defaultPrompts[languageId];
+    const after = defaultPrompts[next];
+    setLanguageId(next);
+    if (!before || !after) return;
+    const kept: string[] = [];
+    if (assistantPrompt.trim() === before.assistant.trim()) setAssistantPrompt(after.assistant);
+    else kept.push(PROMPT_LABEL.assistant);
+    if (graderPrompt.trim() === before.grader.trim()) setGraderPrompt(after.grader);
+    else kept.push(PROMPT_LABEL.grader);
+    const name = languages.find((language) => language.id === next)?.name ?? next;
+    setLanguageNote(
+      kept.length === 0
+        ? `預設 prompt 已換成 ${name} 版本。`
+        : `${kept.join("和")}是自訂的，沒有更動；要改用 ${name} 的預設，請按「還原預設」。`,
+    );
+  }
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const values = { name: form.get("name"), term: form.get("term"), languageId: form.get("languageId"), assistantPrompt, graderPrompt };
+    const values = { name: form.get("name"), term: form.get("term"), languageId, assistantPrompt, graderPrompt };
     setBusy(true);
     setMessage(null);
     try {
@@ -138,7 +161,7 @@ export function CourseForm({
       </label>
       <label className="block text-sm font-medium">
         程式語言
-        <select name="languageId" defaultValue={initial?.languageId ?? languages[0]?.id} className={field}>
+        <select name="languageId" value={languageId} onChange={(event) => changeLanguage(event.target.value)} className={field}>
           {languages.map((language) => (
             <option key={language.id} value={language.id}>
               {language.name}
@@ -158,8 +181,14 @@ export function CourseForm({
           AI 助理與 AI 評分的 prompt（選用，預設已填好）
         </summary>
         <div className="mt-4 space-y-6">
-          <PromptField kind="assistant" value={assistantPrompt} defaultValue={defaultPrompts.assistant} onChange={setAssistantPrompt} />
-          <PromptField kind="grader" value={graderPrompt} defaultValue={defaultPrompts.grader} onChange={setGraderPrompt} />
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">預設 prompt 依上面選的程式語言自動切換；改過的 prompt 不會被換掉。</p>
+          {languageNote && (
+            <p role="status" data-testid="prompt-language-note" className="rounded-lg bg-indigo-50 px-3 py-2 text-xs text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200">
+              {languageNote}
+            </p>
+          )}
+          <PromptField kind="assistant" value={assistantPrompt} defaultValue={defaults.assistant} onChange={setAssistantPrompt} />
+          <PromptField kind="grader" value={graderPrompt} defaultValue={defaults.grader} onChange={setGraderPrompt} />
         </div>
       </details>
       {message && (

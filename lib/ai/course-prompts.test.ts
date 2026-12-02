@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultPrompt, parseCoursePrompt, placeholdersIn, PROMPT_MAX_CHARS, PROMPT_PLACEHOLDERS } from "./course-prompts";
+import { defaultPrompt, defaultPromptsByLanguage, parseCoursePrompt, placeholdersIn, PROMPT_MAX_CHARS, PROMPT_PLACEHOLDERS } from "./course-prompts";
 
 describe("course prompts", () => {
   it("defaults come from prompts/ and use only known placeholders", () => {
@@ -29,5 +29,14 @@ describe("course prompts", () => {
     expect(parseCoursePrompt("你是助教", "assistant")).toMatchObject({ ok: false, error: expect.stringContaining("{{題目敘述}}") });
     expect(parseCoursePrompt(`{{題目敘述}}${"x".repeat(PROMPT_MAX_CHARS)}`, "assistant")).toMatchObject({ ok: false, error: expect.stringContaining("最多") });
     expect(parseCoursePrompt(42, "grader")).toEqual({ ok: false, error: "資料格式錯誤" });
+  });
+
+  it("has a default for each language and treats another language's default as the teacher's own", () => {
+    const all = defaultPromptsByLanguage();
+    expect(Object.keys(all)).toEqual(["python-3", "c-gcc", "cpp-gpp", "java", "csharp"]);
+    expect(all.java.assistant).toContain("Java 程式學習助教");
+    expect(all.java.grader).toContain("（Java 課程）的 AI 評分員");
+    expect(parseCoursePrompt(all.java.assistant, "assistant", "java")).toEqual({ ok: true, value: null });
+    expect(parseCoursePrompt(all.java.assistant, "assistant", "csharp")).toEqual({ ok: true, value: all.java.assistant });
   });
 });

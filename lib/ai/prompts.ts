@@ -1,12 +1,33 @@
 import path from "node:path";
 import { readTextFile } from "@/lib/text-file";
 import { NO_MATERIALS } from "@/lib/courses/materials";
+import { getLanguage, type LanguageConfig } from "@/lib/languages";
 import { composeSystemPrompt } from "./guards";
 
 /** Course name for a teacher's preview outside any course. */
 export const COURSE_NAME = process.env.COURSE_NAME || "程式設計";
 
 const STATUS_POINTER = "（見對話最後的「目前狀態」）";
+
+/** Language used when nothing says otherwise (a teacher's preview, older callers). */
+export const DEFAULT_LANGUAGE_ID = "python-3";
+
+const TERM_MARKERS: Record<string, keyof LanguageConfig["promptTerms"]> = {
+  程式語言: "language",
+  關鍵字範例: "keywords",
+  填空範例: "fillIn",
+  印出語法: "print",
+  改動範例: "change",
+};
+
+/** Fills the [[…]] markers of a default prompt with the course language's wording. Unknown markers stay as written. */
+export function applyLanguageTerms(template: string, languageId: string = DEFAULT_LANGUAGE_ID): string {
+  const terms = getLanguage(languageId).promptTerms;
+  return template.replace(/\[\[([^\]]+)\]\]/g, (whole, name: string) => {
+    const key = TERM_MARKERS[name.trim()];
+    return key ? terms[key] : whole;
+  });
+}
 
 let cachedTemplate: string | null = null;
 
@@ -42,6 +63,8 @@ export interface CourseForPrompt {
   materials?: string;
   /** The teacher's own main prompt for the course; null or missing uses the default. */
   assistantPrompt?: string | null;
+  /** The problem's language: picks the wording of the default prompt. */
+  languageId?: string;
 }
 
 export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: CourseForPrompt = {}, template = loadAssistantTemplate()): string {
@@ -60,6 +83,6 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
     執行結果: STATUS_POINTER,
     測資結果摘要: STATUS_POINTER,
   };
-  const filled = (course.assistantPrompt || template).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
+  const filled = applyLanguageTerms(course.assistantPrompt || template, course.languageId).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
   return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT}`);
 }

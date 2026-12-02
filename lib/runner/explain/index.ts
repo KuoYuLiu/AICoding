@@ -1,6 +1,6 @@
 import type { LanguageConfig } from "@/lib/languages";
 import type { RunStatus } from "../types";
-import { explainCError, explainJavaError } from "./compiled";
+import { explainCError, explainCSharpError, explainJavaError } from "./compiled";
 import { explainPythonError } from "./python";
 import type { ErrorExplanation } from "./types";
 
@@ -21,6 +21,7 @@ export function explainRunError(language: LanguageConfig, status: RunStatus, std
   if (status === "compile_error" || status === "runtime_error") {
     if (language.editorMode === "c" || language.editorMode === "cpp") return explainCError(status, stderr, language.fileName);
     if (language.editorMode === "java") return explainJavaError(status, stderr, language.fileName);
+    if (language.editorMode === "csharp") return explainCSharpError(status, stderr, language.fileName);
   }
   return { title: "執行時發生錯誤", detail: "看看下方的原始錯誤訊息，它通常會說明原因。", line: null };
 }

@@ -14,7 +14,7 @@ import {
   type GradeResult,
   type StoredGrade,
 } from "@/lib/grading/rubric";
-import { COURSE_NAME } from "./prompts";
+import { applyLanguageTerms, COURSE_NAME } from "./prompts";
 
 export const AI_GRADER_ACTOR = "ai-grader";
 
@@ -39,6 +39,8 @@ export interface GradingRecord {
   courseName?: string | null;
   /** The course's own grader prompt; null or missing uses the default. The rubric is always the platform's. */
   graderPrompt?: string | null;
+  /** The problem's language: picks the wording of the default prompt. */
+  languageId?: string;
   statement: string;
   finalCode: string;
   /** Oldest first. Student identity is never part of this. */
@@ -117,7 +119,7 @@ export function buildGraderPrompt(record: GradingRecord, loaded = loadGraderTemp
     編輯歷程摘要: `\n${formatEditSummary(record)}`,
     老師意見: record.teacherNote?.trim() || "（無）",
   };
-  const filled = (record.graderPrompt || loaded.template).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
+  const filled = applyLanguageTerms(record.graderPrompt || loaded.template, record.languageId).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
   return `${filled.trim()}
 
 # 平台評分規則
@@ -270,6 +272,7 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
   return {
     courseName: attempt.course?.name ?? null,
     graderPrompt: attempt.course?.graderPrompt ?? null,
+    languageId: attempt.problem.languageId,
     statement: attempt.problem.statement,
     finalCode: attempt.code,
     messages: attempt.messages,

@@ -27,7 +27,7 @@ test("a teacher opens a C course, adds a C problem and runs C code in the editor
   test.setTimeout(120_000);
   // The teacher opens a course in C.
   await teacher.goto("/teacher/courses");
-  await expect(teacher.getByRole("combobox", { name: "程式語言" })).toContainText("Python 3");
+  await expect(teacher.getByRole("combobox", { name: "程式語言" })).toContainText("Python");
   await teacher.getByRole("textbox", { name: "課程名稱" }).fill(COURSE);
   await teacher.getByRole("combobox", { name: "程式語言" }).selectOption({ label: "C" });
   await teacher.getByRole("button", { name: "開設課程" }).click();

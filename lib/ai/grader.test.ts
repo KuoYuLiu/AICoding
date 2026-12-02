@@ -60,6 +60,7 @@ describe("grader prompt", () => {
     const { template, rubric } = loadGraderTemplate();
     expect(template).toContain("{{對話紀錄}}");
     expect(rubric).toContain("題目理解 Claim（20%）");
+    expect(buildGraderPrompt({ ...record, languageId: "cpp-gpp" })).toContain("（C++ 課程）的 AI 評分員");
   });
 
   it("numbers the transcript by student turn", () => {
