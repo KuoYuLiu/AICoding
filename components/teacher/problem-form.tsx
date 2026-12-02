@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 type Case = { input: string; output: string };
 
@@ -97,6 +97,65 @@ function CaseList({ label, kind, cases, max, onChange }: { label: string; kind: 
   );
 }
 
+/** Reads a DOMjudge problem package (.zip) on the server and fills the form with it. Nothing is saved yet. */
+function ZipImport({ onDraft }: { onDraft: (draft: ProblemFormValues) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ tone: "ok" | "error"; text: string; notes: string[] } | null>(null);
+
+  async function read(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    setResult(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const response = await fetch("/api/teacher/problems/import", { method: "POST", body: form });
+      const data = (await response.json().catch(() => ({}))) as { draft?: ProblemFormValues; notes?: string[]; error?: string };
+      if (!response.ok || !data.draft) {
+        setResult({ tone: "error", text: data.error ?? "無法讀取這個壓縮檔。", notes: [] });
+        return;
+      }
+      onDraft(data.draft);
+      setResult({ tone: "ok", text: `已讀入「${data.draft.title}」：範例 ${data.draft.samples.length} 筆、隱藏 ${data.draft.hidden.length} 筆。請檢查下面的內容，再按「驗證並新增到題庫」。`, notes: data.notes ?? [] });
+    } catch {
+      setResult({ tone: "error", text: "連線失敗，請稍後再試。", notes: [] });
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  }
+
+  return (
+    <section aria-labelledby="problem-import" className={card}>
+      <h2 id="problem-import" className="text-sm font-semibold">從 DOMjudge 題目檔匯入（選用）</h2>
+      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        上傳 DOMjudge／ICPC 題目格式的 zip（problem.yaml 或 domjudge-problem.ini、題目說明、data/sample、data/secret、submissions/accepted），會自動填入下面的表單。壓縮檔不會保存，存檔前一樣會用參考解答跑過所有測資。
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <label className={`${smallButton} cursor-pointer border border-zinc-300 bg-white px-3 py-2 text-zinc-800 hover:bg-zinc-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800`}>
+          {busy ? "讀取中…" : "選擇 zip 檔"}
+          <input ref={input} type="file" accept=".zip,application/zip" onChange={read} disabled={busy} className="sr-only" aria-label="DOMjudge 題目 zip 檔" />
+        </label>
+        <span className="text-xs text-zinc-500">最大 10 MB</span>
+      </div>
+      {result && (
+        <div role={result.tone === "error" ? "alert" : "status"} className={`mt-3 rounded-lg px-4 py-3 text-sm ${result.tone === "error" ? "bg-rose-50 text-rose-800 dark:bg-rose-500/10 dark:text-rose-200" : "bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200"}`}>
+          <p>{result.text}</p>
+          {result.notes.length > 0 && (
+            <ul data-testid="import-notes" className="mt-2 list-disc space-y-1 pl-5 text-amber-900 dark:text-amber-200">
+              {result.notes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 /**
  * Adds a problem to the shared bank, or edits one when `problemId` is given. The server runs the
  * reference solution on every case and saves only when all pass; failures are listed here.
@@ -139,6 +198,16 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
 
   return (
     <form onSubmit={submit} className="space-y-6" aria-busy={busy}>
+      {!problemId && (
+        <ZipImport
+          onDraft={(draft) => {
+            setValues({ ...draft, languageId: languages.some((language) => language.id === draft.languageId) ? draft.languageId : (languages[0]?.id ?? "") });
+            setError(null);
+            setResults(null);
+          }}
+        />
+      )}
+
       {attempts > 0 && (
         <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
           已有 {attempts} 份作答。修改後新的執行與提交會用新的測資，之前的結果和成績不會重算。
