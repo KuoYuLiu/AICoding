@@ -51,7 +51,7 @@ DATABASE_URL="（正式資料庫連線字串）" CODE_RUNNER=docker npm run seed
 - **RapidAPI 託管的 Judge0 CE**：訂閱後取得金鑰。`JUDGE0_URL=https://judge0-ce.p.rapidapi.com`，`JUDGE0_API_KEY` 填 RapidAPI 金鑰。系統看到 `rapidapi.com` 會自動改用 RapidAPI 的標頭。
 - **學校自架 Judge0**：`JUDGE0_URL` 填自架網址，`JUDGE0_API_KEY` 填 Judge0 設定的 `AUTHN_TOKEN`（以 `X-Auth-Token` 送出）。
 
-Python 3 使用 Judge0 語言 id 71（見 `config/languages/python.json`）。每次「執行」跑 2 筆範例、「提交測試」跑 6 筆隱藏測資，每位學生每分鐘最多 10 次，可依此估算 Judge0 方案的額度。
+Judge0 語言 id：Python 3 是 71、C 是 50、C++ 是 54、Java 是 62（見 `config/languages/`；RapidAPI 的 Judge0 CE 都有提供）。每次「執行」跑 2 筆範例、「提交測試」跑 6 筆隱藏測資，每位學生每分鐘最多 10 次，可依此估算 Judge0 方案的額度。
 
 注意：學生程式碼會送到 Judge0 服務商。若學校有資料規範，選擇自架。
 

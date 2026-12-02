@@ -15,6 +15,9 @@ const STARTUP_GRACE_SEC = 30;
 
 const SOURCE_ENV = "AICODING_SOURCE";
 
+/** Printed to stderr by a compiled language's command when the build fails (see config/languages). */
+export const COMPILE_ERROR_MARKER = "__AICODING_COMPILE_ERROR__";
+
 /** Writes the source into the tmpfs, drops it from the environment, then runs under `timeout`. */
 const ENTRY_SCRIPT = `printf "%s" "$${SOURCE_ENV}" > "$1"; t="$2"; shift 2; unset ${SOURCE_ENV}; exec timeout -k 1 "$t" "$@"`;
 
@@ -55,7 +58,7 @@ export function buildDockerArgs(language: LanguageConfig, containerName: string)
     "64",
     "--read-only",
     "--tmpfs",
-    "/tmp:rw,size=16m",
+    `/tmp:${language.docker.tmpfs ?? "rw,size=16m"}`,
     "--cap-drop",
     "ALL",
     "--security-opt",
@@ -79,6 +82,9 @@ export function buildDockerArgs(language: LanguageConfig, containerName: string)
 
 export function mapDockerOutcome(outcome: ExecOutcome): RunResult {
   const base = { stdout: outcome.stdout, timeSec: null, memoryKb: null };
+  if (!outcome.watchdogFired && outcome.exitCode !== 0 && outcome.stderr.includes(COMPILE_ERROR_MARKER)) {
+    return { ...base, status: "compile_error", stderr: outcome.stderr.replace(`${COMPILE_ERROR_MARKER}\n`, "").replace(COMPILE_ERROR_MARKER, "").trimEnd() };
+  }
   if (outcome.spawnError) {
     return { ...base, status: "internal_error", stderr: `無法啟動 Docker：${outcome.spawnError}` };
   }
@@ -99,6 +105,10 @@ export function mapDockerOutcome(outcome: ExecOutcome): RunResult {
     case null:
       // Docker itself or the entry command failed, not the student's program.
       return { ...base, status: "internal_error", stderr: outcome.stderr };
+    case 136:
+      return { ...base, status: "runtime_error", stderr: outcome.stderr || "Floating point exception (SIGFPE)" };
+    case 139:
+      return { ...base, status: "runtime_error", stderr: outcome.stderr || "Segmentation fault (SIGSEGV)" };
     default:
       return { ...base, status: "runtime_error", stderr: outcome.stderr };
   }
