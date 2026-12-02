@@ -27,6 +27,44 @@ test("student opens the problem from the assignment list", async ({ signedIn: pa
   await expect(page.locator(".monaco-editor")).toBeVisible();
 });
 
+test("going home and back through links keeps the editor working", async ({ signedIn: page }) => {
+  // Next.js keeps the problem page hidden while the student is away and shows it again on return;
+  // the editor used to crash then with "InstantiationService has been disposed".
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(STUDENT_PROBLEM_URL);
+  await focusEditor(page);
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("Backspace");
+  const saved = waitForSave(page);
+  await page.keyboard.type("x = 1");
+  await saved;
+
+  for (let round = 0; round < 2; round++) {
+    await page.getByRole("navigation", { name: "導覽路徑" }).getByRole("link", { name: "E2E 程式設計" }).click();
+    await expect(page.getByRole("heading", { name: "我的作業" })).toBeVisible();
+    await page.getByRole("link", { name: /從 1 加到 n/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "從 1 加到 n" })).toBeVisible();
+    await expect(page.locator(".monaco-editor .view-lines")).toBeVisible();
+  }
+  await expect(page.getByText("This page couldn’t load")).toHaveCount(0);
+  await expect.poll(() => editorText(page)).toBe("x = 1");
+
+  // Still editable, and the paste guard is back on the new editor.
+  await focusEditor(page);
+  await page.keyboard.press("End");
+  await page.keyboard.type("0");
+  await expect.poll(() => editorText(page)).toBe("x = 10");
+  await page.locator(".monaco-editor textarea").first().evaluate((textarea) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", "print(1)");
+    textarea.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(page.getByTestId("blocked-toast")).toContainText("不能貼上");
+  expect(errors).toEqual([]);
+  await resetStudentAttempts(E2E_STUDENT.id);
+});
+
 test("pasting with the keyboard is blocked", async ({ signedIn: page, context, browserName }) => {
   test.skip(browserName !== "chromium", "clipboard permissions are Chromium-only");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
