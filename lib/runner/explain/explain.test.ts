@@ -58,4 +58,14 @@ describe("explainRunError for compiled languages", () => {
     expect(explainRunError(java, "runtime_error", stderr)).toMatchObject({ title: "索引超出範圍", line: 6 });
     expect(explainRunError(java, "runtime_error", 'Exception in thread "main" java.util.InputMismatchException\n\tat java.base/java.util.Scanner.throwFor(Scanner.java:947)\n\tat Main.main(Main.java:3)')).toMatchObject({ title: "輸入格式不符", line: 3 });
   });
+
+  it("explains C# compile errors and exceptions with the line", () => {
+    const csharp = getLanguage("csharp");
+    expect(explainRunError(csharp, "compile_error", "Main.cs(6,3): error CS1002: ; expected\nCompilation failed: 1 error(s), 0 warnings")).toMatchObject({ title: "編譯錯誤", line: 6 });
+    expect(explainRunError(csharp, "compile_error", "error CS5001: Program `/tmp/main.exe' does not contain a static `Main' method suitable for an entry point")?.title).toBe("找不到 Main");
+    const crash = "Unhandled Exception:\nSystem.IndexOutOfRangeException: Index was outside the bounds of the array.\n  at P.Main () [0x00007] in /w/Main.cs:5 ";
+    expect(explainRunError(csharp, "runtime_error", crash)).toMatchObject({ title: "索引超出範圍", line: 5 });
+    // Judge0 builds without debug symbols: no line, still explained.
+    expect(explainRunError(csharp, "runtime_error", "Unhandled Exception:\nSystem.FormatException: Input string was not in a correct format.")).toMatchObject({ title: "數字格式錯誤", line: null });
+  });
 });

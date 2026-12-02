@@ -2,6 +2,7 @@ import path from "node:path";
 import { readTextFile } from "@/lib/text-file";
 import { getConceptCatalog } from "@/lib/concepts/catalog";
 import { NO_MATERIALS } from "@/lib/courses/materials";
+import { getLanguage, type LanguageConfig } from "@/lib/languages";
 import { composeSystemPrompt } from "./guards";
 
 /** Course name for a teacher's preview outside any course. */
@@ -14,6 +15,26 @@ function assistantMarkdown(source?: string): string {
   if (source !== undefined) return source;
   cachedMarkdown ??= readTextFile(path.join(process.cwd(), "prompts", "assistant.md"));
   return cachedMarkdown;
+}
+
+/** Language used when nothing says otherwise (a teacher's preview, older callers). */
+export const DEFAULT_LANGUAGE_ID = "python-3";
+
+const TERM_MARKERS: Record<string, keyof LanguageConfig["promptTerms"]> = {
+  程式語言: "language",
+  關鍵字範例: "keywords",
+  填空範例: "fillIn",
+  印出語法: "print",
+  改動範例: "change",
+};
+
+/** Fills the [[…]] markers of a default prompt with the course language's wording. Unknown markers stay as written. */
+export function applyLanguageTerms(template: string, languageId: string = DEFAULT_LANGUAGE_ID): string {
+  const terms = getLanguage(languageId).promptTerms;
+  return template.replace(/\[\[([^\]]+)\]\]/g, (whole, name: string) => {
+    const key = TERM_MARKERS[name.trim()];
+    return key ? terms[key] : whole;
+  });
 }
 
 function textBlockUnder(markdown: string, heading: string): string {
@@ -49,8 +70,10 @@ const OUTPUT_FORMAT_BASE = `# 輸出格式
 - reply：給學生看的回覆，遵守上面所有規則。
 - stage：你判斷學生「現在」所在的階段，只能是 1 到 4。學生還沒達到下一階段的條件時維持原階段，一次最多前進一個階段。`;
 
+const NO_CATALOG_FORMAT = `- diagnosis：這個程式語言還沒有知識點表，一律回傳空陣列。`;
+
 const DIAGNOSIS_FORMAT = {
-  HOMEWORK: `- diagnosis：這一輪看到的知識點證據，最多 3 筆；沒有明確證據就回傳空陣列。每筆包含 concept（知識點代號，例如 for-range）、signal（struggling 表示卡住，understood 表示已經理解）與 evidence（一句話說明依據，不超過 60 字，不寫學生姓名）。這個欄位只給老師看，不會顯示給學生。`,
+  HOMEWORK: `- diagnosis：這一輪看到的知識點證據，最多 3 筆；沒有明確證據就回傳空陣列。每筆包含 concept（知識點代號，只能用上面列出的代號）、signal（struggling 表示卡住，understood 表示已經理解）與 evidence（一句話說明依據，不超過 60 字，不寫學生姓名）。這個欄位只給老師看，不會顯示給學生。`,
   EXAM: `- diagnosis：考試不做診斷，一律回傳空陣列。`,
 } as const;
 
@@ -79,11 +102,16 @@ export interface CourseForPrompt {
   mode?: AssignmentModeName;
   /** The teacher's own main prompt for the course; null or missing uses the default. */
   assistantPrompt?: string | null;
+  /** The problem's language: picks the wording of the default prompt. */
+  languageId?: string;
 }
 
 export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: CourseForPrompt = {}, template = loadAssistantTemplate()): string {
   const mode = course.mode ?? "HOMEWORK";
-  const concepts = formatProblemConcepts(problem.languageId ?? "python-3", problem.concepts ?? []);
+  const languageId = course.languageId ?? problem.languageId ?? DEFAULT_LANGUAGE_ID;
+  const concepts = formatProblemConcepts(languageId, problem.concepts ?? []);
+  // A language without a concept catalog yet: still reinforce, but nothing can be recorded.
+  const diagnosisFormat = mode === "HOMEWORK" && getConceptCatalog(languageId).length === 0 ? NO_CATALOG_FORMAT : DIAGNOSIS_FORMAT[mode];
   const modeBlock = loadModeTemplate(mode)
     .replace("{{本題知識點}}", concepts.listed)
     .replace("{{其他知識點}}", concepts.others)
@@ -107,12 +135,7 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
   };
   // A teacher's own prompt may leave out {{作答模式}}; the mode block is then added after it, so exams still only guide.
   const main = course.assistantPrompt || template;
-  const withMode = main.includes("{{作答模式}}") ? main : `${main.trim()}
-
-{{作答模式}}`;
-  const filled = withMode.replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
-  return composeSystemPrompt(`${filled.trim()}
-
-${OUTPUT_FORMAT_BASE}
-${DIAGNOSIS_FORMAT[mode]}`);
+  const withMode = main.includes("{{作答模式}}") ? main : `${main.trim()}\n\n{{作答模式}}`;
+  const filled = applyLanguageTerms(withMode, languageId).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
+  return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}`);
 }

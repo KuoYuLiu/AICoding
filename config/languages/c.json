@@ -7,11 +7,22 @@
   "docker": {
     "image": "gcc:14",
     "tmpfs": "rw,exec,size=32m",
-    "command": ["sh", "-c", "gcc -O2 -std=c17 -o /tmp/main main.c -lm || { echo __AICODING_COMPILE_ERROR__ >&2; exit 1; }; exec /tmp/main"]
+    "command": [
+      "sh",
+      "-c",
+      "gcc -O2 -std=c17 -o /tmp/main main.c -lm || { echo __AICODING_COMPILE_ERROR__ >&2; exit 1; }; exec /tmp/main"
+    ]
   },
   "limits": {
     "timeSec": 5,
     "memoryMb": 128
   },
-  "aiHints": "初學者常見錯誤：scanf 忘了加 &、printf 的格式字串和變數型別不合（%d 與 %f）、陣列索引超出範圍、整數除法捨去小數、迴圈範圍差一、忘了分號或大括號不成對。"
+  "aiHints": "初學者常見錯誤：scanf 忘了加 &、printf 的格式字串和變數型別不合（%d 與 %f）、陣列索引超出範圍、整數除法捨去小數、迴圈範圍差一、忘了分號或大括號不成對。",
+  "promptTerms": {
+    "language": "C",
+    "keywords": "for、if、int、scanf",
+    "fillIn": "迴圈條件要寫 < 還是 <=",
+    "print": "printf",
+    "change": "如果把 i <= n 改成 i < n，結果會怎樣？"
+  }
 }

@@ -119,7 +119,7 @@ export async function respond(
       languageId: language.id,
       concepts: attempt.problem.concepts,
     },
-    { ...course, mode },
+    { ...course, mode, languageId: language.id },
   );
   const weakConcepts =
     diagnosing && attempt.courseId ? await loadEarlierWeakConcepts({ userId, courseId: attempt.courseId, attemptId, languageId: language.id }) : diagnosing ? [] : undefined;

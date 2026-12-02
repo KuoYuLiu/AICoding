@@ -142,4 +142,18 @@ describe("assignment modes", () => {
     expect(buildStatusMessage({ ...base, weakConcepts: [] })).toContain("較弱的知識點：（目前沒有）");
     expect(buildStatusMessage(base)).not.toContain("較弱的知識點");
   });
+
+  it("words the default prompt for the problem's language", () => {
+    expect(buildAssistantSystemPrompt(problem)).toContain("Python 程式學習助教");
+    expect(buildAssistantSystemPrompt(problem)).toContain("如果把 range(1, n) 改成 range(n)");
+    const csharp = buildAssistantSystemPrompt(problem, { languageId: "csharp" });
+    expect(csharp).toContain("C# 程式學習助教");
+    expect(csharp).toContain("Console.WriteLine 觀察變數");
+    expect(csharp).not.toMatch(/range|\[\[/);
+    for (const id of ["c-gcc", "cpp-gpp", "java"]) expect(buildAssistantSystemPrompt(problem, { languageId: id })).not.toMatch(/range\(|print 觀察|\[\[/);
+    // No concept catalog for C# yet: no Python concepts listed, and nothing to record.
+    expect(csharp).toContain("（本題沒有標註知識點）");
+    expect(csharp).not.toContain("for-range");
+    expect(csharp).toContain("diagnosis：這個程式語言還沒有知識點表，一律回傳空陣列");
+  });
 });

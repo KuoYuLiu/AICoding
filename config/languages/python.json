@@ -1,6 +1,6 @@
 {
   "id": "python-3",
-  "name": "Python 3",
+  "name": "Python",
   "editorMode": "python",
   "fileName": "main.py",
   "judge0LanguageId": 71,
@@ -15,5 +15,12 @@
     "timeSec": 5,
     "memoryMb": 128
   },
-  "aiHints": "初學者常見錯誤：縮排、input() 讀到的是字串需要轉型、索引超出範圍、迴圈範圍差一。"
+  "aiHints": "初學者常見錯誤：縮排、input() 讀到的是字串需要轉型、索引超出範圍、迴圈範圍差一。",
+  "promptTerms": {
+    "language": "Python",
+    "keywords": "for、if、list",
+    "fillIn": "range 要填什麼",
+    "print": "print",
+    "change": "如果把 range(1, n) 改成 range(n)，結果會怎樣？"
+  }
 }

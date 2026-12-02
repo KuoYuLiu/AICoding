@@ -8,7 +8,7 @@ import { CourseTabs } from "@/components/teacher/course-tabs";
 import { GradeExport } from "@/components/teacher/grade-export";
 import { RosterManager } from "@/components/teacher/roster-manager";
 import { TeacherHeader } from "@/components/teacher-header";
-import { defaultPrompt } from "@/lib/ai/course-prompts";
+import { defaultPromptsByLanguage } from "@/lib/ai/course-prompts";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { listMaterials } from "@/lib/courses/materials";
 import { listCourseAssignments } from "@/lib/courses/assignments";
@@ -73,7 +73,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
                       courseId={course.id}
                       initial={{ name: course.name, term: course.term, languageId: course.languageId, assistantPrompt: course.assistantPrompt, graderPrompt: course.graderPrompt }}
                       languages={languages}
-                      defaultPrompts={{ assistant: defaultPrompt("assistant"), grader: defaultPrompt("grader") }}
+                      defaultPrompts={defaultPromptsByLanguage()}
                     />
                   </div>
                 </section>
