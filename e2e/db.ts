@@ -19,3 +19,13 @@ export async function withDb<T>(run: (client: Client) => Promise<T>): Promise<T>
 export async function resetStudentAttempts(userId: string) {
   await withDb((db) => db.query(`DELETE FROM "Attempt" WHERE "userId" = $1`, [userId]));
 }
+
+/** Puts sum-to-n in the course as one assignment (id `<courseId>-a`); exam settings are optional. */
+export async function assignSumToN(db: Client, courseId: string, assignment: { title?: string; mode?: "HOMEWORK" | "EXAM" } = {}) {
+  await db.query(`INSERT INTO "Assignment" (id, "courseId", title, mode, "updatedAt") VALUES ($1 || '-a', $1, $2, $3, now())`, [
+    courseId,
+    assignment.title ?? "第一次作業",
+    assignment.mode ?? "HOMEWORK",
+  ]);
+  await db.query(`INSERT INTO "CourseProblem" ("courseId", "problemId", "assignmentId") SELECT $1, id, $1 || '-a' FROM "Problem" WHERE slug = 'sum-to-n'`, [courseId]);
+}

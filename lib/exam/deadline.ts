@@ -1,26 +1,27 @@
 import { finishAttempt } from "@/lib/attempts/finish";
 import { getDb } from "@/lib/db";
 
-export const NO_ANSWER_FEEDBACK = "考試結束時沒有作答（沒有程式碼也沒有提交），本題以 0 分計。";
+export const NO_ANSWER_FEEDBACK = "截止時沒有作答（沒有程式碼也沒有提交），本題以 0 分計。";
 
-/** Which open exam attempts to check; omit all to check every course. */
-export interface EndedExamFilter {
+/** Which open attempts to check; omit all to check every course. */
+export interface EndedAttemptFilter {
   attemptId?: string;
   courseIds?: string[];
   userId?: string;
 }
 
 /**
- * Finishes open attempts of exams whose end time has passed. An attempt with no code and no
+ * Finishes open attempts of assignments (homework or exam) whose end time has passed. An attempt with no code and no
  * submission gets a confirmed 0 points; the rest are finished as the student left them and get a
  * pending grade. Returns how many closed and the pending grade ids, so the caller can start AI grading.
  */
-export async function closeEndedExams(filter: EndedExamFilter, now: Date = new Date()): Promise<{ closed: number; pending: string[] }> {
+export async function closeEndedAssignments(filter: EndedAttemptFilter, now: Date = new Date()): Promise<{ closed: number; pending: string[] }> {
   const db = getDb();
-  const ended = await db.courseProblem.findMany({
-    where: { mode: "EXAM", endsAt: { lte: now }, ...(filter.courseIds ? { courseId: { in: filter.courseIds } } : {}) },
-    select: { courseId: true, problemId: true, endsAt: true },
+  const rows = await db.courseProblem.findMany({
+    where: { assignment: { endsAt: { lte: now } }, ...(filter.courseIds ? { courseId: { in: filter.courseIds } } : {}) },
+    select: { courseId: true, problemId: true, assignment: { select: { endsAt: true } } },
   });
+  const ended = rows.map((row) => ({ courseId: row.courseId, problemId: row.problemId, endsAt: row.assignment.endsAt }));
   if (ended.length === 0) return { closed: 0, pending: [] };
   const attempts = await db.attempt.findMany({
     where: {

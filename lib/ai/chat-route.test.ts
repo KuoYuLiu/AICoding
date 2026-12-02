@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), respond: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
 // No exam has ended in these tests.
-vi.mock("@/lib/exam/close-ended", () => ({ closeEndedExamsAndGrade: async () => 0 }));
+vi.mock("@/lib/exam/close-ended", () => ({ closeEndedAssignmentsAndGrade: async () => 0 }));
 vi.mock("@/lib/ai/assistant", () => ({ respond: mocks.respond }));
 
 import { POST } from "@/app/api/attempts/[id]/chat/route";

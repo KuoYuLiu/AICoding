@@ -9,9 +9,10 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { UserMenu } from "@/components/user-menu";
 import { listProblemsForPreview } from "@/lib/attempts/repository";
 import { listStudentCourses } from "@/lib/courses/problems";
+import { formatAssignmentWindow } from "@/lib/format/time";
 import type { AttemptStatus } from "@/lib/generated/prisma/enums";
 import { getLanguage } from "@/lib/languages";
-import { closeEndedExamsAndGrade } from "@/lib/exam/close-ended";
+import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
 export default function Home() {
   // The session is read at request time, so it streams in behind Suspense (cacheComponents).
@@ -79,7 +80,7 @@ async function HomeContent() {
     );
   }
 
-  await closeEndedExamsAndGrade({ userId: session.user.id });
+  await closeEndedAssignmentsAndGrade({ userId: session.user.id });
   const courses = await listStudentCourses(session.user.id);
   const first = courses[0];
   // A student joins a course (binding this Google account to its roster) before seeing any problem.
@@ -112,10 +113,34 @@ async function HomeContent() {
                 {[course.term, `學號 ${course.studentNumber}`].filter(Boolean).join(" · ")}
               </p>
             </div>
-            {course.problems.length === 0 ? (
-              <Empty title="還沒有題目" body="老師還沒有在這門課指派題目，請稍後再來看看。" />
+            {course.assignments.length === 0 ? (
+              <Empty title="還沒有作業" body="老師還沒有在這門課建立作業，請稍後再來看看。" />
             ) : (
-              <ProblemList items={course.problems.map((problem) => ({ ...problem, href: `/courses/${course.courseId}/problems/${problem.slug}` }))} />
+              <div className="space-y-6">
+                {course.assignments.map((assignment) => (
+                  <div key={assignment.id} data-testid="student-assignment" className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <h3 className="font-semibold">{assignment.title}</h3>
+                      {assignment.mode === "EXAM" && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">考試</span>
+                      )}
+                      {assignment.state !== "open" && (
+                        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                          {assignment.state === "upcoming" ? "尚未開始" : "已截止"}
+                        </span>
+                      )}
+                      <span className="text-sm text-zinc-500 tabular-nums">{formatAssignmentWindow(assignment.startsAt, assignment.endsAt)}</span>
+                    </div>
+                    {assignment.state === "upcoming" ? (
+                      <p className="rounded-xl border border-dashed border-zinc-300 px-5 py-4 text-sm text-zinc-500 dark:border-zinc-700">
+                        共 {assignment.problemCount} 題，開始後就能作答。
+                      </p>
+                    ) : (
+                      <ProblemList items={assignment.problems.map((problem) => ({ ...problem, href: `/courses/${course.courseId}/problems/${problem.slug}` }))} />
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
           </section>
         ))}

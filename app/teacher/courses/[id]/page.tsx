@@ -2,15 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CourseForm } from "@/components/teacher/course-form";
+import { CourseAssignments } from "@/components/teacher/course-assignments";
 import { CourseMaterials } from "@/components/teacher/course-materials";
 import { CourseTabs } from "@/components/teacher/course-tabs";
-import { CourseProblems } from "@/components/teacher/course-problems";
 import { GradeExport } from "@/components/teacher/grade-export";
 import { RosterManager } from "@/components/teacher/roster-manager";
 import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { listMaterials } from "@/lib/courses/materials";
-import { listAssignableProblems } from "@/lib/courses/problems";
+import { listCourseAssignments } from "@/lib/courses/assignments";
 import { getTeacherCourse } from "@/lib/courses/repository";
 import { getLanguage, listLanguages } from "@/lib/languages";
 import { listRoster } from "@/lib/roster/repository";
@@ -28,8 +28,8 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const course = await getTeacherCourse(id, user.id);
   if (!course) notFound();
-  const [entries, problems, materials] = await Promise.all([listRoster(course.id), listAssignableProblems(course.id, course.languageId), listMaterials(course.id)]);
-  const assigned = problems.filter((problem) => problem.assigned);
+  const [entries, { assignments, bank }, materials] = await Promise.all([listRoster(course.id), listCourseAssignments(course.id, course.languageId), listMaterials(course.id)]);
+  const assigned = assignments.flatMap((assignment) => assignment.problems.map((problem) => ({ id: problem.id, title: problem.title, mode: assignment.mode, assignmentTitle: assignment.title })));
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name }));
 
   return (
@@ -57,10 +57,10 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
 
         <CourseTabs
           tabs={[
-            { id: "problems", label: "題目", badge: String(assigned.length), content: <CourseProblems courseId={course.id} problems={problems} /> },
+            { id: "assignments", label: "作業", badge: String(assignments.length), content: <CourseAssignments courseId={course.id} assignments={assignments} bank={bank} /> },
             { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, content: <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} /> },
             { id: "materials", label: "參考資料", badge: String(materials.length), content: <CourseMaterials courseId={course.id} materials={materials} /> },
-            { id: "export", label: "匯出成績", content: <GradeExport courseId={course.id} problems={assigned.map((problem) => ({ id: problem.id, title: problem.title, mode: problem.mode }))} /> },
+            { id: "export", label: "匯出成績", content: <GradeExport courseId={course.id} problems={assigned} /> },
             {
               id: "settings",
               label: "課程設定",

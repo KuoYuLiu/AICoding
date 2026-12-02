@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { parseAutosavePayload } from "@/lib/attempts/edit-history";
 import { saveAutosave } from "@/lib/attempts/repository";
-import { closeEndedExamsAndGrade } from "@/lib/exam/close-ended";
+import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
 
 // An exam whose time is up is graded by AI after the response.
@@ -26,7 +26,7 @@ export async function POST(request: Request, context: RouteContext<"/api/attempt
 
   const { id } = await context.params;
   // An exam whose time is up is finished before anything else happens.
-  await closeEndedExamsAndGrade({ attemptId: id });
+  await closeEndedAssignmentsAndGrade({ attemptId: id });
   const result = await saveAutosave(id, session.user.id, payload);
   if (!result.ok) {
     return result.reason === "closed"

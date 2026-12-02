@@ -1,0 +1,406 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useId, useState, type FormEvent } from "react";
+import type { BankChoice, TeacherAssignment } from "@/lib/courses/assignments";
+import { formatAssignmentWindow } from "@/lib/format/time";
+
+type Mode = TeacherAssignment["mode"];
+
+interface Draft {
+  title: string;
+  mode: Mode;
+  startsAt: string;
+  endsAt: string;
+  leaveLimit: string;
+  testWeight: string;
+  problemIds: string[];
+}
+
+const EMPTY: Draft = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveLimit: "3", testWeight: "30", problemIds: [] };
+
+const field =
+  "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
+const card = "rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
+const primary =
+  "rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60";
+const secondary =
+  "rounded-lg px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-300 dark:hover:bg-zinc-800";
+
+const MODE_LABELS: Record<Mode, string> = { HOMEWORK: "作業", EXAM: "考試" };
+const STATE_LABELS: Record<TeacherAssignment["state"], { text: string; className: string }> = {
+  upcoming: { text: "尚未開始", className: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" },
+  open: { text: "進行中", className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" },
+  closed: { text: "已截止", className: "bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300" },
+};
+
+/** "2026-12-10T10:00" in the browser's time zone, for a datetime-local input. */
+function toLocalInput(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** The teacher groups problems of the bank into homework or exams, each with a start and an end time. */
+export function CourseAssignments({ courseId, assignments, bank }: { courseId: string; assignments: TeacherAssignment[]; bank: BankChoice[] }) {
+  const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  function startEdit(assignment: TeacherAssignment) {
+    setNotice(null);
+    setEditing({
+      id: assignment.id,
+      draft: {
+        title: assignment.title,
+        mode: assignment.mode,
+        startsAt: toLocalInput(assignment.startsAt),
+        endsAt: toLocalInput(assignment.endsAt),
+        leaveLimit: String(assignment.leaveLimit),
+        testWeight: String(assignment.testWeight),
+        problemIds: assignment.problems.map((problem) => problem.id),
+      },
+    });
+  }
+
+  return (
+    <div className="space-y-4">
+      <section aria-labelledby="course-assignments" className={card}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="course-assignments" className="text-sm font-semibold">作業</h2>
+            <p className="mt-1 text-xs text-zinc-500">從題庫挑題目組成作業或考試，設定開始與截止時間。開始前學生看不到題目；截止時仍在作答的學生會自動送出。</p>
+            <p className="mt-1 text-xs text-zinc-500">考試要全螢幕作答，切換分頁、視窗或離開全螢幕都會記一次；達到容忍次數，該題 0 分並鎖定。</p>
+          </div>
+          {!editing && (
+            <button
+              type="button"
+              onClick={() => {
+                setNotice(null);
+                setEditing({ id: null, draft: EMPTY });
+              }}
+              className={primary}
+            >
+              ＋ 建立作業
+            </button>
+          )}
+        </div>
+        {notice && (
+          <p role="status" className="mt-3 text-sm text-emerald-700 dark:text-emerald-300">
+            {notice}
+          </p>
+        )}
+      </section>
+
+      {editing && (
+        <AssignmentForm
+          key={editing.id ?? "new"}
+          courseId={courseId}
+          assignmentId={editing.id}
+          initial={editing.draft}
+          bank={bank}
+          assignments={assignments}
+          onDone={(text) => {
+            setEditing(null);
+            if (text) setNotice(text);
+          }}
+        />
+      )}
+
+      {assignments.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">還沒有作業。按「建立作業」從題庫挑題目。</p>
+      ) : (
+        <ul className="space-y-3">
+          {assignments.map((assignment) => (
+            <AssignmentCard
+              key={assignment.id}
+              courseId={courseId}
+              assignment={assignment}
+              disabled={editing !== null}
+              onEdit={() => startEdit(assignment)}
+              onDeleted={() => setNotice(`已刪除「${assignment.title}」。`)}
+            />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function AssignmentCard({
+  courseId,
+  assignment,
+  disabled,
+  onEdit,
+  onDeleted,
+}: {
+  courseId: string;
+  assignment: TeacherAssignment;
+  disabled: boolean;
+  onEdit: () => void;
+  onDeleted: () => void;
+}) {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const state = STATE_LABELS[assignment.state];
+
+  async function remove() {
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/teacher/courses/${courseId}/assignments/${assignment.id}`, { method: "DELETE" });
+      if (!response.ok) {
+        setError("刪除失敗，請稍後再試。");
+        return;
+      }
+      onDeleted();
+      router.refresh();
+    } catch {
+      setError("連線中斷，請檢查網路後再試一次。");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li data-testid="assignment-card" className={card} aria-labelledby={`assignment-${assignment.id}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 id={`assignment-${assignment.id}`} className="font-semibold">
+              {assignment.title}
+            </h3>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${assignment.mode === "EXAM" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"}`}>
+              {MODE_LABELS[assignment.mode]}
+            </span>
+            <span data-testid="assignment-state" className={`rounded-full px-2 py-0.5 text-xs font-medium ${state.className}`}>
+              {state.text}
+            </span>
+          </div>
+          <p data-testid="assignment-window" className="mt-1 text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
+            {formatAssignmentWindow(assignment.startsAt, assignment.endsAt)}
+          </p>
+          {assignment.mode === "EXAM" && (
+            <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+              容忍離開 {assignment.leaveLimit} 次 · 測資 {assignment.testWeight}% · 思路 {100 - assignment.testWeight}%
+            </p>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {confirming ? (
+            <>
+              <span className="text-sm text-zinc-600 dark:text-zinc-400">學生的作答與成績會保留。</span>
+              <button type="button" onClick={remove} disabled={busy} className="rounded-lg bg-rose-600 px-3 py-2 text-sm font-medium text-white hover:bg-rose-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-60">
+                {busy ? "刪除中…" : "確定刪除"}
+              </button>
+              <button type="button" onClick={() => setConfirming(false)} className={secondary}>
+                取消
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" onClick={onEdit} disabled={disabled} className={`${secondary} disabled:opacity-50`} aria-label={`編輯「${assignment.title}」`}>
+                編輯
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirming(true)}
+                disabled={disabled}
+                className="rounded-lg px-3 py-2 text-sm text-rose-600 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                aria-label={`刪除「${assignment.title}」`}
+              >
+                刪除
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+      <ol className="mt-3 divide-y divide-zinc-100 border-t border-zinc-100 dark:divide-zinc-800 dark:border-zinc-800">
+        {assignment.problems.map((problem, index) => (
+          <li key={problem.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <span>
+              <span className="mr-2 text-zinc-400 tabular-nums">{index + 1}.</span>
+              {problem.title}
+            </span>
+            <Link href={`/problems/${problem.slug}`} className="rounded-md px-2.5 py-1 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800">
+              預覽
+            </Link>
+          </li>
+        ))}
+      </ol>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-rose-700 dark:text-rose-300">
+          {error}
+        </p>
+      )}
+    </li>
+  );
+}
+
+function AssignmentForm({
+  courseId,
+  assignmentId,
+  initial,
+  bank,
+  assignments,
+  onDone,
+}: {
+  courseId: string;
+  assignmentId: string | null;
+  initial: Draft;
+  bank: BankChoice[];
+  assignments: TeacherAssignment[];
+  onDone: (notice: string | null) => void;
+}) {
+  const router = useRouter();
+  const ids = useId();
+  const [draft, setDraft] = useState<Draft>(initial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }));
+  const titleOf = (id: string | null) => assignments.find((assignment) => assignment.id === id)?.title;
+
+  function toggle(problemId: string) {
+    set("problemIds", draft.problemIds.includes(problemId) ? draft.problemIds.filter((id) => id !== problemId) : [...draft.problemIds, problemId]);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (draft.problemIds.length === 0) {
+      setError("請至少選一題。");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(assignmentId ? `/api/teacher/courses/${courseId}/assignments/${assignmentId}` : `/api/teacher/courses/${courseId}/assignments`, {
+        method: assignmentId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: draft.title,
+          mode: draft.mode,
+          startsAt: draft.startsAt ? new Date(draft.startsAt).toISOString() : null,
+          endsAt: draft.endsAt ? new Date(draft.endsAt).toISOString() : null,
+          leaveLimit: Number(draft.leaveLimit),
+          testWeight: Number(draft.testWeight),
+          problemIds: draft.problemIds,
+        }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setError(data.error ?? "儲存失敗，請稍後再試。");
+        return;
+      }
+      onDone(assignmentId ? `已更新「${draft.title.trim()}」。` : `已建立「${draft.title.trim()}」，共 ${draft.problemIds.length} 題。`);
+      router.refresh();
+    } catch {
+      setError("連線中斷，請檢查網路後再試一次。");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} aria-labelledby={`${ids}-heading`} className={`${card} space-y-5`} aria-busy={busy}>
+      <h2 id={`${ids}-heading`} className="text-sm font-semibold">
+        {assignmentId ? "編輯作業" : "建立作業"}
+      </h2>
+      <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+        <label className="text-sm">
+          作業名稱
+          <input value={draft.title} onChange={(event) => set("title", event.target.value)} maxLength={80} required className={field} placeholder="例如：第 3 週 迴圈練習" />
+        </label>
+        <label className="text-sm sm:w-36">
+          類型
+          <select value={draft.mode} onChange={(event) => set("mode", event.target.value as Mode)} className={field}>
+            <option value="HOMEWORK">作業</option>
+            <option value="EXAM">考試</option>
+          </select>
+        </label>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="text-sm">
+          開始時間
+          <input type="datetime-local" value={draft.startsAt} onChange={(event) => set("startsAt", event.target.value)} className={field} />
+          <span className="mt-1 block text-xs text-zinc-500">留空表示建立後立刻開放。</span>
+        </label>
+        <label className="text-sm">
+          截止時間
+          <input type="datetime-local" value={draft.endsAt} onChange={(event) => set("endsAt", event.target.value)} className={field} />
+          <span className="mt-1 block text-xs text-zinc-500">時間到會自動送出仍在作答的學生；留空表示不截止。</span>
+        </label>
+      </div>
+      {draft.mode === "EXAM" && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="text-sm">
+            可離開作答畫面的次數
+            <input type="number" min={1} max={20} value={draft.leaveLimit} onChange={(event) => set("leaveLimit", event.target.value)} required className={field} />
+          </label>
+          <label className="text-sm">
+            測資占幾分（%）
+            <input type="number" min={0} max={100} value={draft.testWeight} onChange={(event) => set("testWeight", event.target.value)} required className={field} />
+            <span className="mt-1 block text-xs text-zinc-500">思路尺規占 {100 - (Number(draft.testWeight) || 0)}%。</span>
+          </label>
+        </div>
+      )}
+
+      <fieldset>
+        <legend className="text-sm font-semibold">
+          題目
+          <span className="ml-2 text-xs font-normal text-zinc-500">已選 {draft.problemIds.length} 題</span>
+        </legend>
+        {bank.length === 0 ? (
+          <p className="mt-2 text-sm text-zinc-500">
+            題庫裡還沒有這個語言的題目。到
+            <Link href="/teacher/problems" className="mx-1 text-indigo-600 underline dark:text-indigo-400">
+              題庫
+            </Link>
+            新增。
+          </p>
+        ) : (
+          <ul className="mt-2 max-h-80 divide-y divide-zinc-100 overflow-auto rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+            {bank.map((problem) => {
+              const elsewhere = problem.assignmentId !== null && problem.assignmentId !== assignmentId ? titleOf(problem.assignmentId) : undefined;
+              return (
+                <li key={problem.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                  <label className={`flex items-center gap-3 text-sm ${elsewhere ? "text-zinc-400" : "cursor-pointer"}`}>
+                    <input
+                      type="checkbox"
+                      checked={draft.problemIds.includes(problem.id)}
+                      disabled={elsewhere !== undefined}
+                      onChange={() => toggle(problem.id)}
+                      className="size-4 rounded border-zinc-300 accent-indigo-600"
+                    />
+                    <span className="font-medium">{problem.title}</span>
+                    {elsewhere && <span className="text-xs">已在「{elsewhere}」</span>}
+                  </label>
+                  <Link href={`/problems/${problem.slug}`} className="shrink-0 rounded-md px-2.5 py-1 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800">
+                    預覽
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {assignmentId && <p className="mt-2 text-xs text-zinc-500">取消勾選會把題目移出這門課，學生已有的作答與成績都會保留。</p>}
+      </fieldset>
+
+      {error && (
+        <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" disabled={busy} className={primary}>
+          {busy ? "儲存中…" : "儲存作業"}
+        </button>
+        <button type="button" onClick={() => onDone(null)} className={secondary}>
+          取消
+        </button>
+      </div>
+    </form>
+  );
+}

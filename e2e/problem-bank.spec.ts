@@ -49,9 +49,10 @@ test("a teacher adds a problem to the bank only once the reference solution pass
   await expect(teacher.getByText("-8", { exact: true }).filter({ visible: true })).toHaveCount(0);
   await expect(teacher.getByText("20", { exact: true }).filter({ visible: true })).toHaveCount(0);
 
-  // It can be assigned in a course of the same language.
+  // It can be picked for an assignment in a course of the same language.
   await teacher.goto(`/teacher/courses/${E2E_COURSE.id}`);
-  await openCourseTab(teacher, "題目");
+  await openCourseTab(teacher, "作業");
+  await teacher.getByRole("button", { name: "＋ 建立作業" }).click();
   await expect(teacher.getByRole("checkbox", { name: TITLE })).toBeVisible();
 
   // The author edits it; the reference solution is checked again.
