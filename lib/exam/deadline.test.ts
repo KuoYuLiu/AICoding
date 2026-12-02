@@ -12,7 +12,7 @@ const finishAttempt = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 vi.mock("@/lib/attempts/finish", () => ({ finishAttempt }));
 
-import { closeEndedExams } from "./deadline";
+import { closeEndedAssignments } from "./deadline";
 
 const NOW = new Date("2026-12-10T03:00:05Z");
 const END = new Date("2026-12-10T03:00:00Z");
@@ -20,23 +20,23 @@ const END = new Date("2026-12-10T03:00:00Z");
 beforeEach(() => {
   vi.resetAllMocks();
   db.$transaction.mockImplementation(async (fn: (tx: typeof db) => unknown) => fn(db));
-  db.courseProblem.findMany.mockResolvedValue([{ courseId: "c1", problemId: "p1", endsAt: END }]);
+  db.courseProblem.findMany.mockResolvedValue([{ courseId: "c1", problemId: "p1", assignment: { endsAt: END } }]);
   db.attempt.updateMany.mockResolvedValue({ count: 1 });
   db.grade.create.mockResolvedValue({ id: "g0" });
 });
 
-describe("closeEndedExams", () => {
-  it("does nothing when no exam has ended", async () => {
+describe("closeEndedAssignments", () => {
+  it("does nothing when no assignment has ended", async () => {
     db.courseProblem.findMany.mockResolvedValueOnce([]);
-    expect(await closeEndedExams({ courseIds: ["c1"] }, NOW)).toEqual({ closed: 0, pending: [] });
+    expect(await closeEndedAssignments({ courseIds: ["c1"] }, NOW)).toEqual({ closed: 0, pending: [] });
     expect(db.attempt.findMany).not.toHaveBeenCalled();
-    expect(db.courseProblem.findMany.mock.calls[0][0].where).toEqual({ mode: "EXAM", endsAt: { lte: NOW }, courseId: { in: ["c1"] } });
+    expect(db.courseProblem.findMany.mock.calls[0][0].where).toEqual({ assignment: { endsAt: { lte: NOW } }, courseId: { in: ["c1"] } });
   });
 
   it("finishes answered attempts for AI grading, at the end time", async () => {
     db.attempt.findMany.mockResolvedValueOnce([{ id: "a1", courseId: "c1", problemId: "p1", code: "n = int(input())", _count: { runs: 0 } }]);
     finishAttempt.mockResolvedValueOnce({ ok: true, status: "INCOMPLETE", gradeId: "g1" });
-    expect(await closeEndedExams({ userId: "u1" }, NOW)).toEqual({ closed: 1, pending: ["g1"] });
+    expect(await closeEndedAssignments({ userId: "u1" }, NOW)).toEqual({ closed: 1, pending: ["g1"] });
     expect(finishAttempt).toHaveBeenCalledWith("a1", null, END);
     expect(db.examEvent.create).toHaveBeenCalledWith({ data: { attemptId: "a1", kind: "time_up", createdAt: END } });
     expect(db.attempt.findMany.mock.calls[0][0].where).toMatchObject({ status: "IN_PROGRESS", userId: "u1", OR: [{ courseId: "c1", problemId: "p1" }] });
@@ -44,7 +44,7 @@ describe("closeEndedExams", () => {
 
   it("gives an unanswered attempt a confirmed 0 without AI grading", async () => {
     db.attempt.findMany.mockResolvedValueOnce([{ id: "a2", courseId: "c1", problemId: "p1", code: "  \n", _count: { runs: 0 } }]);
-    expect(await closeEndedExams({}, NOW)).toEqual({ closed: 1, pending: [] });
+    expect(await closeEndedAssignments({}, NOW)).toEqual({ closed: 1, pending: [] });
     expect(finishAttempt).not.toHaveBeenCalled();
     expect(db.attempt.updateMany).toHaveBeenCalledWith({ where: { id: "a2", status: "IN_PROGRESS" }, data: { status: "INCOMPLETE", finishedAt: END } });
     expect(db.grade.create).toHaveBeenCalledWith({ data: { attemptId: "a2", version: 1, status: "TEACHER_CONFIRMED", total: 0 }, select: { id: true } });
@@ -54,6 +54,6 @@ describe("closeEndedExams", () => {
   it("treats a submission as an answer even when the code was cleared", async () => {
     db.attempt.findMany.mockResolvedValueOnce([{ id: "a3", courseId: "c1", problemId: "p1", code: "", _count: { runs: 1 } }]);
     finishAttempt.mockResolvedValueOnce({ ok: true, status: "INCOMPLETE", gradeId: "g3" });
-    expect(await closeEndedExams({}, NOW)).toEqual({ closed: 1, pending: ["g3"] });
+    expect(await closeEndedAssignments({}, NOW)).toEqual({ closed: 1, pending: ["g3"] });
   });
 });

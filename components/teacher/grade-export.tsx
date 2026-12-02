@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { DEFAULT_FIELDS, EXPORT_FIELDS, type ExportField, type ExportScope } from "@/lib/export/fields";
 
-type ExportProblem = { id: string; title: string; mode: "HOMEWORK" | "EXAM" };
+type ExportProblem = { id: string; title: string; mode: "HOMEWORK" | "EXAM"; assignmentTitle: string };
 
 const SCOPES: { id: ExportScope; label: string }[] = [
   { id: "all", label: "作業與考試" },
@@ -38,7 +38,7 @@ export function GradeExport({ courseId, problems }: { courseId: string; problems
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">勾選要匯出的題目與欄位，下載 CSV（可用 Excel 開啟）。每位名單學生每題一列，沒作答的也會列出。</p>
 
       {problems.length === 0 ? (
-        <p className="mt-4 text-sm text-zinc-500">這門課還沒有指派題目。</p>
+        <p className="mt-4 text-sm text-zinc-500">這門課還沒有作業。</p>
       ) : (
         <div className="mt-4 grid gap-5 md:grid-cols-3">
           <fieldset>
@@ -59,7 +59,10 @@ export function GradeExport({ courseId, problems }: { courseId: string; problems
               {visible.map((problem) => (
                 <label key={problem.id} className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={picked.has(problem.id)} onChange={() => setPicked((current) => toggle(current, problem.id))} className={checkboxClass} />
-                  <span>{problem.title}</span>
+                  <span>
+                    {problem.title}
+                    <span className="ml-1 text-xs text-zinc-500">（{problem.assignmentTitle}）</span>
+                  </span>
                   {problem.mode === "EXAM" && <span className="rounded bg-amber-100 px-1.5 text-xs text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">考試</span>}
                 </label>
               ))}

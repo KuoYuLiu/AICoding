@@ -3,6 +3,7 @@ export const EXPORT_FIELDS = [
   { id: "studentNumber", label: "學號" },
   { id: "name", label: "姓名" },
   { id: "email", label: "Email" },
+  { id: "assignment", label: "作業名稱" },
   { id: "problem", label: "題目" },
   { id: "mode", label: "類型" },
   { id: "status", label: "作答狀態" },
@@ -20,7 +21,7 @@ export const EXPORT_FIELDS = [
 export type ExportField = (typeof EXPORT_FIELDS)[number]["id"];
 export type ExportScope = "all" | "HOMEWORK" | "EXAM";
 
-export const DEFAULT_FIELDS: ExportField[] = ["studentNumber", "name", "problem", "mode", "status", "tests", "scores", "total", "gradeStatus", "leaves"];
+export const DEFAULT_FIELDS: ExportField[] = ["studentNumber", "name", "assignment", "problem", "mode", "status", "tests", "scores", "total", "gradeStatus", "leaves"];
 
 export interface ExportRequest {
   scope: ExportScope;

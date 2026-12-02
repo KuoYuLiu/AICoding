@@ -1,5 +1,5 @@
 import { teacherFromRequest } from "@/lib/auth/teacher-api";
-import { closeEndedExamsAndGrade } from "@/lib/exam/close-ended";
+import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 import { exportCourseGrades, parseExportRequest } from "@/lib/export/grades";
 
 export const maxDuration = 120;
@@ -12,7 +12,7 @@ export async function GET(request: Request, context: RouteContext<"/api/teacher/
   const parsed = parseExportRequest(new URL(request.url).searchParams);
   if (!parsed) return Response.json({ error: "請至少選一個欄位" }, { status: 400 });
   // Exams whose time is up are finished first, so the file shows their final state.
-  await closeEndedExamsAndGrade({ courseIds: [id] });
+  await closeEndedAssignmentsAndGrade({ courseIds: [id] });
   const result = await exportCourseGrades(id, check.teacher.id, parsed);
   if (!result) return Response.json({ error: "找不到這門課" }, { status: 404 });
   return new Response(result.csv, {

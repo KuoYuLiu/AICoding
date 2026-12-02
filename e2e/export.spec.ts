@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { withDb } from "./db";
-import { expect, test } from "./fixtures";
+import { assignSumToN, withDb } from "./db";
+import { expect, openCourseTab, test } from "./fixtures";
 import { E2E_TEACHER } from "./users";
 
 const STUDENT = { id: "e2e-export-student", email: "e2e-export-student@example.test", name: "匯出同學" };
@@ -15,7 +15,7 @@ test.beforeAll(async () => {
     await db.query(`DELETE FROM "Attempt" WHERE "courseId" = $1`, [COURSE]);
     await db.query(`DELETE FROM "Course" WHERE id = $1`, [COURSE]);
     await db.query(`INSERT INTO "Course" (id, name, "languageId", "ownerId", "updatedAt") VALUES ($1, '匯出測試課', 'python-3', $2, now())`, [COURSE, E2E_TEACHER.id]);
-    await db.query(`INSERT INTO "CourseProblem" ("courseId", "problemId", mode) SELECT $1, id, 'EXAM' FROM "Problem" WHERE slug = 'sum-to-n'`, [COURSE]);
+    await assignSumToN(db, COURSE, { title: "期中考", mode: "EXAM" });
     await db.query(
       `INSERT INTO "RosterEntry" (id, "courseId", "studentNumber", name, "userId", "boundAt", "updatedAt") VALUES
         ('e2e-export-r1', $1, 'EXP001', $2, $3, now(), now()),
@@ -51,6 +51,7 @@ test.afterAll(async () => {
 
 test("the teacher picks columns and downloads the course's grades as CSV", async ({ teacher }) => {
   await teacher.goto(`/teacher/courses/${COURSE}`);
+  await openCourseTab(teacher, "匯出成績");
   const section = teacher.getByRole("region", { name: "匯出成績" });
   await section.getByRole("radio", { name: "只有考試" }).check();
   await expect(section.getByRole("checkbox", { name: "從 1 加到 n" })).toBeChecked();
@@ -63,10 +64,10 @@ test("the teacher picks columns and downloads the course's grades as CSV", async
   const text = await readFile((await download.path())!, "utf8");
   expect(text.startsWith("﻿")).toBe(true);
   const lines = text.slice(1).trimEnd().split("\r\n");
-  expect(lines[0]).toBe("學號,姓名,題目,類型,測資通過,測資總數,測資分,思路分,總分,成績狀態,離開次數,AI 對話全文");
-  expect(lines[1]).toBe("EXP001,匯出同學,從 1 加到 n,考試,4,5,24,49,73,已公佈,1,學生：要怎麼讀 n？");
+  expect(lines[0]).toBe("學號,姓名,作業名稱,題目,類型,測資通過,測資總數,測資分,思路分,總分,成績狀態,離開次數,AI 對話全文");
+  expect(lines[1]).toBe("EXP001,匯出同學,期中考,從 1 加到 n,考試,4,5,24,49,73,已公佈,1,學生：要怎麼讀 n？");
   // A name that looks like a formula is neutralised; a student who never started still has a row.
-  expect(lines[2]).toBe("EXP002,'=沒綁定,從 1 加到 n,考試,,,,,,,,");
+  expect(lines[2]).toBe("EXP002,'=沒綁定,期中考,從 1 加到 n,考試,,,,,,,,");
 
   // Unchecking every problem disables the download.
   await section.getByRole("checkbox", { name: "從 1 加到 n" }).uncheck();

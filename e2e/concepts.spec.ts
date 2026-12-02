@@ -54,7 +54,7 @@ test("in homework the assistant notes where the student struggled and the teache
 });
 
 test("in an exam the assistant only guides and notes nothing", async ({ signedIn: student }) => {
-  await withDb((db) => db.query(`UPDATE "CourseProblem" SET mode = 'EXAM' WHERE "courseId" = $1`, [E2E_COURSE.id]));
+  await withDb((db) => db.query(`UPDATE "Assignment" SET mode = 'EXAM' WHERE "courseId" = $1`, [E2E_COURSE.id]));
   try {
     const attemptId = "e2e-concepts-exam-attempt";
     await withDb((db) =>
@@ -67,6 +67,6 @@ test("in an exam the assistant only guides and notes nothing", async ({ signedIn
     expect(response.status()).toBe(200);
     expect(await observations()).toEqual([]);
   } finally {
-    await withDb((db) => db.query(`UPDATE "CourseProblem" SET mode = 'HOMEWORK' WHERE "courseId" = $1`, [E2E_COURSE.id]));
+    await withDb((db) => db.query(`UPDATE "Assignment" SET mode = 'HOMEWORK' WHERE "courseId" = $1`, [E2E_COURSE.id]));
   }
 });

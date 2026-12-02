@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { auth } from "@/auth";
 import { gradeVersion } from "@/lib/ai/grader";
 import { finishAttempt } from "@/lib/attempts/finish";
-import { closeEndedExamsAndGrade } from "@/lib/exam/close-ended";
+import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
 // AI grading runs after the response, within this function's time budget.
 export const maxDuration = 120;
@@ -15,7 +15,7 @@ export async function POST(_request: Request, context: RouteContext<"/api/attemp
   }
   const { id } = await context.params;
   // An exam whose time is up is finished before anything else happens.
-  await closeEndedExamsAndGrade({ attemptId: id });
+  await closeEndedAssignmentsAndGrade({ attemptId: id });
   const outcome = await finishAttempt(id, session.user.id);
   if (!outcome.ok) {
     return outcome.reason === "closed"

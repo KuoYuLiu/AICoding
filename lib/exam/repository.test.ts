@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   attempt: { findUnique: vi.fn(), findFirst: vi.fn(), findUniqueOrThrow: vi.fn(), updateMany: vi.fn(), update: vi.fn() },
-  courseProblem: { findUnique: vi.fn(), updateMany: vi.fn() },
+  courseProblem: { findUnique: vi.fn() },
   examEvent: { findFirst: vi.fn(), create: vi.fn() },
   grade: { findFirst: vi.fn(), create: vi.fn() },
   gradeAuditLog: { create: vi.fn() },
@@ -10,7 +10,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { parseAssignmentSettings, recordLeave, unlockAttempt } from "./repository";
+import { recordLeave, unlockAttempt } from "./repository";
 
 const NOW = new Date("2026-12-10T02:00:00Z");
 const open = { userId: "u1", status: "IN_PROGRESS", courseId: "c1", problemId: "p1", leaveCount: 0 };
@@ -19,28 +19,10 @@ beforeEach(() => {
   vi.resetAllMocks();
   db.$transaction.mockImplementation(async (arg: unknown) => (typeof arg === "function" ? arg(db) : Promise.all(arg as Promise<unknown>[])));
   db.attempt.findUnique.mockResolvedValue(open);
-  db.courseProblem.findUnique.mockResolvedValue({ mode: "EXAM", leaveLimit: 3 });
+  db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "EXAM", leaveLimit: 3, testWeight: 30, endsAt: null } });
   db.examEvent.findFirst.mockResolvedValue(null);
   db.attempt.updateMany.mockResolvedValue({ count: 1 });
   db.grade.create.mockResolvedValue({ id: "g2" });
-});
-
-describe("parseAssignmentSettings", () => {
-  it("accepts homework or exam with a limit of 1–20, a test weight of 0–100 and an optional end time", () => {
-    expect(parseAssignmentSettings({ mode: "EXAM", leaveLimit: 2 })).toEqual({ mode: "EXAM", leaveLimit: 2, testWeight: 30, endsAt: null });
-    expect(parseAssignmentSettings({ mode: "HOMEWORK" })).toEqual({ mode: "HOMEWORK", leaveLimit: 3, testWeight: 30, endsAt: null });
-    expect(parseAssignmentSettings({ mode: "EXAM", testWeight: 40, endsAt: "2026-12-10T03:00:00.000Z" })).toEqual({
-      mode: "EXAM",
-      leaveLimit: 3,
-      testWeight: 40,
-      endsAt: new Date("2026-12-10T03:00:00.000Z"),
-    });
-    expect(parseAssignmentSettings({ mode: "EXAM", testWeight: 101 })).toBeNull();
-    expect(parseAssignmentSettings({ mode: "EXAM", endsAt: "next week" })).toBeNull();
-    expect(parseAssignmentSettings({ mode: "EXAM", leaveLimit: 0 })).toBeNull();
-    expect(parseAssignmentSettings({ mode: "EXAM", leaveLimit: 2.5 })).toBeNull();
-    expect(parseAssignmentSettings({ mode: "QUIZ" })).toBeNull();
-  });
 });
 
 describe("recordLeave", () => {
@@ -49,7 +31,7 @@ describe("recordLeave", () => {
     expect(await recordLeave("a1", "u1", "hidden", NOW)).toEqual({ ok: false, reason: "not_found" });
     db.attempt.findUnique.mockResolvedValueOnce({ ...open, status: "LOCKED" });
     expect(await recordLeave("a1", "u1", "hidden", NOW)).toEqual({ ok: false, reason: "closed" });
-    db.courseProblem.findUnique.mockResolvedValueOnce({ mode: "HOMEWORK", leaveLimit: 3 });
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "HOMEWORK", leaveLimit: 3, testWeight: 30, endsAt: null } });
     expect(await recordLeave("a1", "u1", "hidden", NOW)).toEqual({ ok: false, reason: "not_exam" });
     db.attempt.findUnique.mockResolvedValueOnce({ ...open, courseId: null });
     expect(await recordLeave("a1", "u1", "hidden", NOW)).toEqual({ ok: false, reason: "not_exam" });

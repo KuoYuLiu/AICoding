@@ -59,7 +59,10 @@ export async function loadCourseLearning(courseId: string, scope: { ownerId?: st
       term: true,
       languageId: true,
       reportsPublishedAt: true,
-      problems: { orderBy: { createdAt: "asc" }, select: { mode: true, problem: { select: { id: true, slug: true, title: true, concepts: true } } } },
+      problems: {
+        orderBy: [{ assignment: { createdAt: "asc" } }, { order: "asc" }],
+        select: { assignment: { select: { mode: true } }, problem: { select: { id: true, slug: true, title: true, concepts: true } } },
+      },
       roster: {
         where: scope.userId ? { userId: scope.userId } : {},
         orderBy: { studentNumber: "asc" },
@@ -89,8 +92,8 @@ export async function loadCourseLearning(courseId: string, scope: { ownerId?: st
       })
     : [];
 
-  const modes = new Map(course.problems.map((item) => [item.problem.id, item.mode]));
-  const problems: CourseProblemInfo[] = course.problems.map((item) => ({ ...item.problem, mode: item.mode, concepts: orderConceptIds(course.languageId, item.problem.concepts) }));
+  const modes = new Map(course.problems.map((item) => [item.problem.id, item.assignment.mode]));
+  const problems: CourseProblemInfo[] = course.problems.map((item) => ({ ...item.problem, mode: item.assignment.mode, concepts: orderConceptIds(course.languageId, item.problem.concepts) }));
   const records = new Map<string, AttemptRecord[]>();
   for (const attempt of attempts) {
     const submits = attempt.runs.filter((run) => run.kind === "submit");

@@ -1,0 +1,309 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+
+type Case = { input: string; output: string };
+
+export interface ProblemFormValues {
+  title: string;
+  languageId: string;
+  statement: string;
+  variationHint: string | null;
+  referenceSolution: string;
+  samples: Case[];
+  hidden: Case[];
+}
+
+type VerifyResult = { name: string; hidden: boolean; passed: boolean; status: string; stdout: string; stderr: string };
+
+const LIMITS = { samples: 10, hidden: 30 };
+const STATUS_LABELS: Record<string, string> = {
+  ok: "答案不符",
+  compile_error: "編譯錯誤",
+  runtime_error: "執行錯誤",
+  time_limit: "超過時間",
+  memory_limit: "超過記憶體",
+  internal_error: "執行服務錯誤",
+};
+
+const field =
+  "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
+const mono = `${field} font-mono text-[13px] leading-relaxed`;
+const card = "rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
+const smallButton =
+  "rounded-md px-2.5 py-1 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50";
+
+const EMPTY: ProblemFormValues = {
+  title: "",
+  languageId: "",
+  statement: "",
+  variationHint: null,
+  referenceSolution: "",
+  samples: [{ input: "", output: "" }],
+  hidden: [{ input: "", output: "" }],
+};
+
+function CaseList({ label, kind, cases, max, onChange }: { label: string; kind: "sample" | "secret"; cases: Case[]; max: number; onChange: (cases: Case[]) => void }) {
+  const id = useId();
+  const update = (index: number, patch: Partial<Case>) => onChange(cases.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-sm font-semibold">
+        {label}
+        <span className="ml-2 text-xs font-normal text-zinc-500">
+          {cases.length} / {max} 筆
+        </span>
+      </legend>
+      {cases.map((item, index) => {
+        const name = `${label} ${index + 1}`;
+        return (
+          <div key={index} data-testid={`${kind}-case`} className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-zinc-500">{name}</p>
+              <button
+                type="button"
+                onClick={() => onChange(cases.filter((_, i) => i !== index))}
+                disabled={cases.length <= 1}
+                className={`${smallButton} text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10`}
+                aria-label={`刪除${name}`}
+              >
+                刪除
+              </button>
+            </div>
+            <div className="mt-2 grid gap-3 sm:grid-cols-2">
+              <label className="text-sm" htmlFor={`${id}-${index}-in`}>
+                輸入
+                <textarea id={`${id}-${index}-in`} rows={3} value={item.input} onChange={(event) => update(index, { input: event.target.value })} className={mono} aria-label={`${name}輸入`} />
+              </label>
+              <label className="text-sm" htmlFor={`${id}-${index}-out`}>
+                預期輸出
+                <textarea id={`${id}-${index}-out`} rows={3} value={item.output} onChange={(event) => update(index, { output: event.target.value })} className={mono} aria-label={`${name}預期輸出`} />
+              </label>
+            </div>
+          </div>
+        );
+      })}
+      <button
+        type="button"
+        onClick={() => onChange([...cases, { input: "", output: "" }])}
+        disabled={cases.length >= max}
+        className={`${smallButton} border border-dashed border-zinc-300 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800`}
+      >
+        ＋ 新增{label}
+      </button>
+    </fieldset>
+  );
+}
+
+/** Reads a DOMjudge problem package (.zip) on the server and fills the form with it. Nothing is saved yet. */
+function ZipImport({ onDraft }: { onDraft: (draft: ProblemFormValues) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ tone: "ok" | "error"; text: string; notes: string[] } | null>(null);
+
+  async function read(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    setResult(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const response = await fetch("/api/teacher/problems/import", { method: "POST", body: form });
+      const data = (await response.json().catch(() => ({}))) as { draft?: ProblemFormValues; notes?: string[]; error?: string };
+      if (!response.ok || !data.draft) {
+        setResult({ tone: "error", text: data.error ?? "無法讀取這個壓縮檔。", notes: [] });
+        return;
+      }
+      onDraft(data.draft);
+      setResult({ tone: "ok", text: `已讀入「${data.draft.title}」：範例 ${data.draft.samples.length} 筆、隱藏 ${data.draft.hidden.length} 筆。請檢查下面的內容，再按「驗證並新增到題庫」。`, notes: data.notes ?? [] });
+    } catch {
+      setResult({ tone: "error", text: "連線失敗，請稍後再試。", notes: [] });
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  }
+
+  return (
+    <section aria-labelledby="problem-import" className={card}>
+      <h2 id="problem-import" className="text-sm font-semibold">從 DOMjudge 題目檔匯入（選用）</h2>
+      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        上傳 DOMjudge／ICPC 題目格式的 zip（problem.yaml 或 domjudge-problem.ini、題目說明、data/sample、data/secret、submissions/accepted），會自動填入下面的表單。壓縮檔不會保存，存檔前一樣會用參考解答跑過所有測資。
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <label className={`${smallButton} cursor-pointer border border-zinc-300 bg-white px-3 py-2 text-zinc-800 hover:bg-zinc-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800`}>
+          {busy ? "讀取中…" : "選擇 zip 檔"}
+          <input ref={input} type="file" accept=".zip,application/zip" onChange={read} disabled={busy} className="sr-only" aria-label="DOMjudge 題目 zip 檔" />
+        </label>
+        <span className="text-xs text-zinc-500">最大 10 MB</span>
+      </div>
+      {result && (
+        <div role={result.tone === "error" ? "alert" : "status"} className={`mt-3 rounded-lg px-4 py-3 text-sm ${result.tone === "error" ? "bg-rose-50 text-rose-800 dark:bg-rose-500/10 dark:text-rose-200" : "bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200"}`}>
+          <p>{result.text}</p>
+          {result.notes.length > 0 && (
+            <ul data-testid="import-notes" className="mt-2 list-disc space-y-1 pl-5 text-amber-900 dark:text-amber-200">
+              {result.notes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Adds a problem to the shared bank, or edits one when `problemId` is given. The server runs the
+ * reference solution on every case and saves only when all pass; failures are listed here.
+ */
+export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { problemId?: string; initial?: ProblemFormValues; languages: { id: string; name: string }[]; attempts?: number }) {
+  const router = useRouter();
+  const [values, setValues] = useState<ProblemFormValues>(initial ?? { ...EMPTY, languageId: languages[0]?.id ?? "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [results, setResults] = useState<VerifyResult[] | null>(null);
+  const set = <K extends keyof ProblemFormValues>(key: K, value: ProblemFormValues[K]) => setValues((current) => ({ ...current, [key]: value }));
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    setResults(null);
+    try {
+      const response = await fetch(problemId ? `/api/teacher/problems/${problemId}` : "/api/teacher/problems", {
+        method: problemId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const data = (await response.json().catch(() => ({}))) as { error?: string; results?: VerifyResult[] };
+      if (!response.ok) {
+        setError(data.error ?? "儲存失敗，請稍後再試");
+        setResults(data.results ?? null);
+        return;
+      }
+      router.push(`/teacher/problems?saved=${problemId ? "updated" : "created"}`);
+      router.refresh();
+    } catch {
+      setError("連線失敗，請稍後再試");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const failing = results?.filter((result) => !result.passed) ?? [];
+
+  return (
+    <form onSubmit={submit} className="space-y-6" aria-busy={busy}>
+      {!problemId && (
+        <ZipImport
+          onDraft={(draft) => {
+            setValues({ ...draft, languageId: languages.some((language) => language.id === draft.languageId) ? draft.languageId : (languages[0]?.id ?? "") });
+            setError(null);
+            setResults(null);
+          }}
+        />
+      )}
+
+      {attempts > 0 && (
+        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+          已有 {attempts} 份作答。修改後新的執行與提交會用新的測資，之前的結果和成績不會重算。
+        </p>
+      )}
+
+      <section aria-labelledby="problem-basics" className={card}>
+        <h2 id="problem-basics" className="text-sm font-semibold">題目內容</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_12rem]">
+          <label className="text-sm">
+            題目名稱
+            <input value={values.title} onChange={(event) => set("title", event.target.value)} maxLength={80} required className={field} placeholder="例如：計算平均分數" />
+          </label>
+          <label className="text-sm">
+            程式語言
+            <select value={values.languageId} onChange={(event) => set("languageId", event.target.value)} className={field}>
+              {languages.map((language) => (
+                <option key={language.id} value={language.id}>
+                  {language.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label className="mt-4 block text-sm">
+          題目說明（Markdown）
+          <textarea
+            value={values.statement}
+            onChange={(event) => set("statement", event.target.value)}
+            rows={10}
+            required
+            className={field}
+            placeholder={"說明題目要做什麼、輸入與輸出的格式。\n\n## 輸入\n一個正整數 n\n\n## 輸出\n…"}
+          />
+        </label>
+        <label className="mt-4 block text-sm">
+          變化題提示（選填）
+          <input value={values.variationHint ?? ""} onChange={(event) => set("variationHint", event.target.value || null)} maxLength={300} className={field} placeholder="學習反饋階段 AI 會用它出一個小變化，例如：只加總偶數" />
+        </label>
+      </section>
+
+      <section aria-labelledby="problem-tests" className={card}>
+        <h2 id="problem-tests" className="text-sm font-semibold">測資</h2>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">範例測資學生看得到；隱藏測資只回傳通過與否，學生看不到內容，也不會送給 AI。</p>
+        <div className="mt-4 space-y-6">
+          <CaseList label="範例測資" kind="sample" cases={values.samples} max={LIMITS.samples} onChange={(cases) => set("samples", cases)} />
+          <CaseList label="隱藏測資" kind="secret" cases={values.hidden} max={LIMITS.hidden} onChange={(cases) => set("hidden", cases)} />
+        </div>
+      </section>
+
+      <section aria-labelledby="problem-solution" className={card}>
+        <h2 id="problem-solution" className="text-sm font-semibold">參考解答</h2>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">儲存前會用參考解答跑過所有測資，全部通過才會存進題庫。學生和 AI 助理都看不到參考解答。</p>
+        <textarea
+          value={values.referenceSolution}
+          onChange={(event) => set("referenceSolution", event.target.value)}
+          rows={10}
+          required
+          spellCheck={false}
+          aria-label="參考解答程式碼"
+          className={`${mono} mt-3`}
+        />
+      </section>
+
+      {(error || results) && (
+        <section aria-labelledby="verify-result" role="alert" className={`${card} border-rose-200 dark:border-rose-500/40`}>
+          <h2 id="verify-result" className="text-sm font-semibold text-rose-700 dark:text-rose-300">{error}</h2>
+          {failing.length > 0 && (
+            <ul className="mt-3 space-y-3 text-sm">
+              {failing.map((result) => (
+                <li key={result.name} data-testid="verify-failure" className="rounded-lg bg-rose-50 p-3 dark:bg-rose-500/10">
+                  <p className="font-medium">
+                    {result.hidden ? "隱藏" : "範例"}測資 {Number(result.name.split("-")[1])}：{STATUS_LABELS[result.status] ?? result.status}
+                  </p>
+                  {(result.stdout || result.stderr) && (
+                    <pre className="mt-2 max-h-40 overflow-auto rounded bg-white p-2 font-mono text-xs whitespace-pre-wrap dark:bg-zinc-950">{result.stderr || result.stdout}</pre>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          disabled={busy}
+          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
+        >
+          {busy ? "正在用參考解答跑測資…" : problemId ? "驗證並儲存" : "驗證並新增到題庫"}
+        </button>
+        <Link href="/teacher/problems" className="rounded-lg px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800">
+          取消
+        </Link>
+      </div>
+    </form>
+  );
+}

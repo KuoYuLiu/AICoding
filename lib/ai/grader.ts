@@ -288,10 +288,11 @@ export async function loadExamScoreInput(attemptId: string): Promise<ExamScoreIn
     select: { courseId: true, problemId: true, runs: { where: { kind: "submit" }, orderBy: { createdAt: "desc" }, take: 1, select: { passedCount: true, totalCount: true } } },
   });
   if (!attempt.courseId) return undefined;
-  const assignment = await db.courseProblem.findUnique({
+  const row = await db.courseProblem.findUnique({
     where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.problemId } },
-    select: { mode: true, testWeight: true },
+    select: { assignment: { select: { mode: true, testWeight: true } } },
   });
+  const assignment = row?.assignment;
   if (assignment?.mode !== "EXAM") return undefined;
   const submit = attempt.runs[0];
   return { testWeight: assignment.testWeight, passed: submit?.passedCount ?? 0, totalTests: submit?.totalCount ?? 0 };

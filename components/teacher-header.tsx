@@ -3,8 +3,9 @@ import { Brand } from "@/components/brand";
 import { UserMenu } from "@/components/user-menu";
 import type { Role } from "@/lib/generated/prisma/enums";
 
-export function TeacherHeader({ name, role, current }: { name: string; role: Role; current: "review" | "courses" | "usage" | null }) {
+export function TeacherHeader({ name, role, current }: { name: string; role: Role; current: "problems" | "review" | "courses" | "usage" | null }) {
   const links = [
+    { id: "problems", href: "/teacher/problems", label: "題庫" },
     { id: "review", href: "/teacher", label: "審核作答" },
     { id: "courses", href: "/teacher/courses", label: "我的課程" },
     { id: "usage", href: "/teacher/usage", label: "用量與一致率" },
@@ -15,9 +16,6 @@ export function TeacherHeader({ name, role, current }: { name: string; role: Rol
         <div className="flex min-w-0 items-center gap-6">
           <Brand />
           <nav aria-label="教師功能" className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap text-sm">
-            <Link href="/" className="rounded-md px-2.5 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
-              題目
-            </Link>
             {links.map((link) => (
               <Link
                 key={link.id}

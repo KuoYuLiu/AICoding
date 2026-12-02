@@ -1,5 +1,6 @@
 "use client";
 
+import { formatTaipeiShort } from "@/lib/format/time";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { GradeStatusBadge } from "@/components/ui/grade-status-badge";
@@ -18,9 +19,7 @@ const ACTION_LABELS: Record<string, string> = {
   exam_no_answer: "考試結束時沒有作答，0 分",
 };
 
-function time(iso: string): string {
-  return new Date(iso).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
-}
+const time = formatTaipeiShort;
 
 export function GradePanel({ grades }: { grades: GradeVersionView[] }) {
   const router = useRouter();

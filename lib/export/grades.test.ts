@@ -16,8 +16,8 @@ beforeEach(() => {
       { studentNumber: "A002", name: "李小華", userId: null, user: null },
     ],
     problems: [
-      { problemId: "p1", mode: "HOMEWORK", problem: { title: "加總" } },
-      { problemId: "p2", mode: "EXAM", problem: { title: "期中考" } },
+      { problemId: "p1", assignment: { title: "第一週", mode: "HOMEWORK" }, problem: { title: "加總" } },
+      { problemId: "p2", assignment: { title: "期中", mode: "EXAM" }, problem: { title: "期中考" } },
     ],
   });
   db.attempt.findMany.mockResolvedValue([
@@ -58,21 +58,21 @@ describe("exportCourseGrades", () => {
   });
 
   it("lists every roster student for every problem, with exam scores in their own columns", async () => {
-    const result = await exportCourseGrades("c1", "t1", { scope: "all", problemIds: [], fields: ["studentNumber", "name", "problem", "mode", "status", "times", "tests", "scores", "total", "gradeStatus", "leaves"] });
+    const result = await exportCourseGrades("c1", "t1", { scope: "all", problemIds: [], fields: ["studentNumber", "name", "assignment", "problem", "mode", "status", "times", "tests", "scores", "total", "gradeStatus", "leaves"] });
     expect(result?.rows).toBe(4);
     expect(result?.fileName).toMatch(/^程式設計-全部-成績-\d{4}-\d{2}-\d{2}\.csv$/);
     expect(rows(result!.csv)).toEqual([
-      "學號,姓名,題目,類型,作答狀態,開始時間,結束時間,測資通過,測資總數,測資分,思路分,總分,成績狀態,離開次數",
-      "A001,王小明,加總,作業,未作答,,,,,,,,,",
-      "A001,王小明,期中考,考試,已完成,2026-12-10 09:00,2026-12-10 10:30,4,5,24,49,73,已公佈,1",
-      "A002,李小華,加總,作業,未作答,,,,,,,,,",
-      "A002,李小華,期中考,考試,未作答,,,,,,,,,",
+      "學號,姓名,作業名稱,題目,類型,作答狀態,開始時間,結束時間,測資通過,測資總數,測資分,思路分,總分,成績狀態,離開次數",
+      "A001,王小明,第一週,加總,作業,未作答,,,,,,,,,",
+      "A001,王小明,期中,期中考,考試,已完成,2026-12-10 09:00,2026-12-10 10:30,4,5,24,49,73,已公佈,1",
+      "A002,李小華,第一週,加總,作業,未作答,,,,,,,,,",
+      "A002,李小華,期中,期中考,考試,未作答,,,,,,,,,",
     ]);
   });
 
   it("filters problems by scope and selection, and loads the chat only when asked", async () => {
     await exportCourseGrades("c1", "t1", { scope: "EXAM", problemIds: ["p2"], fields: ["name"] });
-    expect(db.course.findFirst.mock.calls[0][0].select.problems.where).toEqual({ mode: "EXAM", problemId: { in: ["p2"] } });
+    expect(db.course.findFirst.mock.calls[0][0].select.problems.where).toEqual({ assignment: { mode: "EXAM" }, problemId: { in: ["p2"] } });
     expect(db.attempt.findMany.mock.calls[0][0].select.messages).toBeUndefined();
 
     const result = await exportCourseGrades("c1", "t1", { scope: "all", problemIds: [], fields: ["studentNumber", "levels", "feedback", "chat"] });
