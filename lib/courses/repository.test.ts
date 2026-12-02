@@ -11,7 +11,7 @@ vi.mock("@/lib/db", () => ({ getDb: () => db }));
 import { createCourse, getTeacherCourse, parseCourseInput, setJoinCode, updateCourse } from "./repository";
 
 const OWNER = { id: "t1", email: "t@example.test" };
-const input = { name: "程式設計", term: "115-1", languageId: "python-3" };
+const input = { name: "程式設計", term: "115-1", languageId: "python-3", assistantPrompt: null, graderPrompt: null };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -21,11 +21,20 @@ beforeEach(() => {
 
 describe("parseCourseInput", () => {
   it("cleans the form and rejects bad values", () => {
-    expect(parseCourseInput({ name: "  程式設計　（一） ", term: " ", languageId: "python-3" })).toEqual({ ok: true, value: { name: "程式設計 (一)", term: null, languageId: "python-3" } });
+    expect(parseCourseInput({ name: "  程式設計　（一） ", term: " ", languageId: "python-3" })).toEqual({ ok: true, value: { name: "程式設計 (一)", term: null, languageId: "python-3", assistantPrompt: null, graderPrompt: null } });
     expect(parseCourseInput({ name: "", languageId: "python-3" })).toMatchObject({ ok: false });
     expect(parseCourseInput({ name: "x".repeat(81), languageId: "python-3" })).toMatchObject({ ok: false });
     expect(parseCourseInput({ name: "程式設計", languageId: "cobol" })).toEqual({ ok: false, error: "請選擇程式語言" });
     expect(parseCourseInput(null)).toMatchObject({ ok: false });
+  });
+
+  it("keeps a teacher's own prompts and rejects ones the AI could not use", () => {
+    const custom = parseCourseInput({ ...input, assistantPrompt: "你是助教。\n題目：{{題目敘述}}" });
+    expect(custom).toMatchObject({ ok: true, value: { assistantPrompt: "你是助教。\n題目：{{題目敘述}}", graderPrompt: null } });
+    expect(parseCourseInput({ ...input, graderPrompt: "只看 {{題目敘述}}" })).toEqual({
+      ok: false,
+      error: "AI 評分 prompt要保留 {{評量尺規}}、{{最終程式碼}}、{{對話紀錄}}，AI 才看得到作答內容",
+    });
   });
 });
 
@@ -35,6 +44,8 @@ describe("courses", () => {
     expect(await createCourse(OWNER, input)).toBe("c1");
     expect(db.course.create).toHaveBeenCalledWith({ data: { ...input, ownerId: "t1" }, select: { id: true } });
     expect(db.rosterLog.create.mock.calls[0][0].data).toMatchObject({ action: "course_created", courseId: "c1", actorEmail: "t@example.test" });
+    // The log says whether a prompt is the course's own, not the prompt itself.
+    expect(db.rosterLog.create.mock.calls[0][0].data.detailJson).toMatchObject({ assistantPrompt: "default", graderPrompt: "default" });
   });
 
   it("only lets the owner see or change a course", async () => {

@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/db";
 import { Prisma } from "@/lib/generated/prisma/client";
+import { parseCoursePrompt } from "@/lib/ai/course-prompts";
 import { listLanguages } from "@/lib/languages";
 import { generateJoinCode, logRoster } from "@/lib/roster/repository";
 
@@ -7,6 +8,10 @@ export interface CourseInput {
   name: string;
   term: string | null;
   languageId: string;
+  /** null: the default prompt in prompts/assistant.md. */
+  assistantPrompt: string | null;
+  /** null: the default prompt in prompts/grader.md. */
+  graderPrompt: string | null;
 }
 
 /** Validates the course form; returns the cleaned values or an error to show the teacher. */
@@ -19,7 +24,22 @@ export function parseCourseInput(body: unknown): { ok: true; value: CourseInput 
   if (name.length > 80) return { ok: false, error: "課程名稱最多 80 個字" };
   if (term.length > 20) return { ok: false, error: "學期最多 20 個字" };
   if (!listLanguages().some((language) => language.id === languageId)) return { ok: false, error: "請選擇程式語言" };
-  return { ok: true, value: { name, term: term || null, languageId } };
+  const assistantPrompt = parseCoursePrompt(raw.assistantPrompt, "assistant");
+  if (!assistantPrompt.ok) return assistantPrompt;
+  const graderPrompt = parseCoursePrompt(raw.graderPrompt, "grader");
+  if (!graderPrompt.ok) return graderPrompt;
+  return { ok: true, value: { name, term: term || null, languageId, assistantPrompt: assistantPrompt.value, graderPrompt: graderPrompt.value } };
+}
+
+/** What the course log keeps: the details, and only whether each prompt is the course's own. */
+function logDetail(input: CourseInput) {
+  return {
+    name: input.name,
+    term: input.term,
+    languageId: input.languageId,
+    assistantPrompt: input.assistantPrompt === null ? "default" : "custom",
+    graderPrompt: input.graderPrompt === null ? "default" : "custom",
+  };
 }
 
 export interface CourseSummary {
@@ -28,6 +48,8 @@ export interface CourseSummary {
   term: string | null;
   languageId: string;
   joinCode: string | null;
+  assistantPrompt: string | null;
+  graderPrompt: string | null;
   students: number;
   bound: number;
 }
@@ -38,6 +60,8 @@ const summarySelect = {
   term: true,
   languageId: true,
   joinCode: true,
+  assistantPrompt: true,
+  graderPrompt: true,
   _count: { select: { roster: true } },
   roster: { where: { userId: { not: null } }, select: { id: true } },
 } as const;
@@ -49,6 +73,8 @@ function toSummary(course: Prisma.CourseGetPayload<{ select: typeof summarySelec
     term: course.term,
     languageId: course.languageId,
     joinCode: course.joinCode,
+    assistantPrompt: course.assistantPrompt,
+    graderPrompt: course.graderPrompt,
     students: course._count.roster,
     bound: course.roster.length,
   };
@@ -70,7 +96,7 @@ export async function createCourse(owner: { id: string; email: string }, input: 
   const db = getDb();
   return db.$transaction(async (tx) => {
     const course = await tx.course.create({ data: { ...input, ownerId: owner.id }, select: { id: true } });
-    await logRoster(tx, { actorEmail: owner.email, action: "course_created", courseId: course.id, detail: { ...input } });
+    await logRoster(tx, { actorEmail: owner.email, action: "course_created", courseId: course.id, detail: logDetail(input) });
     return course.id;
   });
 }
@@ -79,7 +105,7 @@ export async function updateCourse(courseId: string, owner: { id: string; email:
   const db = getDb();
   return db.$transaction(async (tx) => {
     const { count } = await tx.course.updateMany({ where: { id: courseId, ownerId: owner.id }, data: input });
-    if (count === 1) await logRoster(tx, { actorEmail: owner.email, action: "course_updated", courseId, detail: { ...input } });
+    if (count === 1) await logRoster(tx, { actorEmail: owner.email, action: "course_updated", courseId, detail: logDetail(input) });
     return count === 1;
   });
 }
