@@ -92,4 +92,11 @@ describe("buildStatusMessage", () => {
     expect(status).toContain("還沒有執行過");
     expect(status).toContain("還沒有提交測試");
   });
+
+  it("uses the course's own prompt and still ends with the safety rules", () => {
+    const custom = buildAssistantSystemPrompt(problem, { courseName: "C 語言", assistantPrompt: "你是「{{課程名稱}}」的助教，只用提問引導。\n題目：{{題目敘述}}" });
+    expect(custom.startsWith("你是「C 語言」的助教，只用提問引導。\n題目：# 從 1 加到 n")).toBe(true);
+    expect(custom).not.toContain("先讓學生試，試不出來再引導");
+    expect(custom.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
+  });
 });

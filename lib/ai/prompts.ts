@@ -40,6 +40,8 @@ export interface CourseForPrompt {
   courseName?: string | null;
   /** Course materials, already formatted by formatMaterialsForPrompt. */
   materials?: string;
+  /** The teacher's own main prompt for the course; null or missing uses the default. */
+  assistantPrompt?: string | null;
 }
 
 export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: CourseForPrompt = {}, template = loadAssistantTemplate()): string {
@@ -58,6 +60,6 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
     執行結果: STATUS_POINTER,
     測資結果摘要: STATUS_POINTER,
   };
-  const filled = template.replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
+  const filled = (course.assistantPrompt || template).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
   return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT}`);
 }

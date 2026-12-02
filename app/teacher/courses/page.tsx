@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CourseForm } from "@/components/teacher/course-form";
 import { TeacherHeader } from "@/components/teacher-header";
+import { defaultPrompt } from "@/lib/ai/course-prompts";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { listTeacherCourses } from "@/lib/courses/repository";
 import { getLanguage, listLanguages } from "@/lib/languages";
@@ -30,7 +31,7 @@ async function Courses() {
 
         <section aria-labelledby="new-course" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <h2 id="new-course" className="mb-4 text-sm font-semibold">開設新課程</h2>
-          <CourseForm languages={languages} />
+          <CourseForm languages={languages} defaultPrompts={{ assistant: defaultPrompt("assistant"), grader: defaultPrompt("grader") }} />
         </section>
 
         {courses.length === 0 ? (
