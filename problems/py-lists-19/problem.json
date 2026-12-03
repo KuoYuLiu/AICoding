@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-19",
+  "title": "兩個串列的交集",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成差集（只在第一行的數）"
+}

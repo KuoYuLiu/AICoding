@@ -1,0 +1,11 @@
+{
+  "slug": "py-for-range-12",
+  "title": "因數列表",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "判斷是不是完全數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-17",
+  "title": "帕斯卡三角形",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出第 n 列中間的數"
+}

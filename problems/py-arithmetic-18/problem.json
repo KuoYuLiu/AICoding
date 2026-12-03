@@ -1,0 +1,11 @@
+{
+  "slug": "py-arithmetic-18",
+  "title": "大數的末三位",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic",
+    "print"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成最後五位"
+}

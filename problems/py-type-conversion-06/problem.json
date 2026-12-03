@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-06",
+  "title": "數字有幾位",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印出各位數字的和"
+}

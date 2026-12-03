@@ -1,0 +1,11 @@
+{
+  "slug": "py-for-range-13",
+  "title": "質數判斷",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出 n 以內所有質數"
+}

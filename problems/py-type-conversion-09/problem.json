@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-09",
+  "title": "布林值",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印出 a == b"
+}

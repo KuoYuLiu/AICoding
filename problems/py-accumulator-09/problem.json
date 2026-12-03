@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-09",
+  "title": "母音個數",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "分別印出每個母音的次數"
+}

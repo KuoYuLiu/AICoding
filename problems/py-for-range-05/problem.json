@@ -1,0 +1,10 @@
+{
+  "slug": "py-for-range-05",
+  "title": "平方表",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時印出立方"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-03",
+  "title": "兩數相加",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成三個數相加"
+}

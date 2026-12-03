@@ -1,0 +1,11 @@
+{
+  "slug": "py-arithmetic-19",
+  "title": "三角形三邊",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic",
+    "variables"
+  ],
+  "difficulty": 4,
+  "variationHint": "同時判斷是不是直角三角形"
+}

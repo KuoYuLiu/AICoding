@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-03",
+  "title": "長方形周長",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時印出面積"
+}

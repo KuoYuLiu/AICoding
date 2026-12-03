@@ -1,0 +1,11 @@
+{
+  "slug": "py-comparison-logic-02",
+  "title": "是不是偶數",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "判斷是不是 3 的倍數"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "py-type-conversion-19",
+  "title": "時間字串相加",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "arithmetic",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成三個時間相加"
+}

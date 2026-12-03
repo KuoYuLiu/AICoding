@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-11",
+  "title": "整數除法與小數除法",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成負數會怎樣？"
+}

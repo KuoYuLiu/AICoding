@@ -1,0 +1,10 @@
+{
+  "slug": "py-lists-02",
+  "title": "第一個與最後一個",
+  "languageId": "python-3",
+  "concepts": [
+    "lists"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出第二個與倒數第二個"
+}

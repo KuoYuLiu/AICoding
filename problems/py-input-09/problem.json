@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-09",
+  "title": "一行有很多數",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印出中間那個數"
+}

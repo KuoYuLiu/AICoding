@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-19",
+  "title": "時:分:秒",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成輸出 X 小時 Y 分 Z 秒"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-11",
+  "title": "年齡介紹",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "再印出十年後幾歲"
+}

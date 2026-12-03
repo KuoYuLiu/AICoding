@@ -1,0 +1,12 @@
+{
+  "slug": "py-type-conversion-18",
+  "title": "進位制轉換",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "把 b 進位轉回十進位"
+}

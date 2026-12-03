@@ -1,0 +1,12 @@
+{
+  "slug": "py-debugging-22",
+  "title": "清理感測器資料",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "dicts",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "把缺值用前後兩分鐘的平均補上"
+}

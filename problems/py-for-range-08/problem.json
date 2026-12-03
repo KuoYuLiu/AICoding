@@ -1,0 +1,11 @@
+{
+  "slug": "py-for-range-08",
+  "title": "逐字元印出",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出每個字元與它的位置"
+}

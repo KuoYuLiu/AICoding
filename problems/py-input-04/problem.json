@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-04",
+  "title": "同一行的兩個數",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成讀三個數相乘"
+}

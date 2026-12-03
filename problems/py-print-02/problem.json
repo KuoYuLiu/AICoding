@@ -1,0 +1,10 @@
+{
+  "slug": "py-print-02",
+  "title": "三行自我介紹",
+  "languageId": "python-3",
+  "concepts": [
+    "print"
+  ],
+  "difficulty": 1,
+  "variationHint": "多印一行，說說你的興趣"
+}

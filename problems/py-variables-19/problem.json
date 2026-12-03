@@ -1,0 +1,12 @@
+{
+  "slug": "py-variables-19",
+  "title": "轉帳紀錄",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "conditionals",
+    "for-range"
+  ],
+  "difficulty": 4,
+  "variationHint": "多一個帳戶 C"
+}

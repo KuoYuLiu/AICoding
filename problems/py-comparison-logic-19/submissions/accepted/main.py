@@ -1,0 +1,5 @@
+pw = input()
+has_upper = any(ch.isupper() for ch in pw)
+has_lower = any(ch.islower() for ch in pw)
+has_digit = any(ch.isdigit() for ch in pw)
+print(len(pw) >= 8 and has_upper and has_lower and has_digit)

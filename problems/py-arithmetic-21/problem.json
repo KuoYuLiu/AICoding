@@ -1,0 +1,12 @@
+{
+  "slug": "py-arithmetic-21",
+  "title": "分數相加",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic",
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成分數相乘"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-for-range-14",
+  "title": "字母的位置",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "不分大小寫"
+}

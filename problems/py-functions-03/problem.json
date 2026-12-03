@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-03",
+  "title": "兩數取大函式",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "用 bigger 找出三個數中最大的"
+}

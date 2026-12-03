@@ -1,0 +1,12 @@
+{
+  "slug": "py-for-range-20",
+  "title": "所有因數和為 n 的數",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成真因數和"
+}

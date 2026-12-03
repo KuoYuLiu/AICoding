@@ -1,0 +1,12 @@
+{
+  "slug": "py-variables-16",
+  "title": "杯子輪轉 k 次",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "for-range",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成 a 與 c 交換、b 不動"
+}

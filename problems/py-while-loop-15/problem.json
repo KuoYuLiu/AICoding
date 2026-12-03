@@ -1,0 +1,12 @@
+{
+  "slug": "py-while-loop-15",
+  "title": "讀到總和超過",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成平均超過 50 就停止"
+}

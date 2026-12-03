@@ -1,0 +1,12 @@
+{
+  "slug": "py-input-17",
+  "title": "表格欄位加總",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "lists",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成印出每一列的總和"
+}

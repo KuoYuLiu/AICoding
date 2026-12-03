@@ -1,0 +1,10 @@
+{
+  "slug": "py-comparison-logic-21",
+  "title": "生日先後",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出兩人相差幾年"
+}

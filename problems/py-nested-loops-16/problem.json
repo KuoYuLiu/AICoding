@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-16",
+  "title": "泡沫排序",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "若某輪沒有交換就提早結束"
+}

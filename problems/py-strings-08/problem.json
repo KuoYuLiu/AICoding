@@ -1,0 +1,10 @@
+{
+  "slug": "py-strings-08",
+  "title": "取代字",
+  "languageId": "python-3",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "把狗也換成貓（互換）"
+}

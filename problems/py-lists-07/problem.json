@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-07",
+  "title": "找位置",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出所有出現的位置"
+}

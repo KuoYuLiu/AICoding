@@ -1,0 +1,5 @@
+title = input()
+body = input()
+print(title)
+print()
+print(body)

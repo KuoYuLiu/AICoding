@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-04",
+  "title": "數字變成文字",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出 n 與 n+1"
+}

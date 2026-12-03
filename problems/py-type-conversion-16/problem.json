@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-16",
+  "title": "回文數字",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "判斷 n 是不是回文數"
+}

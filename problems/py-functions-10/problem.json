@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-10",
+  "title": "計算階乘函式",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "寫出排列數 P(n, k)"
+}

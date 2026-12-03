@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-09",
+  "title": "BMI 分類",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "同時印出 BMI 數值"
+}

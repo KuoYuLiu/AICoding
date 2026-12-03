@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-04",
+  "title": "新增與修改",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "把重複的值收集成串列"
+}

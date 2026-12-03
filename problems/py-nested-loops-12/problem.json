@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-12",
+  "title": "矩陣相加",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成矩陣相乘"
+}

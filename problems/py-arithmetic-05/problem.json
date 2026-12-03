@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-05",
+  "title": "三科平均",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成加權平均（國文 2 倍）"
+}

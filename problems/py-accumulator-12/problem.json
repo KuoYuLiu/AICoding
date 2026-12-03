@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-12",
+  "title": "交錯和",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "for-range"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成每三個一組 + + -"
+}

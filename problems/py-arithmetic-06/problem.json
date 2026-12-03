@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-06",
+  "title": "個位與十位",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出百位數字"
+}

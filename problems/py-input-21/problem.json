@@ -1,0 +1,12 @@
+{
+  "slug": "py-input-21",
+  "title": "矩陣轉置",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "lists",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成順時針旋轉 90 度"
+}

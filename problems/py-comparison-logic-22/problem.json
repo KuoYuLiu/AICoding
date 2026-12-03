@@ -1,0 +1,11 @@
+{
+  "slug": "py-comparison-logic-22",
+  "title": "合法日期",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出這天是該年的第幾天"
+}

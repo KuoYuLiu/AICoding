@@ -1,0 +1,12 @@
+{
+  "slug": "py-while-loop-17",
+  "title": "數字根",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "nested-loops",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出最後的數字根"
+}

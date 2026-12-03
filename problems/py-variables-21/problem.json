@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-21",
+  "title": "時鐘往後撥",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成往前撥 t 分鐘"
+}

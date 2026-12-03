@@ -1,0 +1,12 @@
+{
+  "slug": "py-for-range-21",
+  "title": "數字金字塔",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "nested-loops",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "印成倒金字塔"
+}

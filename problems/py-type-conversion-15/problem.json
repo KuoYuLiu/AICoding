@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-15",
+  "title": "日期字串",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "反過來把 年/月/日 轉成 YYYYMMDD"
+}

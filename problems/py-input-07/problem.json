@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-07",
+  "title": "逗號分隔的資料",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成以分號 ; 隔開"
+}

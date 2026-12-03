@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-13",
+  "title": "成績字典",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "只印出平均最高的學生"
+}

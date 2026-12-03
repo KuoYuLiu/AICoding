@@ -1,0 +1,10 @@
+{
+  "slug": "py-while-loop-07",
+  "title": "倒數到零",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成同一行印出"
+}

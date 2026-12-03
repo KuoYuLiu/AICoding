@@ -1,0 +1,10 @@
+{
+  "slug": "py-strings-06",
+  "title": "取出中間",
+  "languageId": "python-3",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出每隔一個字元"
+}

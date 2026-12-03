@@ -1,0 +1,12 @@
+{
+  "slug": "py-dicts-16",
+  "title": "變位詞分組",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "strings",
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出組員最多的那一組"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-22",
+  "title": "約瑟夫問題",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "lists"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成每次跳過 k 個人"
+}

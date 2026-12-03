@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-17",
+  "title": "三數中位數",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成印出最大與最小的差"
+}

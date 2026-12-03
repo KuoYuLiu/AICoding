@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-05",
+  "title": "問句回應",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "print"
+  ],
+  "difficulty": 1,
+  "variationHint": "多問一題最喜歡的動物"
+}

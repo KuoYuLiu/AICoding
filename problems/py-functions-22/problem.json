@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-22",
+  "title": "小型計算機函式",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上次方運算 ^"
+}

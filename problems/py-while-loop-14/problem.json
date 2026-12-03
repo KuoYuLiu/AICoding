@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-14",
+  "title": "質因數分解",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成 2^3 x 3^2 x 5 的格式"
+}

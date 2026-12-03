@@ -1,0 +1,10 @@
+{
+  "slug": "py-functions-15",
+  "title": "區域變數",
+  "languageId": "python-3",
+  "concepts": [
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "稅率改成參數"
+}

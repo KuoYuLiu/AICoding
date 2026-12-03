@@ -1,0 +1,10 @@
+{
+  "slug": "py-functions-01",
+  "title": "定義平方函式",
+  "languageId": "python-3",
+  "concepts": [
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "再定義 cube(x)"
+}

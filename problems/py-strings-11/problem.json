@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-11",
+  "title": "回文判斷",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "找出最長的回文子字串"
+}

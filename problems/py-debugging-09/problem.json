@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-09",
+  "title": "累加器放錯位置",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "同時計算平均"
+}

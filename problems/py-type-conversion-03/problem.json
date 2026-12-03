@@ -1,0 +1,10 @@
+{
+  "slug": "py-type-conversion-03",
+  "title": "整數部分",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成四捨五入"
+}

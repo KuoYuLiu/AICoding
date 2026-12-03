@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-21",
+  "title": "文字方框",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "讓方框上下各多留一行空白行"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-21",
+  "title": "合併區間",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "for-range"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出合併後的總長度"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "py-accumulator-16",
+  "title": "字元頻率最高",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "lists",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出所有出現過的字母與次數"
+}

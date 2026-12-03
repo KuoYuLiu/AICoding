@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-13",
+  "title": "字母計數",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "for-range"
+  ],
+  "difficulty": 3,
+  "variationHint": "依次數由多到少排序"
+}

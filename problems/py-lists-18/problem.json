@@ -1,0 +1,10 @@
+{
+  "slug": "py-lists-18",
+  "title": "串列推導式",
+  "languageId": "python-3",
+  "concepts": [
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "把所有數轉成字串長度"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-05",
+  "title": "一行讀兩個數",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出 a × b"
+}

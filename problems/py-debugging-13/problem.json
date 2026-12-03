@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-13",
+  "title": "重複讀入",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "for-range"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出偶數的個數"
+}

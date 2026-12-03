@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-06",
+  "title": "三個數的總和",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印出平均"
+}

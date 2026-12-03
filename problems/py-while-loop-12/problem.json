@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-12",
+  "title": "反轉數字",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "判斷是否為回文數"
+}

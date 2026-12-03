@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-15",
+  "title": "π 的近似",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "for-range"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出誤差小於 0.001 需要幾項"
+}

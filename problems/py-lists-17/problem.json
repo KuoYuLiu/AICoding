@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-17",
+  "title": "連續子串列",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "找出總和最接近 t 的一段"
+}

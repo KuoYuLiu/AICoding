@@ -1,0 +1,10 @@
+{
+  "slug": "py-conditionals-05",
+  "title": "兩數取大",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成三個數取大"
+}

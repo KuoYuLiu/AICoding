@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-02",
+  "title": "小數相加",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出兩數的平均"
+}

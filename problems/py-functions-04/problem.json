@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-04",
+  "title": "攝氏轉華氏函式",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "再寫 f_to_c"
+}

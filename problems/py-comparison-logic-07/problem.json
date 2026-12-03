@@ -1,0 +1,10 @@
+{
+  "slug": "py-comparison-logic-07",
+  "title": "週末或假日",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上「補班日」的例外"
+}

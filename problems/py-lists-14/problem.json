@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-14",
+  "title": "旋轉串列",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成往左旋轉"
+}

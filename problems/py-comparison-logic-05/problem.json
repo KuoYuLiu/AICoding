@@ -1,0 +1,10 @@
+{
+  "slug": "py-comparison-logic-05",
+  "title": "在範圍內嗎",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成不在 1 到 100 之內"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-04",
+  "title": "除以零",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "改用 try/except"
+}

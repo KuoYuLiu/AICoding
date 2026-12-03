@@ -1,0 +1,10 @@
+{
+  "slug": "py-lists-04",
+  "title": "反過來排",
+  "languageId": "python-3",
+  "concepts": [
+    "lists"
+  ],
+  "difficulty": 1,
+  "variationHint": "只反轉前半段"
+}

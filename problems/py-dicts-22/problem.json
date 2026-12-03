@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-22",
+  "title": "LRU 快取",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成 LFU（最少使用次數）"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-15",
+  "title": "成績排名",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "for-range"
+  ],
+  "difficulty": 3,
+  "variationHint": "同分同名次"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "py-functions-02",
+  "title": "打招呼函式",
+  "languageId": "python-3",
+  "concepts": [
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "加一個參數決定用中文或英文打招呼"
+}

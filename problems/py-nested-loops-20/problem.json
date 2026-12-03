@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-20",
+  "title": "最大正方形",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "lists"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成找最大長方形面積"
+}

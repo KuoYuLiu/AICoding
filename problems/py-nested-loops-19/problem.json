@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-loops-19",
+  "title": "螺旋走訪",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "lists",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成逆時針螺旋"
+}

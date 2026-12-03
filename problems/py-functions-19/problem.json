@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-19",
+  "title": "排列組合遞迴",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成從 n 個數取 k 個的組合"
+}

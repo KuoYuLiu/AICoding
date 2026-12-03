@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-07",
+  "title": "溫度換算",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成華氏轉攝氏"
+}

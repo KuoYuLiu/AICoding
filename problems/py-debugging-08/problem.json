@@ -1,0 +1,12 @@
+{
+  "slug": "py-debugging-08",
+  "title": "索引超出範圍",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "lists",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出相鄰兩數的和"
+}

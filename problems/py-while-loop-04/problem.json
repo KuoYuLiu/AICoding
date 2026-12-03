@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-04",
+  "title": "讀到 end 為止",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成讀到空白行為止"
+}

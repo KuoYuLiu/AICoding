@@ -1,0 +1,10 @@
+{
+  "slug": "py-conditionals-14",
+  "title": "運費計算",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "會員運費再打 5 折"
+}

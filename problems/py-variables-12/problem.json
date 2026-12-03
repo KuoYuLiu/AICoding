@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-12",
+  "title": "計程車資",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "夜間加成 20%"
+}

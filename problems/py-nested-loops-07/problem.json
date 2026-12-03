@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-07",
+  "title": "置中金字塔",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "印成菱形"
+}

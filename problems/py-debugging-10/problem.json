@@ -1,0 +1,12 @@
+{
+  "slug": "py-debugging-10",
+  "title": "字串比較數字",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "type-conversion",
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "比較三個數"
+}

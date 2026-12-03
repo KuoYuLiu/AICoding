@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-03",
+  "title": "九九乘法表",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "只印出下三角（j ≤ i）"
+}

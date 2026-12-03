@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-loops-21",
+  "title": "踩地雷提示",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "lists",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "把 0 改成空白"
+}

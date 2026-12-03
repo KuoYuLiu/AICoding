@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-07",
+  "title": "正負分開加",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "同時印出 0 的個數"
+}

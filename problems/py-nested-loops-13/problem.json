@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-loops-13",
+  "title": "找鞍點",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "lists",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成列最小、行最大"
+}

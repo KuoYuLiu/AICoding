@@ -1,0 +1,11 @@
+{
+  "slug": "py-arithmetic-11",
+  "title": "換零錢",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic",
+    "variables"
+  ],
+  "difficulty": 3,
+  "variationHint": "加入 100 元鈔票"
+}

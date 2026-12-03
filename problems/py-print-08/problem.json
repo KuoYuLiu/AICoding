@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-08",
+  "title": "逗號分隔的清單",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 2,
+  "variationHint": "名稱之間改用 → 連接"
+}

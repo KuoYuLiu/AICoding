@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-13",
+  "title": "合併兩個排序串列",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "合併時去除重複"
+}

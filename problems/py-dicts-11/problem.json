@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-11",
+  "title": "投票結果",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出所有候選人的得票率"
+}

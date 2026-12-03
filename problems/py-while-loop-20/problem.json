@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-20",
+  "title": "自動販賣機",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "販賣機只剩有限的找零硬幣"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-loops-15",
+  "title": "數字菱形",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "for-range",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成 i 個數字之間加空白形成正菱形"
+}

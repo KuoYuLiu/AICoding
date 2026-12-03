@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-18",
+  "title": "最近的兩點",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出是哪兩個點"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "py-while-loop-01",
+  "title": "while 數到 n",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成每次加 3"
+}

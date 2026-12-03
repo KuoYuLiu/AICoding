@@ -1,0 +1,11 @@
+{
+  "slug": "py-for-range-07",
+  "title": "a 到 b 的倍數",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印出個數"
+}

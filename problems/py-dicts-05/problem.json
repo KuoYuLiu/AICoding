@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-05",
+  "title": "走訪字典",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "只印出加分後及格的科目"
+}

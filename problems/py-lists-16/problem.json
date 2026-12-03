@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-16",
+  "title": "二維串列：列與行",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出兩條對角線的和"
+}

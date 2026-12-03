@@ -1,0 +1,12 @@
+{
+  "slug": "py-lists-11",
+  "title": "去除重複",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "for-range",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "只保留出現超過一次的數"
+}

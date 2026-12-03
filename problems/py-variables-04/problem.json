@@ -1,0 +1,10 @@
+{
+  "slug": "py-variables-04",
+  "title": "加十再加十",
+  "languageId": "python-3",
+  "concepts": [
+    "variables"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成每次乘以 2"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-comparison-logic-11",
+  "title": "閏年",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出某年 2 月有幾天"
+}

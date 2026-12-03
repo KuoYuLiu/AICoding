@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-14",
+  "title": "鍵值設定",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "只印出值是數字的設定"
+}

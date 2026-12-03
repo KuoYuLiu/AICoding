@@ -1,0 +1,10 @@
+{
+  "slug": "py-strings-05",
+  "title": "重複與相接",
+  "languageId": "python-3",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "中間用 - 隔開"
+}

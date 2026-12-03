@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-07",
+  "title": "電影票價",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "週三全票打 8 折"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "py-for-range-02",
+  "title": "重複說 n 次",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "每行前面加上編號"
+}

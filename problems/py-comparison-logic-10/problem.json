@@ -1,0 +1,11 @@
+{
+  "slug": "py-comparison-logic-10",
+  "title": "字串比大小",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "忽略大小寫比較"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-14",
+  "title": "平均以上的人數",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "同時印出低於平均的人數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-07",
+  "title": "同一行印兩次",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 2,
+  "variationHint": "三次 print 印在同一行，用逗號隔開"
+}

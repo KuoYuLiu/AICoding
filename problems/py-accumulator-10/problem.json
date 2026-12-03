@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-10",
+  "title": "數位相加",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成把連續數字當成一個數相加"
+}

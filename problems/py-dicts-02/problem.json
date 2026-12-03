@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-02",
+  "title": "英文數字",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成中文數字"
+}

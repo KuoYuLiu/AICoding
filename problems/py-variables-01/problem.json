@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-01",
+  "title": "交換兩個變數",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "三個變數 a、b、c 依序輪轉"
+}

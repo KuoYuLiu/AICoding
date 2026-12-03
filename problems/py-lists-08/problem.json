@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-08",
+  "title": "大於平均的數",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出最接近平均的數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-08",
+  "title": "回傳多個值",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "再回傳平均"
+}

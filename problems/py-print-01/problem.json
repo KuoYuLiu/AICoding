@@ -1,0 +1,10 @@
+{
+  "slug": "py-print-01",
+  "title": "向世界問好",
+  "languageId": "python-3",
+  "concepts": [
+    "print"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成印出 Hello, Python!"
+}

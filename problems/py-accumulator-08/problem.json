@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-08",
+  "title": "調和級數",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成 1 - 1/2 + 1/3 - …"
+}

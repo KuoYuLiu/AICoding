@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-10",
+  "title": "身分證字頭",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出前三個字元"
+}

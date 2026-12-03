@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-10",
+  "title": "找零錢",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "再算出找回幾張 100 元"
+}

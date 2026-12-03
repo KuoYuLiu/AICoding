@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-17",
+  "title": "費氏數列第 n 項",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "for-range"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出前 n 項"
+}

@@ -1,0 +1,5 @@
+s = input()
+y = int(s[0:4])
+m = int(s[4:6])
+d = int(s[6:8])
+print(f"{y} 年 {m} 月 {d} 日")

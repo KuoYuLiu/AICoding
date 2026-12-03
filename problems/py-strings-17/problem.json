@@ -1,0 +1,12 @@
+{
+  "slug": "py-strings-17",
+  "title": "標題格式",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "lists",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "最後一個字也一律大寫"
+}

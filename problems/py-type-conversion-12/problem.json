@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-12",
+  "title": "字串中的數字",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成把所有數字加總"
+}

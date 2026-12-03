@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-05",
+  "title": "加進串列",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "名字依字典順序排序後再印"
+}

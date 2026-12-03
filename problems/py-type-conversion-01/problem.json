@@ -1,0 +1,10 @@
+{
+  "slug": "py-type-conversion-01",
+  "title": "字串相加與數字相加",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出兩者相乘的結果"
+}

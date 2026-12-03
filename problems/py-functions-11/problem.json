@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-11",
+  "title": "質數函式",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出 a 到 b 之間的孿生質數"
+}

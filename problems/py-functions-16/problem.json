@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-16",
+  "title": "遞迴：費氏數列",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "dicts"
+  ],
+  "difficulty": 4,
+  "variationHint": "比較有沒有記憶化的執行時間"
+}

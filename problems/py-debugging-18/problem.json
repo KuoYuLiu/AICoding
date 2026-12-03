@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-18",
+  "title": "整數溢位？不，是捨去",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成加權平均"
+}

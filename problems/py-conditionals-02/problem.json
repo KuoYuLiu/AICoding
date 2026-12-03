@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-02",
+  "title": "奇數還是偶數",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成判斷是不是 5 的倍數"
+}

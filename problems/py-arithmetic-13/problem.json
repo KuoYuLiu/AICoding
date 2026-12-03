@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-13",
+  "title": "閏年天數換算",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "反過來把天時分秒換成秒"
+}

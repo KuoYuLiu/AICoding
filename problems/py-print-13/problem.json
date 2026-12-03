@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-13",
+  "title": "圓的面積",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "同時印出圓周長"
+}

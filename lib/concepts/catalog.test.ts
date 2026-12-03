@@ -65,6 +65,18 @@ describe("concept catalog", () => {
     expect(found).toContain("for-range");
   });
 
+  it("checks a long loop body for nested loops quickly", () => {
+    // A long single loop once made the nested-loops pattern backtrack for seconds (it froze the problem form).
+    const body = Array.from({ length: 40 }, (_, i) => `    if x == ${i}:\n        total += ${i}\n`).join("");
+    const single = `for x in nums:\n${body}print(total)\n`;
+    const started = Date.now();
+    for (const languageId of ["python-3", "c-gcc", "cpp-gpp", "java", "csharp"]) {
+      expect(detectConcepts(languageId, single)).not.toContain("nested-loops");
+    }
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(detectConcepts("python-3", `for x in nums:\n${body}    for y in nums:\n        pass\n`)).toContain("nested-loops");
+  });
+
   it("orders ids by catalog and drops unknown ones", () => {
     expect(orderConceptIds("python-3", ["accumulator", "nope", "print", "print"])).toEqual(["print", "accumulator"]);
   });

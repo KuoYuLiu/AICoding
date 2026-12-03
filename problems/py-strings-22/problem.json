@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-22",
+  "title": "字串計算機",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "lists"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上除法（整數除法）"
+}

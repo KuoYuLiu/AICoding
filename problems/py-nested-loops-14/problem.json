@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-14",
+  "title": "重複的字元",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出每個重複字元的次數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-04",
+  "title": "數字方陣",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成每個位置印出 i × j"
+}

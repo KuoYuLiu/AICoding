@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-17",
+  "title": "價格歷史",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出漲幅最大的品項"
+}

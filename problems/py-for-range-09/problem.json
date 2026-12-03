@@ -1,0 +1,11 @@
+{
+  "slug": "py-for-range-09",
+  "title": "range 的三個參數",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出產生了幾個數"
+}

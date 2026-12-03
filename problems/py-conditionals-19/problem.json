@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-19",
+  "title": "剪刀石頭布",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成三人猜拳"
+}

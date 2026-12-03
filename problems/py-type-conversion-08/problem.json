@@ -1,0 +1,10 @@
+{
+  "slug": "py-type-conversion-08",
+  "title": "四捨五入到整數",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成四捨五入到小數點後一位"
+}

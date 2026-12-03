@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-10",
+  "title": "庫存管理",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "出貨不足時印出警告"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-06",
+  "title": "多個參數",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "再寫一個函式回傳 BMI 分類"
+}

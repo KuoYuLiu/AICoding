@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-05",
+  "title": "公分轉公尺",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成公斤轉公克"
+}

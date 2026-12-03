@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-02",
+  "title": "n 個數的總和",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成印出平均"
+}

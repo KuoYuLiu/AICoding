@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-06",
+  "title": "平均與最高分",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印出最低分"
+}

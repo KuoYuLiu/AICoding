@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-01",
+  "title": "查電話",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "改用 get 方法"
+}

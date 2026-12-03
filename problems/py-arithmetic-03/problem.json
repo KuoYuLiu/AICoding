@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-03",
+  "title": "正方形",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成立方體的表面積與體積"
+}

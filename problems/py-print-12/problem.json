@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-12",
+  "title": "保留兩位小數",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成顯示三位小數"
+}

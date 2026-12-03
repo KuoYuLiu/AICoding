@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-07",
+  "title": "最大值的初始值",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "同時找最小值"
+}

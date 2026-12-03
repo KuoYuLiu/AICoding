@@ -1,0 +1,10 @@
+{
+  "slug": "py-variables-11",
+  "title": "變數追蹤",
+  "languageId": "python-3",
+  "concepts": [
+    "variables"
+  ],
+  "difficulty": 3,
+  "variationHint": "把第 3、4 行對調後重新追蹤"
+}

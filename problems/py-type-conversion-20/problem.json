@@ -1,0 +1,12 @@
+{
+  "slug": "py-type-conversion-20",
+  "title": "精確的金額加總",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "strings",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成輸出平均金額（四捨五入到分）"
+}

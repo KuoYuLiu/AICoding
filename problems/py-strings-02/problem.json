@@ -1,0 +1,10 @@
+{
+  "slug": "py-strings-02",
+  "title": "全部大寫",
+  "languageId": "python-3",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "每個單字首字母大寫"
+}

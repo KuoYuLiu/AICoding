@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-11",
+  "title": "考拉茲序列",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "只印出步數與最大值"
+}

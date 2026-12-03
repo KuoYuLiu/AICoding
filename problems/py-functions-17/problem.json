@@ -1,0 +1,10 @@
+{
+  "slug": "py-functions-17",
+  "title": "遞迴：河內塔",
+  "languageId": "python-3",
+  "concepts": [
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出總步數"
+}

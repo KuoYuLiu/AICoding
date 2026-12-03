@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-21",
+  "title": "文字置中對齊",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "lists"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成左右對齊"
+}

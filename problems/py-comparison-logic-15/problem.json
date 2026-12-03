@@ -1,0 +1,11 @@
+{
+  "slug": "py-comparison-logic-15",
+  "title": "合格的帳號",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "再加上至少含一個數字"
+}

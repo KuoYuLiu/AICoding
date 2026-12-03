@@ -1,0 +1,10 @@
+{
+  "slug": "py-print-09",
+  "title": "印出引號與反斜線",
+  "languageId": "python-3",
+  "concepts": [
+    "print"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出含有單引號 ' 的英文句子"
+}

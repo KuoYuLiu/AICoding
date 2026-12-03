@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-11",
+  "title": "無限迴圈",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成每次減 3"
+}

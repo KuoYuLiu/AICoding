@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-22",
+  "title": "最近三次平均",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "for-range"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成最近四次"
+}

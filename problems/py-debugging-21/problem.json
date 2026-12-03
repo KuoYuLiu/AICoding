@@ -1,0 +1,12 @@
+{
+  "slug": "py-debugging-21",
+  "title": "二分搜尋的邊界",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "functions",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成找最後一個小於等於 x 的位置"
+}

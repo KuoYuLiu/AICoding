@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-05",
+  "title": "是不是偶數函式",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "定義 is_odd 並印出奇數個數"
+}

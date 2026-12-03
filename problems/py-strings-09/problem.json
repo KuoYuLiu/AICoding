@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-09",
+  "title": "切開單字",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出最短的單字"
+}

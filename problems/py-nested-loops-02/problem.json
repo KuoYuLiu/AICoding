@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-02",
+  "title": "直角三角形",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成倒三角形"
+}

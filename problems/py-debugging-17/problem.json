@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-17",
+  "title": "預設可變參數",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "讓函式可以接一個已有的清單"
+}
