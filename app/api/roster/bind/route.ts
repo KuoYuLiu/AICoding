@@ -11,7 +11,9 @@ const ERRORS = {
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "請先登入" }, { status: 401 });
-  if (session.user.role !== "STUDENT") return Response.json({ error: "老師帳號不需要綁定學號" }, { status: 403 });
+  // Staff never bind, also not while an administrator looks at the site as a student.
+  if (session.user.role === "ADMIN") return Response.json({ error: "系統管理者以學生視角預覽時不會真的加入課程" }, { status: 403 });
+  if (session.user.role !== "STUDENT") return Response.json({ error: "教師與助教帳號不需要綁定學號" }, { status: 403 });
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const field = (key: string) => (typeof body?.[key] === "string" ? (body[key] as string).slice(0, 100) : "");

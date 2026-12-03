@@ -30,5 +30,5 @@ npm run lint && npm run typecheck && npm test
 - `lib/runner/`：程式執行介面（Judge0），學生程式碼只透過這裡執行
 - `lib/ai/`：AI 服務層與防止給答案的檢查
 - `config/languages/`：語言設定檔，新增語言只需新增一份
-- `auth.ts`、`lib/auth/`：Google 登入與角色（`TEACHER_EMAILS` 列出的 Email 為教師）
+- `auth.ts`、`lib/auth/`、`lib/accounts/`：Google 登入、角色（系統管理者、教師、助教、學生，存在資料庫）、帳號匯入與切換視角
 - `prisma/`：資料庫結構與 migration；修改結構時執行 `npm run db:migrate`

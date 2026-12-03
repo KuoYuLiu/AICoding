@@ -18,14 +18,14 @@ beforeEach(() => {
 });
 
 describe("setReportsPublished", () => {
-  it("publishes only the teacher's own course and logs it", async () => {
+  it("publishes the course and logs it", async () => {
     db.course.updateMany.mockResolvedValue({ count: 1 });
     expect(await setReportsPublished("c1", teacher, true, now)).toBe(true);
-    expect(db.course.updateMany).toHaveBeenCalledWith({ where: { id: "c1", ownerId: "t1" }, data: { reportsPublishedAt: now } });
+    expect(db.course.updateMany).toHaveBeenCalledWith({ where: { id: "c1" }, data: { reportsPublishedAt: now } });
     expect(db.rosterLog.create.mock.calls[0][0].data).toMatchObject({ action: "reports_published", courseId: "c1", actorEmail: "t@example.test" });
   });
 
-  it("withdraws, and refuses another teacher's course without logging", async () => {
+  it("withdraws, and reports a missing course without logging", async () => {
     db.course.updateMany.mockResolvedValueOnce({ count: 1 });
     expect(await setReportsPublished("c1", teacher, false, now)).toBe(true);
     expect(db.course.updateMany.mock.calls[0][0].data).toEqual({ reportsPublishedAt: null });

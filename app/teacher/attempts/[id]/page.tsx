@@ -11,7 +11,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { formatEditSummary } from "@/lib/ai/grader";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { verdictOf, type StoredCase } from "@/lib/attempts/run";
-import { requireTeacher } from "@/lib/auth/teacher";
+import { requireStaff } from "@/lib/auth/teacher";
+import { accessFor, COURSE_PERMISSIONS } from "@/lib/courses/access";
 import { getReviewDetail } from "@/lib/grading/review";
 import { collectGradeBatchesQuietly } from "@/lib/ai/grade-batch";
 
@@ -50,11 +51,12 @@ function Section({ title, children, aside }: { title: string; children: React.Re
 }
 
 async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireTeacher();
+  const user = await requireStaff();
   const { id } = await params;
   await collectGradeBatchesQuietly();
-  const detail = await getReviewDetail(id, user.id);
-  if (!detail) notFound();
+  const detail = await getReviewDetail(id, user);
+  if (!detail?.course) notFound();
+  const permissions = COURSE_PERMISSIONS[accessFor(user, detail.course.ownerId)];
 
   const submits = detail.runs.filter((run) => run.kind === "submit");
   const latestSubmit = submits.at(-1);
@@ -69,7 +71,7 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <TeacherHeader name={user.name ?? user.email} role={user.role} current="review" />
+      <TeacherHeader name={user.name ?? user.email} viewer={user} current="review" />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
         <nav aria-label="導覽路徑" className="mb-3 text-sm text-zinc-500">
           <Link href="/teacher" className="hover:text-zinc-900 dark:hover:text-zinc-100">
@@ -113,7 +115,7 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
                     </li>
                   ))}
                 </ol>
-                {detail.status === "LOCKED" && current?.status !== "PUBLISHED" && <UnlockExamButton attemptId={detail.id} />}
+                {detail.status === "LOCKED" && current?.status !== "PUBLISHED" && permissions.unlock && <UnlockExamButton attemptId={detail.id} />}
               </Section>
             )}
 
@@ -225,7 +227,7 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
 
           <aside className="lg:sticky lg:top-20 lg:self-start">
             <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-              <GradePanel key={current ? `${current.id}-${current.audit.length}` : "none"} grades={detail.grades} />
+              <GradePanel key={current ? `${current.id}-${current.audit.length}` : "none"} grades={detail.grades} canPublish={permissions.publish} />
             </div>
           </aside>
         </div>

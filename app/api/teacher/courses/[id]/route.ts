@@ -1,18 +1,16 @@
-import { teacherFromRequest } from "@/lib/auth/teacher-api";
-import { getTeacherCourse, parseCourseInput, setJoinCode, updateCourse } from "@/lib/courses/repository";
+import { courseFromRequest } from "@/lib/auth/teacher-api";
+import { parseCourseInput, setJoinCode, updateCourse } from "@/lib/courses/repository";
 import { parseRoster } from "@/lib/roster/parse";
 import { importRoster } from "@/lib/roster/repository";
 
 const NOT_FOUND = () => Response.json({ error: "找不到這門課" }, { status: 404 });
 const BAD_INPUT = () => Response.json({ error: "資料格式錯誤" }, { status: 400 });
 
-/** Actions on one of the teacher's own courses: update details, set the join code, import the roster. Assignments have their own routes. */
+/** Actions on a course by its teacher (assistants get 403): update details, set the join code, import the roster. Assignments have their own routes. */
 export async function POST(request: Request, context: RouteContext<"/api/teacher/courses/[id]">) {
-  const check = await teacherFromRequest();
-  if (!check.ok) return check.response;
   const { id } = await context.params;
-  const course = await getTeacherCourse(id, check.teacher.id);
-  if (!course) return NOT_FOUND();
+  const check = await courseFromRequest(id, "manage");
+  if (!check.ok) return check.response;
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   switch (body?.action) {

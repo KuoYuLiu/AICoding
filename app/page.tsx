@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 import { Brand } from "@/components/brand";
 import { Landing } from "@/components/landing";
 import { JoinCourseForm } from "@/components/roster/join-course-form";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { UserMenu } from "@/components/user-menu";
+import { UserMenu, ViewAsBanner, type MenuViewer } from "@/components/user-menu";
+import { canTeach } from "@/lib/auth/roles";
+import { getViewer } from "@/lib/auth/viewer";
 import { listProblemsForPreview } from "@/lib/attempts/repository";
 import { listStudentCourses } from "@/lib/courses/problems";
 import { formatAssignmentWindow } from "@/lib/format/time";
@@ -26,13 +28,14 @@ export default function Home() {
 const secondaryLink =
   "rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800";
 
-function Header({ name, role }: { name: string; role: "TEACHER" | "STUDENT" }) {
+function Header({ name, viewer }: { name: string; viewer: MenuViewer }) {
   return (
     <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
         <Brand />
-        <UserMenu name={name} role={role} />
+        <UserMenu name={name} viewer={viewer} />
       </div>
+      <ViewAsBanner viewer={viewer} />
     </header>
   );
 }
@@ -40,15 +43,17 @@ function Header({ name, role }: { name: string; role: "TEACHER" | "STUDENT" }) {
 async function HomeContent() {
   // Auth.js generates random tokens; mark this subtree as request-time before calling it.
   await connection();
-  const session = await auth();
-  if (!session?.user?.id) return <Landing />;
-  const fallbackName = session.user.name ?? session.user.email;
+  const viewer = await getViewer();
+  if (!viewer) return <Landing />;
+  const fallbackName = viewer.name ?? viewer.email;
+  // Assistants start at grading.
+  if (viewer.role === "TA") redirect("/teacher");
 
-  if (session.user.role === "TEACHER") {
-    const problems = await listProblemsForPreview(session.user.id);
+  if (canTeach(viewer.role)) {
+    const problems = await listProblemsForPreview(viewer.id);
     return (
       <div className="flex min-h-screen flex-col">
-        <Header name={fallbackName} role="TEACHER" />
+        <Header name={fallbackName} viewer={viewer} />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -80,16 +85,16 @@ async function HomeContent() {
     );
   }
 
-  await closeEndedAssignmentsAndGrade({ userId: session.user.id });
-  const courses = await listStudentCourses(session.user.id);
+  await closeEndedAssignmentsAndGrade({ userId: viewer.id });
+  const courses = await listStudentCourses(viewer.id);
   const first = courses[0];
   // A student joins a course (binding this Google account to its roster) before seeing any problem.
   if (!first) {
     return (
       <div className="flex min-h-screen flex-col">
-        <Header name={fallbackName} role="STUDENT" />
+        <Header name={fallbackName} viewer={viewer} />
         <main className="w-full flex-1 px-4 py-10 sm:px-6">
-          <JoinCourseForm email={session.user.email} first />
+          <JoinCourseForm email={viewer.email} first />
         </main>
       </div>
     );
@@ -97,7 +102,7 @@ async function HomeContent() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header name={`${first.studentNumber} ${first.name}`} role="STUDENT" />
+      <Header name={`${first.studentNumber} ${first.name}`} viewer={viewer} />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 py-8 sm:px-6 sm:py-10">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">我的作業</h1>
@@ -152,7 +157,7 @@ async function HomeContent() {
             )}
           </section>
         ))}
-        <JoinCourseForm email={session.user.email} first={false} />
+        <JoinCourseForm email={viewer.email} first={false} />
       </main>
     </div>
   );

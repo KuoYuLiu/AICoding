@@ -48,11 +48,11 @@ export interface CourseLearningData {
   students: StudentRecord[];
 }
 
-/** Everything the learning map and reports need for one course. Pass `userId` to load a single student. */
-export async function loadCourseLearning(courseId: string, scope: { ownerId?: string; userId?: string } = {}): Promise<CourseLearningData | null> {
+/** Everything the learning map and reports need for one course (callers check access first). Pass `userId` to load a single student. */
+export async function loadCourseLearning(courseId: string, scope: { userId?: string } = {}): Promise<CourseLearningData | null> {
   const db = getDb();
   const course = await db.course.findFirst({
-    where: { id: courseId, ...(scope.ownerId ? { ownerId: scope.ownerId } : {}) },
+    where: { id: courseId },
     select: {
       id: true,
       name: true,

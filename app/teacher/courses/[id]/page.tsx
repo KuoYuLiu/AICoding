@@ -9,10 +9,14 @@ import { GradeExport } from "@/components/teacher/grade-export";
 import { RosterManager } from "@/components/teacher/roster-manager";
 import { TeacherHeader } from "@/components/teacher-header";
 import { defaultPromptsByLanguage } from "@/lib/ai/course-prompts";
-import { requireTeacher } from "@/lib/auth/teacher";
+import { requireStaff } from "@/lib/auth/teacher";
+import { listAssistantAccounts, listCourseStaff } from "@/lib/accounts/course-staff";
+import { AssignmentsReadOnly, MaterialsReadOnly, ReadOnlyNote, RosterReadOnly } from "@/components/teacher/course-readonly";
+import { CourseStaff } from "@/components/teacher/course-staff";
+import type { CourseTab } from "@/components/teacher/course-tabs";
 import { listMaterials } from "@/lib/courses/materials";
 import { listCourseAssignments } from "@/lib/courses/assignments";
-import { getTeacherCourse } from "@/lib/courses/repository";
+import { getStaffCourse } from "@/lib/courses/repository";
 import { getLanguage, listLanguages } from "@/lib/languages";
 import { listRoster } from "@/lib/roster/repository";
 
@@ -25,17 +29,57 @@ export default function CoursePage({ params }: PageProps<"/teacher/courses/[id]"
 }
 
 async function Course({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireTeacher();
+  const user = await requireStaff();
   const { id } = await params;
-  const course = await getTeacherCourse(id, user.id);
+  const course = await getStaffCourse(id, user);
   if (!course) notFound();
-  const [entries, { assignments, bank }, materials] = await Promise.all([listRoster(course.id), listCourseAssignments(course.id, course.languageId), listMaterials(course.id)]);
+  const owner = course.access === "OWNER";
+  const [entries, { assignments, bank }, materials, staff, assistants] = await Promise.all([
+    listRoster(course.id),
+    listCourseAssignments(course.id, course.languageId),
+    listMaterials(course.id),
+    owner ? listCourseStaff(course.id) : [],
+    owner ? listAssistantAccounts() : [],
+  ]);
   const assigned = assignments.flatMap((assignment) => assignment.problems.map((problem) => ({ id: problem.id, title: problem.title, mode: assignment.mode, assignmentTitle: assignment.title })));
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name }));
 
+  const exportTab: CourseTab = { id: "export", label: "匯出成績", content: <GradeExport courseId={course.id} problems={assigned} /> };
+  const ownerTabs: CourseTab[] = [
+    { id: "assignments", label: "作業", badge: String(assignments.length), content: <CourseAssignments courseId={course.id} assignments={assignments} bank={bank} /> },
+    { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, content: <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} /> },
+    { id: "materials", label: "參考資料", badge: String(materials.length), content: <CourseMaterials courseId={course.id} materials={materials} /> },
+    exportTab,
+    { id: "staff", label: "助教", badge: String(staff.length), content: <CourseStaff courseId={course.id} staff={staff} assistants={assistants} /> },
+    {
+      id: "settings",
+      label: "課程設定",
+      content: (
+        <section aria-labelledby="course-settings" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <h2 id="course-settings" className="text-sm font-semibold">課程設定</h2>
+          <div className="mt-4">
+            <CourseForm
+              courseId={course.id}
+              initial={{ name: course.name, term: course.term, languageId: course.languageId, assistantPrompt: course.assistantPrompt, graderPrompt: course.graderPrompt }}
+              languages={languages}
+              defaultPrompts={defaultPromptsByLanguage()}
+            />
+          </div>
+        </section>
+      ),
+    },
+  ];
+  // Assistants see the same information without the controls (the APIs refuse changes too).
+  const assistantTabs: CourseTab[] = [
+    { id: "assignments", label: "作業", badge: String(assignments.length), content: <AssignmentsReadOnly assignments={assignments} /> },
+    { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, content: <RosterReadOnly entries={entries} /> },
+    { id: "materials", label: "參考資料", badge: String(materials.length), content: <MaterialsReadOnly materials={materials} /> },
+    exportTab,
+  ];
+
   return (
     <div className="flex min-h-screen flex-col">
-      <TeacherHeader name={user.name ?? user.email} role={user.role} current="courses" />
+      <TeacherHeader name={user.name ?? user.email} viewer={user} current="courses" />
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6">
         <div>
           <nav aria-label="導覽路徑" className="mb-3 text-sm text-zinc-500">
@@ -48,7 +92,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">{course.name}</h1>
-              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{[course.term, getLanguage(course.languageId).name].filter(Boolean).join(" · ")}</p>
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{[course.term, getLanguage(course.languageId).name, course.ownerId === user.id ? null : `開課老師 ${course.ownerName}`].filter(Boolean).join(" · ")}</p>
             </div>
             <div className="flex flex-wrap items-center gap-4">
               <Link
@@ -64,31 +108,8 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </div>
 
-        <CourseTabs
-          tabs={[
-            { id: "assignments", label: "作業", badge: String(assignments.length), content: <CourseAssignments courseId={course.id} assignments={assignments} bank={bank} /> },
-            { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, content: <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} /> },
-            { id: "materials", label: "參考資料", badge: String(materials.length), content: <CourseMaterials courseId={course.id} materials={materials} /> },
-            { id: "export", label: "匯出成績", content: <GradeExport courseId={course.id} problems={assigned} /> },
-            {
-              id: "settings",
-              label: "課程設定",
-              content: (
-                <section aria-labelledby="course-settings" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                  <h2 id="course-settings" className="text-sm font-semibold">課程設定</h2>
-                  <div className="mt-4">
-                    <CourseForm
-                      courseId={course.id}
-                      initial={{ name: course.name, term: course.term, languageId: course.languageId, assistantPrompt: course.assistantPrompt, graderPrompt: course.graderPrompt }}
-                      languages={languages}
-                      defaultPrompts={defaultPromptsByLanguage()}
-                    />
-                  </div>
-                </section>
-              ),
-            },
-          ]}
-        />
+        {!owner && <ReadOnlyNote />}
+        <CourseTabs tabs={owner ? ownerTabs : assistantTabs} />
       </main>
     </div>
   );

@@ -2,11 +2,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { auth } from "@/auth";
 import { Brand } from "@/components/brand";
 import { LearningReport } from "@/components/learning/learning-report";
 import { PrintButton } from "@/components/learning/print-button";
 import { UserMenu } from "@/components/user-menu";
+import { homeFor } from "@/lib/auth/view-as";
+import { getViewer } from "@/lib/auth/viewer";
 import { findStudentCourse } from "@/lib/concepts/publish";
 import { buildStudentReport, loadCourseLearning } from "@/lib/concepts/report";
 
@@ -21,14 +22,14 @@ export default function StudentReportPage({ params }: PageProps<"/courses/[cours
 
 async function Report({ params }: { params: Promise<{ courseId: string }> }) {
   await connection();
-  const session = await auth();
-  if (!session?.user?.id) redirect("/");
-  if (session.user.role === "TEACHER") redirect("/teacher/courses");
+  const viewer = await getViewer();
+  if (!viewer) redirect("/");
+  if (viewer.role !== "STUDENT") redirect(homeFor(viewer.role));
   const { courseId } = await params;
-  const entry = await findStudentCourse(session.user.id, courseId);
+  const entry = await findStudentCourse(viewer.id, courseId);
   if (!entry) notFound();
   const published = entry.course.reportsPublishedAt !== null;
-  const data = published ? await loadCourseLearning(courseId, { userId: session.user.id }) : null;
+  const data = published ? await loadCourseLearning(courseId, { userId: viewer.id }) : null;
   const student = data?.students[0];
 
   return (
@@ -36,7 +37,7 @@ async function Report({ params }: { params: Promise<{ courseId: string }> }) {
       <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur print:hidden dark:border-zinc-800 dark:bg-zinc-950/90">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Brand />
-          <UserMenu name={`${entry.studentNumber} ${entry.name}`} role="STUDENT" />
+          <UserMenu name={`${entry.studentNumber} ${entry.name}`} viewer={viewer} />
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6">

@@ -5,8 +5,10 @@ import { ConceptMap, LevelBadge } from "@/components/learning/concept-map";
 import { ReportSection, StatTile } from "@/components/learning/learning-report";
 import { percent } from "@/components/learning/levels";
 import { PublishReports } from "@/components/learning/publish-reports";
+import { COURSE_PERMISSIONS } from "@/lib/courses/access";
 import { TeacherHeader } from "@/components/teacher-header";
-import { requireTeacher } from "@/lib/auth/teacher";
+import { requireStaff } from "@/lib/auth/teacher";
+import { getStaffCourse } from "@/lib/courses/repository";
 import { MASTERY_LABELS } from "@/lib/concepts/mastery";
 import { buildClassMap, loadCourseLearning } from "@/lib/concepts/report";
 
@@ -21,9 +23,11 @@ export default function LearningMapPage({ params }: PageProps<"/teacher/courses/
 const SHORT: Record<string, string> = { UNPRACTICED: "—", NEEDS_WORK: "加強", DEVELOPING: "發展", MASTERED: "掌握" };
 
 async function LearningMap({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireTeacher();
+  const user = await requireStaff();
   const { id } = await params;
-  const data = await loadCourseLearning(id, { ownerId: user.id });
+  const course = await getStaffCourse(id, user);
+  if (!course) notFound();
+  const data = await loadCourseLearning(id);
   if (!data) notFound();
   const map = buildClassMap(data);
   const name = new Map(data.catalog.map((concept) => [concept.id, concept.name]));
@@ -32,7 +36,7 @@ async function LearningMap({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <TeacherHeader name={user.name ?? user.email} role={user.role} current="courses" />
+      <TeacherHeader name={user.name ?? user.email} viewer={user} current="courses" />
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6">
         <div>
           <nav aria-label="導覽路徑" className="mb-3 text-sm text-zinc-500">
@@ -48,7 +52,7 @@ async function LearningMap({ params }: { params: Promise<{ id: string }> }) {
           </p>
         </div>
 
-        <PublishReports courseId={data.course.id} publishedAt={data.course.reportsPublishedAt?.toISOString() ?? null} />
+        {COURSE_PERMISSIONS[course.access].publish && <PublishReports courseId={data.course.id} publishedAt={data.course.reportsPublishedAt?.toISOString() ?? null} />}
 
         <details className="rounded-xl border border-zinc-200 bg-white text-sm shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <summary className="cursor-pointer rounded-xl px-5 py-3 font-medium outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40">掌握度怎麼算？</summary>

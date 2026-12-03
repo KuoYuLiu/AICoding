@@ -2,13 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listChat } from "@/lib/ai/assistant";
 import { Brand } from "@/components/brand";
-import { UserMenu } from "@/components/user-menu";
+import { UserMenu, ViewAsBanner, type MenuViewer } from "@/components/user-menu";
 import { Workspace } from "@/components/workspace/workspace";
 import { getOrCreateAttempt } from "@/lib/attempts/repository";
 import { listMaterials } from "@/lib/courses/materials";
 import { getExamSettings } from "@/lib/exam/repository";
 import { latestRunViews } from "@/lib/attempts/run";
-import type { Role } from "@/lib/generated/prisma/enums";
 import { getPublishedGrade } from "@/lib/grading/student";
 import { codeHintsFor } from "@/lib/courses/assignments";
 import { getLanguage } from "@/lib/languages";
@@ -19,7 +18,7 @@ import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
  * The solving screen for one problem. `course` is where the attempt belongs; null is a teacher's
  * preview outside any course.
  */
-export async function ProblemScreen({ user, slug, course }: { user: { id: string; displayName: string; role: Role }; slug: string; course: { id: string; name: string } | null }) {
+export async function ProblemScreen({ user, slug, course }: { user: MenuViewer & { id: string; displayName: string }; slug: string; course: { id: string; name: string } | null }) {
   const [problem, problemId] = await Promise.all([getPublicProblem(slug), findProblemId(slug)]);
   if (!problem || !problemId) notFound();
 
@@ -52,8 +51,9 @@ export async function ProblemScreen({ user, slug, course }: { user: { id: string
           </span>
           {!course && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">預覽</span>}
         </nav>
-        <UserMenu name={user.displayName} role={user.role} />
+        <UserMenu name={user.displayName} viewer={user} />
       </header>
+      <ViewAsBanner viewer={user} />
       <Workspace
         problem={problem}
         attempt={attempt}

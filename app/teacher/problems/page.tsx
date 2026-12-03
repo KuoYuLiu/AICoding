@@ -23,7 +23,7 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
 
   return (
     <div className="flex min-h-screen flex-col">
-      <TeacherHeader name={user.name ?? user.email} role={user.role} current="problems" />
+      <TeacherHeader name={user.name ?? user.email} viewer={user} current="problems" />
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

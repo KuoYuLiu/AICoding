@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { LearningReport } from "@/components/learning/learning-report";
 import { PrintButton } from "@/components/learning/print-button";
 import { TeacherHeader } from "@/components/teacher-header";
-import { requireTeacher } from "@/lib/auth/teacher";
+import { requireStaff } from "@/lib/auth/teacher";
+import { getStaffCourse } from "@/lib/courses/repository";
 import { buildStudentReport, loadCourseLearning } from "@/lib/concepts/report";
 
 export default function StudentReportPage({ params }: PageProps<"/teacher/courses/[id]/students/[entryId]">) {
@@ -16,9 +17,11 @@ export default function StudentReportPage({ params }: PageProps<"/teacher/course
 }
 
 async function StudentReportView({ params }: { params: Promise<{ id: string; entryId: string }> }) {
-  const user = await requireTeacher();
+  const user = await requireStaff();
   const { id, entryId } = await params;
-  const data = await loadCourseLearning(id, { ownerId: user.id });
+  const course = await getStaffCourse(id, user);
+  if (!course) notFound();
+  const data = await loadCourseLearning(id);
   const student = data?.students.find((item) => item.entryId === entryId);
   if (!data || !student) notFound();
   const report = buildStudentReport(data, student, "teacher");
@@ -26,7 +29,7 @@ async function StudentReportView({ params }: { params: Promise<{ id: string; ent
   return (
     <div className="flex min-h-screen flex-col">
       <div className="print:hidden">
-        <TeacherHeader name={user.name ?? user.email} role={user.role} current="courses" />
+        <TeacherHeader name={user.name ?? user.email} viewer={user} current="courses" />
       </div>
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6">
         <div>
