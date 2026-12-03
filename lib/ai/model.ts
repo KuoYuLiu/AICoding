@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { assistantModelId } from "./models";
+import { assistantEffort, assistantModelId, supportsServerFallback } from "./models";
 
 export interface ChatTurn {
   role: "user" | "assistant";
@@ -54,10 +54,9 @@ export class ClaudeAssistantModel implements AssistantModel {
     const response = await this.client.beta.messages.create({
       model: this.model,
       max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      // Short Socratic chat turns: low effort keeps replies quick and cheap.
-      output_config: { effort: "low", format: { type: "json_schema", schema: REPLY_SCHEMA } },
+      // A declined turn moves to another model where one exists (not on Haiku).
+      ...(supportsServerFallback(this.model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+      output_config: { effort: assistantEffort(this.model), format: { type: "json_schema", schema: REPLY_SCHEMA } },
       system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
       messages: [...history.map((turn) => ({ role: turn.role, content: turn.content })), { role: "system", content: trailing }],
     });

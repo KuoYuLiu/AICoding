@@ -59,7 +59,7 @@ Judge0 語言 id：Python 是 71、C 是 50、C++ 是 54、Java 是 62、C#（Mo
 
 1. 在 Anthropic Console 建立 API key，填進 `ANTHROPIC_API_KEY`。
 2. 建議在 Console 設定每月花費上限。用量可在老師頁面「用量與一致率」查看估算值。
-3. AI 助理預設用 `claude-sonnet-5-5`（即時對話，較快較便宜），AI 評分預設用 `claude-opus-5-5`；要換時設定 `ANTHROPIC_ASSISTANT_MODEL`、`ANTHROPIC_GRADER_MODEL`。
+3. AI 助理預設用 `claude-haiku-5-5`（對話量最大，成本最低；要更好的引導品質可改 `claude-sonnet-5-5`），AI 評分預設用 `claude-opus-5-5`；要換時設定 `ANTHROPIC_ASSISTANT_MODEL`、`ANTHROPIC_GRADER_MODEL`。
 4. **AI 評分走批次（Message Batches API）**：學生按「結束作答」或截止時間到時，評分請求排入批次，費用是一般的一半，通常一小時內完成、最久 24 小時。結果在老師打開「審核作答」或某份作答時讀回；另有每天一次的排程（`vercel.json`，`/api/cron/grade-batches`）補收。要即時評分（一般價格）時設 `AI_GRADER_BATCH=off`。老師在審核頁按「立即評分」或「請 AI 重改」一律即時評分、一般價格。
 5. 設定 `CRON_SECRET`（任意長亂碼，例如 `openssl rand -hex 32`），Vercel Cron 會自動帶上。Vercel Hobby 方案的排程每天最多一次；Pro 方案可把 `vercel.json` 的排程改成每小時（`0 * * * *`）。
 6. 可選：`COURSE_NAME` 設定課程名稱（AI 助理與評分員會用到）。
