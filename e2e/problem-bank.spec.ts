@@ -86,7 +86,7 @@ test("a DOMjudge problem package fills the form, then saves after the usual chec
   const { strToU8, zipSync } = await import("fflate");
   const files: Record<string, string> = {
     "triple/problem.yaml": "name: E2E 三倍\n",
-    "triple/statement/problem.md": "讀入 n，輸出 3n。",
+    "triple/statement/problem.md": "# E2E 三倍\n讀入 n，輸出 3n。\n\nInput\n一個整數 n。\n\nOutput\n輸出 3n。\n\nSample Input 1\n2\nSample Output 1\n6\n",
     "triple/data/sample/1.in": "2\n",
     "triple/data/sample/1.ans": "6\n",
     "triple/data/secret/1.in": "5\n",
@@ -111,11 +111,23 @@ test("a DOMjudge problem package fills the form, then saves after the usual chec
   await expect(importer.getByRole("status")).toContainText("已讀入「E2E 三倍」：範例 1 筆、隱藏 2 筆");
   await expect(teacher.getByTestId("import-notes")).toContainText("有 2 份正確解答，使用 a.py 當參考解答");
   await expect(teacher.getByRole("textbox", { name: "題目名稱" })).toHaveValue("E2E 三倍");
-  await expect(teacher.getByRole("textbox", { name: "題目說明（Markdown）" })).toHaveValue("讀入 n，輸出 3n。");
+  // Sections become headings, and the sample is left to the sample test cases.
+  const statement = teacher.getByRole("textbox", { name: "題目說明（Markdown）" });
+  await expect(statement).toHaveValue("## 題目敘述\n\n讀入 n，輸出 3n。\n\n## 輸入說明\n\n一個整數 n。\n\n## 輸出說明\n\n輸出 3n。");
+  // The same tidy-up is a button, for statements typed or pasted by hand.
+  await statement.fill("讀入 n，輸出 3n。\n輸入：一個整數 n。\n輸出：3n。\n範例輸入\n2");
+  await teacher.getByRole("button", { name: "整理成分段格式" }).click();
+  await expect(statement).toHaveValue("## 題目敘述\n\n讀入 n，輸出 3n。\n\n## 輸入說明\n\n一個整數 n。\n\n## 輸出說明\n\n3n。");
+  await expect(teacher.getByTestId("statement-format-note")).toContainText("已整理成");
   await expect(teacher.getByRole("textbox", { name: "隱藏測資 2預期輸出" })).toHaveValue("0\n");
   await expect(teacher.getByRole("textbox", { name: "參考解答程式碼" })).toHaveValue("print(int(input()) * 3)\n");
 
   await teacher.getByRole("button", { name: "驗證並新增到題庫" }).click();
   await expect(teacher.getByRole("status")).toContainText("題目已通過驗證並加入題庫", { timeout: 30_000 });
   await expect(teacher.getByTestId("bank-problem").filter({ hasText: "E2E 三倍" })).toContainText("範例 1 筆、隱藏 2 筆");
+
+  // The problem page shows each section under its own heading.
+  await teacher.getByRole("link", { name: "預覽「E2E 三倍」" }).first().click();
+  await expect(teacher.getByRole("heading", { name: "輸入說明" })).toBeVisible();
+  await expect(teacher.getByRole("heading", { name: "輸出說明" })).toBeVisible();
 });

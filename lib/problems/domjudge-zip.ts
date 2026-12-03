@@ -2,6 +2,7 @@ import { unzipSync } from "fflate";
 import { pdfToText } from "@/lib/courses/pdf";
 import { listLanguages } from "@/lib/languages";
 import { PROBLEM_LIMITS, type CaseInput } from "./authoring";
+import { formatStatement, htmlToText, latexToText } from "./statement-format";
 
 /**
  * Reads a DOMjudge / ICPC problem package (.zip) into a draft for the problem form. Nothing is
@@ -78,28 +79,12 @@ function pickStatement(files: Map<string, Uint8Array>, extension: string): [stri
   return candidates.sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))[0];
 }
 
-function htmlToText(html: string): string {
-  return html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(p|div|h[1-6]|li|pre|tr)>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
 async function readStatement(files: Map<string, Uint8Array>, notes: string[]): Promise<string> {
   const markdown = pickStatement(files, ".md");
   if (markdown) return text(markdown[1]).trim();
   const html = pickStatement(files, ".html") ?? pickStatement(files, ".htm");
   if (html) {
-    notes.push("題目說明由 HTML 轉成純文字，請檢查格式。");
+    notes.push("題目說明由 HTML 轉成一般文字，請檢查格式。");
     return htmlToText(text(html[1]));
   }
   const pdf = pickStatement(files, ".pdf");
@@ -114,8 +99,8 @@ async function readStatement(files: Map<string, Uint8Array>, notes: string[]): P
   }
   const tex = pickStatement(files, ".tex");
   if (tex) {
-    notes.push("題目說明是 LaTeX 原始檔，已原樣放入，請改成一般文字或 Markdown。");
-    return text(tex[1]).trim();
+    notes.push("題目說明由 LaTeX 轉成一般文字，數學式保留原樣（例如 $n$），請檢查。");
+    return latexToText(text(tex[1]));
   }
   notes.push("壓縮檔裡沒有題目說明（.md、.html、.pdf 或 .tex），請自己輸入。");
   return "";
@@ -202,7 +187,8 @@ export async function readDomjudgeZip(bytes: Uint8Array, fileName: string): Prom
   }
 
   const title = (readTitle(files) ?? fileName.replace(/\.zip$/i, "")).slice(0, PROBLEM_LIMITS.title);
-  const statement = (await readStatement(files, notes)).slice(0, PROBLEM_LIMITS.statement);
+  // Sections become Markdown headings; samples are dropped since they are their own test cases.
+  const statement = formatStatement(await readStatement(files, notes), title).slice(0, PROBLEM_LIMITS.statement);
   const solution = readSolution(files, notes);
 
   return {

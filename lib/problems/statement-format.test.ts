@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { formatStatement, htmlToText, latexToText } from "./statement-format";
+
+describe("formatStatement", () => {
+  it("splits PDF text into sections, keeps limits together and drops the samples", () => {
+    const pdf = [
+      "從 1 加到 n",
+      "Time limit: 1 second",
+      "Memory limit: 256 MB",
+      "給你一個正整數 n，",
+      "請算出 1 + 2 + … + n。",
+      "Input",
+      "輸入只有一行，一個整數 n。",
+      "Output",
+      "輸出總和。",
+      "Sample Input 1",
+      "3",
+      "Sample Output 1",
+      "6",
+      "Constraints",
+      "1 ≤ n ≤ 100000",
+    ].join("\n");
+    expect(formatStatement(pdf, "從 1 加到 n")).toBe(
+      [
+        "## 題目敘述\n\n給你一個正整數 n，\n請算出 1 + 2 + … + n。",
+        "## 解題限制\n\nTime limit: 1 second\nMemory limit: 256 MB\n1 ≤ n ≤ 100000",
+        "## 輸入說明\n\n輸入只有一行，一個整數 n。",
+        "## 輸出說明\n\n輸出總和。",
+      ].join("\n\n"),
+    );
+  });
+
+  it("recognises Chinese, Markdown and inline headings", () => {
+    const markdown = "# 最大值\n\n### 題目描述\n找出最大的數。\n\n**輸入格式：**\n兩個整數。\n\n輸出說明：印出較大的數。\n\n## 範例輸入 1\n```\n1 2\n```\n## 範例輸出 1\n```\n2\n```\n\n## 提示\n可以用 max。";
+    expect(formatStatement(markdown, "最大值")).toBe(
+      "## 題目敘述\n\n找出最大的數。\n\n## 輸入說明\n\n兩個整數。\n\n## 輸出說明\n\n印出較大的數。\n\n## 提示\n\n可以用 max。",
+    );
+  });
+
+  it("does not treat lines inside a code block as headings", () => {
+    expect(formatStatement("## Input\n```\nInput\n```\n## Output\n一行")).toBe("## 輸入說明\n\n```\nInput\n```\n\n## 輸出說明\n\n一行");
+  });
+
+  it("leaves a statement without headings as it was", () => {
+    expect(formatStatement("輸入 n，輸出總和。\n多寫一行。")).toBe("輸入 n，輸出總和。\n多寫一行。");
+  });
+});
+
+describe("htmlToText", () => {
+  it("puts headings on their own lines and drops problemtools sample tables", () => {
+    const html = '<h1>A</h1><p>Text <b>bold</b></p><h2>Input</h2><p>n</p><table class="sample"><tr><td>1</td></tr></table><h2>Output</h2><p>n&lt;2</p>';
+    expect(formatStatement(htmlToText(html), "A")).toBe("## 題目敘述\n\nText bold\n\n## 輸入說明\n\nn\n\n## 輸出說明\n\nn<2");
+  });
+});
+
+describe("latexToText", () => {
+  it("turns section commands into heading lines and removes sample tables", () => {
+    expect(latexToText("\\problemname{X}\nHi\n\\section*{Input}\nn\n\\sampletable{1.in}{1.ans}\n\\begin{itemize}\n\\item a\n\\end{itemize}")).toBe("Hi\n\nInput\n\nn\n\n\\item a");
+  });
+});

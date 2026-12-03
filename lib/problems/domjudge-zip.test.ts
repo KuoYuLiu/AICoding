@@ -58,11 +58,30 @@ describe("readDomjudgeZip", () => {
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.draft).toMatchObject({ title: "最大值", statement: "找最大\n輸入 a & b", referenceSolution: "", hidden: [{ input: "5 3\n", output: "5\n" }] });
+    expect(result.draft).toMatchObject({ title: "最大值", statement: "找最大\n\n輸入 a & b", referenceSolution: "", hidden: [{ input: "5 3\n", output: "5\n" }] });
     expect(result.notes.join("\n")).toContain("02.in 沒有對應的 .ans");
-    expect(result.notes.join("\n")).toContain("由 HTML 轉成純文字");
+    expect(result.notes.join("\n")).toContain("由 HTML 轉成一般文字");
     expect(result.notes.join("\n")).toContain("沒有本平台支援的語言");
     expect(result.notes.join("\n")).toContain("output_validators");
+  });
+
+  it("formats a problemtools LaTeX statement into sections without the samples", async () => {
+    const result = await readDomjudgeZip(
+      zip({
+        "problem.yaml": "name: Add Two\n",
+        "problem_statement/problem.en.tex":
+          "\\problemname{Add Two}\n% comment\nGiven two integers, print their sum.\n\n\\section*{Input}\nOne line with two integers $a$ and $b$.\n\n\\section*{Output}\nPrint \\texttt{a+b}.\n\n\\section*{Constraints}\n$0 \\le a, b \\le 100$\n",
+        "data/sample/1.in": "1 2\n",
+        "data/sample/1.ans": "3\n",
+        "data/secret/1.in": "5 3\n",
+        "data/secret/1.ans": "8\n",
+      }),
+      "add.zip",
+    );
+    expect(result.ok && result.draft.statement).toBe(
+      "## 題目敘述\n\nGiven two integers, print their sum.\n\n## 解題限制\n\n$0 \\le a, b \\le 100$\n\n## 輸入說明\n\nOne line with two integers $a$ and $b$.\n\n## 輸出說明\n\nPrint a+b.",
+    );
+    expect(result.ok && result.notes.join("\n")).toContain("LaTeX");
   });
 
   it("takes the language from the accepted solution's extension", async () => {
