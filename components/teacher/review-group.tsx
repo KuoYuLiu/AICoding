@@ -1,0 +1,168 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { GradeStatusBadge } from "@/components/ui/grade-status-badge";
+import { StatusBadge } from "@/components/ui/status-badge";
+import type { QueueGroup } from "@/lib/grading/review";
+import { filterByReviewStatus, isWaitingStatus, parseReviewStatus, REVIEW_STATUS_TABS, reviewStatusCounts, type ReviewStatusTab } from "@/lib/grading/review-status";
+
+function formatTime(iso: string | null): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
+/** The URL parameter keeping one assignment's chosen status tab, so coming back from an attempt opens the same tab. */
+function statusParam(groupId: string | null): string {
+  return `status-${groupId ?? "removed"}`;
+}
+
+/** One assignment or exam on a course's review list, with its own grade status tabs above the table. */
+export function ReviewGroup({ group }: { group: QueueGroup }) {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const param = statusParam(group.id);
+  const [status, setStatus] = useState<ReviewStatusTab>(() => parseReviewStatus(params.get(param) ?? undefined));
+  const tabs = reviewStatusCounts(group.items, status);
+  const shown = filterByReviewStatus(group.items, status);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const key = group.id ?? "removed";
+  const headingId = `review-group-${key}`;
+  const panelId = `review-panel-${key}`;
+
+  function select(next: ReviewStatusTab, focus = false) {
+    setStatus(next);
+    // Kept in the URL without asking the server again: the rows are all here already.
+    const search = new URLSearchParams(window.location.search);
+    if (next === "all") search.delete(param);
+    else search.set(param, next);
+    const query = search.toString();
+    window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
+    if (focus) buttons.current[tabs.findIndex((tab) => tab.id === next)]?.focus();
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = tabs.length - 1;
+    const target = event.key === "ArrowRight" ? (index === last ? 0 : index + 1) : event.key === "ArrowLeft" ? (index === 0 ? last : index - 1) : event.key === "Home" ? 0 : event.key === "End" ? last : null;
+    if (target === null) return;
+    event.preventDefault();
+    select(tabs[target].id, true);
+  }
+
+  const statusLabel = REVIEW_STATUS_TABS.find((tab) => tab.id === status)?.label ?? "全部";
+
+  return (
+    <section aria-labelledby={headingId} data-testid="review-group" className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 px-4 py-2.5 dark:border-zinc-800">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 id={headingId} className="text-sm font-semibold">{group.title}</h3>
+          {group.mode === "EXAM" && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">考試</span>}
+          {group.mode === "HOMEWORK" && <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">作業</span>}
+          {group.endsAt && <span className="text-xs text-zinc-500">截止 {formatTime(group.endsAt)}</span>}
+        </div>
+        <span className="text-xs text-zinc-600 dark:text-zinc-400">
+          {group.waiting > 0 ? <span className="font-medium text-indigo-700 dark:text-indigo-300">待處理 {group.waiting} 份</span> : "都已處理"} · 共 {group.items.length} 份
+        </span>
+      </div>
+
+      <div role="tablist" aria-label={`${group.title}的成績狀態`} className="flex gap-1 overflow-x-auto border-b border-zinc-200 px-3 dark:border-zinc-800">
+        {tabs.map((tab, index) => {
+          const selected = tab.id === status;
+          return (
+            <button
+              key={tab.id}
+              ref={(element) => {
+                buttons.current[index] = element;
+              }}
+              type="button"
+              role="tab"
+              id={`review-tab-${key}-${tab.id}`}
+              aria-selected={selected}
+              aria-controls={panelId}
+              tabIndex={selected ? 0 : -1}
+              data-testid={`review-status-${tab.id}`}
+              onClick={() => select(tab.id)}
+              onKeyDown={(event) => onKeyDown(event, index)}
+              className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2 text-xs font-medium whitespace-nowrap transition outline-none focus-visible:rounded-t-md focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
+                selected
+                  ? "border-indigo-600 text-indigo-700 dark:border-indigo-400 dark:text-indigo-300"
+                  : "border-transparent text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              }`}
+            >
+              {tab.label}
+              <span
+                className={`rounded-full px-1.5 tabular-nums ${
+                  tab.id === "ai-graded" && tab.count > 0
+                    ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                    : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div role="tabpanel" id={panelId} aria-labelledby={`review-tab-${key}-${status}`}>
+        {shown.length === 0 ? (
+          <p data-testid="review-status-empty" className="px-4 py-8 text-center text-sm text-zinc-500">
+            這份{group.mode === "EXAM" ? "考試" : "作業"}沒有「{statusLabel}」的作答。
+          </p>
+        ) : (
+          <div className="relative overflow-x-auto">
+            <table className="w-full min-w-[44rem] text-left text-sm">
+              <thead className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/40">
+                <tr>
+                  <th scope="col" className="px-4 py-2 font-medium">學生</th>
+                  <th scope="col" className="px-4 py-2 font-medium">題目</th>
+                  <th scope="col" className="px-4 py-2 font-medium">作答</th>
+                  <th scope="col" className="px-4 py-2 font-medium">結束時間</th>
+                  <th scope="col" className="px-4 py-2 font-medium">成績狀態</th>
+                  <th scope="col" className="px-4 py-2 text-right font-medium">總分</th>
+                  <th scope="col" className="px-4 py-2 font-medium"><span className="sr-only">動作</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                {shown.map((item) => (
+                  <tr key={item.attemptId} data-testid="queue-row" className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                    <td className="px-4 py-3">
+                      <p className="font-medium">{item.studentName}</p>
+                      <p className="text-xs text-zinc-500">{item.studentNumber ? `${item.studentNumber} · ${item.studentEmail}` : item.studentEmail}</p>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">{item.problemTitle}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge status={item.attemptStatus} />
+                        {item.flaggedEdits > 0 && (
+                          <span title="編輯歷程中有大段程式碼瞬間出現" className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                            ⚑ {item.flaggedEdits}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums text-zinc-600 dark:text-zinc-400">{formatTime(item.finishedAt)}</td>
+                    <td className="px-4 py-3">
+                      <GradeStatusBadge status={item.gradeStatus} />
+                      {item.gradeVersion !== null && item.gradeVersion > 1 && <span className="ml-1.5 text-xs text-zinc-500">第 {item.gradeVersion} 版</span>}
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold tabular-nums">{item.total ?? "—"}</td>
+                    <td className="px-4 py-3 text-right">
+                      <Link
+                        href={`/teacher/attempts/${item.attemptId}`}
+                        className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                      >
+                        {isWaitingStatus(item.gradeStatus) ? "審核" : "查看"}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

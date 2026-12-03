@@ -80,36 +80,47 @@ test("a teacher edits, confirms and publishes, and only then the student sees th
   await expect(student.getByTestId("published-total")).toHaveText("成績 80 分");
 });
 
-test("the review tab splits attempts by grade status", async ({ signedIn: student, teacher }) => {
+test("each assignment on the review tab splits its attempts by grade status", async ({ signedIn: student, teacher }) => {
   await solveAndFinish(student);
   await teacher.goto(`/teacher/courses/${E2E_COURSE.id}?tab=review`);
-  const filters = teacher.getByRole("navigation", { name: "依成績狀態篩選" });
-  await expect(filters.getByRole("link")).toHaveText([/^全部/, /^待評分/, /^AI 已評/, /^教師已確認/, /^已公佈/]);
-  await expect(teacher.getByTestId("review-status-all")).toHaveAttribute("aria-current", "page");
-  await expect(teacher.getByTestId("review-status-ai-graded")).toHaveText("AI 已評1");
-  await expect(teacher.getByTestId("review-status-published")).toHaveText("已公佈0");
+  const group = teacher.getByTestId("review-group");
+  await expect(group).toHaveCount(1);
+  const tabs = group.getByRole("tablist", { name: /的成績狀態$/ });
+  await expect(tabs.getByRole("tab")).toHaveText([/^全部/, /^待評分/, /^AI 已評/, /^教師已確認/, /^已公佈/]);
+  await expect(group.getByTestId("review-status-all")).toHaveAttribute("aria-selected", "true");
+  await expect(group.getByTestId("review-status-ai-graded")).toHaveText("AI 已評1");
+  await expect(group.getByTestId("review-status-published")).toHaveText("已公佈0");
 
-  await teacher.getByTestId("review-status-published").click();
-  await expect(teacher).toHaveURL(/\?tab=review&status=published$/);
-  await expect(teacher.getByTestId("review-status-published")).toHaveAttribute("aria-current", "page");
-  await expect(teacher.getByTestId("review-status-empty")).toContainText("沒有「已公佈」的作答");
-  await expect(teacher.getByTestId("queue-row")).toHaveCount(0);
+  await expect(async () => {
+    await group.getByTestId("review-status-published").click();
+    await expect(group.getByTestId("review-status-published")).toHaveAttribute("aria-selected", "true", { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await expect(teacher).toHaveURL(/[?&]status-[^=&]+=published$/);
+  await expect(group.getByTestId("review-status-empty")).toContainText("沒有「已公佈」的作答");
+  await expect(group.getByTestId("queue-row")).toHaveCount(0);
 
-  await teacher.getByTestId("review-status-ai-graded").click();
-  const row = teacher.getByTestId("queue-row").filter({ hasText: "測試學生" });
+  // The arrow keys move between status tabs.
+  await group.getByTestId("review-status-published").press("ArrowLeft");
+  await expect(group.getByTestId("review-status-confirmed")).toBeFocused();
+  await group.getByTestId("review-status-confirmed").press("ArrowLeft");
+  await expect(group.getByTestId("review-status-ai-graded")).toHaveAttribute("aria-selected", "true");
+  const row = group.getByTestId("queue-row").filter({ hasText: "測試學生" });
   await expect(row.getByTestId("grade-status")).toHaveText("AI 已評");
   await row.getByRole("link", { name: "審核" }).click();
   await teacher.getByRole("button", { name: "確認評分" }).click();
   await expect(teacher.getByTestId("grade-status").first()).toHaveText("教師已確認");
 
-  // A reload keeps the chosen status; the confirmed attempt moved to its own tab.
-  await teacher.goto(`/teacher/courses/${E2E_COURSE.id}?tab=review&status=ai-graded`);
-  await expect(teacher.getByTestId("queue-row")).toHaveCount(0);
-  await teacher.getByTestId("review-status-confirmed").click();
-  await expect(teacher.getByTestId("queue-row").filter({ hasText: "測試學生" }).getByTestId("grade-status")).toHaveText("教師已確認");
-  await teacher.getByTestId("review-status-all").click();
+  // Going back keeps the chosen status; the confirmed attempt moved to its own tab.
+  await teacher.goBack();
+  await expect(group.getByTestId("review-status-ai-graded")).toHaveAttribute("aria-selected", "true");
+  await teacher.reload();
+  await expect(group.getByTestId("review-status-ai-graded")).toHaveAttribute("aria-selected", "true");
+  await expect(group.getByTestId("queue-row")).toHaveCount(0);
+  await group.getByTestId("review-status-confirmed").click();
+  await expect(group.getByTestId("queue-row").filter({ hasText: "測試學生" }).getByTestId("grade-status")).toHaveText("教師已確認");
+  await group.getByTestId("review-status-all").click();
   await expect(teacher).toHaveURL(/\?tab=review$/);
-  await expect(teacher.getByTestId("queue-row")).toHaveCount(1);
+  await expect(group.getByTestId("queue-row")).toHaveCount(1);
 });
 
 test("asking the AI to regrade creates a new version and keeps the old one", async ({ signedIn: student, teacher }) => {

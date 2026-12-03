@@ -1,6 +1,11 @@
 import type { GradeStatus } from "@/lib/generated/prisma/enums";
 
-/** The status tabs on a course's review list, in the order the grade moves. Kept in ?status= on the course page. */
+/** Whether the teacher still has to look at a grade in this status (same rule as `needsReview` in ./review, usable in the browser). */
+export function isWaitingStatus(status: GradeStatus | null): boolean {
+  return status === "AI_GRADED" || status === "PENDING";
+}
+
+/** The status tabs inside each assignment on a course's review list, in the order the grade moves. */
 export const REVIEW_STATUS_TABS = [
   { id: "all", label: "全部", status: undefined },
   { id: "pending", label: "待評分", status: "PENDING" },

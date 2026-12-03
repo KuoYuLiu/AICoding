@@ -23,21 +23,19 @@ import { COURSE_PERMISSIONS } from "@/lib/courses/access";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 import { collectGradeBatchesQuietly } from "@/lib/ai/grade-batch";
 import { listReviewQueue, needsReview } from "@/lib/grading/review";
-import { parseReviewStatus } from "@/lib/grading/review-status";
 import { listRoster } from "@/lib/roster/repository";
 
-export default function CoursePage({ params, searchParams }: PageProps<"/teacher/courses/[id]">) {
+export default function CoursePage({ params }: PageProps<"/teacher/courses/[id]">) {
   return (
     <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
-      <Course params={params} searchParams={searchParams} />
+      <Course params={params} />
     </Suspense>
   );
 }
 
-async function Course({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+async function Course({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireStaff();
   const { id } = await params;
-  const reviewStatus = parseReviewStatus((await searchParams).status);
   const course = await getStaffCourse(id, user);
   if (!course) notFound();
   const owner = course.access === "OWNER";
@@ -62,7 +60,7 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
     id: "review",
     label: "審核作答",
     badge: waiting > 0 ? `待 ${waiting}` : String(reviewItems.length),
-    content: <ReviewQueue courseId={course.id} items={reviewItems} canPublish={COURSE_PERMISSIONS[course.access].publish} status={reviewStatus} />,
+    content: <ReviewQueue items={reviewItems} canPublish={COURSE_PERMISSIONS[course.access].publish} />,
   };
   const exportTab: CourseTab = { id: "export", label: "匯出成績", content: <GradeExport courseId={course.id} problems={assigned} /> };
   const ownerTabs: CourseTab[] = [

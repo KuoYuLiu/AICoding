@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterByReviewStatus, parseReviewStatus, reviewStatusCounts } from "./review-status";
+import { filterByReviewStatus, isWaitingStatus, parseReviewStatus, reviewStatusCounts } from "./review-status";
 
 const items = [
   { id: "a", gradeStatus: "AI_GRADED" as const },
@@ -37,5 +37,11 @@ describe("reviewStatusCounts", () => {
     ]);
     expect(reviewStatusCounts([...items, { gradeStatus: null }], "all").at(-1)).toEqual({ id: "ungraded", label: "沒有成績", count: 1 });
     expect(reviewStatusCounts(items, "ungraded").at(-1)).toEqual({ id: "ungraded", label: "沒有成績", count: 0 });
+  });
+});
+
+describe("isWaitingStatus", () => {
+  it("matches grades the teacher still has to look at", () => {
+    expect(["PENDING", "AI_GRADED", "TEACHER_CONFIRMED", "PUBLISHED", null].map((status) => isWaitingStatus(status as never))).toEqual([true, true, false, false, false]);
   });
 });
