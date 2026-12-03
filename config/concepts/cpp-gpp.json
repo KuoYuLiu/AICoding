@@ -174,7 +174,7 @@
         "variables"
       ],
       "patterns": [
-        "^[ \\t]*(?:static\\s+|inline\\s+)*(?:const\\s+)?(?:unsigned\\s+)?(?:void|int|long|long\\s+long|short|double|float|char|bool|auto|(?:std::)?string|(?:std::)?vector\\s*<[^>\\n]*>)\\s*[&*]?\\s*(?!main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*(?:const\\s*)?\\{?\\s*$"
+        "^[ \\t]*(?:static\\s+|inline\\s+)*(?:const\\s+)?(?:unsigned\\s+)?(?:void|int|long|long\\s+long|short|double|float|char|bool|auto|(?:std::)?string|(?:std::)?vector\\s*<[^>\\n]*>)\\s*[&*]?\\s*(?!main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*(?:const\\s*)?(?:\\{.*)?$"
       ]
     },
     {
