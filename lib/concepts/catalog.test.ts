@@ -101,6 +101,21 @@ describe("C, C++, Java and C# catalogs", () => {
     expect(plain).toEqual(["print"]);
   });
 
+  it("finds functions written with their body on the same line, but not calls, prototypes or main", () => {
+    const swap = '#include <stdio.h>\nvoid swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }\nint main(void) { int x, y; scanf("%d %d", &x, &y); swap(&x, &y); printf("%d %d\\n", x, y); return 0; }\n';
+    expect(detectConcepts("c-gcc", swap)).toContain("functions");
+    expect(detectConcepts("c-gcc", "int square(int x) { return x * x; }\n")).toContain("functions");
+    expect(detectConcepts("c-gcc", "char *name(void){ return 0; }\n")).toContain("functions");
+    // Only main, a prototype and calls: no function of the student's own.
+    expect(detectConcepts("c-gcc", "#include <stdio.h>\nint add(int a, int b);\nint main(void) { int s = add(1, 2); printf(\"%d\", s); return 0; }\n")).not.toContain("functions");
+    expect(detectConcepts("cpp-gpp", "int twice(int x) { return 2 * x; }\nint main() { return twice(1); }\n")).toContain("functions");
+    expect(detectConcepts("cpp-gpp", "int main() { int n; std::cin >> n; return 0; }\n")).not.toContain("functions");
+    expect(detectConcepts("java", "public class Main {\n    static int twice(int x) { return 2 * x; }\n    public static void main(String[] args) { System.out.println(twice(2)); }\n}\n")).toContain("functions");
+    expect(detectConcepts("java", "public class Main {\n    public static void main(String[] args) { System.out.println(2); }\n}\n")).not.toContain("functions");
+    expect(detectConcepts("csharp", "class P {\n    static int Twice(int x) { return 2 * x; }\n    static void Main() { System.Console.WriteLine(Twice(2)); }\n}\n")).toContain("functions");
+    expect(detectConcepts("csharp", "class P {\n    static void Main() { System.Console.WriteLine(2); }\n}\n")).not.toContain("functions");
+  });
+
   it("finds C++ vectors, maps, strings, functions and conversions", () => {
     const found = detectConcepts("cpp-gpp", "#include <bits/stdc++.h>\nusing namespace std;\n\nint square(int x) { return x * x; }\n\nvoid addOne(vector<int>& v) {\n    for (auto& x : v) x++;\n}\n\nint main() {\n    string s;\n    getline(cin, s);\n    vector<int> v;\n    map<string, int> cnt;\n    int n = stoi(s);\n    for (int i = 0; i < n; i++) {\n        v.push_back(square(i));\n    }\n    int k = 0;\n    while (k<n) k++;\n    cout << v.size() << \"\\n\";\n}\n");
     for (const id of ["arrays", "maps", "strings", "functions", "type-conversion", "while-loop", "accumulator"]) expect(found).toContain(id);

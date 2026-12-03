@@ -171,7 +171,7 @@
         "variables"
       ],
       "patterns": [
-        "^[ \\t]*(?:(?:public|private|protected|static|final)\\s+)+(?!class\\b)[\\w<>\\[\\],.]+(?:\\s*<[^>\\n]*>)?(?:\\[\\])*\\s+(?!main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*(?:throws\\s+[\\w., ]+)?\\{?\\s*$"
+        "^[ \\t]*(?:(?:public|private|protected|static|final)\\s+)+(?!class\\b)[\\w<>\\[\\],.]+(?:\\s*<[^>\\n]*>)?(?:\\[\\])*\\s+(?!main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*(?:throws\\s+[\\w., ]+)?(?:\\{.*)?$"
       ]
     },
     {
