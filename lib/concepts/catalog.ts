@@ -45,6 +45,12 @@ export function orderConceptIds(languageId: string, ids: Iterable<string>): stri
     .filter((id) => wanted.has(id));
 }
 
+/** Known knowledge points with their names, in catalog order. */
+export function conceptNames(languageId: string, ids: string[]): { id: string; name: string }[] {
+  const catalog = conceptMap(languageId);
+  return orderConceptIds(languageId, ids).map((id) => ({ id, name: catalog.get(id)?.name ?? id }));
+}
+
 function stripPythonComments(code: string): string {
   // Good enough for tagging: drops `# ...` outside of the simplest string literals.
   return code
