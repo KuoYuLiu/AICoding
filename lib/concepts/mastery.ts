@@ -40,11 +40,12 @@ export function traceOf(observations: { signal: ConceptSignalName }[]): ConceptT
   return last === "UNDERSTOOD" ? "reinforced" : "struggled";
 }
 
-// Score (0–1) for one attempt and concept: rows are the trace, columns the outcome.
+// Score (0–1) for one attempt and concept: rows are the trace, columns the outcome. An attempt still in
+// progress has not been tested, so only a struggle the assistant noted counts; "understood" waits for the end.
 const HOMEWORK_SCORES: Record<ConceptTrace, Record<Exclude<AttemptOutcome, "LOCKED">, number>> = {
   none: { COMPLETED: 1, INCOMPLETE: 0.25, IN_PROGRESS: Number.NaN },
-  understood: { COMPLETED: 1, INCOMPLETE: 0.5, IN_PROGRESS: 0.75 },
-  reinforced: { COMPLETED: 0.75, INCOMPLETE: 0.4, IN_PROGRESS: 0.6 },
+  understood: { COMPLETED: 1, INCOMPLETE: 0.5, IN_PROGRESS: Number.NaN },
+  reinforced: { COMPLETED: 0.75, INCOMPLETE: 0.4, IN_PROGRESS: Number.NaN },
   struggled: { COMPLETED: 0.5, INCOMPLETE: 0, IN_PROGRESS: 0.25 },
 };
 
