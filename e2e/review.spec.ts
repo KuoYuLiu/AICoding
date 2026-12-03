@@ -87,8 +87,10 @@ test("each assignment on the review tab splits its attempts by grade status", as
   await expect(group).toHaveCount(1);
   const tabs = group.getByRole("tablist", { name: /的成績狀態$/ });
   await expect(tabs.getByRole("tab")).toHaveText([/^全部/, /^待評分/, /^AI 已評/, /^教師已確認/, /^已公佈/]);
-  await expect(group.getByTestId("review-status-all")).toHaveAttribute("aria-selected", "true");
+  // Opens on「AI 已評」, the grades waiting for the teacher.
+  await expect(group.getByTestId("review-status-ai-graded")).toHaveAttribute("aria-selected", "true");
   await expect(group.getByTestId("review-status-ai-graded")).toHaveText("AI 已評1");
+  await expect(group.getByTestId("queue-row")).toHaveCount(1);
   await expect(group.getByTestId("review-status-published")).toHaveText("已公佈0");
 
   await expect(async () => {
@@ -119,8 +121,12 @@ test("each assignment on the review tab splits its attempts by grade status", as
   await group.getByTestId("review-status-confirmed").click();
   await expect(group.getByTestId("queue-row").filter({ hasText: "測試學生" }).getByTestId("grade-status")).toHaveText("教師已確認");
   await group.getByTestId("review-status-all").click();
-  await expect(teacher).toHaveURL(/\?tab=review$/);
+  await expect(teacher).toHaveURL(/[?&]status-[^=&]+=all$/);
   await expect(group.getByTestId("queue-row")).toHaveCount(1);
+
+  // With nothing AI graded left, a fresh visit opens on「全部」.
+  await teacher.goto(`/teacher/courses/${E2E_COURSE.id}?tab=review`);
+  await expect(group.getByTestId("review-status-all")).toHaveAttribute("aria-selected", "true");
 });
 
 test("asking the AI to regrade creates a new version and keeps the old one", async ({ signedIn: student, teacher }) => {

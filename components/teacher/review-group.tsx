@@ -18,12 +18,20 @@ function statusParam(groupId: string | null): string {
   return `status-${groupId ?? "removed"}`;
 }
 
-/** One assignment or exam on a course's review list, with its own grade status tabs above the table. */
+/**
+ * One assignment or exam on a course's review list, with its own grade status tabs above the table.
+ * It opens on「AI 已評」so the teacher goes straight to grades waiting for review.
+ */
 export function ReviewGroup({ group }: { group: QueueGroup }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const param = statusParam(group.id);
-  const [status, setStatus] = useState<ReviewStatusTab>(() => parseReviewStatus(params.get(param) ?? undefined));
+  const [status, setStatus] = useState<ReviewStatusTab>(() => {
+    const chosen = params.get(param);
+    if (chosen) return parseReviewStatus(chosen);
+    // Opens on what the teacher has to look at next; an assignment with nothing AI graded opens on everything.
+    return group.items.some((item) => item.gradeStatus === "AI_GRADED") ? "ai-graded" : "all";
+  });
   const tabs = reviewStatusCounts(group.items, status);
   const shown = filterByReviewStatus(group.items, status);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -35,8 +43,7 @@ export function ReviewGroup({ group }: { group: QueueGroup }) {
     setStatus(next);
     // Kept in the URL without asking the server again: the rows are all here already.
     const search = new URLSearchParams(window.location.search);
-    if (next === "all") search.delete(param);
-    else search.set(param, next);
+    search.set(param, next);
     const query = search.toString();
     window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
     if (focus) buttons.current[tabs.findIndex((tab) => tab.id === next)]?.focus();
