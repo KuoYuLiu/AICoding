@@ -20,7 +20,7 @@ describe("effectiveRole", () => {
 describe("homeFor", () => {
   it("sends each role to its first page", () => {
     expect(homeFor("STUDENT")).toBe("/");
-    expect(homeFor("TA")).toBe("/teacher");
+    expect(homeFor("TA")).toBe("/teacher/courses");
     expect(homeFor("TEACHER")).toBe("/teacher/courses");
     expect(homeFor("ADMIN")).toBe("/teacher/courses");
   });

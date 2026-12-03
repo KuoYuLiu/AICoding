@@ -5,7 +5,7 @@ import type { Role } from "@/lib/generated/prisma/enums";
 type StaffViewer = { id: string; role: Role };
 import { getDb } from "@/lib/db";
 import type { Prisma } from "@/lib/generated/prisma/client";
-import type { AttemptStatus, GradeStatus } from "@/lib/generated/prisma/enums";
+import type { AssignmentMode, AttemptStatus, GradeStatus } from "@/lib/generated/prisma/enums";
 import { DIMENSION_NAMES, LEVEL_LABELS, toStoredGrade, validateGradeResult, type StoredGrade } from "./rubric";
 
 // ---------------------------------------------------------------- queue
@@ -13,12 +13,13 @@ import { DIMENSION_NAMES, LEVEL_LABELS, toStoredGrade, validateGradeResult, type
 export interface QueueItem {
   attemptId: string;
   courseId: string;
-  courseName: string;
   studentName: string;
   studentEmail: string;
   /** Null until the student binds a roster entry. */
   studentNumber: string | null;
   problemTitle: string;
+  /** The assignment the problem sits in within the course; null once the problem was taken out of the course. */
+  assignment: { id: string; title: string; mode: AssignmentMode; endsAt: string | null } | null;
   attemptStatus: AttemptStatus;
   finishedAt: string | null;
   gradeStatus: GradeStatus | null;
@@ -27,7 +28,23 @@ export interface QueueItem {
   flaggedEdits: number;
 }
 
+export interface QueueGroup {
+  /** The assignment id, or null for attempts on problems no longer in the course. */
+  id: string | null;
+  title: string;
+  mode: AssignmentMode | null;
+  endsAt: string | null;
+  /** Attempts still waiting for the teacher (pending AI grading or AI graded). */
+  waiting: number;
+  items: QueueItem[];
+}
+
 const QUEUE_ORDER: Record<string, number> = { AI_GRADED: 0, PENDING: 1, TEACHER_CONFIRMED: 2, PUBLISHED: 3, none: 4 };
+
+/** Whether the teacher still has to look at this attempt's grade. */
+export function needsReview(status: GradeStatus | null): boolean {
+  return status === "AI_GRADED" || status === "PENDING";
+}
 
 /** The student's roster entry in the attempt's course, for showing student number and roster name. */
 function rosterIn<T extends { courseId: string }>(entries: T[], courseId: string | null): T | undefined {
@@ -35,36 +52,43 @@ function rosterIn<T extends { courseId: string }>(entries: T[], courseId: string
 }
 
 /**
- * Finished attempts in the courses the user teaches or assists on (every course for an administrator; optionally one course) with their
- * latest grade version, the ones needing the teacher first. Teachers' previews (no course) are left out.
+ * Finished attempts in one course with their latest grade version, the ones needing the teacher first.
+ * Returns null when the viewer neither teaches nor assists on the course (an administrator sees every course).
  */
-export async function listReviewQueue(viewer: StaffViewer, courseId?: string): Promise<QueueItem[]> {
-  const attempts = await getDb().attempt.findMany({
-    where: { status: { not: "IN_PROGRESS" }, course: courseScope(viewer), ...(courseId ? { courseId } : {}) },
+export async function listReviewQueue(viewer: StaffViewer, courseId: string): Promise<QueueItem[] | null> {
+  const db = getDb();
+  const course = await db.course.findFirst({ where: { id: courseId, ...courseScope(viewer) }, select: { id: true } });
+  if (!course) return null;
+  const attempts = await db.attempt.findMany({
+    where: { courseId: course.id, status: { not: "IN_PROGRESS" } },
     orderBy: { finishedAt: "desc" },
     select: {
       id: true,
       status: true,
       finishedAt: true,
-      course: { select: { id: true, name: true } },
       user: { select: { name: true, email: true, roster: { select: { courseId: true, studentNumber: true, name: true } } } },
-      problem: { select: { title: true } },
+      problem: {
+        select: {
+          title: true,
+          courses: { where: { courseId: course.id }, select: { assignment: { select: { id: true, title: true, mode: true, endsAt: true } } } },
+        },
+      },
       grades: { orderBy: { version: "desc" }, take: 1, select: { status: true, version: true, total: true } },
       _count: { select: { editEvents: { where: { flagged: true } } } },
     },
   });
-  const items = attempts.flatMap((attempt) => {
-    if (!attempt.course) return [];
+  const items = attempts.map((attempt): QueueItem => {
     const grade = attempt.grades[0];
-    const entry = rosterIn(attempt.user.roster, attempt.course.id);
+    const entry = rosterIn(attempt.user.roster, course.id);
+    const assignment = attempt.problem.courses[0]?.assignment ?? null;
     return {
       attemptId: attempt.id,
-      courseId: attempt.course.id,
-      courseName: attempt.course.name,
+      courseId: course.id,
       studentName: entry?.name ?? attempt.user.name ?? attempt.user.email,
       studentEmail: attempt.user.email,
       studentNumber: entry?.studentNumber ?? null,
       problemTitle: attempt.problem.title,
+      assignment: assignment && { id: assignment.id, title: assignment.title, mode: assignment.mode, endsAt: assignment.endsAt?.toISOString() ?? null },
       attemptStatus: attempt.status,
       finishedAt: attempt.finishedAt?.toISOString() ?? null,
       gradeStatus: grade?.status ?? null,
@@ -74,6 +98,45 @@ export async function listReviewQueue(viewer: StaffViewer, courseId?: string): P
     };
   });
   return items.sort((a, b) => QUEUE_ORDER[a.gradeStatus ?? "none"] - QUEUE_ORDER[b.gradeStatus ?? "none"]);
+}
+
+/**
+ * Splits a course's queue by assignment, keeping the queue order inside each group. Groups with work
+ * waiting come first, then the most recently ending; attempts on problems taken out of the course go last.
+ */
+export function groupQueueByAssignment(items: QueueItem[]): QueueGroup[] {
+  const groups = new Map<string | null, QueueGroup>();
+  for (const item of items) {
+    const key = item.assignment?.id ?? null;
+    let group = groups.get(key);
+    if (!group) {
+      group = item.assignment
+        ? { id: item.assignment.id, title: item.assignment.title, mode: item.assignment.mode, endsAt: item.assignment.endsAt, waiting: 0, items: [] }
+        : { id: null, title: "已移出課程的題目", mode: null, endsAt: null, waiting: 0, items: [] };
+      groups.set(key, group);
+    }
+    group.items.push(item);
+    if (needsReview(item.gradeStatus)) group.waiting += 1;
+  }
+  return [...groups.values()].sort((a, b) => {
+    if ((a.id === null) !== (b.id === null)) return a.id === null ? 1 : -1;
+    if ((a.waiting > 0) !== (b.waiting > 0)) return a.waiting > 0 ? -1 : 1;
+    return (b.endsAt ?? "").localeCompare(a.endsAt ?? "") || a.title.localeCompare(b.title, "zh-TW");
+  });
+}
+
+/** How many finished attempts wait for the teacher in each of the given courses (judged by each attempt's latest grade). */
+export async function countWaitingByCourse(courseIds: string[]): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if (courseIds.length === 0) return counts;
+  const attempts = await getDb().attempt.findMany({
+    where: { courseId: { in: courseIds }, status: { not: "IN_PROGRESS" } },
+    select: { courseId: true, grades: { orderBy: { version: "desc" }, take: 1, select: { status: true } } },
+  });
+  for (const attempt of attempts) {
+    if (attempt.courseId && needsReview(attempt.grades[0]?.status ?? null)) counts.set(attempt.courseId, (counts.get(attempt.courseId) ?? 0) + 1);
+  }
+  return counts;
 }
 
 // ---------------------------------------------------------------- actions

@@ -46,8 +46,8 @@ async function HomeContent() {
   const viewer = await getViewer();
   if (!viewer) return <Landing />;
   const fallbackName = viewer.name ?? viewer.email;
-  // Assistants start at grading.
-  if (viewer.role === "TA") redirect("/teacher");
+  // Assistants start at their courses, where grading happens.
+  if (viewer.role === "TA") redirect("/teacher/courses");
 
   if (canTeach(viewer.role)) {
     const problems = await listProblemsForPreview(viewer.id);
@@ -66,9 +66,6 @@ async function HomeContent() {
               </Link>
               <Link href="/teacher/problems" className={secondaryLink}>
                 題庫
-              </Link>
-              <Link href="/teacher" className={secondaryLink}>
-                審核作答
               </Link>
               <Link href="/teacher/usage" className={secondaryLink}>
                 用量與一致率

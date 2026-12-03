@@ -3,11 +3,10 @@ import { Brand } from "@/components/brand";
 import { UserMenu, ViewAsBanner, type MenuViewer } from "@/components/user-menu";
 import type { Role } from "@/lib/generated/prisma/enums";
 
-type Section = "problems" | "review" | "courses" | "usage" | "accounts";
+type Section = "problems" | "courses" | "usage" | "accounts";
 
 const LINKS: { id: Section; href: string; label: string; roles: Role[] }[] = [
   { id: "problems", href: "/teacher/problems", label: "題庫", roles: ["ADMIN", "TEACHER"] },
-  { id: "review", href: "/teacher", label: "審核作答", roles: ["ADMIN", "TEACHER", "TA"] },
   { id: "courses", href: "/teacher/courses", label: "我的課程", roles: ["ADMIN", "TEACHER", "TA"] },
   { id: "usage", href: "/teacher/usage", label: "用量與一致率", roles: ["ADMIN", "TEACHER"] },
   { id: "accounts", href: "/teacher/accounts", label: "帳號管理", roles: ["ADMIN"] },
