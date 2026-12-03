@@ -1,10 +1,24 @@
 /**
  * Which Claude model each AI role uses, and list prices for the usage page.
- * The assistant answers students live, so it uses a faster, cheaper model; the grader reads a whole
+ * The assistant answers students live and most often, so it uses the low-cost Haiku model (chosen for
+ * cost, 2026-12-03); the grader reads a whole
  * attempt once and runs through the Message Batches API at half price (see grade-batch.ts).
  */
 export function assistantModelId(env: Partial<NodeJS.ProcessEnv> = process.env): string {
-  return env.ANTHROPIC_ASSISTANT_MODEL || "claude-sonnet-5-5";
+  return env.ANTHROPIC_ASSISTANT_MODEL || "claude-haiku-5-5";
+}
+
+/**
+ * Thinking effort for an assistant turn. Haiku keeps to the Socratic rules more reliably with some
+ * thought (its default, medium); larger models do well at low effort.
+ */
+export function assistantEffort(model: string): "low" | "medium" {
+  return model.startsWith("claude-haiku") ? "medium" : "low";
+}
+
+/** Haiku has no server-side fallback model, so its requests must not ask for one. */
+export function supportsServerFallback(model: string): boolean {
+  return !model.startsWith("claude-haiku");
 }
 
 export function graderModelId(env: Partial<NodeJS.ProcessEnv> = process.env): string {
