@@ -23,7 +23,7 @@ describe("formatStatement", () => {
     expect(formatStatement(pdf, "從 1 加到 n")).toBe(
       [
         "## 題目敘述\n\n給你一個正整數 n，請算出 1 + 2 + … + n。",
-        "## 解題限制\n\nTime limit: 1 second\nMemory limit: 256 MB\n1 ≤ n ≤ 100000",
+        "## 解題限制\n\nTime limit: 1 second\n\nMemory limit: 256 MB\n\n1 ≤ n ≤ 100000",
         "## 輸入說明\n\n輸入只有一行，一個整數 n。",
         "## 輸出說明\n\n輸出總和。",
       ].join("\n\n"),
@@ -80,21 +80,21 @@ describe("formatStatement on a PDF with banner lines", () => {
     expect(formatStatement(pdf, "Split the Bill")).toContain("## 題目敘述\n\n幾位朋友聚餐");
   });
 
-  it("keeps line breaks after sentence punctuation and inside code blocks", () => {
-    expect(formatStatement("## 輸入說明\n第一行。\n第二行\n```\n中\n文\n```")).toBe("## 輸入說明\n\n第一行。\n第二行\n```\n中\n文\n```");
+  it("shows lines after sentence punctuation on their own, and leaves code blocks alone", () => {
+    expect(formatStatement("## 輸入說明\n第一行。\n第二行\n```\n中\n文\n```")).toBe("## 輸入說明\n\n第一行。\n\n第二行\n```\n中\n文\n```");
   });
 });
 
 describe("formatStatement on limits and mixed wraps", () => {
   it("keeps the label of a Chinese time limit line", () => {
     expect(formatStatement("題目。\n時間限制：2 秒\n記憶體限制：256 MiB\n輸入說明\n一行。")).toBe(
-      "## 題目敘述\n\n題目。\n\n## 解題限制\n\n時間限制：2 秒\n記憶體限制：256 MiB\n\n## 輸入說明\n\n一行。",
+      "## 題目敘述\n\n題目。\n\n## 解題限制\n\n時間限制：2 秒\n\n記憶體限制：256 MiB\n\n## 輸入說明\n\n一行。",
     );
   });
 
   it("rejoins Chinese lines wrapped before a number or after a comma, but not list items", () => {
     expect(formatStatement("## 題目敘述\n代表 b 人各付\nq+1 元；\n若小於 0\n則補足。\n- 第一點\n- 第二點")).toBe(
-      "## 題目敘述\n\n代表 b 人各付 q+1 元；若小於 0 則補足。\n- 第一點\n- 第二點",
+      "## 題目敘述\n\n代表 b 人各付 q+1 元；若小於 0 則補足。\n\n- 第一點\n- 第二點",
     );
   });
 });
