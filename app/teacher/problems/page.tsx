@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { BankFilters } from "@/components/teacher/bank-filters";
+import { DifficultyStars } from "@/components/difficulty-stars";
 import { DeleteProblemButton } from "@/components/teacher/delete-problem-button";
 import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
@@ -25,7 +26,11 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name, count: all.filter((problem) => problem.languageId === language.id).length }));
   // Counts within the chosen language, so a teacher sees which knowledge points have problems at all.
   const conceptCounts: Record<string, number> = {};
+  const difficultyCounts: Record<string, number> = {};
   for (const problem of all) {
+    if (filter.languageId && problem.languageId !== filter.languageId) continue;
+    const stars = problem.difficulty === null ? "unset" : String(problem.difficulty);
+    difficultyCounts[stars] = (difficultyCounts[stars] ?? 0) + 1;
     if (problem.languageId !== filter.languageId) continue;
     for (const concept of problem.concepts) conceptCounts[concept.id] = (conceptCounts[concept.id] ?? 0) + 1;
   }
@@ -55,13 +60,13 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
         )}
 
         {all.length > 0 && (
-          <BankFilters languages={languages} languageId={filter.languageId} conceptIds={filter.conceptIds} shown={problems.length} total={all.length} conceptCounts={conceptCounts} />
+          <BankFilters languages={languages} languageId={filter.languageId} conceptIds={filter.conceptIds} difficulty={filter.difficulty} difficultyCounts={difficultyCounts} shown={problems.length} total={all.length} conceptCounts={conceptCounts} />
         )}
 
         {all.length > 0 && problems.length === 0 ? (
           <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
             <p className="font-medium">沒有符合篩選的題目</p>
-            <p className="mt-1 text-sm text-zinc-500">少勾幾個知識點，或換一個程式語言。</p>
+            <p className="mt-1 text-sm text-zinc-500">少勾幾個知識點，或換一個程式語言或難易度。</p>
           </div>
         ) : problems.length === 0 ? (
           <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
@@ -73,7 +78,10 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
             {problems.map((problem) => (
               <li key={problem.id} data-testid="bank-problem" className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0">
-                  <p className="font-medium">{problem.title}</p>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-medium">{problem.title}</span>
+                    <DifficultyStars value={problem.difficulty} />
+                  </p>
                   <p className="mt-0.5 text-sm text-zinc-500">
                     {[
                       problem.languageName,

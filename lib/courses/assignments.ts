@@ -99,6 +99,8 @@ export interface BankChoice {
   title: string;
   /** Knowledge points in catalog order, for filtering while picking. */
   concepts: { id: string; name: string }[];
+  /** 1–5 stars; null: not set. */
+  difficulty: number | null;
   /** The assignment in this course that already holds the problem, if any. */
   assignmentId: string | null;
 }
@@ -125,7 +127,7 @@ export async function listCourseAssignments(courseId: string, languageId: string
     db.problem.findMany({
       where: { languageId },
       orderBy: { createdAt: "asc" },
-      select: { id: true, slug: true, title: true, concepts: true, courses: { where: { courseId }, select: { assignmentId: true } } },
+      select: { id: true, slug: true, title: true, concepts: true, difficulty: true, courses: { where: { courseId }, select: { assignmentId: true } } },
     }),
   ]);
   return {

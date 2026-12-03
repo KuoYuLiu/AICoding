@@ -36,14 +36,21 @@ test("a teacher picks a problem's knowledge points, then filters the bank and th
 
   await teacher.getByRole("textbox", { name: "題目名稱" }).fill(TITLE);
   await teacher.getByRole("textbox", { name: "題目說明（Markdown）" }).fill("讀入 n，輸出 2n。");
+  // Difficulty: 1–5 stars; choosing the same star again clears it.
+  await teacher.getByRole("radio", { name: "4 顆星（進階）" }).check({ force: true });
+  await expect(teacher.getByTestId("difficulty-value")).toHaveText("4 顆星・進階");
+  await teacher.getByRole("radio", { name: "4 顆星（進階）" }).click({ force: true });
+  await expect(teacher.getByTestId("difficulty-value")).toHaveText("未設定");
+  await teacher.getByRole("radio", { name: "3 顆星（中等）" }).check({ force: true });
   await teacher.getByRole("textbox", { name: "範例測資 1輸入" }).fill("3");
   await teacher.getByRole("textbox", { name: "範例測資 1預期輸出" }).fill("6");
   await teacher.getByRole("textbox", { name: "隱藏測資 1輸入" }).fill("10");
   await teacher.getByRole("textbox", { name: "隱藏測資 1預期輸出" }).fill("20");
   await teacher.getByRole("button", { name: "驗證並新增到題庫" }).click();
   await expect(teacher.getByRole("status")).toContainText("題目已通過驗證並加入題庫", { timeout: 30_000 });
-  const saved = await withDb(async (db) => (await db.query(`SELECT concepts FROM "Problem" WHERE title = $1`, [TITLE])).rows[0].concepts as string[]);
-  expect(saved).toEqual(["variables", "input", "type-conversion", "arithmetic", "debugging"]);
+  const saved = await withDb(async (db) => (await db.query(`SELECT concepts, difficulty FROM "Problem" WHERE title = $1`, [TITLE])).rows[0] as { concepts: string[]; difficulty: number });
+  expect(saved.concepts).toEqual(["variables", "input", "type-conversion", "arithmetic", "debugging"]);
+  expect(saved.difficulty).toBe(3);
 
   // The bank shows each problem's knowledge points and filters by language, then by knowledge point.
   const row = teacher.getByTestId("bank-problem").filter({ hasText: TITLE });
@@ -67,9 +74,23 @@ test("a teacher picks a problem's knowledge points, then filters the bank and th
   await expect(row).toBeVisible();
   await expect(seeded).toBeVisible();
 
+  // Each problem shows its stars, and the bank filters by them.
+  await expect(row.getByRole("img", { name: "難易度 3 顆星（中等）" })).toBeVisible();
+  await expect(seeded.getByRole("img", { name: "難易度 1 顆星（入門）" })).toBeVisible();
+  await teacher.getByRole("combobox", { name: "難易度" }).selectOption("3");
+  await expect(teacher).toHaveURL(/difficulty=3/);
+  await expect(seeded).toHaveCount(0);
+  await expect(row).toBeVisible();
+  await teacher.getByRole("combobox", { name: "難易度" }).selectOption("1");
+  await expect(row).toHaveCount(0);
+  await expect(seeded).toBeVisible();
+  await teacher.getByRole("button", { name: "清除篩選" }).click();
+  await expect(row).toBeVisible();
+
   // The edit form opens with the saved choice.
   await row.getByRole("link", { name: `編輯「${TITLE}」` }).click();
   await expect(teacher.getByTestId("concepts-mode")).toContainText("手動");
+  await expect(teacher.getByRole("radio", { name: "3 顆星（中等）" })).toBeChecked();
   await expect(teacher.getByRole("region", { name: /知識點/ }).getByRole("checkbox", { name: "除錯與邊界情況" })).toBeChecked();
   await expect(teacher.getByRole("region", { name: /知識點/ }).getByRole("checkbox", { name: "輸出 print" })).not.toBeChecked();
 
@@ -82,6 +103,10 @@ test("a teacher picks a problem's knowledge points, then filters the bank and th
   await expect(teacher.getByRole("checkbox", { name: /從 1 加到 n/ })).toHaveCount(0);
   await expect(teacher.getByRole("checkbox", { name: new RegExp(TITLE) })).toBeVisible();
   await expect(teacher.getByTestId("picker-count")).toContainText("符合 1 題");
+  await teacher.getByRole("checkbox", { name: "篩選知識點：除錯與邊界情況" }).uncheck({ force: true });
+  await teacher.getByRole("combobox", { name: "難易度" }).selectOption("1");
+  await expect(teacher.getByRole("checkbox", { name: /從 1 加到 n/ })).toBeVisible();
+  await expect(teacher.getByRole("checkbox", { name: new RegExp(TITLE) })).toHaveCount(0);
 });
 
 test("the server refuses knowledge points from another language's catalog", async ({ teacher }) => {

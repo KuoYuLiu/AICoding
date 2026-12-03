@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
+import { DifficultyStars } from "@/components/difficulty-stars";
 import { getConceptCatalog } from "@/lib/concepts/catalog";
+import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from "@/lib/problems/difficulty";
 import type { BankChoice, TeacherAssignment } from "@/lib/courses/assignments";
 import { formatAssignmentWindow } from "@/lib/format/time";
 
@@ -275,7 +277,13 @@ function AssignmentForm({
   const [conceptFilter, setConceptFilter] = useState<string[]>([]);
   const usedConcepts = new Set(bank.flatMap((problem) => problem.concepts.map((concept) => concept.id)));
   const conceptChoices = getConceptCatalog(languageId).filter((concept) => usedConcepts.has(concept.id));
-  const visible = bank.filter((problem) => conceptFilter.every((id) => problem.concepts.some((concept) => concept.id === id)));
+  const [difficultyFilter, setDifficultyFilter] = useState("");
+  const visible = bank.filter(
+    (problem) =>
+      conceptFilter.every((id) => problem.concepts.some((concept) => concept.id === id)) &&
+      (difficultyFilter === "" || (difficultyFilter === "unset" ? problem.difficulty === null : problem.difficulty === Number(difficultyFilter))),
+  );
+  const narrowed = conceptFilter.length > 0 || difficultyFilter !== "";
 
   function toggle(problemId: string) {
     set("problemIds", draft.problemIds.includes(problemId) ? draft.problemIds.filter((id) => id !== problemId) : [...draft.problemIds, problemId]);
@@ -392,11 +400,29 @@ function AssignmentForm({
           </p>
         ) : (
           <>
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
+              <label className="flex items-center gap-2">
+                難易度
+                <select
+                  value={difficultyFilter}
+                  onChange={(event) => setDifficultyFilter(event.target.value)}
+                  className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+                >
+                  <option value="">全部</option>
+                  {DIFFICULTY_LEVELS.map((level) => (
+                    <option key={level} value={level}>
+                      {"★".repeat(level)} {DIFFICULTY_LABELS[level]}
+                    </option>
+                  ))}
+                  <option value="unset">未設定</option>
+                </select>
+              </label>
+              {narrowed && <span data-testid="picker-count">符合 {visible.length} 題，共 {bank.length} 題</span>}
+            </div>
             {conceptChoices.length > 0 && (
               <div className="mt-2">
                 <p id={`${ids}-concepts`} className="text-xs text-zinc-500">
                   依知識點篩選（列出包含所有勾選知識點的題目）
-                  {conceptFilter.length > 0 && <span data-testid="picker-count">：符合 {visible.length} 題，共 {bank.length} 題</span>}
                 </p>
                 <ul aria-labelledby={`${ids}-concepts`} className="mt-1.5 flex flex-wrap gap-1.5">
                   {conceptChoices.map((concept) => {
@@ -427,7 +453,7 @@ function AssignmentForm({
                 </ul>
               </div>
             )}
-            {visible.length === 0 && <p className="mt-2 text-sm text-zinc-500">沒有題目包含所有勾選的知識點。</p>}
+            {visible.length === 0 && <p className="mt-2 text-sm text-zinc-500">沒有符合篩選的題目。</p>}
             <ul className="mt-2 max-h-80 divide-y divide-zinc-100 overflow-auto rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
               {visible.map((problem) => {
                 const elsewhere = problem.assignmentId !== null && problem.assignmentId !== assignmentId ? titleOf(problem.assignmentId) : undefined;
@@ -443,6 +469,11 @@ function AssignmentForm({
                       />
                       <span>
                         <span className="font-medium">{problem.title}</span>
+                        {problem.difficulty !== null && (
+                          <span className="ml-2">
+                            <DifficultyStars value={problem.difficulty} size="xs" />
+                          </span>
+                        )}
                         {elsewhere && <span className="ml-2 text-xs">已在「{elsewhere}」</span>}
                         {problem.concepts.length > 0 && (
                           <span className="mt-0.5 block text-xs text-zinc-500">{problem.concepts.map((concept) => concept.name).join("、")}</span>

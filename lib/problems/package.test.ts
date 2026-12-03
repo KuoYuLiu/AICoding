@@ -9,7 +9,7 @@ const sumToN = loadProblemPackage(path.join(root, "sum-to-n"));
 
 describe("loadProblemPackage", () => {
   it("reads metadata, statement, reference solution and test cases", () => {
-    expect(sumToN).toMatchObject({ slug: "sum-to-n", languageId: "python-3", variationHint: expect.any(String) });
+    expect(sumToN).toMatchObject({ slug: "sum-to-n", languageId: "python-3", variationHint: expect.any(String), difficulty: 1 });
     expect(sumToN.statement).toContain("## 輸入");
     expect(sumToN.referenceSolution).toContain("print(");
     expect(sumToN.testCases.filter((testCase) => !testCase.hidden).map((testCase) => testCase.name)).toEqual([

@@ -106,8 +106,8 @@ describe("deleteAssignment and listCourseAssignments", () => {
       { id: "a1", title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveLimit: 3, testWeight: 30, problems: [{ problem: { id: "p1", slug: "s1", title: "加總" } }] },
     ]);
     db.problem.findMany.mockResolvedValueOnce([
-      { id: "p1", slug: "s1", title: "加總", concepts: ["accumulator", "for-range", "retired-id"], courses: [{ assignmentId: "a1" }] },
-      { id: "p2", slug: "s2", title: "乘積", concepts: [], courses: [] },
+      { id: "p1", slug: "s1", title: "加總", concepts: ["accumulator", "for-range", "retired-id"], difficulty: 2, courses: [{ assignmentId: "a1" }] },
+      { id: "p2", slug: "s2", title: "乘積", concepts: [], difficulty: null, courses: [] },
     ]);
     const result = await listCourseAssignments("c1", "python-3", new Date("2026-12-05T00:00:00Z"));
     expect(result.assignments[0]).toMatchObject({ id: "a1", state: "open", startsAt: START, problems: [{ id: "p1", slug: "s1", title: "加總" }] });

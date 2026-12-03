@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { getConceptCatalog } from "@/lib/concepts/catalog";
+import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from "@/lib/problems/difficulty";
 
 const field =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
@@ -15,13 +16,18 @@ export function BankFilters({
   languages,
   languageId,
   conceptIds,
+  difficulty,
   shown,
   total,
   conceptCounts,
+  difficultyCounts,
 }: {
   languages: { id: string; name: string; count: number }[];
   languageId: string | null;
   conceptIds: string[];
+  difficulty: number | "unset" | null;
+  /** Problems per star count ("unset" for none), within the chosen language. */
+  difficultyCounts: Record<string, number>;
   shown: number;
   total: number;
   /** How many problems of the chosen language have each knowledge point. */
@@ -31,16 +37,17 @@ export function BankFilters({
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
 
-  function go(language: string | null, concepts: string[]) {
+  function go(language: string | null, concepts: string[], stars: number | "unset" | null = difficulty) {
     const params = new URLSearchParams();
     if (language) params.set("language", language);
     for (const id of concepts) params.append("concept", id);
+    if (stars !== null) params.set("difficulty", String(stars));
     const query = params.toString();
     startTransition(() => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false }));
   }
 
   const catalog = languageId ? getConceptCatalog(languageId) : [];
-  const filtered = languageId !== null || conceptIds.length > 0;
+  const filtered = languageId !== null || conceptIds.length > 0 || difficulty !== null;
 
   return (
     <section aria-labelledby="bank-filter" aria-busy={pending} className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -57,13 +64,32 @@ export function BankFilters({
             ))}
           </select>
         </label>
+        <label className="w-full text-sm sm:w-48">
+          難易度
+          <select
+            value={difficulty === null ? "" : String(difficulty)}
+            onChange={(event) => {
+              const value = event.target.value;
+              go(languageId, conceptIds, value === "" ? null : value === "unset" ? "unset" : Number(value));
+            }}
+            className={field}
+          >
+            <option value="">全部難易度</option>
+            {DIFFICULTY_LEVELS.map((level) => (
+              <option key={level} value={level}>
+                {"★".repeat(level)} {DIFFICULTY_LABELS[level]}（{difficultyCounts[level] ?? 0}）
+              </option>
+            ))}
+            <option value="unset">未設定（{difficultyCounts.unset ?? 0}）</option>
+          </select>
+        </label>
         <p className="pb-2 text-sm text-zinc-600 dark:text-zinc-400" aria-live="polite" data-testid="bank-count">
           {filtered ? `符合 ${shown} 題，共 ${total} 題` : `共 ${total} 題`}
         </p>
         {filtered && (
           <button
             type="button"
-            onClick={() => go(null, [])}
+            onClick={() => go(null, [], null)}
             className="mb-1 rounded-md px-2.5 py-1 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-indigo-300 dark:hover:bg-indigo-500/10"
           >
             清除篩選

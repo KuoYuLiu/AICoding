@@ -2,6 +2,7 @@ import { conceptMap, conceptNames, detectConcepts, orderConceptIds } from "@/lib
 import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { getLanguage, listLanguages } from "@/lib/languages";
+import { parseDifficulty, type Difficulty } from "./difficulty";
 import { runTestCases, type CodeRunner, type RunStatus, type TestCase } from "@/lib/runner";
 
 /** Problems teachers add on the site: any teacher may add one; only its author may change or delete it. */
@@ -30,6 +31,8 @@ export interface ProblemInput {
   hidden: CaseInput[];
   /** Knowledge points the author chose, in catalog order. Empty: tagged from the reference solution. */
   concepts: string[];
+  /** 1–5 stars; null: not set. */
+  difficulty: Difficulty | null;
 }
 
 type Parsed = { ok: true; value: ProblemInput } | { ok: false; error: string };
@@ -89,8 +92,10 @@ export function parseProblemInput(body: unknown): Parsed {
   if (typeof hidden === "string") return { ok: false, error: hidden };
   const concepts = parseConcepts(data.concepts, languageId);
   if (typeof concepts === "string") return { ok: false, error: concepts };
+  const difficulty = parseDifficulty(data.difficulty);
+  if (difficulty === "invalid") return { ok: false, error: "難易度要是 1 到 5 顆星" };
 
-  return { ok: true, value: { title, languageId, statement, variationHint: variationHint || null, referenceSolution, samples, hidden, concepts } };
+  return { ok: true, value: { title, languageId, statement, variationHint: variationHint || null, referenceSolution, samples, hidden, concepts, difficulty } };
 }
 
 /** Test cases in the stored order and naming the seed uses: sample-01…, secret-01…. */
@@ -142,6 +147,7 @@ function problemData(input: ProblemInput) {
     languageId: input.languageId,
     referenceSolution: input.referenceSolution,
     variationHint: input.variationHint,
+    difficulty: input.difficulty,
     // The author's choice; none chosen: from the reference solution, as for problems seeded without a concepts list.
     concepts: input.concepts.length > 0 ? input.concepts : detectConcepts(input.languageId, input.referenceSolution),
   };
@@ -187,6 +193,7 @@ export interface BankProblem {
   languageName: string;
   /** Knowledge points in catalog order. */
   concepts: { id: string; name: string }[];
+  difficulty: Difficulty | null;
   authorName: string | null;
   mine: boolean;
   courses: number;
@@ -196,24 +203,40 @@ export interface BankProblem {
   updatedAt: string;
 }
 
+/** A stored difficulty outside 1–5 (should not happen) reads as not set. */
+export function asDifficulty(value: number | null): Difficulty | null {
+  const parsed = parseDifficulty(value);
+  return parsed === "invalid" ? null : parsed;
+}
+
 export interface BankFilter {
   languageId: string | null;
   /** A problem must have every one of these. */
   conceptIds: string[];
+  /** A star count, "unset" for problems without one, or null for any. */
+  difficulty: Difficulty | "unset" | null;
+}
+
+function readDifficultyFilter(value: string | string[] | undefined): BankFilter["difficulty"] {
+  if (value === "unset") return "unset";
+  const parsed = typeof value === "string" ? parseDifficulty(value) : null;
+  return parsed === "invalid" ? null : parsed;
 }
 
 /** Reads ?language=…&concept=… ; concepts count only with a known language. */
 export function parseBankFilter(params: Record<string, string | string[] | undefined>): BankFilter {
   const language = typeof params.language === "string" && listLanguages().some((item) => item.id === params.language) ? params.language : null;
-  if (!language) return { languageId: null, conceptIds: [] };
+  const difficulty = readDifficultyFilter(params.difficulty);
+  if (!language) return { languageId: null, conceptIds: [], difficulty };
   const raw = params.concept === undefined ? [] : Array.isArray(params.concept) ? params.concept : [params.concept];
   const known = conceptMap(language);
-  return { languageId: language, conceptIds: orderConceptIds(language, raw.filter((id) => known.has(id))) };
+  return { languageId: language, conceptIds: orderConceptIds(language, raw.filter((id) => known.has(id))), difficulty };
 }
 
-export function filterBank<T extends { languageId: string; concepts: { id: string }[] }>(problems: T[], filter: BankFilter): T[] {
+export function filterBank<T extends { languageId: string; concepts: { id: string }[]; difficulty: number | null }>(problems: T[], filter: BankFilter): T[] {
   return problems.filter((problem) => {
     if (filter.languageId && problem.languageId !== filter.languageId) return false;
+    if (filter.difficulty === "unset" ? problem.difficulty !== null : filter.difficulty !== null && problem.difficulty !== filter.difficulty) return false;
     const has = new Set(problem.concepts.map((concept) => concept.id));
     return filter.conceptIds.every((id) => has.has(id));
   });
@@ -229,6 +252,7 @@ export async function listBank(teacherId: string): Promise<BankProblem[]> {
       title: true,
       languageId: true,
       concepts: true,
+      difficulty: true,
       authorId: true,
       updatedAt: true,
       author: { select: { name: true, email: true } },
@@ -243,6 +267,7 @@ export async function listBank(teacherId: string): Promise<BankProblem[]> {
     languageId: problem.languageId,
     languageName: getLanguage(problem.languageId).name,
     concepts: conceptNames(problem.languageId, problem.concepts),
+    difficulty: asDifficulty(problem.difficulty),
     authorName: problem.author ? (problem.author.name ?? problem.author.email) : null,
     mine: problem.authorId === teacherId,
     courses: problem._count.courses,
@@ -266,6 +291,7 @@ export async function getEditableProblem(id: string, authorId: string): Promise<
       variationHint: true,
       referenceSolution: true,
       concepts: true,
+      difficulty: true,
       testCases: { orderBy: { order: "asc" }, select: { input: true, expectedOutput: true, hidden: true } },
       _count: { select: { attempts: STUDENT_ATTEMPTS } },
     },
@@ -283,6 +309,7 @@ export async function getEditableProblem(id: string, authorId: string): Promise<
     samples: cases(false),
     hidden: cases(true),
     concepts: orderConceptIds(problem.languageId, problem.concepts),
+    difficulty: asDifficulty(problem.difficulty),
     attempts: problem._count.attempts,
   };
 }
