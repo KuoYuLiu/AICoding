@@ -102,6 +102,7 @@ test("a teacher cannot see another teacher's course or its attempts", async ({ t
 
   await teacher.goto("/teacher/attempts/e2e-other-attempt");
   await expect(teacher.getByText("404")).toBeVisible();
-  await teacher.goto("/teacher");
+  await teacher.goto("/teacher?course=e2e-other-course");
+  await expect(teacher.getByText("404")).toBeVisible();
   await expect(teacher.getByTestId("queue-row").filter({ hasText: "新同學" })).toHaveCount(0);
 });

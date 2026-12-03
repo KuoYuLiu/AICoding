@@ -23,5 +23,5 @@ export function effectiveRole(actual: Role, cookie: string | undefined): { role:
 
 /** Where each role starts. */
 export function homeFor(role: Role): string {
-  return role === "STUDENT" ? "/" : role === "TA" ? "/teacher" : "/teacher/courses";
+  return role === "STUDENT" ? "/" : "/teacher/courses";
 }

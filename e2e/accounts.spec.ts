@@ -116,7 +116,7 @@ test("an assistant reviews and confirms, but only the teacher publishes", async 
   const ta = await pageAs(browser, E2E_TA, "TA");
   await ta.goto("/teacher/courses");
   await expect(ta.getByRole("heading", { name: "開設新課程" })).toHaveCount(0);
-  await expect(ta.getByRole("navigation", { name: "教師功能" }).getByRole("link")).toHaveText(["審核作答", "我的課程"]);
+  await expect(ta.getByRole("navigation", { name: "教師功能" }).getByRole("link")).toHaveText(["我的課程"]);
   await ta.getByTestId("course-card").filter({ hasText: "助教測試課" }).click();
   await expect(ta.getByTestId("readonly-note")).toBeVisible();
   await expect(ta.getByRole("tab", { name: /^課程設定/ })).toHaveCount(0);
@@ -138,7 +138,9 @@ test("an assistant reviews and confirms, but only the teacher publishes", async 
   const reports = await ta.request.put(`/api/teacher/courses/${COURSE}/reports`, { data: { published: true } });
   expect(reports.status()).toBe(403);
 
-  await ta.goto("/teacher");
+  await ta.goto(`/teacher/courses/${COURSE}`);
+  // Assistants open a course at its review list.
+  await expect(ta.getByRole("tab", { name: /^審核作答/ })).toHaveAttribute("aria-selected", "true");
   await ta.getByTestId("queue-row").filter({ hasText: STUDENT.name }).getByRole("link", { name: "審核" }).click();
   await ta.getByRole("button", { name: "確認評分" }).click();
   await expect(ta.getByTestId("grade-status").first()).toHaveText("教師已確認");
@@ -163,7 +165,7 @@ test("an administrator sees and manages every teacher's courses", async ({ brows
   await expect(admin.getByText(`開課老師 ${E2E_TEACHER.name}`)).toBeVisible();
   await expect(admin.getByRole("tab", { name: /^課程設定/ })).toBeVisible();
   await expect(admin.getByTestId("readonly-note")).toHaveCount(0);
-  await admin.goto("/teacher");
+  await openCourseTab(admin, "審核作答");
   await expect(admin.getByTestId("queue-row").filter({ hasText: STUDENT.name })).toBeVisible();
   await admin.context().close();
 });
@@ -172,13 +174,13 @@ test("an administrator looks at the site as an assistant and as a student, then 
   const admin = await pageAs(browser, E2E_ADMIN, "ADMIN");
   await admin.goto("/teacher/accounts");
   await admin.getByRole("button", { name: "以助教視角檢視" }).click();
-  await admin.waitForURL("**/teacher");
+  await admin.waitForURL("**/teacher/courses");
   await expect(admin.getByTestId("view-as-banner").filter({ visible: true })).toContainText("「助教」視角");
   await expect(admin.getByTestId("role-badge").filter({ visible: true })).toHaveText("助教");
-  await expect(admin.getByRole("navigation", { name: "教師功能" }).filter({ visible: true }).getByRole("link")).toHaveText(["審核作答", "我的課程"]);
+  await expect(admin.getByRole("navigation", { name: "教師功能" }).filter({ visible: true }).getByRole("link")).toHaveText(["我的課程"]);
   // Pages and APIs act as an assistant too.
   await admin.goto("/teacher/accounts");
-  await admin.waitForURL("**/teacher");
+  await admin.waitForURL("**/teacher/courses");
   expect((await admin.request.post("/api/teacher/accounts", { data: { action: "import", text: "x@example.test,X,教師" } })).status()).toBe(403);
 
   await admin.getByLabel("視角").filter({ visible: true }).selectOption("STUDENT");

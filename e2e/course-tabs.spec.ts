@@ -4,7 +4,7 @@ import { E2E_COURSE } from "./users";
 test("the course page groups its sections in tabs that keep their place on reload", async ({ teacher }) => {
   await teacher.goto(`/teacher/courses/${E2E_COURSE.id}`);
   const tabs = teacher.getByRole("tablist", { name: "課程內容" });
-  await expect(tabs.getByRole("tab")).toHaveText([/^作業/, /^名單/, /^參考資料/, /^匯出成績/, /^助教/, /^課程設定/]);
+  await expect(tabs.getByRole("tab")).toHaveText([/^作業/, /^審核作答/, /^名單/, /^參考資料/, /^匯出成績/, /^助教/, /^課程設定/]);
 
   // The first tab is open; the others are hidden until chosen.
   await expect(teacher.getByRole("tabpanel")).toHaveCount(1);

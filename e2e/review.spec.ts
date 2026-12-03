@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { resetStudentAttempts, withDb } from "./db";
-import { expect, focusEditor, test } from "./fixtures";
-import { E2E_STUDENT, STUDENT_PROBLEM_URL } from "./users";
+import { expect, focusEditor, openCourseTab, test } from "./fixtures";
+import { E2E_COURSE, E2E_STUDENT, STUDENT_PROBLEM_URL } from "./users";
 
 // AI_PROVIDER=fake: the grader gives level 3 everywhere (75 points).
 test.describe.configure({ mode: "serial" });
@@ -34,8 +34,15 @@ async function solveAndFinish(page: Page) {
   await expect.poll(gradeStatuses, { timeout: 15_000 }).toEqual(["AI_GRADED"]);
 }
 
+/** The teacher reaches the review list from the course: the course card shows the waiting count, the course's tab lists the attempt. */
 async function openReview(teacher: Page) {
-  await teacher.goto("/teacher");
+  await teacher.goto("/teacher/courses");
+  const card = teacher.getByTestId("course-card").filter({ hasText: E2E_COURSE.name });
+  await expect(card.getByTestId("course-waiting")).toHaveText("待審核 1 份");
+  await card.click();
+  await openCourseTab(teacher, "審核作答");
+  const group = teacher.getByTestId("review-group");
+  await expect(group).toHaveCount(1);
   const row = teacher.getByTestId("queue-row").filter({ hasText: "測試學生" });
   await expect(row.getByTestId("grade-status")).toHaveText("AI 已評");
   await row.getByRole("link", { name: "審核" }).click();
@@ -87,6 +94,15 @@ test("asking the AI to regrade creates a new version and keeps the old one", asy
   expect(await gradeStatuses()).toEqual(["AI_GRADED", "AI_GRADED"]);
 });
 
+test("the old review page sends teachers to their courses", async ({ teacher }) => {
+  await teacher.goto("/teacher");
+  await expect(teacher).toHaveURL(/\/teacher\/courses$/);
+  await expect(teacher.getByRole("navigation", { name: "教師功能" }).getByRole("link", { name: "審核作答" })).toHaveCount(0);
+  await teacher.goto(`/teacher?course=${E2E_COURSE.id}`);
+  await expect(teacher).toHaveURL(new RegExp(`/teacher/courses/${E2E_COURSE.id}\\?tab=review$`));
+  await expect(teacher.getByRole("tab", { name: /^審核作答/ })).toHaveAttribute("aria-selected", "true");
+});
+
 test("students cannot reach the review pages or actions", async ({ signedIn: student }) => {
   await student.goto("/teacher");
   await expect(student).toHaveURL(/\/$/);
@@ -119,7 +135,7 @@ test("a grade waiting in an AI batch says so, and the teacher can grade it right
       [E2E_STUDENT.id],
     ),
   );
-  await teacher.goto("/teacher");
+  await teacher.goto(`/teacher/courses/${E2E_COURSE.id}?tab=review`);
   const row = teacher.getByTestId("queue-row").filter({ hasText: "測試學生" });
   await expect(row.getByTestId("grade-status")).toHaveText("待評分");
   await row.getByRole("link", { name: "審核" }).click();

@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const tx = vi.hoisted(() => ({ grade: { create: vi.fn() }, gradeAuditLog: { create: vi.fn() } }));
 const db = vi.hoisted(() => ({
+  course: { findFirst: vi.fn() },
+  attempt: { findMany: vi.fn() },
   grade: { findUnique: vi.fn(), findFirst: vi.fn(), update: vi.fn() },
   gradeAuditLog: { create: vi.fn() },
   $transaction: vi.fn(),
@@ -10,7 +12,7 @@ const grader = vi.hoisted(() => ({ gradeVersion: vi.fn() }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 vi.mock("@/lib/ai/grader", () => ({ gradeVersion: grader.gradeVersion, createGraderModel: () => ({}) }));
 
-import { applyReviewAction, parseReviewAction, gradeCourseOwner } from "./review";
+import { applyReviewAction, countWaitingByCourse, groupQueueByAssignment, listReviewQueue, parseReviewAction, gradeCourseOwner, type QueueItem } from "./review";
 import { DIMENSION_NAMES, toStoredGrade } from "./rubric";
 
 const TEACHER = "teacher@example.test";
@@ -116,5 +118,98 @@ describe("gradeCourseOwner", () => {
     expect(db.grade.findFirst.mock.lastCall?.[0].where).toEqual({ id: "g1", attempt: { course: { OR: [{ ownerId: "t2" }, { staff: { some: { userId: "t2" } } }] } } });
     db.grade.findFirst.mockResolvedValueOnce({ attempt: { course: { ownerId: "t1" } } });
     expect(await gradeCourseOwner("g1", { id: "ta", role: "TA" })).toBe("t1");
+  });
+});
+
+function queueItem(id: string, assignment: QueueItem["assignment"], gradeStatus: QueueItem["gradeStatus"]): QueueItem {
+  return {
+    attemptId: id,
+    courseId: "c1",
+    studentName: id,
+    studentEmail: `${id}@example.test`,
+    studentNumber: null,
+    problemTitle: "題目",
+    assignment,
+    attemptStatus: "COMPLETED",
+    finishedAt: null,
+    gradeStatus,
+    gradeVersion: 1,
+    total: null,
+    flaggedEdits: 0,
+  };
+}
+
+describe("listReviewQueue", () => {
+  it("returns null for a course outside the viewer's courses without reading attempts", async () => {
+    db.course.findFirst.mockResolvedValue(null);
+    expect(await listReviewQueue({ id: "u1", role: "TA" }, "c9")).toBeNull();
+    expect(db.course.findFirst.mock.calls[0][0].where).toMatchObject({ id: "c9", OR: [{ ownerId: "u1" }, { staff: { some: { userId: "u1" } } }] });
+    expect(db.attempt.findMany).not.toHaveBeenCalled();
+  });
+
+  it("lists only that course's finished attempts with their assignment", async () => {
+    db.course.findFirst.mockResolvedValue({ id: "c1" });
+    db.attempt.findMany.mockResolvedValue([
+      {
+        id: "a1",
+        status: "COMPLETED",
+        finishedAt: new Date("2026-12-01T00:00:00Z"),
+        user: { name: "Google 名", email: "s@example.test", roster: [{ courseId: "c2", studentNumber: "X", name: "別課" }, { courseId: "c1", studentNumber: "B1", name: "王小明" }] },
+        problem: { title: "加總", courses: [{ assignment: { id: "as1", title: "第一週", mode: "EXAM", endsAt: new Date("2026-12-02T00:00:00Z") } }] },
+        grades: [{ status: "AI_GRADED", version: 1, total: 15 }],
+        _count: { editEvents: 0 },
+      },
+    ]);
+    const items = await listReviewQueue({ id: "u1", role: "TEACHER" }, "c1");
+    expect(db.attempt.findMany.mock.calls[0][0].where).toEqual({ courseId: "c1", status: { not: "IN_PROGRESS" } });
+    expect(items).toEqual([
+      expect.objectContaining({ studentName: "王小明", studentNumber: "B1", assignment: { id: "as1", title: "第一週", mode: "EXAM", endsAt: "2026-12-02T00:00:00.000Z" } }),
+    ]);
+  });
+});
+
+describe("groupQueueByAssignment", () => {
+  const week1 = { id: "as1", title: "第一週", mode: "HOMEWORK" as const, endsAt: "2026-12-01T00:00:00.000Z" };
+  const exam = { id: "as2", title: "期中考", mode: "EXAM" as const, endsAt: "2026-12-05T00:00:00.000Z" };
+  const week2 = { id: "as3", title: "第二週", mode: "HOMEWORK" as const, endsAt: "2026-12-08T00:00:00.000Z" };
+
+  it("groups by assignment, waiting work first, then the latest deadline, removed problems last", () => {
+    const groups = groupQueueByAssignment([
+      queueItem("a1", week1, "AI_GRADED"),
+      queueItem("a2", null, "AI_GRADED"),
+      queueItem("a3", exam, "PUBLISHED"),
+      queueItem("a4", week1, "PUBLISHED"),
+      queueItem("a5", week2, "TEACHER_CONFIRMED"),
+    ]);
+    expect(groups.map((group) => [group.title, group.waiting, group.items.map((item) => item.attemptId)])).toEqual([
+      ["第一週", 1, ["a1", "a4"]],
+      ["第二週", 0, ["a5"]],
+      ["期中考", 0, ["a3"]],
+      ["已移出課程的題目", 1, ["a2"]],
+    ]);
+    expect(groups[2].mode).toBe("EXAM");
+  });
+
+  it("returns no groups for an empty queue", () => {
+    expect(groupQueueByAssignment([])).toEqual([]);
+  });
+});
+
+describe("countWaitingByCourse", () => {
+  it("counts by each attempt's latest grade", async () => {
+    db.attempt.findMany.mockResolvedValue([
+      { courseId: "c1", grades: [{ status: "AI_GRADED" }] },
+      { courseId: "c1", grades: [{ status: "PENDING" }] },
+      { courseId: "c1", grades: [{ status: "PUBLISHED" }] },
+      { courseId: "c2", grades: [] },
+    ]);
+    const counts = await countWaitingByCourse(["c1", "c2"]);
+    expect(counts.get("c1")).toBe(2);
+    expect(counts.get("c2")).toBeUndefined();
+  });
+
+  it("does not query without courses", async () => {
+    expect((await countWaitingByCourse([])).size).toBe(0);
+    expect(db.attempt.findMany).not.toHaveBeenCalled();
   });
 });

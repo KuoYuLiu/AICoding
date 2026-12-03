@@ -6,6 +6,7 @@ import { defaultPromptsByLanguage } from "@/lib/ai/course-prompts";
 import { canTeach } from "@/lib/auth/roles";
 import { requireStaff } from "@/lib/auth/teacher";
 import { listStaffCourses } from "@/lib/courses/repository";
+import { countWaitingByCourse } from "@/lib/grading/review";
 import { getLanguage, listLanguages } from "@/lib/languages";
 
 export default function CoursesPage() {
@@ -19,6 +20,7 @@ export default function CoursesPage() {
 async function Courses() {
   const user = await requireStaff();
   const courses = await listStaffCourses(user);
+  const waiting = await countWaitingByCourse(courses.map((course) => course.id));
   const teaches = canTeach(user.role);
   const admin = user.role === "ADMIN";
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name }));
@@ -64,6 +66,9 @@ async function Courses() {
                     {[course.term, getLanguage(course.languageId).name].filter(Boolean).join(" · ")}
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                    {(waiting.get(course.id) ?? 0) > 0 && (
+                      <span data-testid="course-waiting" className="rounded-full bg-indigo-600 px-2 py-0.5 font-medium text-white">待審核 {waiting.get(course.id)} 份</span>
+                    )}
                     <span className="rounded-full bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                       已綁定 {course.bound} / {course.students} 位
                     </span>

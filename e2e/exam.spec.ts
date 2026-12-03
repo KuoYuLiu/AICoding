@@ -86,7 +86,7 @@ test("an exam locks with 0 points after too many leaves, and the teacher can unl
   await expect(teacher.getByRole("note").filter({ hasText: "系統已記 0 分並鎖定" })).toBeVisible();
   await teacher.getByRole("button", { name: "解鎖，讓學生繼續作答" }).click();
   await teacher.getByRole("button", { name: "確定解鎖" }).click();
-  await expect(teacher).toHaveURL(/\/teacher$/);
+  await expect(teacher).toHaveURL(new RegExp(`/teacher/courses/${COURSE}\\?tab=review$`));
 
   // The student can continue, with the count reset.
   await student.goto(URL);

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 /** Reopens a locked exam attempt after asking once more. */
-export function UnlockExamButton({ attemptId }: { attemptId: string }) {
+export function UnlockExamButton({ attemptId, courseId }: { attemptId: string; courseId: string }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -20,7 +20,7 @@ export function UnlockExamButton({ attemptId }: { attemptId: string }) {
         setError(data.error ?? "解鎖失敗，請稍後再試。");
         return;
       }
-      router.push("/teacher");
+      router.push(`/teacher/courses/${courseId}?tab=review`);
     } catch {
       setError("連線中斷，請檢查網路後再試一次。");
     } finally {

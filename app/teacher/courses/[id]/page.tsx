@@ -18,6 +18,11 @@ import { listMaterials } from "@/lib/courses/materials";
 import { listCourseAssignments } from "@/lib/courses/assignments";
 import { getStaffCourse } from "@/lib/courses/repository";
 import { getLanguage, listLanguages } from "@/lib/languages";
+import { ReviewQueue } from "@/components/teacher/review-queue";
+import { COURSE_PERMISSIONS } from "@/lib/courses/access";
+import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
+import { collectGradeBatchesQuietly } from "@/lib/ai/grade-batch";
+import { listReviewQueue, needsReview } from "@/lib/grading/review";
 import { listRoster } from "@/lib/roster/repository";
 
 export default function CoursePage({ params }: PageProps<"/teacher/courses/[id]">) {
@@ -34,7 +39,12 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
   const course = await getStaffCourse(id, user);
   if (!course) notFound();
   const owner = course.access === "OWNER";
-  const [entries, { assignments, bank }, materials, staff, assistants] = await Promise.all([
+  // Assignments whose time is up are finished and sent to AI grading, and batch results that came back
+  // are stored, before the review list is read.
+  await closeEndedAssignmentsAndGrade({ courseIds: [course.id] });
+  await collectGradeBatchesQuietly();
+  const [queue, entries, { assignments, bank }, materials, staff, assistants] = await Promise.all([
+    listReviewQueue(user, course.id),
     listRoster(course.id),
     listCourseAssignments(course.id, course.languageId),
     listMaterials(course.id),
@@ -44,9 +54,18 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
   const assigned = assignments.flatMap((assignment) => assignment.problems.map((problem) => ({ id: problem.id, title: problem.title, mode: assignment.mode, assignmentTitle: assignment.title })));
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name }));
 
+  const reviewItems = queue ?? [];
+  const waiting = reviewItems.filter((item) => needsReview(item.gradeStatus)).length;
+  const reviewTab: CourseTab = {
+    id: "review",
+    label: "審核作答",
+    badge: waiting > 0 ? `待 ${waiting}` : String(reviewItems.length),
+    content: <ReviewQueue items={reviewItems} canPublish={COURSE_PERMISSIONS[course.access].publish} />,
+  };
   const exportTab: CourseTab = { id: "export", label: "匯出成績", content: <GradeExport courseId={course.id} problems={assigned} /> };
   const ownerTabs: CourseTab[] = [
     { id: "assignments", label: "作業", badge: String(assignments.length), content: <CourseAssignments courseId={course.id} assignments={assignments} bank={bank} /> },
+    reviewTab,
     { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, content: <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} /> },
     { id: "materials", label: "參考資料", badge: String(materials.length), content: <CourseMaterials courseId={course.id} materials={materials} /> },
     exportTab,
@@ -71,6 +90,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
   ];
   // Assistants see the same information without the controls (the APIs refuse changes too).
   const assistantTabs: CourseTab[] = [
+    reviewTab,
     { id: "assignments", label: "作業", badge: String(assignments.length), content: <AssignmentsReadOnly assignments={assignments} /> },
     { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, content: <RosterReadOnly entries={entries} /> },
     { id: "materials", label: "參考資料", badge: String(materials.length), content: <MaterialsReadOnly materials={materials} /> },

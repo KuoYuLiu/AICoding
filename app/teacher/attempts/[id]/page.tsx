@@ -71,21 +71,17 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <TeacherHeader name={user.name ?? user.email} viewer={user} current="review" />
+      <TeacherHeader name={user.name ?? user.email} viewer={user} current="courses" />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
         <nav aria-label="導覽路徑" className="mb-3 text-sm text-zinc-500">
-          <Link href="/teacher" className="hover:text-zinc-900 dark:hover:text-zinc-100">
-            審核作答
+          <Link href="/teacher/courses" className="hover:text-zinc-900 dark:hover:text-zinc-100">
+            我的課程
           </Link>
           <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
-          {detail.course && (
-            <>
-              <Link href={`/teacher?course=${detail.course.id}`} className="hover:text-zinc-900 dark:hover:text-zinc-100">
-                {detail.course.name}
-              </Link>
-              <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
-            </>
-          )}
+          <Link href={`/teacher/courses/${detail.course.id}?tab=review`} className="hover:text-zinc-900 dark:hover:text-zinc-100">
+            {detail.course.name}・審核作答
+          </Link>
+          <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
           <span aria-current="page" className="text-zinc-800 dark:text-zinc-200">
             {student}
           </span>
@@ -115,7 +111,7 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
                     </li>
                   ))}
                 </ol>
-                {detail.status === "LOCKED" && current?.status !== "PUBLISHED" && permissions.unlock && <UnlockExamButton attemptId={detail.id} />}
+                {detail.status === "LOCKED" && current?.status !== "PUBLISHED" && permissions.unlock && <UnlockExamButton attemptId={detail.id} courseId={detail.course.id} />}
               </Section>
             )}
 
