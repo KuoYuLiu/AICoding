@@ -131,6 +131,13 @@ test("an assistant reviews and confirms, but only the teacher publishes", async 
   const created = await ta.request.post("/api/teacher/courses", { data: { name: "助教開的課", languageId: "python-3" } });
   expect(created.status()).toBe(403);
 
+  // The learning map is open to assistants, but publishing reports to students is not.
+  await ta.goto(`/teacher/courses/${COURSE}/learning`);
+  await expect(ta.getByRole("heading", { level: 1, name: "學習地圖" })).toBeVisible();
+  await expect(ta.getByTestId("publish-reports")).toHaveCount(0);
+  const reports = await ta.request.put(`/api/teacher/courses/${COURSE}/reports`, { data: { published: true } });
+  expect(reports.status()).toBe(403);
+
   await ta.goto("/teacher");
   await ta.getByTestId("queue-row").filter({ hasText: STUDENT.name }).getByRole("link", { name: "審核" }).click();
   await ta.getByRole("button", { name: "確認評分" }).click();
