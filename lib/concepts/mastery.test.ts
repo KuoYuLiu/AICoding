@@ -39,6 +39,12 @@ describe("attemptConceptScore", () => {
     expect(attemptConceptScore(attempt({ status: "IN_PROGRESS", observations: [{ conceptId: "for-range", signal: S }] }), "for-range")).toBe(0.25);
   });
 
+  it("counts an attempt in progress only for a struggle, not for understanding before any test", () => {
+    expect(attemptConceptScore(attempt({ status: "IN_PROGRESS", observations: [{ conceptId: "for-range", signal: U }] }), "for-range")).toBeNull();
+    expect(attemptConceptScore(attempt({ status: "IN_PROGRESS", observations: [{ conceptId: "for-range", signal: S }, { conceptId: "for-range", signal: U }] }), "for-range")).toBeNull();
+    expect(attemptConceptScore(attempt({ status: "IN_PROGRESS", observations: [{ conceptId: "for-range", signal: U }, { conceptId: "for-range", signal: S }] }), "for-range")).toBe(0.25);
+  });
+
   it("counts a noted concept the problem was not tagged with, and ignores unrelated ones", () => {
     expect(attemptConceptScore(attempt({ observations: [{ conceptId: "print", signal: U }] }), "print")).toBe(1);
     expect(attemptConceptScore(attempt(), "print")).toBeNull();
