@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { assistantModelId, gradesInBatches, graderModelId, priceOf } from "./models";
+import { assistantEffort, assistantModelId, gradesInBatches, graderModelId, priceOf, supportsServerFallback } from "./models";
 
 describe("models", () => {
-  it("uses Sonnet 5.5 for the assistant and Opus 5.5 for the grader by default", () => {
-    expect(assistantModelId({})).toBe("claude-sonnet-5-5");
+  it("uses Haiku 5.5 for the assistant and Opus 5.5 for the grader by default", () => {
+    expect(assistantModelId({})).toBe("claude-haiku-5-5");
     expect(graderModelId({})).toBe("claude-opus-5-5");
   });
 
@@ -23,5 +23,12 @@ describe("models", () => {
     expect(priceOf("claude-opus-5-5")).toEqual({ input: 4, output: 20 });
     expect(priceOf("claude-opus-5-5", true)).toEqual({ input: 2, output: 10 });
     expect(priceOf("claude-sonnet-5-5")).toEqual({ input: 2, output: 10 });
+  });
+
+  it("gives Haiku medium effort and no server-side fallback", () => {
+    expect(assistantEffort("claude-haiku-5-5")).toBe("medium");
+    expect(assistantEffort("claude-sonnet-5-5")).toBe("low");
+    expect(supportsServerFallback("claude-haiku-5-5")).toBe(false);
+    expect(supportsServerFallback("claude-sonnet-5-5")).toBe(true);
   });
 });
