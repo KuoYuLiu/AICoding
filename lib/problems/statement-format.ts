@@ -62,6 +62,12 @@ function isTranslatedTitle(line: string, title: string): boolean {
 }
 
 const CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
+/** Whether a line break must stay visible: after a full stop or colon, or around a limit line. */
+function endsBlock(previous: string, next: string): boolean {
+  if (/^\s*([-*+]|\d+[.)]|\|)/.test(next) && /^\s*([-*+]|\d+[.)]|\|)/.test(previous)) return false;
+  return /[。！？：.!?:]$/.test(previous.trimEnd()) || LIMIT_LINE.test(previous.trim()) || LIMIT_LINE.test(next.trim());
+}
+
 /** Punctuation inside a Chinese sentence, after which a PDF line break is only a wrap. */
 const CJK_INNER_PUNCTUATION = /[，、；：「『（]/;
 const LATIN_START = /[A-Za-z0-9$(]/;
@@ -156,7 +162,12 @@ export function formatStatement(raw: string, title?: string): string {
     // Rejoin a Chinese sentence that a PDF broke across lines, so it renders without a stray space.
     const join = previous !== undefined && !insideFence && !/^\s*([-*+]|\d+[.)]|#|\|)/.test(line) ? wrapJoin(previous, line) : null;
     if (previous !== undefined && join !== null) body[body.length - 1] = previous.trimEnd() + join + line.trimStart();
-    else body.push(line);
+    else {
+      // Markdown runs single-newline lines together; a line that ends a sentence, or a limit line,
+      // gets a blank line after it so each shows on its own line.
+      if (previous !== undefined && previous.trim() !== "" && line.trim() !== "" && !insideFence && endsBlock(previous, line)) body.push("");
+      body.push(line);
+    }
     sections.set(section, body);
   };
   let current: Kind = "題目敘述";
