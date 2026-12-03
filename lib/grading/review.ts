@@ -1,5 +1,8 @@
 import { gradeVersion, type GraderModel, createGraderModel } from "@/lib/ai/grader";
 import { courseScope } from "@/lib/courses/access";
+import type { Role } from "@/lib/generated/prisma/enums";
+
+type StaffViewer = { id: string; role: Role };
 import { getDb } from "@/lib/db";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { AttemptStatus, GradeStatus } from "@/lib/generated/prisma/enums";
@@ -32,12 +35,12 @@ function rosterIn<T extends { courseId: string }>(entries: T[], courseId: string
 }
 
 /**
- * Finished attempts in the courses the user teaches or assists on (optionally one course) with their
+ * Finished attempts in the courses the user teaches or assists on (every course for an administrator; optionally one course) with their
  * latest grade version, the ones needing the teacher first. Teachers' previews (no course) are left out.
  */
-export async function listReviewQueue(userId: string, courseId?: string): Promise<QueueItem[]> {
+export async function listReviewQueue(viewer: StaffViewer, courseId?: string): Promise<QueueItem[]> {
   const attempts = await getDb().attempt.findMany({
-    where: { status: { not: "IN_PROGRESS" }, course: courseScope(userId), ...(courseId ? { courseId } : {}) },
+    where: { status: { not: "IN_PROGRESS" }, course: courseScope(viewer), ...(courseId ? { courseId } : {}) },
     orderBy: { finishedAt: "desc" },
     select: {
       id: true,
@@ -120,8 +123,8 @@ function summary(stored: StoredGrade) {
 }
 
 /** The owner of the course the grade belongs to, when the user teaches or assists on it; otherwise null. */
-export async function gradeCourseOwner(gradeId: string, userId: string): Promise<string | null> {
-  const grade = await getDb().grade.findFirst({ where: { id: gradeId, attempt: { course: courseScope(userId) } }, select: { attempt: { select: { course: { select: { ownerId: true } } } } } });
+export async function gradeCourseOwner(gradeId: string, viewer: StaffViewer): Promise<string | null> {
+  const grade = await getDb().grade.findFirst({ where: { id: gradeId, attempt: { course: courseScope(viewer) } }, select: { attempt: { select: { course: { select: { ownerId: true } } } } } });
   return grade?.attempt.course?.ownerId ?? null;
 }
 
@@ -230,9 +233,9 @@ export const GRADE_STATUS_LABELS: Record<GradeStatus, string> = {
 };
 
 /** One attempt for review, only if it is in a course the user teaches or assists on. */
-export async function getReviewDetail(attemptId: string, userId: string) {
+export async function getReviewDetail(attemptId: string, viewer: StaffViewer) {
   const attempt = await getDb().attempt.findFirst({
-    where: { id: attemptId, course: courseScope(userId) },
+    where: { id: attemptId, course: courseScope(viewer) },
     select: {
       id: true,
       status: true,

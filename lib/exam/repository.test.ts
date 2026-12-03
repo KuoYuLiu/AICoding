@@ -78,5 +78,12 @@ describe("unlockAttempt", () => {
     expect(db.attempt.update).toHaveBeenCalledWith({ where: { id: "a1" }, data: { status: "IN_PROGRESS", finishedAt: null, leaveCount: 0 } });
     expect(db.examEvent.create).toHaveBeenCalledWith({ data: { attemptId: "a1", kind: "unlocked", actor: "t@example.test" } });
     expect(db.gradeAuditLog.create.mock.calls[0][0].data).toMatchObject({ gradeId: "g1", action: "exam_unlocked" });
+    expect(db.attempt.findFirst.mock.calls[0][0].where).toEqual({ id: "a1", course: { ownerId: "t2" } });
+  });
+
+  it("lets an administrator unlock in any course, never a preview", async () => {
+    db.attempt.findFirst.mockResolvedValueOnce(null);
+    expect(await unlockAttempt("a1", null, "a@example.test")).toBe("not_found");
+    expect(db.attempt.findFirst.mock.calls[0][0].where).toEqual({ id: "a1", courseId: { not: null } });
   });
 });

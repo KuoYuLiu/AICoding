@@ -53,12 +53,12 @@ describe("parseExportRequest", () => {
 describe("exportCourseGrades", () => {
   it("returns null for a course the user neither teaches nor assists on", async () => {
     db.course.findFirst.mockResolvedValueOnce(null);
-    expect(await exportCourseGrades("c1", "t2", { scope: "all", problemIds: [], fields: ["name"] })).toBeNull();
+    expect(await exportCourseGrades("c1", { id: "t2", role: "TEACHER" }, { scope: "all", problemIds: [], fields: ["name"] })).toBeNull();
     expect(db.course.findFirst.mock.calls[0][0].where).toEqual({ AND: [{ id: "c1" }, { OR: [{ ownerId: "t2" }, { staff: { some: { userId: "t2" } } }] }] });
   });
 
   it("lists every roster student for every problem, with exam scores in their own columns", async () => {
-    const result = await exportCourseGrades("c1", "t1", { scope: "all", problemIds: [], fields: ["studentNumber", "name", "assignment", "problem", "mode", "status", "times", "tests", "scores", "total", "gradeStatus", "leaves"] });
+    const result = await exportCourseGrades("c1", { id: "t1", role: "TEACHER" }, { scope: "all", problemIds: [], fields: ["studentNumber", "name", "assignment", "problem", "mode", "status", "times", "tests", "scores", "total", "gradeStatus", "leaves"] });
     expect(result?.rows).toBe(4);
     expect(result?.fileName).toMatch(/^程式設計-全部-成績-\d{4}-\d{2}-\d{2}\.csv$/);
     expect(rows(result!.csv)).toEqual([
@@ -71,11 +71,11 @@ describe("exportCourseGrades", () => {
   });
 
   it("filters problems by scope and selection, and loads the chat only when asked", async () => {
-    await exportCourseGrades("c1", "t1", { scope: "EXAM", problemIds: ["p2"], fields: ["name"] });
+    await exportCourseGrades("c1", { id: "t1", role: "TEACHER" }, { scope: "EXAM", problemIds: ["p2"], fields: ["name"] });
     expect(db.course.findFirst.mock.calls[0][0].select.problems.where).toEqual({ assignment: { mode: "EXAM" }, problemId: { in: ["p2"] } });
     expect(db.attempt.findMany.mock.calls[0][0].select.messages).toBeUndefined();
 
-    const result = await exportCourseGrades("c1", "t1", { scope: "all", problemIds: [], fields: ["studentNumber", "levels", "feedback", "chat"] });
+    const result = await exportCourseGrades("c1", { id: "t1", role: "TEACHER" }, { scope: "all", problemIds: [], fields: ["studentNumber", "levels", "feedback", "chat"] });
     expect(db.attempt.findMany.mock.calls[1][0].select.messages).toBeDefined();
     const lines = rows(result!.csv);
     expect(lines[0]).toBe("學號,題目理解（1–4）,找尋解答語法（1–4）,組合解題邏輯（1–4）,語法理解（1–4）,學習反饋（1–4）,給學生的回饋,AI 對話全文");

@@ -23,7 +23,7 @@ export async function POST(request: Request, context: RouteContext<"/api/teacher
 
   const { id } = await context.params;
   // A grade in a course the user neither teaches nor assists on looks the same as a missing one.
-  const ownerId = await gradeCourseOwner(id, check.teacher.id);
+  const ownerId = await gradeCourseOwner(id, check.teacher);
   if (!ownerId) return Response.json({ error: ERRORS.not_found.error }, { status: 404 });
   const permissions = COURSE_PERMISSIONS[accessFor(check.teacher, ownerId)];
   if (action.action === "publish" && !permissions.publish) return Response.json({ error: PERMISSION_ERRORS.publish }, { status: 403 });

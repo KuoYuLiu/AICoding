@@ -112,9 +112,9 @@ describe("applyReviewAction", () => {
 describe("gradeCourseOwner", () => {
   it("only matches grades in courses the user teaches or assists on", async () => {
     db.grade.findFirst.mockResolvedValueOnce(null);
-    expect(await gradeCourseOwner("g1", "t2")).toBeNull();
+    expect(await gradeCourseOwner("g1", { id: "t2", role: "TEACHER" })).toBeNull();
     expect(db.grade.findFirst.mock.lastCall?.[0].where).toEqual({ id: "g1", attempt: { course: { OR: [{ ownerId: "t2" }, { staff: { some: { userId: "t2" } } }] } } });
     db.grade.findFirst.mockResolvedValueOnce({ attempt: { course: { ownerId: "t1" } } });
-    expect(await gradeCourseOwner("g1", "ta")).toBe("t1");
+    expect(await gradeCourseOwner("g1", { id: "ta", role: "TA" })).toBe("t1");
   });
 });

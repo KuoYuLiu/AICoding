@@ -92,7 +92,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">{course.name}</h1>
-              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{[course.term, getLanguage(course.languageId).name, owner ? null : `開課老師 ${course.ownerName}`].filter(Boolean).join(" · ")}</p>
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{[course.term, getLanguage(course.languageId).name, course.ownerId === user.id ? null : `開課老師 ${course.ownerName}`].filter(Boolean).join(" · ")}</p>
             </div>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               已綁定 <span data-testid="bound-count" className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{course.bound}</span> / {course.students} 位

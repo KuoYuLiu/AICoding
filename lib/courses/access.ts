@@ -27,16 +27,19 @@ export const COURSE_PERMISSIONS: Record<CourseAccess, CoursePermissions> = {
   TA: { manage: false, review: true, publish: false, unlock: false, export: true },
 };
 
-/** Courses a staff member can open: their own and the ones they assist on. */
-export function courseScope(userId: string): Prisma.CourseWhereInput {
-  return { OR: [{ ownerId: userId }, { staff: { some: { userId } } }] };
+/** Courses a staff member can open: every course for an administrator, otherwise their own and the ones they assist on. */
+export function courseScope(viewer: { id: string; role: Role }): Prisma.CourseWhereInput {
+  if (viewer.role === "ADMIN") return {};
+  return { OR: [{ ownerId: viewer.id }, { staff: { some: { userId: viewer.id } } }] };
 }
 
 /**
- * The viewer's access to a course in their scope. Someone viewing as (or being) an assistant gets
- * assistant access even on a course they own, so an administrator sees exactly what an assistant can do.
+ * The viewer's access to a course in their scope. Administrators manage every course. Someone viewing
+ * as (or being) an assistant gets assistant access even on a course they own, so an administrator sees
+ * exactly what an assistant can do.
  */
 export function accessFor(viewer: { id: string; role: Role }, ownerId: string): CourseAccess {
+  if (viewer.role === "ADMIN") return "OWNER";
   if (viewer.role === "TA") return "TA";
   return ownerId === viewer.id ? "OWNER" : "TA";
 }

@@ -8,6 +8,7 @@ vi.mock("@/lib/grading/review", async (importOriginal) => ({
   gradeCourseOwner: mocks.owns,
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => ({}) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 
 import { POST } from "@/app/api/teacher/grades/[id]/route";
 
@@ -24,7 +25,7 @@ describe("POST /api/teacher/grades/[id]", () => {
   it("hides grades from courses the user neither teaches nor assists on", async () => {
     mocks.owns.mockResolvedValueOnce(null);
     expect((await POST(post({ action: "confirm" }), context)).status).toBe(404);
-    expect(mocks.owns).toHaveBeenCalledWith("g1", "t1");
+    expect(mocks.owns).toHaveBeenCalledWith("g1", expect.objectContaining({ id: "t1", role: "TEACHER" }));
     expect(mocks.apply).not.toHaveBeenCalled();
   });
 
@@ -42,6 +43,12 @@ describe("POST /api/teacher/grades/[id]", () => {
   it("treats a teacher added to someone else's course as an assistant there", async () => {
     mocks.auth.mockResolvedValue({ user: { id: "t2", email: "t2@example.test", role: "TEACHER" } });
     expect((await POST(post({ action: "publish" }), context)).status).toBe(403);
+  });
+
+  it("lets an administrator publish in another teacher's course", async () => {
+    mocks.auth.mockResolvedValueOnce({ user: { id: "a1", email: "a@example.test", role: "ADMIN" } });
+    mocks.apply.mockResolvedValueOnce({ ok: true, gradeId: "g1" });
+    expect((await POST(post({ action: "publish" }), context)).status).toBe(200);
   });
 
   it("is for staff only", async () => {

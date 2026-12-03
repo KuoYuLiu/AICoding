@@ -53,7 +53,7 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireStaff();
   const { id } = await params;
   await collectGradeBatchesQuietly();
-  const detail = await getReviewDetail(id, user.id);
+  const detail = await getReviewDetail(id, user);
   if (!detail?.course) notFound();
   const permissions = COURSE_PERMISSIONS[accessFor(user, detail.course.ownerId)];
 

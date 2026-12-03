@@ -19,9 +19,10 @@ export default function AccountsPage() {
 const MATRIX: { feature: string; admin: string; teacher: string; ta: string }[] = [
   { feature: "帳號管理（匯入、變更角色）", admin: "✓", teacher: "—", ta: "—" },
   { feature: "切換視角檢查各角色", admin: "✓", teacher: "—", ta: "—" },
+  { feature: "看得到的課程", admin: "所有老師的課", teacher: "自己開的課、被加為助教的課", ta: "被加為助教的課" },
   { feature: "開課、課程設定與 AI prompt", admin: "✓", teacher: "✓", ta: "—" },
-  { feature: "名單、作業、參考資料", admin: "✓ 自己的課", teacher: "✓ 自己的課", ta: "只能查看" },
-  { feature: "指派助教", admin: "✓ 自己的課", teacher: "✓ 自己的課", ta: "—" },
+  { feature: "名單、作業、參考資料", admin: "✓", teacher: "✓ 自己的課", ta: "只能查看" },
+  { feature: "指派助教", admin: "✓", teacher: "✓ 自己的課", ta: "—" },
   { feature: "審核、修改與確認成績", admin: "✓", teacher: "✓", ta: "✓ 被指派的課" },
   { feature: "公佈成績、解鎖考試", admin: "✓", teacher: "✓", ta: "—" },
   { feature: "匯出成績 CSV", admin: "✓", teacher: "✓", ta: "✓ 被指派的課" },

@@ -72,9 +72,10 @@ export async function recordLeave(attemptId: string, userId: string, kind: Leave
  * A teacher lets a locked student continue: the attempt reopens with the leave count reset. The
  * 0-point grade stays as an earlier version; finishing again creates the next version.
  */
-export async function unlockAttempt(attemptId: string, ownerId: string, teacherEmail: string): Promise<"ok" | "not_found" | "not_locked"> {
+/** `ownerId` null: an administrator, who can unlock in any course. */
+export async function unlockAttempt(attemptId: string, ownerId: string | null, teacherEmail: string): Promise<"ok" | "not_found" | "not_locked"> {
   const db = getDb();
-  const attempt = await db.attempt.findFirst({ where: { id: attemptId, course: { ownerId } }, select: { status: true } });
+  const attempt = await db.attempt.findFirst({ where: { id: attemptId, ...(ownerId === null ? { courseId: { not: null } } : { course: { ownerId } }) }, select: { status: true } });
   if (!attempt) return "not_found";
   if (attempt.status !== "LOCKED") return "not_locked";
   const latest = await db.grade.findFirst({ where: { attemptId }, orderBy: { version: "desc" }, select: { id: true, status: true } });

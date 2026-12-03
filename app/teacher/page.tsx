@@ -34,7 +34,7 @@ async function ReviewQueue({ searchParams }: { searchParams: Promise<Record<stri
   await closeEndedAssignmentsAndGrade({ courseIds: courses.map((course) => course.id) });
   // Batch grading results that came back since the last visit are stored before listing.
   await collectGradeBatchesQuietly();
-  const items = await listReviewQueue(user.id, selected?.id);
+  const items = await listReviewQueue(user, selected?.id);
   const waiting = items.filter((item) => item.gradeStatus === "AI_GRADED" || item.gradeStatus === "PENDING").length;
 
   return (
@@ -45,7 +45,7 @@ async function ReviewQueue({ searchParams }: { searchParams: Promise<Record<stri
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">審核作答</h1>
             <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              {user.role === "TA" ? "你協助的課程裡的作答。AI 評分後由你確認，開課老師按「公佈」學生才看得到成績。" : "你開設或協助的課程裡的作答。AI 評分後由你確認，按「公佈」學生才看得到成績。"}
+              {user.role === "TA" ? "你協助的課程裡的作答。AI 評分後由你確認，開課老師按「公佈」學生才看得到成績。" : user.role === "ADMIN" ? "所有課程裡的作答。AI 評分後由老師確認，按「公佈」學生才看得到成績。" : "你開設或協助的課程裡的作答。AI 評分後由你確認，按「公佈」學生才看得到成績。"}
             </p>
           </div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">

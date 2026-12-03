@@ -58,6 +58,7 @@ export interface CourseSummary {
 
 export interface StaffCourse extends CourseSummary {
   access: CourseAccess;
+  ownerId: string;
   ownerName: string;
 }
 
@@ -92,18 +93,18 @@ function toSummary(course: Prisma.CourseGetPayload<{ select: typeof summarySelec
 type Viewer = { id: string; role: Role };
 
 function toStaffCourse(course: Prisma.CourseGetPayload<{ select: typeof summarySelect }>, viewer: Viewer): StaffCourse {
-  return { ...toSummary(course), access: accessFor(viewer, course.ownerId), ownerName: course.owner.name ?? course.owner.email };
+  return { ...toSummary(course), access: accessFor(viewer, course.ownerId), ownerId: course.ownerId, ownerName: course.owner.name ?? course.owner.email };
 }
 
-/** The courses a staff member owns or assists on, newest first. */
+/** The courses a staff member owns or assists on (every course for an administrator), newest first. */
 export async function listStaffCourses(viewer: Viewer): Promise<StaffCourse[]> {
-  const courses = await getDb().course.findMany({ where: courseScope(viewer.id), orderBy: { createdAt: "desc" }, select: summarySelect });
+  const courses = await getDb().course.findMany({ where: courseScope(viewer), orderBy: { createdAt: "desc" }, select: summarySelect });
   return courses.map((course) => toStaffCourse(course, viewer));
 }
 
 /** The course with the viewer's access; a course they neither own nor assist on looks missing. */
 export async function getStaffCourse(courseId: string, viewer: Viewer): Promise<StaffCourse | null> {
-  const course = await getDb().course.findFirst({ where: { AND: [{ id: courseId }, courseScope(viewer.id)] }, select: summarySelect });
+  const course = await getDb().course.findFirst({ where: { AND: [{ id: courseId }, courseScope(viewer)] }, select: summarySelect });
   return course ? toStaffCourse(course, viewer) : null;
 }
 

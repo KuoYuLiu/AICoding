@@ -20,6 +20,7 @@ async function Courses() {
   const user = await requireStaff();
   const courses = await listStaffCourses(user);
   const teaches = canTeach(user.role);
+  const admin = user.role === "ADMIN";
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name }));
 
   return (
@@ -27,9 +28,13 @@ async function Courses() {
       <TeacherHeader name={user.name ?? user.email} viewer={user} current="courses" />
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">我的課程</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{admin ? "所有課程" : "我的課程"}</h1>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            {teaches ? "每門課有自己的修課名單和課程代碼。學生輸入課程代碼、學號和姓名就會加入那門課。" : "開課老師把你加為助教的課程。助教可以查看課程、審核與確認成績。"}
+            {admin
+              ? "系統管理者看得到並能管理所有老師的課。每門課有自己的修課名單和課程代碼。"
+              : teaches
+                ? "每門課有自己的修課名單和課程代碼。學生輸入課程代碼、學號和姓名就會加入那門課。"
+                : "開課老師把你加為助教的課程。助教可以查看課程、審核與確認成績。"}
           </p>
         </div>
 
@@ -62,6 +67,9 @@ async function Courses() {
                     <span className="rounded-full bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                       已綁定 {course.bound} / {course.students} 位
                     </span>
+                    {course.access === "OWNER" && course.ownerId !== user.id && (
+                      <span className="rounded-full bg-violet-50 px-2 py-0.5 font-medium text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">開課 · {course.ownerName}</span>
+                    )}
                     {course.access === "TA" && (
                       <span className="rounded-full bg-sky-50 px-2 py-0.5 font-medium text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">助教 · {course.ownerName}</span>
                     )}

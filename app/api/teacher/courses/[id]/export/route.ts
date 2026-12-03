@@ -13,7 +13,7 @@ export async function GET(request: Request, context: RouteContext<"/api/teacher/
   if (!parsed) return Response.json({ error: "請至少選一個欄位" }, { status: 400 });
   // Exams whose time is up are finished first, so the file shows their final state.
   await closeEndedAssignmentsAndGrade({ courseIds: [id] });
-  const result = await exportCourseGrades(id, check.teacher.id, parsed);
+  const result = await exportCourseGrades(id, check.teacher, parsed);
   if (!result) return Response.json({ error: "找不到這門課" }, { status: 404 });
   return new Response(result.csv, {
     headers: {

@@ -146,6 +146,21 @@ test("an assistant reviews and confirms, but only the teacher publishes", async 
   await expect(teacher.getByTestId("grade-status").first()).toHaveText("已公佈");
 });
 
+test("an administrator sees and manages every teacher's courses", async ({ browser }) => {
+  const admin = await pageAs(browser, E2E_ADMIN, "ADMIN");
+  await admin.goto("/teacher/courses");
+  await expect(admin.getByRole("heading", { name: "所有課程" })).toBeVisible();
+  const card = admin.getByTestId("course-card").filter({ hasText: "助教測試課" });
+  await expect(card).toContainText(`開課 · ${E2E_TEACHER.name}`);
+  await card.click();
+  await expect(admin.getByText(`開課老師 ${E2E_TEACHER.name}`)).toBeVisible();
+  await expect(admin.getByRole("tab", { name: /^課程設定/ })).toBeVisible();
+  await expect(admin.getByTestId("readonly-note")).toHaveCount(0);
+  await admin.goto("/teacher");
+  await expect(admin.getByTestId("queue-row").filter({ hasText: STUDENT.name })).toBeVisible();
+  await admin.context().close();
+});
+
 test("an administrator looks at the site as an assistant and as a student, then switches back", async ({ browser }) => {
   const admin = await pageAs(browser, E2E_ADMIN, "ADMIN");
   await admin.goto("/teacher/accounts");
