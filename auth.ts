@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-import { getDb } from "@/lib/db";
-import { parseTeacherEmails, resolveRole } from "@/lib/auth/roles";
+import { recordSignIn, currentRole } from "@/lib/accounts/session";
+import { isRole } from "@/lib/auth/roles";
 import type { Role } from "@/lib/generated/prisma/enums";
 
 declare module "next-auth" {
@@ -11,6 +11,7 @@ declare module "next-auth" {
       email: string;
       name?: string | null;
       image?: string | null;
+      /** The account's own role, read from the database on every request. */
       role: Role;
     };
   }
@@ -27,21 +28,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     async jwt({ token, profile }) {
       if (profile?.email) {
-        const email = profile.email.toLowerCase();
-        const role = resolveRole(email, parseTeacherEmails(process.env.TEACHER_EMAILS));
-        const user = await getDb().user.upsert({
-          where: { email },
-          create: { email, name: profile.name ?? null, image: typeof profile.picture === "string" ? profile.picture : null, role },
-          update: { name: profile.name ?? null, role },
+        token.userId = await recordSignIn({
+          email: profile.email,
+          name: profile.name ?? null,
+          image: typeof profile.picture === "string" ? profile.picture : null,
         });
-        token.userId = user.id;
-        token.role = user.role;
       }
+      if (typeof token.userId !== "string") return token;
+      // Roles are managed on the accounts page, so a change takes effect on the next request.
+      const role = await currentRole(token.userId);
+      if (!role) return null;
+      token.role = role;
       return token;
     },
     async session({ session, token }) {
       if (typeof token.userId === "string") session.user.id = token.userId;
-      if (token.role === "TEACHER" || token.role === "STUDENT") session.user.role = token.role;
+      if (isRole(token.role)) session.user.role = token.role;
       return session;
     },
   },

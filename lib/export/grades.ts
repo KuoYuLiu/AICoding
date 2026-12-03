@@ -1,5 +1,6 @@
+import { courseScope } from "@/lib/courses/access";
 import { getDb } from "@/lib/db";
-import type { AssignmentMode, AttemptStatus, GradeStatus } from "@/lib/generated/prisma/enums";
+import type { AssignmentMode, AttemptStatus, GradeStatus, Role } from "@/lib/generated/prisma/enums";
 import { DIMENSION_NAMES, type StoredGrade } from "@/lib/grading/rubric";
 import { toCsv } from "./csv";
 import { EXPORT_FIELDS, type ExportField, type ExportRequest } from "./fields";
@@ -42,12 +43,12 @@ function header(fields: ExportField[]): string[] {
 
 /**
  * The course's grades as CSV: one row per roster student × problem (students who never started
- * included), with the latest grade version. Only the teacher's own course.
+ * included), with the latest grade version. Only a course the user teaches or assists on.
  */
-export async function exportCourseGrades(courseId: string, ownerId: string, request: ExportRequest): Promise<{ fileName: string; csv: string; rows: number } | null> {
+export async function exportCourseGrades(courseId: string, viewer: { id: string; role: Role }, request: ExportRequest): Promise<{ fileName: string; csv: string; rows: number } | null> {
   const db = getDb();
   const course = await db.course.findFirst({
-    where: { id: courseId, ownerId },
+    where: { AND: [{ id: courseId }, courseScope(viewer)] },
     select: {
       name: true,
       roster: { orderBy: { studentNumber: "asc" }, select: { studentNumber: true, name: true, userId: true, user: { select: { email: true } } } },

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { auth } from "@/auth";
+import { isStaff } from "@/lib/auth/roles";
+import { getViewer } from "@/lib/auth/viewer";
 import { ProblemScreen } from "@/components/workspace/problem-screen";
 import { WorkspaceSkeleton } from "@/components/workspace/workspace-skeleton";
 import { findStudentCourseProblem } from "@/lib/courses/problems";
@@ -20,16 +21,16 @@ export default function CourseProblemPage({ params }: PageProps<"/courses/[cours
 async function CourseProblem({ params }: { params: Promise<{ courseId: string; slug: string }> }) {
   // Auth.js generates random tokens; mark this subtree as request-time before calling it.
   await connection();
-  const session = await auth();
-  if (!session?.user?.id) redirect("/");
+  const viewer = await getViewer();
+  if (!viewer) redirect("/");
   const { courseId, slug } = await params;
-  // Teachers preview problems outside courses.
-  if (session.user.role === "TEACHER") redirect(`/problems/${slug}`);
+  // Teachers and assistants preview problems outside courses.
+  if (isStaff(viewer.role)) redirect(`/problems/${slug}`);
 
-  const found = await findStudentCourseProblem(session.user.id, courseId, slug);
+  const found = await findStudentCourseProblem(viewer.id, courseId, slug);
   if (!found.ok && found.reason === "not_started") return <NotStarted title={found.assignmentTitle} startsAt={found.startsAt} />;
   if (!found.ok) notFound();
-  return <ProblemScreen user={{ id: session.user.id, displayName: session.user.name ?? session.user.email, role: session.user.role }} slug={slug} course={{ id: courseId, name: found.courseName }} />;
+  return <ProblemScreen user={{ ...viewer, displayName: viewer.name ?? viewer.email }} slug={slug} course={{ id: courseId, name: found.courseName }} />;
 }
 
 function NotStarted({ title, startsAt }: { title: string; startsAt: Date }) {

@@ -1,17 +1,15 @@
-import { teacherFromRequest } from "@/lib/auth/teacher-api";
+import { courseFromRequest } from "@/lib/auth/teacher-api";
 import { MATERIAL_LIMITS } from "@/lib/courses/materials";
 import { pdfToText } from "@/lib/courses/pdf";
-import { getTeacherCourse } from "@/lib/courses/repository";
 
 /**
  * Returns the text of an uploaded PDF. Nothing is saved: the teacher reviews the text in the form
  * and saves it as a note. The file itself is never stored.
  */
 export async function POST(request: Request, context: RouteContext<"/api/teacher/courses/[id]/materials/extract">) {
-  const check = await teacherFromRequest();
-  if (!check.ok) return check.response;
   const { id } = await context.params;
-  if (!(await getTeacherCourse(id, check.teacher.id))) return Response.json({ error: "找不到這門課" }, { status: 404 });
+  const check = await courseFromRequest(id, "manage");
+  if (!check.ok) return check.response;
 
   const tooLarge = () => Response.json({ error: `PDF 最大 ${MATERIAL_LIMITS.pdfBytes / 1024 / 1024} MB` }, { status: 413 });
   const declared = Number(request.headers.get("content-length") ?? 0);

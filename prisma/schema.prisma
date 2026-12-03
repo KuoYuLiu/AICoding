@@ -7,8 +7,11 @@ datasource db {
   provider = "postgresql"
 }
 
+/// 帳號角色：系統管理者（教師權限＋帳號管理）、教師、助教（只在被指派的課程審核成績）、學生
 enum Role {
+  ADMIN
   TEACHER
+  TA
   STUDENT
 }
 
@@ -45,12 +48,38 @@ model User {
   name         String?
   image        String?
   role         Role          @default(STUDENT)
+  lastSignInAt DateTime? /// 最近一次 Google 登入；null 表示匯入後還沒登入過
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   attempts     Attempt[]
   roster       RosterEntry[]
   ownedCourses Course[]
   problems     Problem[]
+  staffOf      CourseStaff[]
+}
+
+/// 課程助教：開課老師指派，可在這門課查看資料、審核與確認成績，不能公佈成績或修改課程
+model CourseStaff {
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([courseId, userId])
+  @@index([userId])
+}
+
+/// 帳號管理的只新增紀錄：imported、role_changed、ta_added、ta_removed
+model AccountLog {
+  id          String   @id @default(cuid())
+  actorEmail  String
+  targetEmail String
+  action      String
+  detailJson  Json?
+  createdAt   DateTime @default(now())
+
+  @@index([targetEmail, createdAt])
 }
 
 /// 課程：老師開設，有自己的修課名單與課程代碼
@@ -71,6 +100,7 @@ model Course {
   assignments     Assignment[]
   attempts        Attempt[]
   materials       CourseMaterial[]
+  staff           CourseStaff[]
 
   @@index([ownerId])
 }
