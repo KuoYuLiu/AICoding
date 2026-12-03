@@ -151,9 +151,13 @@ describe("assignment modes", () => {
     expect(csharp).toContain("Console.WriteLine 觀察變數");
     expect(csharp).not.toMatch(/range|\[\[/);
     for (const id of ["c-gcc", "cpp-gpp", "java"]) expect(buildAssistantSystemPrompt(problem, { languageId: id })).not.toMatch(/range\(|print 觀察|\[\[/);
-    // No concept catalog for C# yet: no Python concepts listed, and nothing to record.
+    // C# has its own concept catalog: its concepts are listed, never Python's, and diagnosis is recorded.
     expect(csharp).toContain("（本題沒有標註知識點）");
     expect(csharp).not.toContain("for-range");
-    expect(csharp).toContain("diagnosis：這個程式語言還沒有知識點表，一律回傳空陣列");
+    expect(csharp).toContain("for-loop（for 與 foreach 迴圈）");
+    expect(csharp).toContain("diagnosis：這一輪看到的知識點證據");
+    const tagged = buildAssistantSystemPrompt({ ...problem, concepts: ["input", "accumulator"] }, { languageId: "java" });
+    expect(tagged).toContain("- input：讀取輸入 Scanner——");
+    expect(tagged).toContain("- accumulator：累加與計數——");
   });
 });

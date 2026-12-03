@@ -1,0 +1,198 @@
+{
+  "languageId": "java",
+  "syntax": "c-family",
+  "concepts": [
+    {
+      "id": "print",
+      "name": "輸出 System.out",
+      "description": "用 System.out.println／print／printf 印出結果，知道 println 會換行、print 不會。",
+      "prerequisites": [],
+      "patterns": [
+        "System\\.out\\.print(?:ln|f)?\\s*\\("
+      ]
+    },
+    {
+      "id": "variables",
+      "name": "變數宣告與指定",
+      "description": "先宣告型別再使用變數，知道 = 是把右邊的值存進左邊的變數。",
+      "prerequisites": [
+        "print"
+      ],
+      "patterns": [
+        "\\b(?:int|long|short|double|float|char|boolean|String|var)\\s+[A-Za-z_]\\w*\\s*[=;,]",
+        "^[ \\t]*[A-Za-z_]\\w*(\\[[^\\]\\n]*\\])?\\s*=[^=]"
+      ]
+    },
+    {
+      "id": "input",
+      "name": "讀取輸入 Scanner",
+      "description": "用 Scanner 讀入資料，分辨 nextInt、next、nextLine，知道 nextInt 後接 nextLine 會讀到剩下的換行。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "new\\s+Scanner\\s*\\(",
+        "\\bBufferedReader\\b",
+        "\\.next(?:Int|Line|Double|Long)?\\s*\\(\\s*\\)"
+      ]
+    },
+    {
+      "id": "type-conversion",
+      "name": "資料型別與轉型",
+      "description": "分辨 int、long、double、char、String，知道整數相除會捨去小數，會用 (double) 轉型與 Integer.parseInt 等方法。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\((int|long|double|float|char|short)\\)\\s*[\\w(]",
+        "\\b(double|float)\\b",
+        "\\b(?:Integer\\.parseInt|Double\\.parseDouble|Long\\.parseLong|String\\.valueOf|Integer\\.toString)\\s*\\("
+      ]
+    },
+    {
+      "id": "arithmetic",
+      "name": "算術運算",
+      "description": "會用 + - * / %，知道整數除法、取餘數與運算順序，並注意 int 可能溢位。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "[\\w)\\]]\\s*[+\\-/%]=?\\s*[\\w(]",
+        "\\b(?!(?:int|long|short|double|float|char|boolean|String|var|void)\\b)[A-Za-z_]\\w*\\s*\\*=?\\s*[\\w(]",
+        "[)\\]]\\s*\\*=?\\s*[\\w(]"
+      ]
+    },
+    {
+      "id": "comparison-logic",
+      "name": "比較與邏輯運算",
+      "description": "會用 == != < > <= >= 比較數字、用 equals 比較字串，並用 &&、||、! 組合條件。",
+      "prerequisites": [
+        "arithmetic"
+      ],
+      "patterns": [
+        "[\\w)\\]]\\s*(==|!=|<=|>=)",
+        "[\\w)\\]]\\s+[<>]\\s+[\\w(!-]",
+        "[\\w)\\]][<>][\\w(][\\w.\\[\\]()]*\\s*[;)&|]",
+        "&&|\\|\\|",
+        "!\\s*[A-Za-z_(]"
+      ]
+    },
+    {
+      "id": "conditionals",
+      "name": "條件判斷 if／switch",
+      "description": "用 if／else if／else 或 switch 依條件走不同路徑，知道大括號決定哪些程式屬於哪個分支。",
+      "prerequisites": [
+        "comparison-logic"
+      ],
+      "patterns": [
+        "\\bif\\s*\\(",
+        "\\bswitch\\s*\\("
+      ]
+    },
+    {
+      "id": "for-loop",
+      "name": "for 迴圈",
+      "description": "用 for (初始; 條件; 更新) 或 for-each 重複執行，知道迴圈從哪裡開始、到哪裡停（< 與 <= 的差別）。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\bfor\\s*\\("
+      ]
+    },
+    {
+      "id": "while-loop",
+      "name": "while 迴圈",
+      "description": "用 while 或 do-while 在條件成立時重複執行，知道要讓條件最後變成不成立才不會無限迴圈。",
+      "prerequisites": [
+        "comparison-logic"
+      ],
+      "patterns": [
+        "\\bwhile\\s*\\("
+      ]
+    },
+    {
+      "id": "accumulator",
+      "name": "累加與計數",
+      "description": "在迴圈外設定初始值，在迴圈內用 +=、++ 一步步累加或計數。",
+      "prerequisites": [
+        "for-loop",
+        "arithmetic"
+      ],
+      "patterns": [
+        "(?:^|[{)])[ \\t]*[A-Za-z_][\\w.\\[\\]]*\\s*(\\+=|-=|\\*=)",
+        "(?:^|[{)])[ \\t]*[A-Za-z_][\\w.\\[\\]]*(\\+\\+|--)\\s*;",
+        "(?:^|[{)])[ \\t]*(\\+\\+|--)[A-Za-z_]\\w*\\s*;",
+        "^[ \\t]*([A-Za-z_][\\w.]*)\\s*=\\s*\\1\\s*[+\\-*]"
+      ]
+    },
+    {
+      "id": "nested-loops",
+      "name": "巢狀迴圈",
+      "description": "在迴圈裡再放一個迴圈，知道內層每一輪都會完整跑完。",
+      "prerequisites": [
+        "for-loop"
+      ],
+      "patterns": [
+        "^([ \\t]*)(?:for|while|do)\\b.*\\n(?:\\1[ \\t]+.*\\n|\\1\\{[ \\t]*\\n|[ \\t]*\\n)*?\\1[ \\t]+(?:for|while|do)\\b"
+      ]
+    },
+    {
+      "id": "arrays",
+      "name": "陣列",
+      "description": "用 new int[n] 建立陣列，用索引 0 到 length-1 存取並用迴圈走訪，注意不要超出範圍。",
+      "prerequisites": [
+        "for-loop"
+      ],
+      "patterns": [
+        "\\bnew\\s+\\w+\\s*\\[",
+        "[A-Za-z_]\\w*\\s*\\[[^\\]\\n]+\\]",
+        "\\[\\]\\s+(?!args\\b)[A-Za-z_]\\w*\\s*[=;]"
+      ]
+    },
+    {
+      "id": "strings",
+      "name": "字串 String",
+      "description": "用 String 存放文字，會用 length()、charAt、substring、split，並知道比較內容要用 equals。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\bString\\s+(?!\\[)[A-Za-z_]",
+        "\\.(charAt|substring|split|trim|equals|equalsIgnoreCase|indexOf|toUpperCase|toLowerCase|contains|startsWith|endsWith|toCharArray)\\s*\\(",
+        "\\bStringBuilder\\b"
+      ]
+    },
+    {
+      "id": "functions",
+      "name": "方法 method",
+      "description": "自己定義 static 方法、傳入參數並用 return 回傳結果。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "^[ \\t]*(?:(?:public|private|protected|static|final)\\s+)+(?!class\\b)[\\w<>\\[\\],.]+(?:\\s*<[^>\\n]*>)?(?:\\[\\])*\\s+(?!main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*(?:throws\\s+[\\w., ]+)?\\{?\\s*$"
+      ]
+    },
+    {
+      "id": "collections",
+      "name": "ArrayList 與 HashMap",
+      "description": "用 ArrayList 存放可變長度的資料、用 HashMap 以鍵查值，會新增、查詢與走訪。",
+      "prerequisites": [
+        "arrays"
+      ],
+      "patterns": [
+        "\\b(?:ArrayList|LinkedList|List|HashMap|TreeMap|Map|HashSet|TreeSet|Set)\\s*<"
+      ]
+    },
+    {
+      "id": "debugging",
+      "name": "除錯與邊界情況",
+      "description": "看懂編譯錯誤與例外訊息、用 System.out.println 觀察變數，並想到 0、負數、溢位、空輸入等特殊情況。",
+      "prerequisites": [
+        "print"
+      ],
+      "patterns": []
+    }
+  ]
+}

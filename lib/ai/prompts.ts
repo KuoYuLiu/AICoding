@@ -70,8 +70,6 @@ const OUTPUT_FORMAT_BASE = `# 輸出格式
 - reply：給學生看的回覆，遵守上面所有規則。
 - stage：你判斷學生「現在」所在的階段，只能是 1 到 4。學生還沒達到下一階段的條件時維持原階段，一次最多前進一個階段。`;
 
-const NO_CATALOG_FORMAT = `- diagnosis：這個程式語言還沒有知識點表，一律回傳空陣列。`;
-
 const DIAGNOSIS_FORMAT = {
   HOMEWORK: `- diagnosis：這一輪看到的知識點證據，最多 3 筆；沒有明確證據就回傳空陣列。每筆包含 concept（知識點代號，只能用上面列出的代號）、signal（struggling 表示卡住，understood 表示已經理解）與 evidence（一句話說明依據，不超過 60 字，不寫學生姓名）。這個欄位只給老師看，不會顯示給學生。`,
   EXAM: `- diagnosis：考試不做診斷，一律回傳空陣列。`,
@@ -110,8 +108,7 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
   const mode = course.mode ?? "HOMEWORK";
   const languageId = course.languageId ?? problem.languageId ?? DEFAULT_LANGUAGE_ID;
   const concepts = formatProblemConcepts(languageId, problem.concepts ?? []);
-  // A language without a concept catalog yet: still reinforce, but nothing can be recorded.
-  const diagnosisFormat = mode === "HOMEWORK" && getConceptCatalog(languageId).length === 0 ? NO_CATALOG_FORMAT : DIAGNOSIS_FORMAT[mode];
+  const diagnosisFormat = DIAGNOSIS_FORMAT[mode];
   const modeBlock = loadModeTemplate(mode)
     .replace("{{本題知識點}}", concepts.listed)
     .replace("{{其他知識點}}", concepts.others)
