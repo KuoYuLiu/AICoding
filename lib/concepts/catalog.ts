@@ -1,3 +1,7 @@
+import c from "@/config/concepts/c-gcc.json";
+import cpp from "@/config/concepts/cpp-gpp.json";
+import csharp from "@/config/concepts/csharp.json";
+import java from "@/config/concepts/java.json";
 import python from "@/config/concepts/python-3.json";
 
 /** One knowledge point (知識點) in a language's built-in catalog (config/concepts/<language>.json). */
@@ -12,18 +16,21 @@ export interface Concept {
   patterns: string[];
 }
 
+/** How comments and literals are written, so tagging can ignore them. Default: python. */
+type Syntax = "python" | "c-family";
+
 interface CatalogFile {
   languageId: string;
+  syntax?: Syntax;
   concepts: Concept[];
 }
 
-const catalogs: Record<string, Concept[]> = {
-  [python.languageId]: (python as CatalogFile).concepts,
-};
+const files: CatalogFile[] = [python as CatalogFile, c as CatalogFile, cpp as CatalogFile, java as CatalogFile, csharp as CatalogFile];
+const catalogs = new Map(files.map((file) => [file.languageId, file]));
 
 /** The language's concepts in catalog order (roughly the order a course teaches them). Unknown language: none. */
 export function getConceptCatalog(languageId: string): Concept[] {
-  return catalogs[languageId] ?? [];
+  return catalogs.get(languageId)?.concepts ?? [];
 }
 
 export function conceptMap(languageId: string): Map<string, Concept> {
@@ -38,18 +45,37 @@ export function orderConceptIds(languageId: string, ids: Iterable<string>): stri
     .filter((id) => wanted.has(id));
 }
 
-function stripComments(code: string): string {
+function stripPythonComments(code: string): string {
   // Good enough for tagging: drops `# ...` outside of the simplest string literals.
   return code
-    .replace(/\r\n?/g, "\n")
     .split("\n")
     .map((line) => line.replace(/(^|[^"'#])#.*$/, "$1"))
     .join("\n");
 }
 
+/**
+ * C, C++, Java and C#: drops comments and preprocessor lines and empties string and char literals,
+ * so `printf("a % b")` or `// for (...)` is not read as code. Line breaks are kept for the multiline patterns.
+ */
+function stripCFamily(code: string): string {
+  return code
+    .replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (token) => {
+      if (token.startsWith('"')) return '""';
+      if (token.startsWith("'")) return "''";
+      if (token.startsWith("/*")) return token.replace(/[^\n]/g, "");
+      return "";
+    })
+    .replace(/^[ \t]*#.*$/gm, "");
+}
+
+function stripComments(languageId: string, code: string): string {
+  const normalized = code.replace(/\r\n?/g, "\n");
+  return catalogs.get(languageId)?.syntax === "c-family" ? stripCFamily(normalized) : stripPythonComments(normalized);
+}
+
 /** The catalog concepts a program uses, found by the catalog's patterns. Used to tag problems by their reference solution. */
 export function detectConcepts(languageId: string, code: string): string[] {
-  const source = `${stripComments(code)}\n`;
+  const source = `${stripComments(languageId, code)}\n`;
   return getConceptCatalog(languageId)
     .filter((concept) => concept.patterns.some((pattern) => new RegExp(pattern, "m").test(source)))
     .map((concept) => concept.id);

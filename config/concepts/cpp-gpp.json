@@ -1,0 +1,201 @@
+{
+  "languageId": "cpp-gpp",
+  "syntax": "c-family",
+  "concepts": [
+    {
+      "id": "print",
+      "name": "輸出 cout",
+      "description": "用 cout << 印出結果，知道 endl 或 \"\\n\" 換行，以及多個值要用 << 串起來。",
+      "prerequisites": [],
+      "patterns": [
+        "\\bcout\\s*<<",
+        "\\b(printf|puts)\\s*\\("
+      ]
+    },
+    {
+      "id": "variables",
+      "name": "變數宣告與指定",
+      "description": "先宣告型別再使用變數，知道 = 是把右邊的值存進左邊的變數，以及沒給初始值的變數內容不確定。",
+      "prerequisites": [
+        "print"
+      ],
+      "patterns": [
+        "\\b(?:int|long|short|double|float|char|bool|string|auto|unsigned)\\s+[&*]?[A-Za-z_]\\w*\\s*[=;,\\[{]",
+        "^[ \\t]*[A-Za-z_]\\w*(\\[[^\\]\\n]*\\])?\\s*=[^=]"
+      ]
+    },
+    {
+      "id": "input",
+      "name": "讀取輸入 cin",
+      "description": "用 cin >> 讀入資料，知道它以空白分隔，以及 getline 讀整行時要注意前面留下的換行。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\bcin\\s*>>",
+        "\\bgetline\\s*\\(",
+        "\\bscanf\\s*\\("
+      ]
+    },
+    {
+      "id": "type-conversion",
+      "name": "資料型別與轉型",
+      "description": "分辨 int、long long、double、char、string，知道整數相除會捨去小數，會用 static_cast、stoi、to_string 轉換。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\bstatic_cast\\s*<",
+        "\\((int|long|double|float|char|short)\\)\\s*[\\w(]",
+        "\\b(double|float)\\b",
+        "\\b(stoi|stol|stoll|stod|to_string)\\s*\\("
+      ]
+    },
+    {
+      "id": "arithmetic",
+      "name": "算術運算",
+      "description": "會用 + - * / %，知道整數除法、取餘數與運算順序，並注意 int 可能溢位。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "[\\w)\\]]\\s*[+\\-/%]=?\\s*[\\w(]",
+        "\\b(?!(?:int|long|short|double|float|char|void|unsigned|signed|const|bool|size_t|string|auto)\\b)[A-Za-z_]\\w*\\s*\\*=?\\s*[\\w(]",
+        "[)\\]]\\s*\\*=?\\s*[\\w(]"
+      ]
+    },
+    {
+      "id": "comparison-logic",
+      "name": "比較與邏輯運算",
+      "description": "會用 == != < > <= >= 比較，並用 &&、||、! 組合條件，分辨 = 與 ==。",
+      "prerequisites": [
+        "arithmetic"
+      ],
+      "patterns": [
+        "[\\w)\\]]\\s*(==|!=|<=|>=)",
+        "[\\w)\\]]\\s+[<>]\\s+[\\w(!-]",
+        "[\\w)\\]][<>][\\w(][\\w.\\[\\]()]*\\s*[;)&|]",
+        "&&|\\|\\|",
+        "!\\s*[A-Za-z_(]"
+      ]
+    },
+    {
+      "id": "conditionals",
+      "name": "條件判斷 if／switch",
+      "description": "用 if／else if／else 或 switch 依條件走不同路徑，知道大括號決定哪些程式屬於哪個分支。",
+      "prerequisites": [
+        "comparison-logic"
+      ],
+      "patterns": [
+        "\\bif\\s*\\(",
+        "\\bswitch\\s*\\("
+      ]
+    },
+    {
+      "id": "for-loop",
+      "name": "for 迴圈",
+      "description": "用 for (初始; 條件; 更新) 或範圍 for 重複執行，知道迴圈從哪裡開始、到哪裡停（< 與 <= 的差別）。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\bfor\\s*\\("
+      ]
+    },
+    {
+      "id": "while-loop",
+      "name": "while 迴圈",
+      "description": "用 while 或 do-while 在條件成立時重複執行，知道要讓條件最後變成不成立才不會無限迴圈。",
+      "prerequisites": [
+        "comparison-logic"
+      ],
+      "patterns": [
+        "\\bwhile\\s*\\("
+      ]
+    },
+    {
+      "id": "accumulator",
+      "name": "累加與計數",
+      "description": "在迴圈外設定初始值，在迴圈內用 +=、++ 一步步累加或計數。",
+      "prerequisites": [
+        "for-loop",
+        "arithmetic"
+      ],
+      "patterns": [
+        "(?:^|[{)])[ \\t]*[A-Za-z_][\\w.\\[\\]]*\\s*(\\+=|-=|\\*=)",
+        "(?:^|[{)])[ \\t]*[A-Za-z_][\\w.\\[\\]]*(\\+\\+|--)\\s*;",
+        "(?:^|[{)])[ \\t]*(\\+\\+|--)[A-Za-z_]\\w*\\s*;",
+        "^[ \\t]*([A-Za-z_][\\w.]*)\\s*=\\s*\\1\\s*[+\\-*]"
+      ]
+    },
+    {
+      "id": "nested-loops",
+      "name": "巢狀迴圈",
+      "description": "在迴圈裡再放一個迴圈，知道內層每一輪都會完整跑完。",
+      "prerequisites": [
+        "for-loop"
+      ],
+      "patterns": [
+        "^([ \\t]*)(?:for|while|do)\\b.*\\n(?:\\1[ \\t]+.*\\n|\\1\\{[ \\t]*\\n|[ \\t]*\\n)*?\\1[ \\t]+(?:for|while|do)\\b"
+      ]
+    },
+    {
+      "id": "arrays",
+      "name": "陣列與 vector",
+      "description": "用陣列或 vector 存放多個值，會用索引、push_back、size() 與迴圈走訪，注意不要超出範圍。",
+      "prerequisites": [
+        "for-loop"
+      ],
+      "patterns": [
+        "\\bvector\\s*<",
+        "\\barray\\s*<",
+        "[A-Za-z_]\\w*\\s*\\[[^\\]\\n]+\\]",
+        "\\.push_back\\s*\\("
+      ]
+    },
+    {
+      "id": "strings",
+      "name": "字串 string",
+      "description": "用 string 存放文字，會用索引、size()、substr、find 與 + 串接處理字串。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\b(?:std::)?string\\s+[&]?[A-Za-z_]",
+        "\\.(substr|find|c_str|append)\\s*\\(",
+        "\\b(toupper|tolower|isdigit|isalpha|isspace)\\s*\\("
+      ]
+    },
+    {
+      "id": "functions",
+      "name": "函式",
+      "description": "自己定義函式、傳入參數並用 return 回傳結果，知道傳值與傳參考（&）的差別。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "^[ \\t]*(?:static\\s+|inline\\s+)*(?:const\\s+)?(?:unsigned\\s+)?(?:void|int|long|long\\s+long|short|double|float|char|bool|auto|(?:std::)?string|(?:std::)?vector\\s*<[^>\\n]*>)\\s*[&*]?\\s*(?!main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*(?:const\\s*)?\\{?\\s*$"
+      ]
+    },
+    {
+      "id": "maps",
+      "name": "map 與 set",
+      "description": "用 map 以鍵查值、用 set 存不重複的值，會新增、查詢與走訪。",
+      "prerequisites": [
+        "arrays"
+      ],
+      "patterns": [
+        "\\b(?:unordered_)?(?:map|set|multimap|multiset)\\s*<"
+      ]
+    },
+    {
+      "id": "debugging",
+      "name": "除錯與邊界情況",
+      "description": "看懂編譯錯誤與執行錯誤訊息、用 cout 觀察變數，並想到 0、負數、溢位、空輸入等特殊情況。",
+      "prerequisites": [
+        "print"
+      ],
+      "patterns": []
+    }
+  ]
+}

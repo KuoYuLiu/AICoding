@@ -1,0 +1,200 @@
+{
+  "languageId": "csharp",
+  "syntax": "c-family",
+  "concepts": [
+    {
+      "id": "print",
+      "name": "輸出 Console.WriteLine",
+      "description": "用 Console.WriteLine／Write 印出結果，知道 WriteLine 會換行、Write 不會，以及字串插值 $\"{x}\"。",
+      "prerequisites": [],
+      "patterns": [
+        "Console\\.Write(?:Line)?\\s*\\("
+      ]
+    },
+    {
+      "id": "variables",
+      "name": "變數宣告與指定",
+      "description": "先宣告型別（或用 var）再使用變數，知道 = 是把右邊的值存進左邊的變數。",
+      "prerequisites": [
+        "print"
+      ],
+      "patterns": [
+        "\\b(?:int|long|short|double|float|decimal|char|bool|string|var)\\s+[A-Za-z_]\\w*\\s*[=;,]",
+        "^[ \\t]*[A-Za-z_]\\w*(\\[[^\\]\\n]*\\])?\\s*=[^=]"
+      ]
+    },
+    {
+      "id": "input",
+      "name": "讀取輸入 Console.ReadLine",
+      "description": "用 Console.ReadLine() 讀入一行資料，知道讀到的一定是字串。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "Console\\.(?:ReadLine|Read|In)\\b"
+      ]
+    },
+    {
+      "id": "type-conversion",
+      "name": "資料型別與轉型",
+      "description": "分辨 int、double、string，會用 int.Parse、Convert.ToInt32、(double) 在型別之間轉換，知道整數相除會捨去小數。",
+      "prerequisites": [
+        "input"
+      ],
+      "patterns": [
+        "\\((int|long|double|float|char|short)\\)\\s*[\\w(]",
+        "\\b(?:int|long|double|float|decimal)\\.(?:Try)?Parse\\s*\\(",
+        "\\bConvert\\.To\\w+\\s*\\(",
+        "\\.ToString\\s*\\("
+      ]
+    },
+    {
+      "id": "arithmetic",
+      "name": "算術運算",
+      "description": "會用 + - * / %，知道整數除法、取餘數與運算順序，並注意 int 可能溢位。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "[\\w)\\]]\\s*[+\\-/%]=?\\s*[\\w(]",
+        "\\b(?!(?:int|long|short|double|float|decimal|char|bool|string|var|void)\\b)[A-Za-z_]\\w*\\s*\\*=?\\s*[\\w(]",
+        "[)\\]]\\s*\\*=?\\s*[\\w(]"
+      ]
+    },
+    {
+      "id": "comparison-logic",
+      "name": "比較與邏輯運算",
+      "description": "會用 == != < > <= >= 比較，並用 &&、||、! 組合條件，分辨 = 與 ==。",
+      "prerequisites": [
+        "arithmetic"
+      ],
+      "patterns": [
+        "[\\w)\\]]\\s*(==|!=|<=|>=)",
+        "[\\w)\\]]\\s+[<>]\\s+[\\w(!-]",
+        "[\\w)\\]][<>][\\w(][\\w.\\[\\]()]*\\s*[;)&|]",
+        "&&|\\|\\|",
+        "!\\s*[A-Za-z_(]"
+      ]
+    },
+    {
+      "id": "conditionals",
+      "name": "條件判斷 if／switch",
+      "description": "用 if／else if／else 或 switch 依條件走不同路徑，知道大括號決定哪些程式屬於哪個分支。",
+      "prerequisites": [
+        "comparison-logic"
+      ],
+      "patterns": [
+        "\\bif\\s*\\(",
+        "\\bswitch\\s*\\("
+      ]
+    },
+    {
+      "id": "for-loop",
+      "name": "for 與 foreach 迴圈",
+      "description": "用 for (初始; 條件; 更新) 或 foreach 重複執行，知道迴圈從哪裡開始、到哪裡停（< 與 <= 的差別）。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\bfor(?:each)?\\s*\\("
+      ]
+    },
+    {
+      "id": "while-loop",
+      "name": "while 迴圈",
+      "description": "用 while 或 do-while 在條件成立時重複執行，知道要讓條件最後變成不成立才不會無限迴圈。",
+      "prerequisites": [
+        "comparison-logic"
+      ],
+      "patterns": [
+        "\\bwhile\\s*\\("
+      ]
+    },
+    {
+      "id": "accumulator",
+      "name": "累加與計數",
+      "description": "在迴圈外設定初始值，在迴圈內用 +=、++ 一步步累加或計數。",
+      "prerequisites": [
+        "for-loop",
+        "arithmetic"
+      ],
+      "patterns": [
+        "(?:^|[{)])[ \\t]*[A-Za-z_][\\w.\\[\\]]*\\s*(\\+=|-=|\\*=)",
+        "(?:^|[{)])[ \\t]*[A-Za-z_][\\w.\\[\\]]*(\\+\\+|--)\\s*;",
+        "(?:^|[{)])[ \\t]*(\\+\\+|--)[A-Za-z_]\\w*\\s*;",
+        "^[ \\t]*([A-Za-z_][\\w.]*)\\s*=\\s*\\1\\s*[+\\-*]"
+      ]
+    },
+    {
+      "id": "nested-loops",
+      "name": "巢狀迴圈",
+      "description": "在迴圈裡再放一個迴圈，知道內層每一輪都會完整跑完。",
+      "prerequisites": [
+        "for-loop"
+      ],
+      "patterns": [
+        "^([ \\t]*)(?:for|foreach|while|do)\\b.*\\n(?:\\1[ \\t]+.*\\n|\\1\\{[ \\t]*\\n|[ \\t]*\\n)*?\\1[ \\t]+(?:for|foreach|while|do)\\b"
+      ]
+    },
+    {
+      "id": "arrays",
+      "name": "陣列",
+      "description": "用 new int[n] 建立陣列，用索引 0 到 Length-1 存取並用迴圈走訪，注意不要超出範圍。",
+      "prerequisites": [
+        "for-loop"
+      ],
+      "patterns": [
+        "\\bnew\\s+\\w+\\s*\\[",
+        "[A-Za-z_]\\w*\\s*\\[[^\\]\\n]+\\]",
+        "\\[\\]\\s+(?!args\\b)[A-Za-z_]\\w*\\s*[=;]"
+      ]
+    },
+    {
+      "id": "strings",
+      "name": "字串 string",
+      "description": "用 string 存放文字，會用索引、Length、Substring、Split、Trim 與字串插值處理字串。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\bstring\\s+(?!\\[)[A-Za-z_]",
+        "\\.(Split|Trim|Substring|IndexOf|ToUpper|ToLower|Contains|StartsWith|EndsWith|Replace|ToCharArray)\\s*\\(",
+        "\\$\"",
+        "\\bstring\\.(?:Join|Concat|Format)\\s*\\(",
+        "\\bStringBuilder\\b"
+      ]
+    },
+    {
+      "id": "functions",
+      "name": "方法 method",
+      "description": "自己定義 static 方法、傳入參數並用 return 回傳結果。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "^[ \\t]*(?:(?:public|private|protected|internal|static)\\s+)+(?!class\\b)[\\w<>\\[\\],.]+(?:\\[\\])*\\s+(?!Main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*\\{?\\s*$",
+        "^[ \\t]*(?:void|int|long|double|bool|string)\\s+(?!Main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*\\{?\\s*$"
+      ]
+    },
+    {
+      "id": "collections",
+      "name": "List 與 Dictionary",
+      "description": "用 List 存放可變長度的資料、用 Dictionary 以鍵查值，會新增、查詢與走訪。",
+      "prerequisites": [
+        "arrays"
+      ],
+      "patterns": [
+        "\\b(?:List|Dictionary|HashSet|SortedDictionary|Queue|Stack)\\s*<"
+      ]
+    },
+    {
+      "id": "debugging",
+      "name": "除錯與邊界情況",
+      "description": "看懂編譯錯誤與例外訊息、用 Console.WriteLine 觀察變數，並想到 0、負數、溢位、空輸入等特殊情況。",
+      "prerequisites": [
+        "print"
+      ],
+      "patterns": []
+    }
+  ]
+}

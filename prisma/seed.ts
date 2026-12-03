@@ -1,6 +1,7 @@
 import path from "node:path";
 import { config } from "dotenv";
 import { getDb } from "@/lib/db";
+import { tagUntaggedProblems } from "@/lib/concepts/retag";
 import { findFailingTestCases, loadAllProblemPackages } from "@/lib/problems/package";
 import { createRunner } from "@/lib/runner";
 
@@ -48,6 +49,11 @@ async function main() {
       `✓ ${problem.slug}: ${problem.testCases.length - hidden} sample + ${hidden} hidden test cases, concepts ${problem.concepts.join(" ") || "(none)"}` +
         (runner ? ", reference solution passes all" : " (not verified)"),
     );
+  }
+
+  // Bank problems saved before their language had a concept catalog get tagged now.
+  for (const problem of await tagUntaggedProblems(db)) {
+    console.log(`✓ ${problem.slug}: concepts ${problem.concepts.join(" ")} (from the reference solution)`);
   }
   await db.$disconnect();
 }

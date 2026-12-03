@@ -1,0 +1,209 @@
+{
+  "languageId": "c-gcc",
+  "syntax": "c-family",
+  "concepts": [
+    {
+      "id": "print",
+      "name": "輸出 printf",
+      "description": "用 printf 印出結果，知道格式字串 %d、%f、%c、%s 要和變數型別對上，以及 \\n 換行。",
+      "prerequisites": [],
+      "patterns": [
+        "\\b(printf|puts|putchar)\\s*\\("
+      ]
+    },
+    {
+      "id": "variables",
+      "name": "變數宣告與指定",
+      "description": "先宣告型別再使用變數，知道 = 是把右邊的值存進左邊的變數，以及沒給初始值的變數內容不確定。",
+      "prerequisites": [
+        "print"
+      ],
+      "patterns": [
+        "\\b(?:int|long|short|double|float|char|bool|unsigned)\\s+\\**[A-Za-z_]\\w*\\s*[=;,\\[]",
+        "^[ \\t]*[A-Za-z_]\\w*(\\[[^\\]\\n]*\\])?\\s*=[^=]"
+      ]
+    },
+    {
+      "id": "input",
+      "name": "讀取輸入 scanf",
+      "description": "用 scanf 讀入資料，知道格式字串要對上型別，以及一般變數前面要加 &。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\b(scanf|getchar|fgets|gets)\\s*\\("
+      ]
+    },
+    {
+      "id": "type-conversion",
+      "name": "資料型別與轉型",
+      "description": "分辨 int、double、char，知道整數相除會捨去小數，會用 (double) 轉型與對應的 %d／%lf 格式。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\((int|long|double|float|char|short)\\)\\s*[\\w(]",
+        "\\b(double|float)\\b",
+        "\\b(atoi|atof|atol|strtol|strtod)\\s*\\("
+      ]
+    },
+    {
+      "id": "arithmetic",
+      "name": "算術運算",
+      "description": "會用 + - * / %，知道整數除法、取餘數與運算順序，並注意 int 可能溢位。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "[\\w)\\]]\\s*[+\\-/%]=?\\s*[\\w(]",
+        "\\b(?!(?:int|long|short|double|float|char|void|unsigned|signed|const|bool|size_t)\\b)[A-Za-z_]\\w*\\s*\\*=?\\s*[\\w(]",
+        "[)\\]]\\s*\\*=?\\s*[\\w(]"
+      ]
+    },
+    {
+      "id": "comparison-logic",
+      "name": "比較與邏輯運算",
+      "description": "會用 == != < > <= >= 比較，並用 &&、||、! 組合條件，分辨 = 與 ==。",
+      "prerequisites": [
+        "arithmetic"
+      ],
+      "patterns": [
+        "[\\w)\\]]\\s*(==|!=|<=|>=)",
+        "[\\w)\\]]\\s+[<>]\\s+[\\w(!-]",
+        "[\\w)\\]][<>][\\w(][\\w.\\[\\]()]*\\s*[;)&|]",
+        "&&|\\|\\|",
+        "!\\s*[A-Za-z_(]"
+      ]
+    },
+    {
+      "id": "conditionals",
+      "name": "條件判斷 if／switch",
+      "description": "用 if／else if／else 或 switch 依條件走不同路徑，知道大括號決定哪些程式屬於哪個分支。",
+      "prerequisites": [
+        "comparison-logic"
+      ],
+      "patterns": [
+        "\\bif\\s*\\(",
+        "\\bswitch\\s*\\("
+      ]
+    },
+    {
+      "id": "for-loop",
+      "name": "for 迴圈",
+      "description": "用 for (初始; 條件; 更新) 重複執行，知道迴圈從哪裡開始、到哪裡停（< 與 <= 的差別）。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\bfor\\s*\\("
+      ]
+    },
+    {
+      "id": "while-loop",
+      "name": "while 迴圈",
+      "description": "用 while 或 do-while 在條件成立時重複執行，知道要讓條件最後變成不成立才不會無限迴圈。",
+      "prerequisites": [
+        "comparison-logic"
+      ],
+      "patterns": [
+        "\\bwhile\\s*\\("
+      ]
+    },
+    {
+      "id": "accumulator",
+      "name": "累加與計數",
+      "description": "在迴圈外設定初始值，在迴圈內用 +=、++ 一步步累加或計數。",
+      "prerequisites": [
+        "for-loop",
+        "arithmetic"
+      ],
+      "patterns": [
+        "(?:^|[{)])[ \\t]*[A-Za-z_][\\w.\\[\\]]*\\s*(\\+=|-=|\\*=)",
+        "(?:^|[{)])[ \\t]*[A-Za-z_][\\w.\\[\\]]*(\\+\\+|--)\\s*;",
+        "(?:^|[{)])[ \\t]*(\\+\\+|--)[A-Za-z_]\\w*\\s*;",
+        "^[ \\t]*([A-Za-z_][\\w.]*)\\s*=\\s*\\1\\s*[+\\-*]"
+      ]
+    },
+    {
+      "id": "nested-loops",
+      "name": "巢狀迴圈",
+      "description": "在迴圈裡再放一個迴圈，知道內層每一輪都會完整跑完。",
+      "prerequisites": [
+        "for-loop"
+      ],
+      "patterns": [
+        "^([ \\t]*)(?:for|while|do)\\b.*\\n(?:\\1[ \\t]+.*\\n|\\1\\{[ \\t]*\\n|[ \\t]*\\n)*?\\1[ \\t]+(?:for|while|do)\\b"
+      ]
+    },
+    {
+      "id": "arrays",
+      "name": "陣列",
+      "description": "宣告固定大小的陣列，用索引 0 到 n-1 存取，並用迴圈走訪，注意不要超出範圍。",
+      "prerequisites": [
+        "for-loop"
+      ],
+      "patterns": [
+        "[A-Za-z_]\\w*\\s*\\[[^\\]\\n]+\\]"
+      ]
+    },
+    {
+      "id": "strings",
+      "name": "字元與字串",
+      "description": "知道字串是以 '\\0' 結尾的 char 陣列，會用 strlen、strcmp、strcpy 等函式與字元運算。",
+      "prerequisites": [
+        "arrays"
+      ],
+      "patterns": [
+        "\\bchar\\s+\\**[A-Za-z_]\\w*\\s*\\[",
+        "\\b(strlen|strcpy|strncpy|strcmp|strncmp|strcat|strchr|strstr|toupper|tolower|isdigit|isalpha|isspace)\\s*\\(",
+        "\\bchar\\s*\\*"
+      ]
+    },
+    {
+      "id": "functions",
+      "name": "函式",
+      "description": "自己定義函式、傳入參數並用 return 回傳結果，知道參數是傳值（複製一份）。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "^[ \\t]*(?:static\\s+|inline\\s+)*(?:const\\s+)?(?:unsigned\\s+)?(?:void|int|long|long\\s+long|short|double|float|char|bool|struct\\s+\\w+)\\s*\\**\\s*(?!main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*\\{?\\s*$"
+      ]
+    },
+    {
+      "id": "pointers",
+      "name": "指標與位址",
+      "description": "知道 & 取位址、* 取值，會用指標讓函式修改呼叫端的變數，以及陣列名稱和指標的關係。",
+      "prerequisites": [
+        "functions",
+        "arrays"
+      ],
+      "patterns": [
+        "\\b(?:int|long|short|double|float|void|struct\\s+\\w+)\\s*\\*+\\s*[A-Za-z_]",
+        "->",
+        "\\b(malloc|calloc|realloc|free)\\s*\\("
+      ]
+    },
+    {
+      "id": "structs",
+      "name": "結構 struct",
+      "description": "用 struct 把相關的資料組在一起，會宣告結構變數並用 . 存取成員。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\bstruct\\s+\\w*\\s*\\{",
+        "\\btypedef\\s+struct\\b"
+      ]
+    },
+    {
+      "id": "debugging",
+      "name": "除錯與邊界情況",
+      "description": "看懂編譯錯誤與執行錯誤訊息、用 printf 觀察變數，並想到 0、負數、溢位、空輸入等特殊情況。",
+      "prerequisites": [
+        "print"
+      ],
+      "patterns": []
+    }
+  ]
+}
