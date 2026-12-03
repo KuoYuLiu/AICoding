@@ -30,6 +30,7 @@ async function main() {
         languageId: problem.languageId,
         referenceSolution: problem.referenceSolution,
         variationHint: problem.variationHint,
+        concepts: problem.concepts,
       };
       const saved = await tx.problem.upsert({
         where: { slug: problem.slug },
@@ -44,7 +45,7 @@ async function main() {
 
     const hidden = problem.testCases.filter((testCase) => testCase.hidden).length;
     console.log(
-      `✓ ${problem.slug}: ${problem.testCases.length - hidden} sample + ${hidden} hidden test cases` +
+      `✓ ${problem.slug}: ${problem.testCases.length - hidden} sample + ${hidden} hidden test cases, concepts ${problem.concepts.join(" ") || "(none)"}` +
         (runner ? ", reference solution passes all" : " (not verified)"),
     );
   }

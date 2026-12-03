@@ -19,6 +19,8 @@ export interface ModelRequest {
 export interface ModelReply {
   reply: string;
   stage: number;
+  /** Knowledge point evidence for this turn (homework only); validated by the caller. */
+  diagnosis?: unknown;
   inputTokens: number;
   outputTokens: number;
 }
@@ -32,8 +34,22 @@ const REPLY_SCHEMA = {
   properties: {
     reply: { type: "string", description: "給學生看的回覆，繁體中文" },
     stage: { type: "integer", enum: [1, 2, 3, 4], description: "學生目前所在的引導階段" },
+    diagnosis: {
+      type: "array",
+      description: "這一輪的知識點證據（考試一律空陣列）",
+      items: {
+        type: "object",
+        properties: {
+          concept: { type: "string", description: "知識點代號" },
+          signal: { type: "string", enum: ["struggling", "understood"] },
+          evidence: { type: "string", description: "一句話的依據" },
+        },
+        required: ["concept", "signal", "evidence"],
+        additionalProperties: false,
+      },
+    },
   },
-  required: ["reply", "stage"],
+  required: ["reply", "stage", "diagnosis"],
   additionalProperties: false,
 } as const;
 
@@ -67,17 +83,23 @@ export class ClaudeAssistantModel implements AssistantModel {
       return { reply: REFUSAL_REPLY, stage: 0, inputTokens, outputTokens: usage.output_tokens };
     }
     const text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
-    const parsed = JSON.parse(text) as { reply: string; stage: number };
-    return { reply: parsed.reply, stage: parsed.stage, inputTokens, outputTokens: usage.output_tokens };
+    const parsed = JSON.parse(text) as { reply: string; stage: number; diagnosis?: unknown };
+    return { reply: parsed.reply, stage: parsed.stage, diagnosis: parsed.diagnosis, inputTokens, outputTokens: usage.output_tokens };
   }
 }
 
 /**
  * Deterministic stand-in for tests and CI (AI_PROVIDER=fake). It never sees real student data.
  * The trigger word __FAKE_LEAK__ makes its first draft include a full solution, to exercise the output check.
+ * In homework mode, 「不懂」 and 「懂了」 report the problem's first concept as struggling or understood.
  */
 export class FakeAssistantModel implements AssistantModel {
-  async generate({ history, correction }: ModelRequest): Promise<ModelReply> {
+  async generate(request: ModelRequest): Promise<ModelReply> {
+    const reply = await this.draft(request);
+    return { ...reply, diagnosis: fakeDiagnosis(request) };
+  }
+
+  private async draft({ history, correction }: ModelRequest): Promise<ModelReply> {
     const last = history.at(-1)?.content ?? "";
     const studentTurns = history.filter((turn) => turn.role === "user").length;
     const stage = Math.min(4, 1 + Math.floor(studentTurns / 2));
@@ -94,6 +116,16 @@ export class FakeAssistantModel implements AssistantModel {
     }
     return { reply: "很好的開始！先用你自己的話說說看：這題的輸入是什麼？", stage, inputTokens: 10, outputTokens: 10 };
   }
+}
+
+function fakeDiagnosis({ system, history }: ModelRequest): unknown[] {
+  if (!system.includes("作答模式：課程模式")) return [];
+  const concept = /本題用到的知識點：\n- ([\w-]+)：/.exec(system)?.[1];
+  const last = history.at(-1)?.content ?? "";
+  if (!concept) return [];
+  if (last.includes("不懂")) return [{ concept, signal: "struggling", evidence: "學生說自己不懂這個觀念" }];
+  if (last.includes("懂了")) return [{ concept, signal: "understood", evidence: "學生說自己懂了" }];
+  return [];
 }
 
 export function createAssistantModel(env: NodeJS.ProcessEnv = process.env): AssistantModel {

@@ -242,6 +242,7 @@ export async function getReviewDetail(attemptId: string, ownerId: string) {
       finishedAt: true,
       leaveCount: true,
       examEvents: { orderBy: { createdAt: "asc" }, select: { kind: true, actor: true, createdAt: true } },
+      observations: { orderBy: { createdAt: "asc" }, select: { id: true, conceptId: true, signal: true, evidence: true, messageId: true, createdAt: true } },
       user: { select: { name: true, email: true, roster: { select: { courseId: true, studentNumber: true, name: true } } } },
       problem: { select: { title: true, slug: true, languageId: true } },
       messages: { orderBy: { createdAt: "asc" }, select: { id: true, role: true, content: true, createdAt: true } },

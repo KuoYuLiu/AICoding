@@ -1,4 +1,5 @@
 import { latestRunViews } from "@/lib/attempts/run";
+import { cleanDiagnosis, latestSignals, loadEarlierWeakConcepts } from "@/lib/concepts/diagnosis";
 import { loadCourseContext } from "@/lib/courses/materials";
 import { getDb } from "@/lib/db";
 import { getLanguage } from "@/lib/languages";
@@ -54,9 +55,11 @@ export async function respond(
       stage: true,
       code: true,
       courseId: true,
+      problemId: true,
       problem: {
         select: {
           statement: true,
+          concepts: true,
           languageId: true,
           referenceSolution: true,
           variationHint: true,
@@ -98,36 +101,63 @@ export async function respond(
   const language = getLanguage(attempt.problem.languageId);
   const { run, submit } = await latestRunViews(attemptId, language.id);
   const course = await loadCourseContext(attempt.courseId);
+  // Exams only guide toward a solution; homework (and a teacher's preview) also diagnoses knowledge points.
+  const mode = attempt.courseId
+    ? ((
+        await db.courseProblem.findUnique({
+          where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.problemId } },
+          select: { assignment: { select: { mode: true } } },
+        })
+      )?.assignment.mode ?? "HOMEWORK")
+    : "HOMEWORK";
+  const diagnosing = mode === "HOMEWORK";
   const system = buildAssistantSystemPrompt(
     {
       statement: attempt.problem.statement,
       samples: attempt.problem.testCases,
       variationHint: attempt.problem.variationHint,
+      languageId: language.id,
+      concepts: attempt.problem.concepts,
     },
-    { ...course, languageId: language.id },
+    { ...course, mode, languageId: language.id },
   );
-  const status = buildStatusMessage({ stage: attempt.stage, code: attempt.code, languageHints: language.aiHints, run, submit });
+  const weakConcepts =
+    diagnosing && attempt.courseId ? await loadEarlierWeakConcepts({ userId, courseId: attempt.courseId, attemptId, languageId: language.id }) : diagnosing ? [] : undefined;
+  const status = buildStatusMessage({ stage: attempt.stage, code: attempt.code, languageHints: language.aiHints, run, submit, weakConcepts });
 
   const draft = await generateCheckedReply(model, { system, history, status }, attempt.problem.referenceSolution, attempt.code);
   const reply = draft.reply;
+  const observations = diagnosing
+    ? cleanDiagnosis(
+        language.id,
+        draft.diagnosis,
+        latestSignals(await db.conceptObservation.findMany({ where: { attemptId }, orderBy: { createdAt: "asc" }, select: { conceptId: true, signal: true } })),
+      )
+    : [];
 
   // Stage only moves within 1–4 here and at most one step forward per turn; stage 5 starts when all hidden tests pass.
   const proposed = Number.isInteger(draft.stage) && draft.stage >= 1 && draft.stage <= 4 ? draft.stage : attempt.stage;
   const stage = attempt.stage >= 5 ? attempt.stage : Math.min(proposed, attempt.stage + 1);
 
-  const [saved] = await db.$transaction([
-    db.chatMessage.create({
+  const saved = await db.$transaction(async (tx) => {
+    const message = await tx.chatMessage.create({
       data: { attemptId, role: "ASSISTANT", content: reply, stage, inputTokens: draft.inputTokens, outputTokens: draft.outputTokens },
       select: { id: true, createdAt: true },
-    }),
-    db.attempt.update({ where: { id: attemptId }, data: { stage } }),
-  ]);
+    });
+    await tx.attempt.update({ where: { id: attemptId }, data: { stage } });
+    if (observations.length > 0) {
+      await tx.conceptObservation.createMany({ data: observations.map((item) => ({ ...item, attemptId, messageId: message.id })) });
+    }
+    return message;
+  });
   return { ok: true, stage, reply: { id: saved.id, role: "assistant", content: reply, createdAt: saved.createdAt.toISOString() } };
 }
 
 export interface CheckedReply {
   reply: string;
   stage: number;
+  /** The final draft's knowledge point evidence, still unvalidated. Kept even when the reply falls back. */
+  diagnosis: unknown;
   inputTokens: number;
   outputTokens: number;
   /** The first draft failed the output check, so the model was asked to rewrite it. */
@@ -158,6 +188,7 @@ export async function generateCheckedReply(
   return {
     reply: fellBack ? SAFE_FALLBACK_REPLY : draft.reply.trim() || REFUSAL_REPLY,
     stage: draft.stage,
+    diagnosis: draft.diagnosis,
     inputTokens,
     outputTokens,
     rewritten,

@@ -1,3 +1,4 @@
+import { detectConcepts } from "@/lib/concepts/catalog";
 import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { getLanguage, listLanguages } from "@/lib/languages";
@@ -121,7 +122,15 @@ export function newProblemSlug(): string {
 const STUDENT_ATTEMPTS = { where: { courseId: { not: null } } } as const;
 
 function problemData(input: ProblemInput) {
-  return { title: input.title, statement: input.statement, languageId: input.languageId, referenceSolution: input.referenceSolution, variationHint: input.variationHint };
+  return {
+    title: input.title,
+    statement: input.statement,
+    languageId: input.languageId,
+    referenceSolution: input.referenceSolution,
+    variationHint: input.variationHint,
+    // Knowledge points come from the reference solution, as for problems seeded without a concepts list.
+    concepts: detectConcepts(input.languageId, input.referenceSolution),
+  };
 }
 
 export async function createProblem(input: ProblemInput, authorId: string): Promise<{ id: string; slug: string }> {

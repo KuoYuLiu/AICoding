@@ -170,6 +170,7 @@ model Problem {
   languageId        String /// config/languages 的 id，例如 python-3
   referenceSolution String /// 只存在伺服器端，不送前端也不送 AI 助理
   variationHint     String? /// 學習反饋階段的變化題提示
+  concepts          String[]        @default([]) /// 知識點 id（config/concepts）：problem.json 指定，否則由參考解答辨識
   authorId          String? /// 在網站上新增題目的老師；null 表示由 problems/ 目錄 seed
   author            User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt         DateTime        @default(now())
@@ -193,25 +194,26 @@ model TestCase {
 }
 
 model Attempt {
-  id         String        @id @default(cuid())
-  userId     String
-  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  problemId  String
-  problem    Problem       @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  courseId   String? /// 作答所屬課程；老師預覽題目時為 null
-  course     Course?       @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  status     AttemptStatus @default(IN_PROGRESS)
-  code       String        @default("")
-  stage      Int           @default(1) /// 目前引導階段 1–5
-  startedAt  DateTime      @default(now())
-  updatedAt  DateTime      @default(now()) @updatedAt /// 最後一次自動儲存
-  finishedAt DateTime?
-  leaveCount Int           @default(0) /// 考試中離開作答畫面的次數
-  messages   ChatMessage[]
-  examEvents ExamEvent[]
-  editEvents EditEvent[]
-  runs       RunRecord[]
-  grades     Grade[]
+  id           String               @id @default(cuid())
+  userId       String
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId    String
+  problem      Problem              @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  courseId     String? /// 作答所屬課程；老師預覽題目時為 null
+  course       Course?              @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  status       AttemptStatus        @default(IN_PROGRESS)
+  code         String               @default("")
+  stage        Int                  @default(1) /// 目前引導階段 1–5
+  startedAt    DateTime             @default(now())
+  updatedAt    DateTime             @default(now()) @updatedAt /// 最後一次自動儲存
+  finishedAt   DateTime?
+  leaveCount   Int                  @default(0) /// 考試中離開作答畫面的次數
+  messages     ChatMessage[]
+  examEvents   ExamEvent[]
+  editEvents   EditEvent[]
+  observations ConceptObservation[]
+  runs         RunRecord[]
+  grades       Grade[]
 
   @@index([userId, problemId])
   @@index([courseId])
@@ -296,6 +298,25 @@ model ExamEvent {
   kind      String
   actor     String? /// 老師解鎖時為老師 Email
   createdAt DateTime @default(now())
+
+  @@index([attemptId, createdAt])
+}
+
+enum ConceptSignal {
+  STRUGGLING /// 學生在這個知識點卡住
+  UNDERSTOOD /// 學生能正確說明或用對
+}
+
+/// AI 助理在課程模式（一般作業）對話中記下的知識點診斷。只新增；考試模式不記錄。
+model ConceptObservation {
+  id        String        @id @default(cuid())
+  attemptId String
+  attempt   Attempt       @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  messageId String? /// 記下這筆診斷的 AI 助理回覆
+  conceptId String /// config/concepts 的 id
+  signal    ConceptSignal
+  evidence  String /// AI 寫的一句依據（不含學生個資）
+  createdAt DateTime      @default(now())
 
   @@index([attemptId, createdAt])
 }

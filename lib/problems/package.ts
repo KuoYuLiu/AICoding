@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { readTextFile } from "@/lib/text-file";
 import path from "node:path";
+import { detectConcepts, getConceptCatalog } from "@/lib/concepts/catalog";
 import { getLanguage } from "@/lib/languages";
 import { runTestCases, type CodeRunner, type TestCase, type TestCaseResult } from "@/lib/runner";
 
@@ -14,6 +15,8 @@ export interface ProblemPackage {
   title: string;
   languageId: string;
   variationHint: string | null;
+  /** Knowledge point ids: from problem.json, otherwise found in the reference solution. */
+  concepts: string[];
   statement: string;
   referenceSolution: string;
   testCases: TestCase[];
@@ -24,6 +27,8 @@ interface ProblemMeta {
   title: string;
   languageId: string;
   variationHint?: string;
+  /** Knowledge point ids from config/concepts; omit to tag by the reference solution. */
+  concepts?: string[];
 }
 
 function readTestCases(dir: string, hidden: boolean): TestCase[] {
@@ -64,15 +69,26 @@ export function loadProblemPackage(dir: string): ProblemPackage {
     throw new Error(`Problem ${meta.slug} has no hidden test cases`);
   }
 
+  const referenceSolution = readTextFile(path.join(acceptedDir, solutions[0]));
   return {
     slug: meta.slug,
     title: meta.title,
     languageId: meta.languageId,
     variationHint: meta.variationHint ?? null,
+    concepts: resolveConcepts(meta, referenceSolution),
     statement: readTextFile(path.join(dir, "statement.md")),
-    referenceSolution: readTextFile(path.join(acceptedDir, solutions[0])),
+    referenceSolution,
     testCases,
   };
+}
+
+/** Hand-picked concepts must exist in the language's catalog; without any, the reference solution decides. */
+export function resolveConcepts(meta: Pick<ProblemMeta, "slug" | "languageId" | "concepts">, referenceSolution: string): string[] {
+  if (meta.concepts === undefined) return detectConcepts(meta.languageId, referenceSolution);
+  const known = new Set(getConceptCatalog(meta.languageId).map((concept) => concept.id));
+  const unknown = meta.concepts.filter((id) => !known.has(id));
+  if (unknown.length > 0) throw new Error(`Problem ${meta.slug} has unknown concepts: ${unknown.join(", ")}`);
+  return [...new Set(meta.concepts)];
 }
 
 /** Every problem folder under `root` (folders without problem.json are ignored). */
