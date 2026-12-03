@@ -1,0 +1,12 @@
+{
+  "slug": "py-print-20",
+  "title": "成績單表格",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "for-range",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "最後加一行全班平均"
+}

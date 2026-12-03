@@ -1,0 +1,11 @@
+{
+  "slug": "py-for-range-15",
+  "title": "數列的第 n 項",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "variables"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成 aₖ = aₖ₋₁ + k²"
+}

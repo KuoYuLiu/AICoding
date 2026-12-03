@@ -1,0 +1,10 @@
+{
+  "slug": "py-comparison-logic-01",
+  "title": "比大小",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再加上 a != b"
+}

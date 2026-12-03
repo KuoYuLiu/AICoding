@@ -1,0 +1,10 @@
+{
+  "slug": "py-type-conversion-22",
+  "title": "科學記號",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成輸出到小數點後 6 位"
+}

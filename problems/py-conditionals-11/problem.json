@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-11",
+  "title": "閏年判斷",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出該年 2 月天數"
+}

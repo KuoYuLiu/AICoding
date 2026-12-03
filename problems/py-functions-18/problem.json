@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-18",
+  "title": "函式當參數",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "改用 lambda"
+}

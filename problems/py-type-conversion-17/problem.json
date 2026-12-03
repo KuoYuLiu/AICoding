@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-17",
+  "title": "混合型別加總",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "分別統計整數與小數的個數"
+}

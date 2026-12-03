@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-19",
+  "title": "快樂數",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出 1 到 n 之間的快樂數個數"
+}

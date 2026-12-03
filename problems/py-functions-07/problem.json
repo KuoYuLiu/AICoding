@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-07",
+  "title": "預設參數",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "exp 預設改成 3"
+}

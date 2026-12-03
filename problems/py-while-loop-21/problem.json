@@ -1,0 +1,12 @@
+{
+  "slug": "py-while-loop-21",
+  "title": "數字遊戲 7",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "conditionals",
+    "lists"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成報到 n 的人贏"
+}

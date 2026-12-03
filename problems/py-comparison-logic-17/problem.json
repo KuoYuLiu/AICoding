@@ -1,0 +1,11 @@
+{
+  "slug": "py-comparison-logic-17",
+  "title": "時間先後",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic",
+    "input"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成比較 年/月/日"
+}

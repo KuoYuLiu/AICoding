@@ -1,0 +1,10 @@
+{
+  "slug": "py-comparison-logic-03",
+  "title": "及格了嗎",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成判斷是否滿分"
+}

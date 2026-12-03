@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-01",
+  "title": "星星矩形",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成空心矩形"
+}

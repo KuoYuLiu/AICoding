@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-09",
+  "title": "幾週幾天",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成幾年幾週幾天（一年 365 天）"
+}

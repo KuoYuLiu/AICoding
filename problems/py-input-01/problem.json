@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-01",
+  "title": "讀兩行再倒著印",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "variables"
+  ],
+  "difficulty": 1,
+  "variationHint": "讀三行並倒著印"
+}

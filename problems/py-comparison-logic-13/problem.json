@@ -1,0 +1,10 @@
+{
+  "slug": "py-comparison-logic-13",
+  "title": "點在矩形內",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成判斷點是否在圓內"
+}

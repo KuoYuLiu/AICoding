@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-20",
+  "title": "遞迴沒有終點",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "改寫成迴圈版本"
+}

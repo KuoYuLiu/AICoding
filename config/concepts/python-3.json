@@ -76,7 +76,7 @@
       "name": "巢狀迴圈",
       "description": "在迴圈裡再放一個迴圈，知道內層每一輪都會完整跑完。",
       "prerequisites": ["for-range"],
-      "patterns": ["^([ \\t]*)(for|while)\\b.*\\n(?:\\1[ \\t]+.*\\n|[ \\t]*\\n)*?\\1[ \\t]+(for|while)\\b"]
+      "patterns": ["^([ \\t]*)(for|while)\\b.*\\n(?:\\1[ \\t]+\\S.*\\n|[ \\t]*\\n)*?\\1[ \\t]+(for|while)\\b"]
     },
     {
       "id": "strings",

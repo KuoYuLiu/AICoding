@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-20",
+  "title": "遞迴：二分搜尋",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "lists"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成找第一個大於等於 x 的位置"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-17",
+  "title": "累積和查詢",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成區間平均"
+}

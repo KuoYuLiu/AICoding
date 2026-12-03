@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-08",
+  "title": "猜數字遊戲",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "限制最多猜 7 次"
+}

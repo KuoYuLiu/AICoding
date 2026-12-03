@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-13",
+  "title": "座標點",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "for-range"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出所有點的重心"
+}

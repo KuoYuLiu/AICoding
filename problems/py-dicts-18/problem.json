@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-18",
+  "title": "最常一起出現",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "找出最常一起出現的三個品項"
+}

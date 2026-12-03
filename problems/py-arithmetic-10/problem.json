@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-10",
+  "title": "運算順序",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "加入 % 運算子比較順序"
+}

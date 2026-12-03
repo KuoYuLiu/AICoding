@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-12",
+  "title": "三角形種類",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 3,
+  "variationHint": "再判斷直角三角形"
+}

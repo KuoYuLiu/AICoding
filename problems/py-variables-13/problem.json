@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-13",
+  "title": "平均速度",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "多一段路程"
+}

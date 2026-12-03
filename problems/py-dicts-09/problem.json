@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-09",
+  "title": "班級分組",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出人數最多的組"
+}

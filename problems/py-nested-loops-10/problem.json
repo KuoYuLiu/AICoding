@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-loops-10",
+  "title": "兩數相加等於 k",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "lists",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出所有配對"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-02",
+  "title": "少了冒號與縮排",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上 90 分以上印 優秀"
+}

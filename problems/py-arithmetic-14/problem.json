@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-14",
+  "title": "反轉三位數",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成四位數"
+}

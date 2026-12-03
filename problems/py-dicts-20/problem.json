@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-20",
+  "title": "前 k 個常見單字",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "排除常見的停用詞"
+}

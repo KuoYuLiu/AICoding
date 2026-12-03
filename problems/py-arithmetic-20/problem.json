@@ -1,0 +1,11 @@
+{
+  "slug": "py-arithmetic-20",
+  "title": "時針與分針",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic",
+    "variables"
+  ],
+  "difficulty": 5,
+  "variationHint": "算出下一次兩針重疊的時間"
+}

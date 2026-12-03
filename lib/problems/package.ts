@@ -104,6 +104,7 @@ export function resolveConcepts(meta: Pick<ProblemMeta, "slug" | "languageId" | 
 export function loadAllProblemPackages(root: string): ProblemPackage[] {
   return readdirSync(root, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && existsSync(path.join(root, entry.name, "problem.json")))
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
     .map((entry) => loadProblemPackage(path.join(root, entry.name)));
 }
 
@@ -111,4 +112,25 @@ export function loadAllProblemPackages(root: string): ProblemPackage[] {
 export async function findFailingTestCases(runner: CodeRunner, problem: ProblemPackage): Promise<TestCaseResult[]> {
   const results = await runTestCases(runner, getLanguage(problem.languageId), problem.referenceSolution, problem.testCases);
   return results.filter((result) => !result.passed);
+}
+
+/** What the database already holds for a problem that seed wrote before. */
+export interface SavedProblem {
+  languageId: string;
+  referenceSolution: string;
+  testCases: Pick<TestCase, "name" | "input" | "expectedOutput" | "hidden">[];
+}
+
+/**
+ * True when the saved copy has the same language, reference solution and test cases (in order), so the
+ * reference solution already passed them when seed wrote it and need not run again.
+ */
+export function isVerifiedCopy(saved: SavedProblem | null, problem: ProblemPackage): boolean {
+  if (!saved) return false;
+  if (saved.languageId !== problem.languageId || saved.referenceSolution !== problem.referenceSolution) return false;
+  if (saved.testCases.length !== problem.testCases.length) return false;
+  return problem.testCases.every((testCase, index) => {
+    const other = saved.testCases[index];
+    return other.name === testCase.name && other.input === testCase.input && other.expectedOutput === testCase.expectedOutput && other.hidden === testCase.hidden;
+  });
 }

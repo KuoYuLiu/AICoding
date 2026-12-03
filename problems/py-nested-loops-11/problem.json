@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-11",
+  "title": "空心正方形",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上兩條對角線"
+}

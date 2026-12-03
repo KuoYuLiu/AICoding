@@ -133,7 +133,7 @@
         "for-loop"
       ],
       "patterns": [
-        "^([ \\t]*)(?:for|foreach|while|do)\\b.*\\n(?:\\1[ \\t]+.*\\n|\\1\\{[ \\t]*\\n|[ \\t]*\\n)*?\\1[ \\t]+(?:for|foreach|while|do)\\b"
+        "^([ \\t]*)(?:for|foreach|while|do)\\b.*\\n(?:\\1[ \\t]+\\S.*\\n|\\1\\{[ \\t]*\\n|[ \\t]*\\n)*?\\1[ \\t]+(?:for|foreach|while|do)\\b"
       ]
     },
     {

@@ -1,0 +1,12 @@
+{
+  "slug": "py-debugging-19",
+  "title": "找出錯誤的資料",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "conditionals",
+    "type-conversion"
+  ],
+  "difficulty": 4,
+  "variationHint": "另外印出年齡的平均"
+}

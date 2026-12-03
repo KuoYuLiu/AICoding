@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-01",
+  "title": "忘記轉型的加法",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "三個數相加"
+}

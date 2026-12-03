@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-18",
+  "title": "平方根逼近",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成求立方根"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-comparison-logic-16",
+  "title": "短路求值",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成 a 或 b 其中一個整除另一個"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-21",
+  "title": "遞迴：子集合和",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出湊出 t 的方法數"
+}

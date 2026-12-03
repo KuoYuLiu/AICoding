@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-05",
+  "title": "數字母 a",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "不分大小寫"
+}

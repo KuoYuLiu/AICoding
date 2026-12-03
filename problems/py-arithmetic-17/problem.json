@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-17",
+  "title": "一元二次方程式",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "處理重根與無實根的情況"
+}

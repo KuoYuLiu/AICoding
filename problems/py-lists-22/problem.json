@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-22",
+  "title": "生命遊戲一步",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "邊界改成上下左右相連（環面）"
+}

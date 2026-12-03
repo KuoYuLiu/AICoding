@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-09",
+  "title": "格式化金額函式",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "print"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上幣別參數"
+}

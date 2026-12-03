@@ -1,0 +1,10 @@
+{
+  "slug": "py-comparison-logic-06",
+  "title": "兩個條件都成立",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上年齡不超過 65 歲的限制"
+}

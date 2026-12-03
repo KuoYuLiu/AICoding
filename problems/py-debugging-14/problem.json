@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-14",
+  "title": "修改中的串列",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成刪除重複的數"
+}

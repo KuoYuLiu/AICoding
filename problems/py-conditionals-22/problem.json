@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-22",
+  "title": "撲克牌比大小",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成三張牌比大小"
+}

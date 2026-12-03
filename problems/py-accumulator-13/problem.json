@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-13",
+  "title": "連續上升天數",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成連續下跌"
+}

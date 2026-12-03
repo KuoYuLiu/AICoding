@@ -1,0 +1,12 @@
+{
+  "slug": "py-input-22",
+  "title": "指令解析",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "conditionals",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 mul x 指令"
+}

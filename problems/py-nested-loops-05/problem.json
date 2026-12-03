@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-05",
+  "title": "所有配對",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "只印出 i < j 的組合"
+}

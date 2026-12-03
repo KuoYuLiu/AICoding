@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-05",
+  "title": "空白也是字元",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "也接受 y 與 是"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-07",
+  "title": "字母頻率",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "只印出出現最多次的字母"
+}

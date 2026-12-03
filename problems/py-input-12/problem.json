@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-12",
+  "title": "讀到檔案結束",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成印出所有行的總字數"
+}

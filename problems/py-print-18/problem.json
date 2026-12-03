@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-18",
+  "title": "置中標題",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成用 * 當邊框並靠右對齊"
+}

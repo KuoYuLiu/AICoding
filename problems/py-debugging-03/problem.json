@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-03",
+  "title": "差一的迴圈",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成印出 0 到 n"
+}

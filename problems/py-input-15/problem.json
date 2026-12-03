@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-15",
+  "title": "多組測資",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "for-range"
+  ],
+  "difficulty": 3,
+  "variationHint": "每組改成三個數"
+}

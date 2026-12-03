@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-14",
+  "title": "一個 print 印多行",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 3,
+  "variationHint": "每行前面改成編號 1. 2. 3."
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-08",
+  "title": "季節",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "月份不在 1–12 時印 錯誤"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "py-type-conversion-07",
+  "title": "各位數字和",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "strings",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成各位數字的乘積"
+}

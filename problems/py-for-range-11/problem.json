@@ -1,0 +1,11 @@
+{
+  "slug": "py-for-range-11",
+  "title": "n 的階乘",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出 1! 到 n! 每一個"
+}

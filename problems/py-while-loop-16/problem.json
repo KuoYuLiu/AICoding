@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-16",
+  "title": "二分搜尋猜數字",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出猜的次數"
+}

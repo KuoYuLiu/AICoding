@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-15",
+  "title": "猜數字提示",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 3,
+  "variationHint": "差距 20 以上印 差很多"
+}

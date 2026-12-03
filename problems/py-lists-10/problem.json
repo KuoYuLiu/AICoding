@@ -1,0 +1,10 @@
+{
+  "slug": "py-lists-10",
+  "title": "切片練習",
+  "languageId": "python-3",
+  "concepts": [
+    "lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印出最後兩個"
+}

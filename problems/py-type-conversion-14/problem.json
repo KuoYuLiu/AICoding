@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-14",
+  "title": "價格加稅",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成稅率由輸入決定"
+}

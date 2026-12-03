@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-12",
+  "title": "兩數之和",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "for-range"
+  ],
+  "difficulty": 3,
+  "variationHint": "找出所有配對"
+}

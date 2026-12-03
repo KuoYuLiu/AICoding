@@ -1,0 +1,11 @@
+{
+  "slug": "py-comparison-logic-14",
+  "title": "德摩根定律",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上 XOR（p != q）"
+}

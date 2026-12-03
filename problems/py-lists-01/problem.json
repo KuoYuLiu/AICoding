@@ -1,0 +1,10 @@
+{
+  "slug": "py-lists-01",
+  "title": "串列長度與總和",
+  "languageId": "python-3",
+  "concepts": [
+    "lists"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出平均"
+}

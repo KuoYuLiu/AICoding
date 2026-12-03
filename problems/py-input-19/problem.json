@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-19",
+  "title": "學生資料",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "for-range"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出總分最高的學生"
+}

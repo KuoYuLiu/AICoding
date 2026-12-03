@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-18",
+  "title": "括號配對",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出第一個出錯的位置"
+}

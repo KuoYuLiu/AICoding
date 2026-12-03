@@ -1,0 +1,10 @@
+{
+  "slug": "py-comparison-logic-18",
+  "title": "兩個區間重疊",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出重疊部分的長度"
+}

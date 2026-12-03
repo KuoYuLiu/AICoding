@@ -1,0 +1,10 @@
+{
+  "slug": "py-for-range-01",
+  "title": "印出 1 到 n",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成印出 n 到 1"
+}

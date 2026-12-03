@@ -1,0 +1,10 @@
+{
+  "slug": "py-for-range-03",
+  "title": "倒數計時",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成每次減 2"
+}

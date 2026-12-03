@@ -2,7 +2,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DockerRunner } from "@/lib/runner/docker";
 import type { CodeRunner } from "@/lib/runner";
-import { findFailingTestCases, loadAllProblemPackages, loadProblemPackage, resolveConcepts } from "./package";
+import { findFailingTestCases, isVerifiedCopy, loadAllProblemPackages, loadProblemPackage, resolveConcepts } from "./package";
 
 const root = path.join(process.cwd(), "problems");
 const sumToN = loadProblemPackage(path.join(root, "sum-to-n"));
@@ -30,8 +30,33 @@ describe("loadProblemPackage", () => {
     expect(() => resolveConcepts({ ...meta, concepts: ["teleport"] }, "")).toThrow(/unknown concepts: teleport/);
   });
 
-  it("finds every problem folder", () => {
-    expect(loadAllProblemPackages(root).map((problem) => problem.slug)).toContain("sum-to-n");
+  it("finds every problem folder, in folder-name order", () => {
+    const slugs = loadAllProblemPackages(root).map((problem) => problem.slug);
+    expect(slugs).toContain("sum-to-n");
+    expect(slugs).toEqual([...slugs].sort());
+  });
+});
+
+describe("isVerifiedCopy", () => {
+  const saved = {
+    languageId: sumToN.languageId,
+    referenceSolution: sumToN.referenceSolution,
+    testCases: sumToN.testCases.map(({ name, input, expectedOutput, hidden }) => ({ name, input, expectedOutput, hidden })),
+  };
+
+  it("accepts an identical saved copy", () => {
+    expect(isVerifiedCopy(saved, sumToN)).toBe(true);
+  });
+
+  it("rejects a missing copy or any change to the solution, language or test cases", () => {
+    expect(isVerifiedCopy(null, sumToN)).toBe(false);
+    expect(isVerifiedCopy({ ...saved, referenceSolution: "print(0)" }, sumToN)).toBe(false);
+    expect(isVerifiedCopy({ ...saved, languageId: "c-gcc" }, sumToN)).toBe(false);
+    expect(isVerifiedCopy({ ...saved, testCases: saved.testCases.slice(1) }, sumToN)).toBe(false);
+    const changed = saved.testCases.map((testCase, index) => (index === 3 ? { ...testCase, expectedOutput: "999\n" } : testCase));
+    expect(isVerifiedCopy({ ...saved, testCases: changed }, sumToN)).toBe(false);
+    const reordered = [saved.testCases[1], saved.testCases[0], ...saved.testCases.slice(2)];
+    expect(isVerifiedCopy({ ...saved, testCases: reordered }, sumToN)).toBe(false);
   });
 });
 

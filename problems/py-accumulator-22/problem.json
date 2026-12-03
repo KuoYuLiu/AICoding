@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-22",
+  "title": "大數相加",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成大數相乘"
+}

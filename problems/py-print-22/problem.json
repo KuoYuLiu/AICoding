@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-22",
+  "title": "千分位金額",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "金額改用小數並顯示兩位"
+}

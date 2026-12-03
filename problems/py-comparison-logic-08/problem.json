@@ -1,0 +1,11 @@
+{
+  "slug": "py-comparison-logic-08",
+  "title": "不是母音",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "大寫字母也要判斷"
+}

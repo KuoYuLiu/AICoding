@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-loops-22",
+  "title": "子矩陣最大和",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "lists",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出子矩陣的左上角位置"
+}

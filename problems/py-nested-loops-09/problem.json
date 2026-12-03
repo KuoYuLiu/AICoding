@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-09",
+  "title": "棋盤格",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "每格放大成 2×2"
+}

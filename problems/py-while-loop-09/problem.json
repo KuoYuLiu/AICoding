@@ -1,0 +1,10 @@
+{
+  "slug": "py-while-loop-09",
+  "title": "一半再一半",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "同時算出球總共經過的距離"
+}

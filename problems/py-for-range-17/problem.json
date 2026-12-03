@@ -1,0 +1,12 @@
+{
+  "slug": "py-for-range-17",
+  "title": "完全數",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成找出盈數"
+}

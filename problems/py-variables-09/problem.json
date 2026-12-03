@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-09",
+  "title": "計算 BMI",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "同時輸出理想體重範圍"
+}

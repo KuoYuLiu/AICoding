@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-16",
+  "title": "變位詞",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "找出一串單字中所有變位詞組"
+}

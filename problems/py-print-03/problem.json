@@ -1,0 +1,10 @@
+{
+  "slug": "py-print-03",
+  "title": "星星三角形",
+  "languageId": "python-3",
+  "concepts": [
+    "print"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出倒過來的三角形"
+}

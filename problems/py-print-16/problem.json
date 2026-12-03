@@ -1,0 +1,12 @@
+{
+  "slug": "py-print-16",
+  "title": "購物收據",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "strings",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上折扣後的總計"
+}

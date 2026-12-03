@@ -1,0 +1,11 @@
+{
+  "slug": "py-for-range-18",
+  "title": "考拉茲步數",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出每個數的步數"
+}

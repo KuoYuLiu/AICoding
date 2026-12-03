@@ -1,0 +1,12 @@
+{
+  "slug": "py-for-range-16",
+  "title": "質數個數",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出最大的質數"
+}

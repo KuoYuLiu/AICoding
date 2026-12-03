@@ -1,0 +1,11 @@
+{
+  "slug": "py-arithmetic-07",
+  "title": "攝氏轉華氏",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成華氏轉攝氏"
+}

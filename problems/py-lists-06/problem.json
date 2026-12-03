@@ -1,0 +1,10 @@
+{
+  "slug": "py-lists-06",
+  "title": "排序",
+  "languageId": "python-3",
+  "concepts": [
+    "lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "只印出前三小的數"
+}

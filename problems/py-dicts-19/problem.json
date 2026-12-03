@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-19",
+  "title": "簡易資料庫",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上 UNDO 指令"
+}

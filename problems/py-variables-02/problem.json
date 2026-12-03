@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-02",
+  "title": "名字說兩次",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出名字的長度"
+}

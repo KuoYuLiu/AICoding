@@ -1,0 +1,12 @@
+{
+  "slug": "py-input-18",
+  "title": "空白行分組",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "conditionals",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出總和最大的那一組是第幾組"
+}

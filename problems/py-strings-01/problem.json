@@ -1,0 +1,10 @@
+{
+  "slug": "py-strings-01",
+  "title": "字串長度",
+  "languageId": "python-3",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "不算空白的長度"
+}

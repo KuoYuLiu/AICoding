@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-12",
+  "title": "回文函式",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出最長的回文單字"
+}

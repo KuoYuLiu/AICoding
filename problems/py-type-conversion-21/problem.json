@@ -1,0 +1,12 @@
+{
+  "slug": "py-type-conversion-21",
+  "title": "清理成績資料",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "另外印出最高分"
+}

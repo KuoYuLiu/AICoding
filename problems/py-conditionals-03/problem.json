@@ -1,0 +1,10 @@
+{
+  "slug": "py-conditionals-03",
+  "title": "正數負數或零",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時判斷奇偶"
+}

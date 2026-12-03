@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-08",
+  "title": "反查字典",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "查詢多個詞"
+}

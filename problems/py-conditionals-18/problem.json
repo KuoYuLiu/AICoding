@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-18",
+  "title": "象限",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 4,
+  "variationHint": "判斷兩點是否在同一象限"
+}

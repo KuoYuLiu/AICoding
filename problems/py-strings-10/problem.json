@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-10",
+  "title": "姓名縮寫",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出 Potter, Harry James 的格式"
+}

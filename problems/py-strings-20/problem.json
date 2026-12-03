@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-20",
+  "title": "最長不重複子字串",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "dicts"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成最多只能有 k 種字元"
+}

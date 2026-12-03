@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-10",
+  "title": "分數轉百分比",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成輸出答錯率"
+}

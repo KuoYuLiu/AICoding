@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-10",
+  "title": "累加到超過",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成加的是平方數"
+}

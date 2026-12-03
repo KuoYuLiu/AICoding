@@ -1,0 +1,11 @@
+{
+  "slug": "py-for-range-22",
+  "title": "連續子數列最大和",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "lists"
+  ],
+  "difficulty": 5,
+  "variationHint": "同時印出這段的開始與結束位置"
+}

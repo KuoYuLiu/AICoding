@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-15",
+  "title": "壓縮字串",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "寫出解壓縮"
+}

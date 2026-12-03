@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-19",
+  "title": "最長相同字元",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出所有長度相同的最長段"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-20",
+  "title": "三個數由小到大",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成由大到小"
+}

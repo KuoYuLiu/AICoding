@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-06",
+  "title": "字數統計",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成依次數由多到少"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "py-strings-07",
+  "title": "找子字串",
+  "languageId": "python-3",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出最後一次出現的位置"
+}

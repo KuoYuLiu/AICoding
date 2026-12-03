@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-15",
+  "title": "負數的整數除法",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "比較 int(a / b) 與 a // b"
+}

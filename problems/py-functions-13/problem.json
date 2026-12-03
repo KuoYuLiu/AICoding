@@ -1,0 +1,11 @@
+{
+  "slug": "py-functions-13",
+  "title": "距離函式",
+  "languageId": "python-3",
+  "concepts": [
+    "functions",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "把折線頭尾相接變成多邊形周長"
+}

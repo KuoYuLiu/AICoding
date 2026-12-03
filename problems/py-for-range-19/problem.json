@@ -1,0 +1,12 @@
+{
+  "slug": "py-for-range-19",
+  "title": "跳格子",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "lists",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成從最後一格往左跳"
+}

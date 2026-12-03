@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-20",
+  "title": "停車費",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "假日每半小時 30 元"
+}

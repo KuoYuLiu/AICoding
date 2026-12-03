@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-05",
+  "title": "數字位數",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成計算各位數字和"
+}

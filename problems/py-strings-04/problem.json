@@ -1,0 +1,10 @@
+{
+  "slug": "py-strings-04",
+  "title": "倒著唸",
+  "languageId": "python-3",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "判斷是不是回文"
+}

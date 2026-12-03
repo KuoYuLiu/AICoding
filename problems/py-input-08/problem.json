@@ -1,0 +1,12 @@
+{
+  "slug": "py-input-08",
+  "title": "讀 n 個數",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "for-range",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印出最大值"
+}

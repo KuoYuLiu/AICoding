@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-14",
+  "title": "薪水計算",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "扣掉 5% 勞保"
+}

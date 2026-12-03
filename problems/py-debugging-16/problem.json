@@ -1,0 +1,12 @@
+{
+  "slug": "py-debugging-16",
+  "title": "大小寫與標點",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "strings",
+    "dicts"
+  ],
+  "difficulty": 4,
+  "variationHint": "忽略 a、the 等常見字"
+}

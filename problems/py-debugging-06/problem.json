@@ -1,0 +1,12 @@
+{
+  "slug": "py-debugging-06",
+  "title": "空串列的平均",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "lists",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "空的時候印 0.00"
+}

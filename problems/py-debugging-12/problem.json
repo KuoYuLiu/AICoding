@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-12",
+  "title": "浮點數誤差",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "comparison-logic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改用 math.isclose"
+}

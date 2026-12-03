@@ -1,0 +1,10 @@
+{
+  "slug": "py-variables-06",
+  "title": "三個變數輪轉",
+  "languageId": "python-3",
+  "concepts": [
+    "variables"
+  ],
+  "difficulty": 2,
+  "variationHint": "反方向輪轉"
+}

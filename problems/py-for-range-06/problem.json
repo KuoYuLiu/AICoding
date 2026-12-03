@@ -1,0 +1,11 @@
+{
+  "slug": "py-for-range-06",
+  "title": "九九乘法的一列",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "print"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印到 n x 12"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-17",
+  "title": "某一列乘法表",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "for-range"
+  ],
+  "difficulty": 4,
+  "variationHint": "印成一行，以逗號隔開"
+}

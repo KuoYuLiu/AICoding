@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-16",
+  "title": "所得稅",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "扣除免稅額 92000 後再計算"
+}

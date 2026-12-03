@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-14",
+  "title": "單字反轉",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "每個單字也反轉"
+}

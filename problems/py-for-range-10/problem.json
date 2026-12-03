@@ -1,0 +1,12 @@
+{
+  "slug": "py-for-range-10",
+  "title": "鋸齒字串",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range",
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成每三個字元一組大寫"
+}

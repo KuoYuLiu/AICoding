@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-20",
+  "title": "最長遞增子序列",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出其中一個最長子序列"
+}

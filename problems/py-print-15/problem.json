@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-15",
+  "title": "直線隔開的單字",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改用逗號隔開並加上中括號"
+}

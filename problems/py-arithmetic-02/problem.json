@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-02",
+  "title": "分糖果",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成至少要再買幾顆才剛好分完"
+}

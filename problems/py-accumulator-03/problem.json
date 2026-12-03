@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-03",
+  "title": "數一數及格人數",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時數出不及格人數"
+}

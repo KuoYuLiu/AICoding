@@ -64,7 +64,9 @@ test("a teacher picks a problem's knowledge points, then filters the bank and th
   await expect(teacher).toHaveURL(/concept=debugging/);
   await expect(row).toBeVisible();
   await expect(seeded).toHaveCount(0);
-  await expect(teacher.getByTestId("bank-count")).toHaveText(/符合 1 題/);
+  // The bundled practice set (problems/py-debugging-*) also has this knowledge point.
+  const debuggingCount = await withDb(async (db) => Number((await db.query(`SELECT count(*) FROM "Problem" WHERE "languageId" = 'python-3' AND 'debugging' = ANY(concepts)`)).rows[0].count));
+  await expect(teacher.getByTestId("bank-count")).toHaveText(new RegExp(`符合 ${debuggingCount} 題`));
   // The filtered list is an address: it survives a reload.
   await teacher.reload();
   await expect(teacher.getByRole("checkbox", { name: /^除錯與邊界情況/ })).toBeChecked();
@@ -102,7 +104,7 @@ test("a teacher picks a problem's knowledge points, then filters the bank and th
   await teacher.getByRole("checkbox", { name: "篩選知識點：除錯與邊界情況" }).check({ force: true });
   await expect(teacher.getByRole("checkbox", { name: /從 1 加到 n/ })).toHaveCount(0);
   await expect(teacher.getByRole("checkbox", { name: new RegExp(TITLE) })).toBeVisible();
-  await expect(teacher.getByTestId("picker-count")).toContainText("符合 1 題");
+  await expect(teacher.getByTestId("picker-count")).toContainText(`符合 ${debuggingCount} 題`);
   await teacher.getByRole("checkbox", { name: "篩選知識點：除錯與邊界情況" }).uncheck({ force: true });
   await teacher.getByRole("combobox", { name: "難易度" }).selectOption("1");
   await expect(teacher.getByRole("checkbox", { name: /從 1 加到 n/ })).toBeVisible();

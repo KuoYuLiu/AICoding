@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-14",
+  "title": "巢狀字典",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出每班平均"
+}

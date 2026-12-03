@@ -1,0 +1,11 @@
+{
+  "slug": "py-comparison-logic-12",
+  "title": "能組成三角形嗎",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "判斷是否為直角三角形"
+}

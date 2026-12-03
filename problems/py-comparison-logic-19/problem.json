@@ -1,0 +1,11 @@
+{
+  "slug": "py-comparison-logic-19",
+  "title": "密碼強度",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上至少一個符號的條件"
+}

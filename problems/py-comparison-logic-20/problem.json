@@ -1,0 +1,10 @@
+{
+  "slug": "py-comparison-logic-20",
+  "title": "三人投票",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成「剛好一票贊成」"
+}

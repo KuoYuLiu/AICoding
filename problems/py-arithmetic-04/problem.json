@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-04",
+  "title": "平方與立方",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出 2 的 n 次方"
+}

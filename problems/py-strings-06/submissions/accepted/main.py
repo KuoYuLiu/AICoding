@@ -1,0 +1,5 @@
+s = input()
+a, b = map(int, input().split())
+print(s[a:b])
+print(s[:3])
+print(s[-3:])

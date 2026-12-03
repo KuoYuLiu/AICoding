@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-15",
+  "title": "摩斯密碼",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "寫出解碼"
+}

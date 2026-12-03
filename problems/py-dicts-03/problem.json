@@ -1,0 +1,11 @@
+{
+  "slug": "py-dicts-03",
+  "title": "水果價格",
+  "languageId": "python-3",
+  "concepts": [
+    "dicts",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "加入品名不存在時的處理"
+}

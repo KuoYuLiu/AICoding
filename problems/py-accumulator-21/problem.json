@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-21",
+  "title": "股票最大獲利",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "可以交易很多次"
+}

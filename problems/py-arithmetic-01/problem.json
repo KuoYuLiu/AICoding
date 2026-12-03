@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-01",
+  "title": "四則運算",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出 a 的 b 次方"
+}

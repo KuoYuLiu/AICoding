@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-04",
+  "title": "連乘積",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "只乘正數"
+}

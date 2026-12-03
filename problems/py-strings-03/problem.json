@@ -1,0 +1,10 @@
+{
+  "slug": "py-strings-03",
+  "title": "第一個與最後一個字",
+  "languageId": "python-3",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出中間那個字元"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-12",
+  "title": "第二大的數",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成第 k 大"
+}

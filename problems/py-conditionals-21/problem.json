@@ -1,0 +1,12 @@
+{
+  "slug": "py-conditionals-21",
+  "title": "上班日還是週末",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "lists",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成印出星期幾與是否放假"
+}

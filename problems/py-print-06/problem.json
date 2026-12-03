@@ -1,0 +1,11 @@
+{
+  "slug": "py-print-06",
+  "title": "日期用斜線連起來",
+  "languageId": "python-3",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成 日-月-年 的格式"
+}

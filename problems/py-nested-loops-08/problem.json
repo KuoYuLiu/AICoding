@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-08",
+  "title": "加法表",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "print"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成乘法表並加上表頭"
+}

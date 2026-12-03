@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-20",
+  "title": "移動平均",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "lists"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成找出平均最大的視窗"
+}

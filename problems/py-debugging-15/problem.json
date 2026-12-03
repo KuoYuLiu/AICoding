@@ -1,0 +1,11 @@
+{
+  "slug": "py-debugging-15",
+  "title": "邊界的閏年",
+  "languageId": "python-3",
+  "concepts": [
+    "debugging",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出兩個年份之間有幾個閏年"
+}

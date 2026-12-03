@@ -1,0 +1,11 @@
+{
+  "slug": "py-accumulator-01",
+  "title": "1 加到 n 的偶數",
+  "languageId": "python-3",
+  "concepts": [
+    "accumulator",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成奇數的和"
+}

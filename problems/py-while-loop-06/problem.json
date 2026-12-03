@@ -1,0 +1,11 @@
+{
+  "slug": "py-while-loop-06",
+  "title": "密碼最多試三次",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "顯示還剩幾次機會"
+}

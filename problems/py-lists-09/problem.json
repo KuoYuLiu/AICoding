@@ -1,0 +1,11 @@
+{
+  "slug": "py-lists-09",
+  "title": "刪除元素",
+  "languageId": "python-3",
+  "concepts": [
+    "lists",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "只刪除第一個 x"
+}

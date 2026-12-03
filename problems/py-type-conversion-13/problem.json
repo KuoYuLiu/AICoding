@@ -1,0 +1,11 @@
+{
+  "slug": "py-type-conversion-13",
+  "title": "二進位",
+  "languageId": "python-3",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成十六進位 hex"
+}

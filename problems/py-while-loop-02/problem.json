@@ -1,0 +1,10 @@
+{
+  "slug": "py-while-loop-02",
+  "title": "倍增到超過",
+  "languageId": "python-3",
+  "concepts": [
+    "while-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成每次乘以 3"
+}

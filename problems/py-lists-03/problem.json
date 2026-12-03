@@ -1,0 +1,10 @@
+{
+  "slug": "py-lists-03",
+  "title": "最大最小",
+  "languageId": "python-3",
+  "concepts": [
+    "lists"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出最大值的位置"
+}

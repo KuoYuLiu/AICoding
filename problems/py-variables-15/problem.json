@@ -1,0 +1,11 @@
+{
+  "slug": "py-variables-15",
+  "title": "兩點距離",
+  "languageId": "python-3",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "算出三角形三邊長"
+}

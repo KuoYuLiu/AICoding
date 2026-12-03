@@ -1,0 +1,11 @@
+{
+  "slug": "py-arithmetic-16",
+  "title": "兩數的最大公因數",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成三個數的 GCD"
+}

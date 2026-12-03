@@ -1,0 +1,10 @@
+{
+  "slug": "py-for-range-04",
+  "title": "偶數清單",
+  "languageId": "python-3",
+  "concepts": [
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成奇數清單"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-input-16",
+  "title": "不定長度的數列",
+  "languageId": "python-3",
+  "concepts": [
+    "input",
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "再印出總和"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-loops-06",
+  "title": "數字三角形",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-loops",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "第 i 行改成 i 個 i"
+}

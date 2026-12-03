@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-13",
+  "title": "計算機",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "input"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上 % 與 ** 運算"
+}

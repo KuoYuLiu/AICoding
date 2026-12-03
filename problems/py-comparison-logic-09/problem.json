@@ -1,0 +1,10 @@
+{
+  "slug": "py-comparison-logic-09",
+  "title": "三個數都相同",
+  "languageId": "python-3",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成三個數兩兩不同"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-conditionals-10",
+  "title": "大小寫字母",
+  "languageId": "python-3",
+  "concepts": [
+    "conditionals",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "把大寫轉小寫、小寫轉大寫"
+}

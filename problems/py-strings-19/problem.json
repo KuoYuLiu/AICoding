@@ -1,0 +1,11 @@
+{
+  "slug": "py-strings-19",
+  "title": "數字格式化",
+  "languageId": "python-3",
+  "concepts": [
+    "strings",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成每四位一組（中文的萬）"
+}

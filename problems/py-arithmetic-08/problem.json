@@ -1,0 +1,10 @@
+{
+  "slug": "py-arithmetic-08",
+  "title": "梯形面積",
+  "languageId": "python-3",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成三角形面積"
+}
