@@ -30,6 +30,8 @@ export interface StudentCourse {
   courseId: string;
   courseName: string;
   term: string | null;
+  /** The teacher has published learning reports. */
+  reportsPublished: boolean;
   studentNumber: string;
   name: string;
   assignments: StudentAssignment[];
@@ -48,6 +50,7 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
           id: true,
           name: true,
           term: true,
+          reportsPublishedAt: true,
           assignments: {
             orderBy: [{ startsAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
             select: {
@@ -87,6 +90,7 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
     courseId: course.id,
     courseName: course.name,
     term: course.term,
+    reportsPublished: Boolean(course.reportsPublishedAt),
     studentNumber,
     name,
     assignments: course.assignments.map((assignment) => {

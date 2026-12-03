@@ -112,6 +112,14 @@ async function HomeContent() {
               <p className="text-sm text-zinc-500">
                 {[course.term, `學號 ${course.studentNumber}`].filter(Boolean).join(" · ")}
               </p>
+              {course.reportsPublished && (
+                <Link
+                  href={`/courses/${course.courseId}/report`}
+                  className="ml-auto rounded-lg border border-indigo-300 px-3 py-1.5 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:border-indigo-500/50 dark:text-indigo-300 dark:hover:bg-indigo-500/10"
+                >
+                  我的學習報告
+                </Link>
+              )}
             </div>
             {course.assignments.length === 0 ? (
               <Empty title="還沒有作業" body="老師還沒有在這門課建立作業，請稍後再來看看。" />

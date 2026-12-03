@@ -50,9 +50,17 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
               <h1 className="text-2xl font-semibold tracking-tight">{course.name}</h1>
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{[course.term, getLanguage(course.languageId).name].filter(Boolean).join(" · ")}</p>
             </div>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              已綁定 <span data-testid="bound-count" className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{course.bound}</span> / {course.students} 位
-            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                href={`/teacher/courses/${course.id}/learning`}
+                className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
+              >
+                學習地圖與報表
+              </Link>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                已綁定 <span data-testid="bound-count" className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{course.bound}</span> / {course.students} 位
+              </p>
+            </div>
           </div>
         </div>
 
