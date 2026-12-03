@@ -51,10 +51,10 @@ describe("parseExportRequest", () => {
 });
 
 describe("exportCourseGrades", () => {
-  it("returns null for a course the teacher does not own", async () => {
+  it("returns null for a course the user neither teaches nor assists on", async () => {
     db.course.findFirst.mockResolvedValueOnce(null);
     expect(await exportCourseGrades("c1", "t2", { scope: "all", problemIds: [], fields: ["name"] })).toBeNull();
-    expect(db.course.findFirst.mock.calls[0][0].where).toEqual({ id: "c1", ownerId: "t2" });
+    expect(db.course.findFirst.mock.calls[0][0].where).toEqual({ AND: [{ id: "c1" }, { OR: [{ ownerId: "t2" }, { staff: { some: { userId: "t2" } } }] }] });
   });
 
   it("lists every roster student for every problem, with exam scores in their own columns", async () => {

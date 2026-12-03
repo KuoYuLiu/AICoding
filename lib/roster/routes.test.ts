@@ -13,7 +13,7 @@ vi.mock("@/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/roster/repository", () => ({ bindStudent: mocks.bind, importRoster: mocks.importRoster, changeRosterEntry: mocks.change }));
 vi.mock("@/lib/courses/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/courses/repository")>()),
-  getTeacherCourse: mocks.getCourse,
+  getStaffCourse: mocks.getCourse,
   createCourse: mocks.createCourse,
   setJoinCode: mocks.setJoinCode,
   updateCourse: vi.fn(async () => true),
@@ -33,7 +33,7 @@ const entryContext = { params: Promise.resolve({ id: "c1", entryId: "r1" }) };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.getCourse.mockResolvedValue({ id: "c1", languageId: "python-3" });
+  mocks.getCourse.mockResolvedValue({ id: "c1", languageId: "python-3", access: "OWNER" });
 });
 
 describe("POST /api/roster/bind", () => {
@@ -42,6 +42,8 @@ describe("POST /api/roster/bind", () => {
     expect((await bind(post({}))).status).toBe(401);
     mocks.auth.mockResolvedValueOnce(TEACHER);
     expect((await bind(post({}))).status).toBe(403);
+    mocks.auth.mockResolvedValueOnce({ user: { id: "a1", email: "a@example.test", role: "ADMIN" } });
+    expect(await (await bind(post({}))).json()).toEqual({ error: "系統管理者以學生視角預覽時不會真的加入課程" });
 
     mocks.auth.mockResolvedValue(STUDENT);
     mocks.bind.mockResolvedValueOnce({ ok: false, reason: "rate_limited" });
@@ -71,7 +73,20 @@ describe("teacher course routes", () => {
     const created = await createCourse(post({ name: "程式設計", term: "115-1", languageId: "python-3" }));
     expect(created.status).toBe(201);
     expect(await created.json()).toEqual({ id: "c9" });
-    expect(mocks.createCourse).toHaveBeenCalledWith({ id: "t1", email: "t@example.test" }, { name: "程式設計", term: "115-1", languageId: "python-3", assistantPrompt: null, graderPrompt: null });
+    expect(mocks.createCourse).toHaveBeenCalledWith(expect.objectContaining({ id: "t1", email: "t@example.test" }), { name: "程式設計", term: "115-1", languageId: "python-3", assistantPrompt: null, graderPrompt: null });
+  });
+
+  it("lets assistants see the course but not change it, and keeps them from opening courses", async () => {
+    mocks.auth.mockResolvedValue({ user: { id: "ta1", email: "ta@example.test", role: "TA" } });
+    mocks.getCourse.mockResolvedValue({ id: "c1", languageId: "python-3", access: "TA" });
+    const refused = await course(post({ action: "import", text: "B1,王小明" }), courseContext);
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ error: "助教不能修改課程，請找開課老師" });
+    expect((await entry(post({ action: "unbind" }), entryContext)).status).toBe(403);
+    expect((await createCourse(post({ name: "程式設計", languageId: "python-3" }))).status).toBe(403);
+    expect(mocks.importRoster).not.toHaveBeenCalled();
+    expect(mocks.change).not.toHaveBeenCalled();
+    expect(mocks.createCourse).not.toHaveBeenCalled();
   });
 
   it("hides other teachers' courses", async () => {
@@ -98,7 +113,7 @@ describe("teacher course routes", () => {
     mocks.auth.mockResolvedValue(TEACHER);
     mocks.setJoinCode.mockResolvedValueOnce({ ok: true, joinCode: "ABC234" });
     expect(await (await course(post({ action: "join_code", mode: "generate" }), courseContext)).json()).toEqual({ joinCode: "ABC234" });
-    expect(mocks.setJoinCode).toHaveBeenCalledWith("c1", { id: "t1", email: "t@example.test" }, "generate");
+    expect(mocks.setJoinCode).toHaveBeenCalledWith("c1", expect.objectContaining({ id: "t1", email: "t@example.test" }), "generate");
     expect((await course(post({ action: "join_code", mode: "x" }), courseContext)).status).toBe(400);
     mocks.change.mockResolvedValueOnce(true);
     expect((await entry(post({ action: "unbind" }), entryContext)).status).toBe(200);

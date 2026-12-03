@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), getCourse: vi.fn(), save: vi.fn(), remove: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
-vi.mock("@/lib/courses/repository", () => ({ getTeacherCourse: mocks.getCourse }));
+vi.mock("@/lib/courses/repository", () => ({ getStaffCourse: mocks.getCourse }));
 vi.mock("@/lib/courses/assignments", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/courses/assignments")>()),
   saveAssignment: mocks.save,
@@ -22,7 +22,7 @@ const assignmentContext = { params: Promise.resolve({ id: "c1", assignmentId: "a
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.auth.mockResolvedValue(TEACHER);
-  mocks.getCourse.mockResolvedValue({ id: "c1", languageId: "python-3" });
+  mocks.getCourse.mockResolvedValue({ id: "c1", languageId: "python-3", access: "OWNER" });
 });
 
 describe("assignment routes", () => {
@@ -35,7 +35,7 @@ describe("assignment routes", () => {
     mocks.save.mockResolvedValueOnce({ ok: true, id: "a1" });
     const created = await POST(request("POST"), courseContext);
     expect(created.status).toBe(201);
-    expect(mocks.save).toHaveBeenCalledWith({ id: "c1", languageId: "python-3" }, expect.objectContaining({ title: "第一週", problemIds: ["p1"] }), "t@example.test");
+    expect(mocks.save).toHaveBeenCalledWith({ id: "c1", languageId: "python-3", access: "OWNER" }, expect.objectContaining({ title: "第一週", problemIds: ["p1"] }), "t@example.test");
   });
 
   it("reports a problem already used elsewhere, and a missing assignment", async () => {

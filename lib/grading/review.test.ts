@@ -10,7 +10,7 @@ const grader = vi.hoisted(() => ({ gradeVersion: vi.fn() }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 vi.mock("@/lib/ai/grader", () => ({ gradeVersion: grader.gradeVersion, createGraderModel: () => ({}) }));
 
-import { applyReviewAction, parseReviewAction, teacherOwnsGrade } from "./review";
+import { applyReviewAction, parseReviewAction, gradeCourseOwner } from "./review";
 import { DIMENSION_NAMES, toStoredGrade } from "./rubric";
 
 const TEACHER = "teacher@example.test";
@@ -109,12 +109,12 @@ describe("applyReviewAction", () => {
   });
 });
 
-describe("teacherOwnsGrade", () => {
-  it("only matches grades in the teacher's own courses", async () => {
+describe("gradeCourseOwner", () => {
+  it("only matches grades in courses the user teaches or assists on", async () => {
     db.grade.findFirst.mockResolvedValueOnce(null);
-    expect(await teacherOwnsGrade("g1", "t2")).toBe(false);
-    expect(db.grade.findFirst).toHaveBeenLastCalledWith({ where: { id: "g1", attempt: { course: { ownerId: "t2" } } }, select: { id: true } });
-    db.grade.findFirst.mockResolvedValueOnce({ id: "g1" });
-    expect(await teacherOwnsGrade("g1", "t1")).toBe(true);
+    expect(await gradeCourseOwner("g1", "t2")).toBeNull();
+    expect(db.grade.findFirst.mock.lastCall?.[0].where).toEqual({ id: "g1", attempt: { course: { OR: [{ ownerId: "t2" }, { staff: { some: { userId: "t2" } } }] } } });
+    db.grade.findFirst.mockResolvedValueOnce({ attempt: { course: { ownerId: "t1" } } });
+    expect(await gradeCourseOwner("g1", "ta")).toBe("t1");
   });
 });

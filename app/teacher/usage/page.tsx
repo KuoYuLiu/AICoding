@@ -38,7 +38,7 @@ async function UsageReport() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <TeacherHeader name={user.name ?? user.email} role={user.role} current="usage" />
+      <TeacherHeader name={user.name ?? user.email} viewer={user} current="usage" />
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">用量與一致率</h1>

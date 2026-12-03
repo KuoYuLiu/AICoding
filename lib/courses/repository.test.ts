@@ -8,7 +8,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { createCourse, getTeacherCourse, parseCourseInput, setJoinCode, updateCourse } from "./repository";
+import { createCourse, getStaffCourse, listStaffCourses, parseCourseInput, setJoinCode, updateCourse } from "./repository";
 
 const OWNER = { id: "t1", email: "t@example.test" };
 const input = { name: "程式設計", term: "115-1", languageId: "python-3", assistantPrompt: null, graderPrompt: null };
@@ -48,14 +48,27 @@ describe("courses", () => {
     expect(db.rosterLog.create.mock.calls[0][0].data.detailJson).toMatchObject({ assistantPrompt: "default", graderPrompt: "default" });
   });
 
-  it("only lets the owner see or change a course", async () => {
-    db.course.findFirst.mockResolvedValue(null);
-    expect(await getTeacherCourse("c1", "t2")).toBeNull();
-    expect(db.course.findFirst.mock.calls[0][0].where).toEqual({ id: "c1", ownerId: "t2" });
+  it("only lets the owner change a course", async () => {
     db.course.updateMany.mockResolvedValueOnce({ count: 0 });
     expect(await updateCourse("c1", { id: "t2", email: "x@example.test" }, input)).toBe(false);
     expect(db.course.updateMany.mock.calls[0][0].where).toEqual({ id: "c1", ownerId: "t2" });
     expect(db.rosterLog.create).not.toHaveBeenCalled();
+  });
+
+  it("shows staff the courses they own or assist on, with their access", async () => {
+    const row = (ownerId: string) => ({ id: "c1", name: "程式設計", term: null, languageId: "python-3", joinCode: null, assistantPrompt: null, graderPrompt: null, ownerId, owner: { name: "王老師", email: "t1@example.test" }, _count: { roster: 2 }, roster: [{ id: "r1" }] });
+    db.course.findMany.mockResolvedValueOnce([row("t1")]);
+    expect(await listStaffCourses({ id: "ta", role: "TA" })).toEqual([expect.objectContaining({ id: "c1", access: "TA", ownerName: "王老師", students: 2, bound: 1 })]);
+    expect(db.course.findMany.mock.calls[0][0].where).toEqual({ OR: [{ ownerId: "ta" }, { staff: { some: { userId: "ta" } } }] });
+
+    db.course.findFirst.mockResolvedValueOnce(row("t1"));
+    expect(await getStaffCourse("c1", { id: "t1", role: "TEACHER" })).toMatchObject({ access: "OWNER" });
+    expect(db.course.findFirst.mock.calls[0][0].where).toEqual({ AND: [{ id: "c1" }, { OR: [{ ownerId: "t1" }, { staff: { some: { userId: "t1" } } }] }] });
+    // An administrator viewing as an assistant gets assistant access on their own course.
+    db.course.findFirst.mockResolvedValueOnce(row("a1"));
+    expect(await getStaffCourse("c1", { id: "a1", role: "TA" })).toMatchObject({ access: "TA" });
+    db.course.findFirst.mockResolvedValueOnce(null);
+    expect(await getStaffCourse("c1", { id: "t2", role: "TEACHER" })).toBeNull();
   });
 
   it("sets a join code, retrying a collision, and never logs the code", async () => {

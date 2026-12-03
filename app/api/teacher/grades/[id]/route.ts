@@ -1,5 +1,6 @@
-import { auth } from "@/auth";
-import { applyReviewAction, parseReviewAction, teacherOwnsGrade } from "@/lib/grading/review";
+import { PERMISSION_ERRORS, staffFromRequest } from "@/lib/auth/teacher-api";
+import { accessFor, COURSE_PERMISSIONS } from "@/lib/courses/access";
+import { applyReviewAction, gradeCourseOwner, parseReviewAction } from "@/lib/grading/review";
 
 // A regrade waits for the AI grader.
 export const maxDuration = 120;
@@ -12,19 +13,21 @@ const ERRORS = {
   grading_failed: { status: 502, error: "AI 評分失敗，請稍後再試一次" },
 } as const;
 
-/** Teacher review actions on one grade version: edit, regrade, retry, confirm, publish. */
+/** Review actions on one grade version: edit, regrade, retry, confirm (teacher or assistant), publish (teacher only). */
 export async function POST(request: Request, context: RouteContext<"/api/teacher/grades/[id]">) {
-  const session = await auth();
-  if (!session?.user?.id) return Response.json({ error: "請先登入" }, { status: 401 });
-  if (session.user.role !== "TEACHER") return Response.json({ error: "只有老師可以審核成績" }, { status: 403 });
+  const check = await staffFromRequest();
+  if (!check.ok) return check.response;
 
   const action = parseReviewAction(await request.json().catch(() => null));
   if (!action) return Response.json({ error: ERRORS.invalid_input.error }, { status: 400 });
 
   const { id } = await context.params;
-  // Another teacher's grade looks the same as a missing one.
-  if (!(await teacherOwnsGrade(id, session.user.id))) return Response.json({ error: ERRORS.not_found.error }, { status: 404 });
-  const outcome = await applyReviewAction(id, session.user.email, action);
+  // A grade in a course the user neither teaches nor assists on looks the same as a missing one.
+  const ownerId = await gradeCourseOwner(id, check.teacher.id);
+  if (!ownerId) return Response.json({ error: ERRORS.not_found.error }, { status: 404 });
+  const permissions = COURSE_PERMISSIONS[accessFor(check.teacher, ownerId)];
+  if (action.action === "publish" && !permissions.publish) return Response.json({ error: PERMISSION_ERRORS.publish }, { status: 403 });
+  const outcome = await applyReviewAction(id, check.teacher.email, action);
   if (outcome.ok) return Response.json({ gradeId: outcome.gradeId });
   const failure = ERRORS[outcome.reason];
   return Response.json({ error: failure.error }, { status: failure.status });

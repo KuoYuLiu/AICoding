@@ -3,8 +3,9 @@ import { Suspense } from "react";
 import { CourseForm } from "@/components/teacher/course-form";
 import { TeacherHeader } from "@/components/teacher-header";
 import { defaultPromptsByLanguage } from "@/lib/ai/course-prompts";
-import { requireTeacher } from "@/lib/auth/teacher";
-import { listTeacherCourses } from "@/lib/courses/repository";
+import { canTeach } from "@/lib/auth/roles";
+import { requireStaff } from "@/lib/auth/teacher";
+import { listStaffCourses } from "@/lib/courses/repository";
 import { getLanguage, listLanguages } from "@/lib/languages";
 
 export default function CoursesPage() {
@@ -16,28 +17,33 @@ export default function CoursesPage() {
 }
 
 async function Courses() {
-  const user = await requireTeacher();
-  const courses = await listTeacherCourses(user.id);
+  const user = await requireStaff();
+  const courses = await listStaffCourses(user);
+  const teaches = canTeach(user.role);
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name }));
 
   return (
     <div className="flex min-h-screen flex-col">
-      <TeacherHeader name={user.name ?? user.email} role={user.role} current="courses" />
+      <TeacherHeader name={user.name ?? user.email} viewer={user} current="courses" />
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">我的課程</h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">每門課有自己的修課名單和課程代碼。學生輸入課程代碼、學號和姓名就會加入那門課。</p>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            {teaches ? "每門課有自己的修課名單和課程代碼。學生輸入課程代碼、學號和姓名就會加入那門課。" : "開課老師把你加為助教的課程。助教可以查看課程、審核與確認成績。"}
+          </p>
         </div>
 
-        <section aria-labelledby="new-course" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <h2 id="new-course" className="mb-4 text-sm font-semibold">開設新課程</h2>
-          <CourseForm languages={languages} defaultPrompts={defaultPromptsByLanguage()} />
-        </section>
+        {teaches && (
+          <section aria-labelledby="new-course" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 id="new-course" className="mb-4 text-sm font-semibold">開設新課程</h2>
+            <CourseForm languages={languages} defaultPrompts={defaultPromptsByLanguage()} />
+          </section>
+        )}
 
         {courses.length === 0 ? (
           <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
             <p className="font-medium">還沒有課程</p>
-            <p className="mt-1 text-sm text-zinc-500">在上面填好課程名稱就可以開課。</p>
+            <p className="mt-1 text-sm text-zinc-500">{teaches ? "在上面填好課程名稱就可以開課。" : "開課老師把你加為助教後，課程會出現在這裡。"}</p>
           </div>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -56,6 +62,9 @@ async function Courses() {
                     <span className="rounded-full bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                       已綁定 {course.bound} / {course.students} 位
                     </span>
+                    {course.access === "TA" && (
+                      <span className="rounded-full bg-sky-50 px-2 py-0.5 font-medium text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">助教 · {course.ownerName}</span>
+                    )}
                     {course.joinCode ? (
                       <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">開放加入</span>
                     ) : (

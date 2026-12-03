@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { TeacherHeader } from "@/components/teacher-header";
 import { GradeStatusBadge } from "@/components/ui/grade-status-badge";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { requireTeacher } from "@/lib/auth/teacher";
-import { listTeacherCourses } from "@/lib/courses/repository";
+import { requireStaff } from "@/lib/auth/teacher";
+import { listStaffCourses } from "@/lib/courses/repository";
 import { listReviewQueue } from "@/lib/grading/review";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 import { collectGradeBatchesQuietly } from "@/lib/ai/grade-batch";
@@ -26,8 +26,8 @@ function formatTime(iso: string | null): string {
 }
 
 async function ReviewQueue({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await requireTeacher();
-  const courses = await listTeacherCourses(user.id);
+  const user = await requireStaff();
+  const courses = await listStaffCourses(user);
   const requested = (await searchParams).course;
   const selected = courses.find((course) => course.id === requested) ?? null;
   // Exams whose time is up are finished and sent to AI grading before listing.
@@ -39,12 +39,14 @@ async function ReviewQueue({ searchParams }: { searchParams: Promise<Record<stri
 
   return (
     <div className="flex min-h-screen flex-col">
-      <TeacherHeader name={user.name ?? user.email} role={user.role} current="review" />
+      <TeacherHeader name={user.name ?? user.email} viewer={user} current="review" />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">審核作答</h1>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">你開設課程裡的作答。AI 評分後由你確認，按「公佈」學生才看得到成績。</p>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+              {user.role === "TA" ? "你協助的課程裡的作答。AI 評分後由你確認，開課老師按「公佈」學生才看得到成績。" : "你開設或協助的課程裡的作答。AI 評分後由你確認，按「公佈」學生才看得到成績。"}
+            </p>
           </div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             待處理 <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{waiting}</span> 份，共 {items.length} 份

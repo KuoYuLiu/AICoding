@@ -49,9 +49,9 @@ export async function listMemberships(userId: string): Promise<Membership[]> {
   return entries.map((entry) => ({ courseId: entry.course.id, courseName: entry.course.name, term: entry.course.term, studentNumber: entry.studentNumber, name: entry.name }));
 }
 
-/** Teachers never bind; a student must join at least one course before opening a problem. */
+/** Staff never bind; a student must join at least one course before opening a problem. */
 export async function needsBinding(user: { id: string; role: string }): Promise<boolean> {
-  if (user.role === "TEACHER") return false;
+  if (user.role !== "STUDENT") return false;
   return (await getDb().rosterEntry.count({ where: { userId: user.id } })) === 0;
 }
 

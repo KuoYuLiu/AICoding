@@ -23,7 +23,8 @@ const ACTION_LABELS: Record<string, string> = {
 
 const time = formatTaipeiShort;
 
-export function GradePanel({ grades }: { grades: GradeVersionView[] }) {
+/** `canPublish` is false for assistants: they confirm grades and the course's teacher publishes them. */
+export function GradePanel({ grades, canPublish = true }: { grades: GradeVersionView[]; canPublish?: boolean }) {
   const router = useRouter();
   const current = grades[0];
   const result = current?.result ?? null;
@@ -268,6 +269,10 @@ export function GradePanel({ grades }: { grades: GradeVersionView[] }) {
               >
                 {busy === "confirm" ? "處理中…" : "確認評分"}
               </button>
+            ) : !canPublish ? (
+              <p className="self-center text-sm text-zinc-600 dark:text-zinc-400" data-testid="publish-by-teacher">
+                已確認，等開課老師公佈成績。
+              </p>
             ) : (
               <button
                 type="button"

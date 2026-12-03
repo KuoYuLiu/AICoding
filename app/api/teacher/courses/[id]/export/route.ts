@@ -1,14 +1,14 @@
-import { teacherFromRequest } from "@/lib/auth/teacher-api";
+import { courseFromRequest } from "@/lib/auth/teacher-api";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 import { exportCourseGrades, parseExportRequest } from "@/lib/export/grades";
 
 export const maxDuration = 120;
 
-/** Downloads the teacher's chosen grade columns of one of their courses as CSV (opens in Excel). */
+/** Downloads the teacher's chosen grade columns of a course they teach or assist on as CSV (opens in Excel). */
 export async function GET(request: Request, context: RouteContext<"/api/teacher/courses/[id]/export">) {
-  const check = await teacherFromRequest();
-  if (!check.ok) return check.response;
   const { id } = await context.params;
+  const check = await courseFromRequest(id, "export");
+  if (!check.ok) return check.response;
   const parsed = parseExportRequest(new URL(request.url).searchParams);
   if (!parsed) return Response.json({ error: "請至少選一個欄位" }, { status: 400 });
   // Exams whose time is up are finished first, so the file shows their final state.
