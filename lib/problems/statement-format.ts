@@ -62,11 +62,23 @@ function isTranslatedTitle(line: string, title: string): boolean {
 }
 
 const CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
-/** A PDF line break inside a Chinese sentence: both sides are CJK characters (not sentence punctuation). */
-function isWrappedCjk(previous: string, next: string): boolean {
+/** Punctuation inside a Chinese sentence, after which a PDF line break is only a wrap. */
+const CJK_INNER_PUNCTUATION = /[，、；：「『（]/;
+const LATIN_START = /[A-Za-z0-9$(]/;
+
+/**
+ * How to rejoin a PDF line break inside a Chinese sentence: "" between Chinese characters, " " between
+ * Chinese and a Latin word or number, or null to keep the break (after a full stop, or between Latin
+ * lines, where Markdown already joins them).
+ */
+function wrapJoin(previous: string, next: string): string | null {
   const last = previous.trimEnd().slice(-1);
   const first = next.trimStart().charAt(0);
-  return last !== "" && first !== "" && CJK.test(last) && CJK.test(first);
+  if (!last || !first || LIMIT_LINE.test(previous.trim()) || LIMIT_LINE.test(next.trim())) return null;
+  const lastCjk = CJK.test(last) || CJK_INNER_PUNCTUATION.test(last);
+  if (lastCjk && CJK.test(first)) return "";
+  if ((CJK.test(last) && LATIN_START.test(first)) || (/[A-Za-z0-9)]/.test(last) && CJK.test(first))) return " ";
+  return null;
 }
 
 /** "輸入說明：一行一個整數" — a heading with its text on the same line (needs a colon). */
@@ -142,7 +154,8 @@ export function formatStatement(raw: string, title?: string): string {
     const body = sections.get(section) ?? [];
     const previous = body.at(-1);
     // Rejoin a Chinese sentence that a PDF broke across lines, so it renders without a stray space.
-    if (previous !== undefined && !insideFence && isWrappedCjk(previous, line)) body[body.length - 1] = previous.trimEnd() + line.trimStart();
+    const join = previous !== undefined && !insideFence && !/^\s*([-*+]|\d+[.)]|#|\|)/.test(line) ? wrapJoin(previous, line) : null;
+    if (previous !== undefined && join !== null) body[body.length - 1] = previous.trimEnd() + join + line.trimStart();
     else body.push(line);
     sections.set(section, body);
   };
@@ -152,6 +165,11 @@ export function formatStatement(raw: string, title?: string): string {
 
   for (const line of lines) {
     if (/^\s*(```|~~~)/.test(line)) insideFence = !insideFence;
+    // "時間限制：2 秒" is a constraint, not a heading (it ends with 限制).
+    if (!insideFence && current !== "sample" && LIMIT_LINE.test(line.trim())) {
+      add("解題限制", line.trim());
+      continue;
+    }
     const heading = insideFence ? null : kindOf(line);
     if (heading) {
       current = heading;
@@ -166,10 +184,6 @@ export function formatStatement(raw: string, title?: string): string {
       continue;
     }
     if (current === "sample") continue;
-    if (!insideFence && LIMIT_LINE.test(line.trim())) {
-      add("解題限制", line.trim());
-      continue;
-    }
     add(current, line);
   }
   if (!found && !sections.has("解題限制")) return tidy(lines);
