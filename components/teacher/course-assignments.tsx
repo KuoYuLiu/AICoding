@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
+import { DifficultyStars } from "@/components/difficulty-stars";
+import { getConceptCatalog } from "@/lib/concepts/catalog";
+import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from "@/lib/problems/difficulty";
 import type { BankChoice, TeacherAssignment } from "@/lib/courses/assignments";
 import { formatAssignmentWindow } from "@/lib/format/time";
 
@@ -45,7 +48,7 @@ function toLocalInput(iso: string | null): string {
 }
 
 /** The teacher groups problems of the bank into homework or exams, each with a start and an end time. */
-export function CourseAssignments({ courseId, assignments, bank }: { courseId: string; assignments: TeacherAssignment[]; bank: BankChoice[] }) {
+export function CourseAssignments({ courseId, languageId, assignments, bank }: { courseId: string; languageId: string; assignments: TeacherAssignment[]; bank: BankChoice[] }) {
   const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -101,6 +104,7 @@ export function CourseAssignments({ courseId, assignments, bank }: { courseId: s
           courseId={courseId}
           assignmentId={editing.id}
           initial={editing.draft}
+          languageId={languageId}
           bank={bank}
           assignments={assignments}
           onDone={(text) => {
@@ -249,6 +253,7 @@ function AssignmentForm({
   courseId,
   assignmentId,
   initial,
+  languageId,
   bank,
   assignments,
   onDone,
@@ -256,6 +261,7 @@ function AssignmentForm({
   courseId: string;
   assignmentId: string | null;
   initial: Draft;
+  languageId: string;
   bank: BankChoice[];
   assignments: TeacherAssignment[];
   onDone: (notice: string | null) => void;
@@ -267,6 +273,17 @@ function AssignmentForm({
   const [error, setError] = useState<string | null>(null);
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }));
   const titleOf = (id: string | null) => assignments.find((assignment) => assignment.id === id)?.title;
+  // Narrows the list while picking; problems already picked stay picked when hidden.
+  const [conceptFilter, setConceptFilter] = useState<string[]>([]);
+  const usedConcepts = new Set(bank.flatMap((problem) => problem.concepts.map((concept) => concept.id)));
+  const conceptChoices = getConceptCatalog(languageId).filter((concept) => usedConcepts.has(concept.id));
+  const [difficultyFilter, setDifficultyFilter] = useState("");
+  const visible = bank.filter(
+    (problem) =>
+      conceptFilter.every((id) => problem.concepts.some((concept) => concept.id === id)) &&
+      (difficultyFilter === "" || (difficultyFilter === "unset" ? problem.difficulty === null : problem.difficulty === Number(difficultyFilter))),
+  );
+  const narrowed = conceptFilter.length > 0 || difficultyFilter !== "";
 
   function toggle(problemId: string) {
     set("problemIds", draft.problemIds.includes(problemId) ? draft.problemIds.filter((id) => id !== problemId) : [...draft.problemIds, problemId]);
@@ -382,29 +399,95 @@ function AssignmentForm({
             新增。
           </p>
         ) : (
-          <ul className="mt-2 max-h-80 divide-y divide-zinc-100 overflow-auto rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
-            {bank.map((problem) => {
-              const elsewhere = problem.assignmentId !== null && problem.assignmentId !== assignmentId ? titleOf(problem.assignmentId) : undefined;
-              return (
-                <li key={problem.id} className="flex items-center justify-between gap-3 px-3 py-2">
-                  <label className={`flex items-center gap-3 text-sm ${elsewhere ? "text-zinc-400" : "cursor-pointer"}`}>
-                    <input
-                      type="checkbox"
-                      checked={draft.problemIds.includes(problem.id)}
-                      disabled={elsewhere !== undefined}
-                      onChange={() => toggle(problem.id)}
-                      className="size-4 rounded border-zinc-300 accent-indigo-600"
-                    />
-                    <span className="font-medium">{problem.title}</span>
-                    {elsewhere && <span className="text-xs">已在「{elsewhere}」</span>}
-                  </label>
-                  <Link href={`/problems/${problem.slug}`} className="shrink-0 rounded-md px-2.5 py-1 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800">
-                    預覽
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
+              <label className="flex items-center gap-2">
+                難易度
+                <select
+                  value={difficultyFilter}
+                  onChange={(event) => setDifficultyFilter(event.target.value)}
+                  className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+                >
+                  <option value="">全部</option>
+                  {DIFFICULTY_LEVELS.map((level) => (
+                    <option key={level} value={level}>
+                      {"★".repeat(level)} {DIFFICULTY_LABELS[level]}
+                    </option>
+                  ))}
+                  <option value="unset">未設定</option>
+                </select>
+              </label>
+              {narrowed && <span data-testid="picker-count">符合 {visible.length} 題，共 {bank.length} 題</span>}
+            </div>
+            {conceptChoices.length > 0 && (
+              <div className="mt-2">
+                <p id={`${ids}-concepts`} className="text-xs text-zinc-500">
+                  依知識點篩選（列出包含所有勾選知識點的題目）
+                </p>
+                <ul aria-labelledby={`${ids}-concepts`} className="mt-1.5 flex flex-wrap gap-1.5">
+                  {conceptChoices.map((concept) => {
+                    const checked = conceptFilter.includes(concept.id);
+                    return (
+                      <li key={concept.id}>
+                        <label
+                          title={concept.description}
+                          className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-600 ${
+                            checked
+                              ? "border-indigo-500 bg-indigo-50 text-indigo-900 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-100"
+                              : "border-zinc-300 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => setConceptFilter(checked ? conceptFilter.filter((id) => id !== concept.id) : [...conceptFilter, concept.id])}
+                            className="sr-only"
+                            aria-label={`篩選知識點：${concept.name}`}
+                          />
+                          {checked && <span aria-hidden>✓</span>}
+                          {concept.name}
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+            {visible.length === 0 && <p className="mt-2 text-sm text-zinc-500">沒有符合篩選的題目。</p>}
+            <ul className="mt-2 max-h-80 divide-y divide-zinc-100 overflow-auto rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+              {visible.map((problem) => {
+                const elsewhere = problem.assignmentId !== null && problem.assignmentId !== assignmentId ? titleOf(problem.assignmentId) : undefined;
+                return (
+                  <li key={problem.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                    <label className={`flex items-center gap-3 text-sm ${elsewhere ? "text-zinc-400" : "cursor-pointer"}`}>
+                      <input
+                        type="checkbox"
+                        checked={draft.problemIds.includes(problem.id)}
+                        disabled={elsewhere !== undefined}
+                        onChange={() => toggle(problem.id)}
+                        className="size-4 rounded border-zinc-300 accent-indigo-600"
+                      />
+                      <span>
+                        <span className="font-medium">{problem.title}</span>
+                        {problem.difficulty !== null && (
+                          <span className="ml-2">
+                            <DifficultyStars value={problem.difficulty} size="xs" />
+                          </span>
+                        )}
+                        {elsewhere && <span className="ml-2 text-xs">已在「{elsewhere}」</span>}
+                        {problem.concepts.length > 0 && (
+                          <span className="mt-0.5 block text-xs text-zinc-500">{problem.concepts.map((concept) => concept.name).join("、")}</span>
+                        )}
+                      </span>
+                    </label>
+                    <Link href={`/problems/${problem.slug}`} className="shrink-0 rounded-md px-2.5 py-1 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800">
+                      預覽
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
         {assignmentId && <p className="mt-2 text-xs text-zinc-500">取消勾選會把題目移出這門課，學生已有的作答與成績都會保留。</p>}
       </fieldset>

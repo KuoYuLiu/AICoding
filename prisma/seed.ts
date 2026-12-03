@@ -32,6 +32,7 @@ async function main() {
         referenceSolution: problem.referenceSolution,
         variationHint: problem.variationHint,
         concepts: problem.concepts,
+        difficulty: problem.difficulty,
       };
       const saved = await tx.problem.upsert({
         where: { slug: problem.slug },

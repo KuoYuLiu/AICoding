@@ -3,6 +3,7 @@ import { readTextFile } from "@/lib/text-file";
 import path from "node:path";
 import { detectConcepts, getConceptCatalog } from "@/lib/concepts/catalog";
 import { getLanguage } from "@/lib/languages";
+import { parseDifficulty, type Difficulty } from "./difficulty";
 import { runTestCases, type CodeRunner, type TestCase, type TestCaseResult } from "@/lib/runner";
 
 /**
@@ -17,6 +18,8 @@ export interface ProblemPackage {
   variationHint: string | null;
   /** Knowledge point ids: from problem.json, otherwise found in the reference solution. */
   concepts: string[];
+  /** 1–5 stars from problem.json; null when not given. */
+  difficulty: Difficulty | null;
   statement: string;
   referenceSolution: string;
   testCases: TestCase[];
@@ -29,6 +32,8 @@ interface ProblemMeta {
   variationHint?: string;
   /** Knowledge point ids from config/concepts; omit to tag by the reference solution. */
   concepts?: string[];
+  /** 1–5 stars. */
+  difficulty?: number;
 }
 
 function readTestCases(dir: string, hidden: boolean): TestCase[] {
@@ -69,6 +74,9 @@ export function loadProblemPackage(dir: string): ProblemPackage {
     throw new Error(`Problem ${meta.slug} has no hidden test cases`);
   }
 
+  const difficulty = parseDifficulty(meta.difficulty);
+  if (difficulty === "invalid") throw new Error(`Problem ${meta.slug} has a difficulty outside 1–5`);
+
   const referenceSolution = readTextFile(path.join(acceptedDir, solutions[0]));
   return {
     slug: meta.slug,
@@ -76,6 +84,7 @@ export function loadProblemPackage(dir: string): ProblemPackage {
     languageId: meta.languageId,
     variationHint: meta.variationHint ?? null,
     concepts: resolveConcepts(meta, referenceSolution),
+    difficulty,
     statement: readTextFile(path.join(dir, "statement.md")),
     referenceSolution,
     testCases,

@@ -1,3 +1,4 @@
+import { conceptNames } from "@/lib/concepts/catalog";
 import { getDb } from "@/lib/db";
 import type { AssignmentMode } from "@/lib/generated/prisma/enums";
 import { logRoster } from "@/lib/roster/repository";
@@ -96,6 +97,10 @@ export interface BankChoice {
   id: string;
   slug: string;
   title: string;
+  /** Knowledge points in catalog order, for filtering while picking. */
+  concepts: { id: string; name: string }[];
+  /** 1–5 stars; null: not set. */
+  difficulty: number | null;
   /** The assignment in this course that already holds the problem, if any. */
   assignmentId: string | null;
 }
@@ -122,7 +127,7 @@ export async function listCourseAssignments(courseId: string, languageId: string
     db.problem.findMany({
       where: { languageId },
       orderBy: { createdAt: "asc" },
-      select: { id: true, slug: true, title: true, courses: { where: { courseId }, select: { assignmentId: true } } },
+      select: { id: true, slug: true, title: true, concepts: true, difficulty: true, courses: { where: { courseId }, select: { assignmentId: true } } },
     }),
   ]);
   return {
@@ -133,7 +138,7 @@ export async function listCourseAssignments(courseId: string, languageId: string
       state: assignmentState(assignment, now),
       problems: assignment.problems.map((item) => item.problem),
     })),
-    bank: bank.map(({ courses, ...problem }) => ({ ...problem, assignmentId: courses[0]?.assignmentId ?? null })),
+    bank: bank.map(({ courses, concepts, ...problem }) => ({ ...problem, concepts: conceptNames(languageId, concepts), assignmentId: courses[0]?.assignmentId ?? null })),
   };
 }
 

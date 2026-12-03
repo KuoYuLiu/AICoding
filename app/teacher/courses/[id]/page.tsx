@@ -64,7 +64,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
   };
   const exportTab: CourseTab = { id: "export", label: "匯出成績", content: <GradeExport courseId={course.id} problems={assigned} /> };
   const ownerTabs: CourseTab[] = [
-    { id: "assignments", label: "作業", badge: String(assignments.length), content: <CourseAssignments courseId={course.id} assignments={assignments} bank={bank} /> },
+    { id: "assignments", label: "作業", badge: String(assignments.length), content: <CourseAssignments courseId={course.id} languageId={course.languageId} assignments={assignments} bank={bank} /> },
     reviewTab,
     { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, content: <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} /> },
     { id: "materials", label: "參考資料", badge: String(materials.length), content: <CourseMaterials courseId={course.id} materials={materials} /> },

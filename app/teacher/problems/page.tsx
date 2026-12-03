@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { BankFilters } from "@/components/teacher/bank-filters";
+import { DifficultyStars } from "@/components/difficulty-stars";
 import { DeleteProblemButton } from "@/components/teacher/delete-problem-button";
 import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
-import { listBank } from "@/lib/problems/authoring";
+import { listLanguages } from "@/lib/languages";
+import { filterBank, listBank, parseBankFilter } from "@/lib/problems/authoring";
 
 export default function ProblemBankPage({ searchParams }: PageProps<"/teacher/problems">) {
   return (
@@ -17,7 +20,20 @@ const SAVED: Record<string, string> = { created: "題目已通過驗證並加入
 
 async function Bank({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireTeacher();
-  const [problems, params] = await Promise.all([listBank(user.id), searchParams]);
+  const [all, params] = await Promise.all([listBank(user.id), searchParams]);
+  const filter = parseBankFilter(params);
+  const problems = filterBank(all, filter);
+  const languages = listLanguages().map((language) => ({ id: language.id, name: language.name, count: all.filter((problem) => problem.languageId === language.id).length }));
+  // Counts within the chosen language, so a teacher sees which knowledge points have problems at all.
+  const conceptCounts: Record<string, number> = {};
+  const difficultyCounts: Record<string, number> = {};
+  for (const problem of all) {
+    if (filter.languageId && problem.languageId !== filter.languageId) continue;
+    const stars = problem.difficulty === null ? "unset" : String(problem.difficulty);
+    difficultyCounts[stars] = (difficultyCounts[stars] ?? 0) + 1;
+    if (problem.languageId !== filter.languageId) continue;
+    for (const concept of problem.concepts) conceptCounts[concept.id] = (conceptCounts[concept.id] ?? 0) + 1;
+  }
   const saved = typeof params.saved === "string" ? SAVED[params.saved] : undefined;
   const link = "rounded-md px-2.5 py-1 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-indigo-300 dark:hover:bg-indigo-500/10";
 
@@ -43,7 +59,16 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
           </p>
         )}
 
-        {problems.length === 0 ? (
+        {all.length > 0 && (
+          <BankFilters languages={languages} languageId={filter.languageId} conceptIds={filter.conceptIds} difficulty={filter.difficulty} difficultyCounts={difficultyCounts} shown={problems.length} total={all.length} conceptCounts={conceptCounts} />
+        )}
+
+        {all.length > 0 && problems.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
+            <p className="font-medium">沒有符合篩選的題目</p>
+            <p className="mt-1 text-sm text-zinc-500">少勾幾個知識點，或換一個程式語言或難易度。</p>
+          </div>
+        ) : problems.length === 0 ? (
           <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
             <p className="font-medium">題庫還沒有題目</p>
             <p className="mt-1 text-sm text-zinc-500">按「新增題目」建立第一題。</p>
@@ -53,7 +78,10 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
             {problems.map((problem) => (
               <li key={problem.id} data-testid="bank-problem" className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0">
-                  <p className="font-medium">{problem.title}</p>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-medium">{problem.title}</span>
+                    <DifficultyStars value={problem.difficulty} />
+                  </p>
                   <p className="mt-0.5 text-sm text-zinc-500">
                     {[
                       problem.languageName,
@@ -62,6 +90,22 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
                       problem.courses > 0 ? `${problem.courses} 門課使用` : "尚未指派",
                     ].join(" · ")}
                   </p>
+                  {problem.concepts.length > 0 && (
+                    <ul aria-label="知識點" className="mt-2 flex flex-wrap gap-1.5">
+                      {problem.concepts.map((concept) => (
+                        <li
+                          key={concept.id}
+                          className={`rounded-full px-2 py-0.5 text-xs ${
+                            filter.conceptIds.includes(concept.id)
+                              ? "bg-indigo-100 font-medium text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-100"
+                              : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                          }`}
+                        >
+                          {concept.name}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
                 <div className="flex items-center gap-1">
                   <Link href={`/problems/${problem.slug}`} className={link} aria-label={`預覽「${problem.title}」`}>

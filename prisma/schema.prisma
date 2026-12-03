@@ -202,6 +202,7 @@ model Problem {
   referenceSolution String /// 只存在伺服器端，不送前端也不送 AI 助理
   variationHint     String? /// 學習反饋階段的變化題提示
   concepts          String[]        @default([]) /// 知識點 id（config/concepts）：problem.json 指定，否則由參考解答辨識
+  difficulty        Int? /// 難易度 1–5 顆星；null 表示未設定
   authorId          String? /// 在網站上新增題目的老師；null 表示由 problems/ 目錄 seed
   author            User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt         DateTime        @default(now())

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { detectConcepts, getConceptCatalog } from "@/lib/concepts/catalog";
+import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS, isDifficulty } from "@/lib/problems/difficulty";
 import { formatStatement } from "@/lib/problems/statement-format";
 
 type Case = { input: string; output: string };
@@ -15,6 +17,10 @@ export interface ProblemFormValues {
   referenceSolution: string;
   samples: Case[];
   hidden: Case[];
+  /** Knowledge points (config/concepts ids). */
+  concepts: string[];
+  /** 1–5 stars; null: not set. */
+  difficulty: number | null;
 }
 
 type VerifyResult = { name: string; hidden: boolean; passed: boolean; status: string; stdout: string; stderr: string };
@@ -44,6 +50,8 @@ const EMPTY: ProblemFormValues = {
   referenceSolution: "",
   samples: [{ input: "", output: "" }],
   hidden: [{ input: "", output: "" }],
+  concepts: [],
+  difficulty: null,
 };
 
 function CaseList({ label, kind, cases, max, onChange }: { label: string; kind: "sample" | "secret"; cases: Case[]; max: number; onChange: (cases: Case[]) => void }) {
@@ -99,7 +107,7 @@ function CaseList({ label, kind, cases, max, onChange }: { label: string; kind: 
 }
 
 /** Reads a DOMjudge problem package (.zip) on the server and fills the form with it. Nothing is saved yet. */
-function ZipImport({ onDraft }: { onDraft: (draft: ProblemFormValues) => void }) {
+function ZipImport({ onDraft }: { onDraft: (draft: Omit<ProblemFormValues, "concepts" | "difficulty">) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ tone: "ok" | "error"; text: string; notes: string[] } | null>(null);
@@ -113,7 +121,7 @@ function ZipImport({ onDraft }: { onDraft: (draft: ProblemFormValues) => void })
       const form = new FormData();
       form.append("file", file);
       const response = await fetch("/api/teacher/problems/import", { method: "POST", body: form });
-      const data = (await response.json().catch(() => ({}))) as { draft?: ProblemFormValues; notes?: string[]; error?: string };
+      const data = (await response.json().catch(() => ({}))) as { draft?: Omit<ProblemFormValues, "concepts" | "difficulty">; notes?: string[]; error?: string };
       if (!response.ok || !data.draft) {
         setResult({ tone: "error", text: data.error ?? "無法讀取這個壓縮檔。", notes: [] });
         return;
@@ -157,6 +165,115 @@ function ZipImport({ onDraft }: { onDraft: (draft: ProblemFormValues) => void })
   );
 }
 
+/** 1–5 stars as a radio group: arrow keys move, a click on the chosen star again clears it. */
+function DifficultyPicker({ value, onChange }: { value: number | null; onChange: (value: number | null) => void }) {
+  const name = useId();
+  return (
+    <fieldset className="mt-4">
+      <legend className="text-sm">難易度（選填）</legend>
+      <div className="mt-1 flex flex-wrap items-center gap-3">
+        <div className="flex items-center">
+          {DIFFICULTY_LEVELS.map((level) => {
+            const filled = value !== null && level <= value;
+            return (
+              <label
+                key={level}
+                title={`${level} 顆星：${DIFFICULTY_LABELS[level]}`}
+                className="cursor-pointer rounded-md px-0.5 text-2xl leading-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-indigo-600"
+              >
+                <input
+                  type="radio"
+                  name={name}
+                  value={level}
+                  checked={value === level}
+                  onChange={() => onChange(level)}
+                  onClick={() => value === level && onChange(null)}
+                  className="sr-only"
+                  aria-label={`${level} 顆星（${DIFFICULTY_LABELS[level]}）`}
+                />
+                <span aria-hidden className={filled ? "text-amber-500 dark:text-amber-400" : "text-zinc-300 hover:text-amber-300 dark:text-zinc-600 dark:hover:text-amber-500/70"}>
+                  ★
+                </span>
+              </label>
+            );
+          })}
+        </div>
+        <span className="text-sm text-zinc-600 dark:text-zinc-400" data-testid="difficulty-value">
+          {value === null ? "未設定" : `${value} 顆星・${isDifficulty(value) ? DIFFICULTY_LABELS[value] : ""}`}
+        </span>
+        {value !== null && (
+          <button type="button" onClick={() => onChange(null)} className={`${smallButton} text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800`}>
+            清除
+          </button>
+        )}
+      </div>
+      <p className="mt-1 text-xs text-zinc-500">1 入門・2 基礎・3 中等・4 進階・5 挑戰。題庫和建作業挑題時會顯示，也能依難易度篩選。</p>
+    </fieldset>
+  );
+}
+
+/**
+ * Knowledge points of the chosen language. Until the teacher changes a box, the boxes follow what the
+ * reference solution uses; after that the teacher's choice is kept (and saved as is).
+ */
+function ConceptPicker({ languageId, languageName, selected, auto, onToggle, onAuto }: { languageId: string; languageName: string; selected: string[]; auto: boolean; onToggle: (id: string) => void; onAuto: () => void }) {
+  const catalog = getConceptCatalog(languageId);
+  return (
+    <section aria-labelledby="problem-concepts" className={card}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="problem-concepts" className="text-sm font-semibold">
+            知識點
+            <span className="ml-2 text-xs font-normal text-zinc-500">已選 {selected.length} 個</span>
+          </h2>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            {languageName} 的知識點表。學習地圖、AI 助理的觀念診斷和題庫篩選都會用到。
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onAuto}
+          disabled={auto}
+          className={`${smallButton} border border-zinc-300 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800`}
+        >
+          依參考解答重新辨識
+        </button>
+      </div>
+      <p data-testid="concepts-mode" aria-live="polite" className={`mt-3 rounded-lg px-3 py-2 text-xs ${auto ? "bg-indigo-50 text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200" : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"}`}>
+        {auto ? "自動：依參考解答辨識，修改參考解答會跟著更新。勾選或取消任何一項就改成你自己選的。" : "手動：儲存你勾選的知識點。沒有勾選任何一項時，儲存時會依參考解答自動辨識。"}
+      </p>
+      {catalog.length === 0 ? (
+        <p className="mt-3 text-sm text-zinc-500">這個語言還沒有知識點表。</p>
+      ) : (
+        <fieldset className="mt-3">
+          <legend className="sr-only">知識點</legend>
+          <ul className="flex flex-wrap gap-2">
+            {catalog.map((concept) => {
+              const checked = selected.includes(concept.id);
+              return (
+                <li key={concept.id}>
+                  <label
+                    title={concept.description}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-600 ${
+                      checked
+                        ? "border-indigo-500 bg-indigo-50 text-indigo-900 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-100"
+                        : "border-zinc-300 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    <input type="checkbox" checked={checked} onChange={() => onToggle(concept.id)} className="sr-only" />
+                    <span aria-hidden className="text-xs">{checked ? "✓" : "＋"}</span>
+                    {concept.name}
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </fieldset>
+      )}
+    </section>
+  );
+}
+
 /**
  * Adds a problem to the shared bank, or edits one when `problemId` is given. The server runs the
  * reference solution on every case and saves only when all pass; failures are listed here.
@@ -168,7 +285,24 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
   const [error, setError] = useState<string | null>(null);
   const [formatNote, setFormatNote] = useState<string | null>(null);
   const [results, setResults] = useState<VerifyResult[] | null>(null);
+  // New problems (and saved ones without knowledge points) follow the reference solution until the teacher picks.
+  const [autoConcepts, setAutoConcepts] = useState(!initial || initial.concepts.length === 0);
   const set = <K extends keyof ProblemFormValues>(key: K, value: ProblemFormValues[K]) => setValues((current) => ({ ...current, [key]: value }));
+  const concepts = autoConcepts ? detectConcepts(values.languageId, values.referenceSolution) : values.concepts;
+  const languageName = languages.find((language) => language.id === values.languageId)?.name ?? "";
+
+  function toggleConcept(id: string) {
+    const next = concepts.includes(id) ? concepts.filter((item) => item !== id) : [...concepts, id];
+    const order = getConceptCatalog(values.languageId).map((concept) => concept.id);
+    setAutoConcepts(false);
+    set("concepts", order.filter((item) => next.includes(item)));
+  }
+
+  function changeLanguage(languageId: string) {
+    // Keep the chosen knowledge points the new language also has (most ids are shared across catalogs).
+    const known = new Set(getConceptCatalog(languageId).map((concept) => concept.id));
+    setValues((current) => ({ ...current, languageId, concepts: current.concepts.filter((id) => known.has(id)) }));
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -179,7 +313,7 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
       const response = await fetch(problemId ? `/api/teacher/problems/${problemId}` : "/api/teacher/problems", {
         method: problemId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, concepts }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string; results?: VerifyResult[] };
       if (!response.ok) {
@@ -203,7 +337,8 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
       {!problemId && (
         <ZipImport
           onDraft={(draft) => {
-            setValues({ ...draft, languageId: languages.some((language) => language.id === draft.languageId) ? draft.languageId : (languages[0]?.id ?? "") });
+            setAutoConcepts(true);
+            setValues({ ...draft, concepts: [], difficulty: null, languageId: languages.some((language) => language.id === draft.languageId) ? draft.languageId : (languages[0]?.id ?? "") });
             setError(null);
             setResults(null);
           }}
@@ -225,7 +360,7 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
           </label>
           <label className="text-sm">
             程式語言
-            <select value={values.languageId} onChange={(event) => set("languageId", event.target.value)} className={field}>
+            <select value={values.languageId} onChange={(event) => changeLanguage(event.target.value)} className={field}>
               {languages.map((language) => (
                 <option key={language.id} value={language.id}>
                   {language.name}
@@ -261,6 +396,7 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
             {formatNote}
           </span>
         </div>
+        <DifficultyPicker value={values.difficulty} onChange={(difficulty) => set("difficulty", difficulty)} />
         <label className="mt-4 block text-sm">
           變化題提示（選填）
           <input value={values.variationHint ?? ""} onChange={(event) => set("variationHint", event.target.value || null)} maxLength={300} className={field} placeholder="學習反饋階段 AI 會用它出一個小變化，例如：只加總偶數" />
@@ -289,6 +425,15 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
           className={`${mono} mt-3`}
         />
       </section>
+
+      <ConceptPicker
+        languageId={values.languageId}
+        languageName={languageName}
+        selected={concepts}
+        auto={autoConcepts}
+        onToggle={toggleConcept}
+        onAuto={() => setAutoConcepts(true)}
+      />
 
       {(error || results) && (
         <section aria-labelledby="verify-result" role="alert" className={`${card} border-rose-200 dark:border-rose-500/40`}>

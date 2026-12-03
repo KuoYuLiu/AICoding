@@ -8,7 +8,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { createProblem, deleteProblem, newProblemSlug, parseProblemInput, toTestCases, updateProblem, verifyProblem, type ProblemInput } from "./authoring";
+import { createProblem, deleteProblem, filterBank, newProblemSlug, parseBankFilter, parseProblemInput, toTestCases, updateProblem, verifyProblem, type ProblemInput } from "./authoring";
 
 const valid = {
   title: " 平均分數 ",
@@ -46,8 +46,61 @@ describe("parseProblemInput", () => {
     [{ hidden: [{ input: "1", output: " " }] }, "隱藏測資第 1 筆沒有預期輸出"],
     [{ samples: Array.from({ length: 11 }, () => ({ input: "1", output: "2" })) }, "範例測資最多 10 筆"],
     [{ samples: [{ input: 1, output: "2" }] }, "範例測資第 1 筆格式錯誤"],
+    [{ difficulty: 0 }, "難易度要是 1 到 5 顆星"],
+    [{ difficulty: 6 }, "難易度要是 1 到 5 顆星"],
+    [{ difficulty: 2.5 }, "難易度要是 1 到 5 顆星"],
+    [{ difficulty: "很難" }, "難易度要是 1 到 5 顆星"],
+    [{ concepts: "lists" }, "知識點格式錯誤"],
+    [{ concepts: ["lists", 3] }, "知識點格式錯誤"],
+    // Pointers are in the C catalog, not Python's.
+    [{ concepts: ["lists", "pointers"] }, "有知識點不屬於所選的程式語言，請重新勾選"],
   ])("rejects %j", (patch, error) => {
     expect(parseProblemInput({ ...valid, ...patch })).toEqual({ ok: false, error });
+  });
+
+  it("keeps the chosen knowledge points in catalog order, without duplicates", () => {
+    const parsed = parseProblemInput({ ...valid, concepts: ["lists", "print", "lists"] });
+    expect(parsed.ok && parsed.value.concepts).toEqual(["print", "lists"]);
+    // Missing: tagged later from the reference solution.
+    const missing = parseProblemInput(valid);
+    expect(missing.ok && missing.value.concepts).toEqual([]);
+    const stars = parseProblemInput({ ...valid, difficulty: 4 });
+    expect(stars.ok && stars.value.difficulty).toBe(4);
+    expect(missing.ok && missing.value.difficulty).toBeNull();
+    const c = parseProblemInput({ ...valid, languageId: "c-gcc", concepts: ["pointers"] });
+    expect(c.ok && c.value.concepts).toEqual(["pointers"]);
+  });
+});
+
+describe("bank filter", () => {
+  const problems = [
+    { id: "a", languageId: "python-3", concepts: [{ id: "for-range" }, { id: "lists" }], difficulty: 2 },
+    { id: "b", languageId: "python-3", concepts: [{ id: "for-range" }], difficulty: null },
+    { id: "c", languageId: "c-gcc", concepts: [{ id: "for-loop" }, { id: "pointers" }], difficulty: 2 },
+  ];
+
+  it("reads the language and knowledge points from the address", () => {
+    expect(parseBankFilter({})).toEqual({ languageId: null, conceptIds: [], difficulty: null });
+    expect(parseBankFilter({ language: "cobol", concept: "lists" })).toEqual({ languageId: null, conceptIds: [], difficulty: null });
+    // Knowledge points need a language; unknown ones are ignored and the rest are put in catalog order.
+    expect(parseBankFilter({ concept: "lists" })).toEqual({ languageId: null, conceptIds: [], difficulty: null });
+    expect(parseBankFilter({ language: "python-3", concept: ["lists", "pointers", "for-range"] })).toEqual({ languageId: "python-3", conceptIds: ["for-range", "lists"], difficulty: null });
+    expect(parseBankFilter({ language: "c-gcc", concept: "pointers" })).toEqual({ languageId: "c-gcc", conceptIds: ["pointers"], difficulty: null });
+    expect(parseBankFilter({ difficulty: "3" }).difficulty).toBe(3);
+    expect(parseBankFilter({ difficulty: "unset" }).difficulty).toBe("unset");
+    expect(parseBankFilter({ difficulty: "9" }).difficulty).toBeNull();
+  });
+
+  it("keeps problems of the language that have every chosen knowledge point", () => {
+    const ids = (filter: Parameters<typeof filterBank>[1]) => filterBank(problems, filter).map((problem) => problem.id);
+    expect(ids({ languageId: null, conceptIds: [], difficulty: null })).toEqual(["a", "b", "c"]);
+    expect(ids({ languageId: "python-3", conceptIds: [], difficulty: null })).toEqual(["a", "b"]);
+    expect(ids({ languageId: "python-3", conceptIds: ["for-range"], difficulty: null })).toEqual(["a", "b"]);
+    expect(ids({ languageId: "python-3", conceptIds: ["for-range", "lists"], difficulty: null })).toEqual(["a"]);
+    expect(ids({ languageId: "c-gcc", conceptIds: ["lists"], difficulty: null })).toEqual([]);
+    expect(ids({ languageId: null, conceptIds: [], difficulty: 2 })).toEqual(["a", "c"]);
+    expect(ids({ languageId: "python-3", conceptIds: [], difficulty: 2 })).toEqual(["a"]);
+    expect(ids({ languageId: null, conceptIds: [], difficulty: "unset" })).toEqual(["b"]);
   });
 });
 
@@ -97,6 +150,16 @@ describe("saving", () => {
     // Knowledge points are tagged from the reference solution.
     expect(db.problem.create.mock.calls[0][0].data.concepts).toEqual(expect.arrayContaining(["input", "print"]));
     expect(db.testCase.createMany.mock.calls[0][0].data).toHaveLength(3);
+  });
+
+  it("saves the author's knowledge points instead of the detected ones", async () => {
+    db.problem.create.mockResolvedValue({ id: "p1", slug: "t-abc" });
+    await createProblem({ ...input, concepts: ["debugging"], difficulty: 3 }, "teacher-1");
+    expect(db.problem.create.mock.calls[0][0].data.concepts).toEqual(["debugging"]);
+    expect(db.problem.create.mock.calls[0][0].data.difficulty).toBe(3);
+    db.problem.updateMany.mockResolvedValueOnce({ count: 1 });
+    await updateProblem("p1", { ...input, concepts: ["lists", "functions"] }, "teacher-1");
+    expect(db.problem.updateMany.mock.calls[0][0].data.concepts).toEqual(["lists", "functions"]);
   });
 
   it("updates only the author's own problem", async () => {
