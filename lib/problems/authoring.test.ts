@@ -94,6 +94,8 @@ describe("saving", () => {
     db.problem.create.mockResolvedValue({ id: "p1", slug: "t-abc" });
     expect(await createProblem(input, "teacher-1")).toEqual({ id: "p1", slug: "t-abc" });
     expect(db.problem.create.mock.calls[0][0].data).toMatchObject({ authorId: "teacher-1", title: "平均分數" });
+    // Knowledge points are tagged from the reference solution.
+    expect(db.problem.create.mock.calls[0][0].data.concepts).toEqual(expect.arrayContaining(["input", "print"]));
     expect(db.testCase.createMany.mock.calls[0][0].data).toHaveLength(3);
   });
 
