@@ -58,3 +58,29 @@ describe("latexToText", () => {
     expect(latexToText("\\problemname{X}\nHi\n\\section*{Input}\nn\n\\sampletable{1.in}{1.ans}\n\\begin{itemize}\n\\item a\n\\end{itemize}")).toBe("Hi\n\nInput\n\nn\n\n\\item a");
   });
 });
+
+describe("formatStatement on a PDF with banner lines", () => {
+  it("drops the banner and both titles, finds compound headings and rejoins wrapped Chinese lines", () => {
+    const pdf = [
+      "Python 生活應用練習題 | 數值・字串・串列 1",
+      "PYTHON / EVERYDAY PROBLEMS",
+      "好友聚餐分帳",
+      "Split the Bill",
+      "幾位朋友聚餐，請算出每人應付",
+      "多少錢。",
+      "計算規則與解題限制",
+      "每人付款",
+      "差不超過 1 元。",
+      "輸入說明",
+      "第一行是人數。",
+    ].join("\n");
+    expect(formatStatement(pdf, "好友聚餐分帳")).toBe(
+      "## 題目敘述\n\n幾位朋友聚餐，請算出每人應付多少錢。\n\n## 解題限制\n\n每人付款差不超過 1 元。\n\n## 輸入說明\n\n第一行是人數。",
+    );
+    expect(formatStatement(pdf, "Split the Bill")).toContain("## 題目敘述\n\n幾位朋友聚餐");
+  });
+
+  it("keeps line breaks after sentence punctuation and inside code blocks", () => {
+    expect(formatStatement("## 輸入說明\n第一行。\n第二行\n```\n中\n文\n```")).toBe("## 輸入說明\n\n第一行。\n第二行\n```\n中\n文\n```");
+  });
+});

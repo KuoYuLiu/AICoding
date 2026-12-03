@@ -20,6 +20,15 @@ const HEADINGS: [RegExp, Kind][] = [
   [/^(notes?|hints?|explanation|remarks?|提示|備註|附註|補充說明)$/i, "提示"],
 ];
 
+/** Longer headings that end with a section name, such as 「計算規則與解題限制」. */
+const HEADING_ENDINGS: [RegExp, Kind][] = [
+  [/(範例輸入|範例輸出|輸入範例|輸出範例)(\s*[0-9一二三四五六七八九十]+)?$/, "sample"],
+  [/輸入(說明|格式|描述)$/, "輸入說明"],
+  [/輸出(說明|格式|描述)$/, "輸出說明"],
+  [/(限制|資料範圍|數據範圍)$/, "解題限制"],
+  [/(題目敘述|題目描述|題目說明|問題描述)$/, "題目敘述"],
+];
+
 /** Lines such as "Time limit: 1 second" belong with the constraints. */
 const LIMIT_LINE = /^(time limit|memory limit|時間限制|記憶體限制|執行時間限制)\s*[:：]?/i;
 
@@ -37,7 +46,27 @@ function headingText(line: string): string {
 function kindOf(line: string): Kind | null {
   const text = headingText(line);
   if (!text || text.length > 30) return null;
-  return HEADINGS.find(([pattern]) => pattern.test(text))?.[1] ?? null;
+  const exact = HEADINGS.find(([pattern]) => pattern.test(text))?.[1];
+  if (exact) return exact;
+  // A short line without sentence punctuation that ends with a section name.
+  if (text.length > 15 || /[，。、；！？,.;!?]/.test(text)) return null;
+  return HEADING_ENDINGS.find(([pattern]) => pattern.test(text))?.[1] ?? null;
+}
+
+/** A short title line in the other script: Latin under a Chinese title, or Chinese under a Latin one. */
+function isTranslatedTitle(line: string, title: string): boolean {
+  const text = line.trim();
+  if (!text || text.length > 40 || kindOf(text) || /[，。：；,.:;!?！？]/.test(text)) return false;
+  const latin = (value: string) => /^[A-Za-z0-9 '’&\-]+$/.test(value);
+  return CJK.test(title) ? latin(text) : !latin(text) && CJK.test(text) && text.length <= 15;
+}
+
+const CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
+/** A PDF line break inside a Chinese sentence: both sides are CJK characters (not sentence punctuation). */
+function isWrappedCjk(previous: string, next: string): boolean {
+  const last = previous.trimEnd().slice(-1);
+  const first = next.trimStart().charAt(0);
+  return last !== "" && first !== "" && CJK.test(last) && CJK.test(first);
 }
 
 /** "輸入說明：一行一個整數" — a heading with its text on the same line (needs a colon). */
@@ -94,12 +123,29 @@ function tidy(lines: string[]): string {
  */
 export function formatStatement(raw: string, title?: string): string {
   const lines = raw.replace(/\r\n?/g, "\n").split("\n");
-  // A leading line that is just the problem title (often "# Title" or the PDF's first line).
-  const firstIndex = lines.findIndex((line) => line.trim() !== "");
-  if (title && firstIndex >= 0 && headingText(lines[firstIndex]) === title.trim()) lines.splice(firstIndex, 1);
+  // The problem title near the top (often "# Title", or a PDF's banner lines followed by the title):
+  // drop it and the banner lines above it.
+  if (title) {
+    const wanted = title.trim().toLowerCase();
+    const top = lines.flatMap((line, index) => (line.trim() ? [index] : [])).slice(0, 6);
+    const titleAt = top.filter((index) => headingText(lines[index]).toLowerCase() === wanted).at(-1);
+    if (titleAt !== undefined) {
+      lines.splice(0, titleAt + 1);
+      // A translated title right below it ("好友聚餐分帳" then "Split the Bill").
+      const next = lines.findIndex((line) => line.trim() !== "");
+      if (next >= 0 && next <= 1 && isTranslatedTitle(lines[next], wanted)) lines.splice(0, next + 1);
+    }
+  }
 
   const sections = new Map<StatementSection, string[]>();
-  const add = (section: StatementSection, line: string) => sections.set(section, [...(sections.get(section) ?? []), line]);
+  const add = (section: StatementSection, line: string) => {
+    const body = sections.get(section) ?? [];
+    const previous = body.at(-1);
+    // Rejoin a Chinese sentence that a PDF broke across lines, so it renders without a stray space.
+    if (previous !== undefined && !insideFence && isWrappedCjk(previous, line)) body[body.length - 1] = previous.trimEnd() + line.trimStart();
+    else body.push(line);
+    sections.set(section, body);
+  };
   let current: Kind = "題目敘述";
   let found = false;
   let insideFence = false;
