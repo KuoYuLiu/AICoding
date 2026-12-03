@@ -107,6 +107,7 @@ model Assignment {
   endsAt     DateTime? /// 截止時間；時間到自動送出仍在作答的學生，null 表示不截止
   leaveLimit Int             @default(3) /// 考試時可離開作答畫面的次數；達到即鎖定
   testWeight Int             @default(30) /// 考試總分中隱藏測資占幾分（0–100），其餘給思路尺規
+  codeHints  Boolean         @default(true) /// 編輯器語法提示（關鍵字、常用函式、自己的變數名稱，按 Tab 套用）
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
   problems   CourseProblem[]
@@ -267,11 +268,13 @@ model Grade {
   status     GradeStatus     @default(PENDING)
   resultJson Json? /// AI 評分員輸出（各面向等級、證據、回饋、信心、flags）
   total      Float?
+  aiBatchId  String? /// 送出中的 Claude 批次評分（Message Batches）；收到結果後清空
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
   auditLogs  GradeAuditLog[]
 
   @@unique([attemptId, version])
+  @@index([aiBatchId])
 }
 
 /// 只新增、不修改的稽核紀錄

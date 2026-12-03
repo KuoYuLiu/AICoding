@@ -28,7 +28,7 @@ AICoding 是給程式設計初學者的 AI 輔助學習平台。老師建立課�
 
 階段 0 另含知識點診斷（2026-12-01 使用者決定提前，`lib/concepts`）：每種語言一份內建知識點表（`config/concepts/<語言>.json`，含先備關係與辨識用的 regex），題目的知識點由 `problem.json` 的 `concepts` 指定，沒指定（或在題庫頁新增的題目）就由參考解答自動辨識（只用 regex，不送 AI）。課程模式（一般作業）的 AI 助理每輪回傳 `diagnosis`（卡住／理解＋一句依據），存成只新增的 `ConceptObservation`，卡住時先補強觀念再回到題目，並參考學生在同課程先前作業較弱的知識點；考試模式只引導解題，不診斷、不補強、不存診斷。診斷只給老師看（審核頁），學生看到的報告要老師公佈。
 
-階段 0 另含共用題庫（2026-12-02 使用者決定提前，`lib/problems/authoring.ts`）：任何老師都可以在「題庫」頁新增題目（說明、範例與隱藏測資、參考解答、變化題提示），存檔前用參考解答跑過所有測資，全部通過才寫入；網站新增的題目 slug 為 `t-` 加隨機碼，不與 `problems/` 目錄衝突。只有出題者能修改或刪除；已有課程使用或學生作答的題目不能刪除（老師預覽的作答不算）。新增題目時可上傳 DOMjudge／ICPC 題目 zip（2026-12-02 使用者要求，`lib/problems/domjudge-zip.ts`）：只在記憶體解開（有檔案大小、數量與解開後大小上限），讀出題目名稱、說明、測資與參考解答填入表單，不直接存檔，老師確認後照一般流程驗證儲存；不支援自訂輸出檢查程式。
+階段 0 另含共用題庫（2026-12-02 使用者決定提前，`lib/problems/authoring.ts`）：任何老師都可以在「題庫」頁新增題目（說明、範例與隱藏測資、參考解答、變化題提示），存檔前用參考解答跑過所有測資，全部通過才寫入；網站新增的題目 slug 為 `t-` 加隨機碼，不與 `problems/` 目錄衝突。只有出題者能修改或刪除；已有課程使用或學生作答的題目不能刪除（老師預覽的作答不算）。新增題目時可上傳 DOMjudge／ICPC 題目 zip（2026-12-02 使用者要求，`lib/problems/domjudge-zip.ts`）：只在記憶體解開（有檔案大小、數量與解開後大小上限），讀出題目名稱、說明、測資與參考解答填入表單，不直接存檔，老師確認後照一般流程驗證儲存；不支援自訂輸出檢查程式。題目說明（.md／.html／.pdf／.tex）匯入時由 `lib/problems/statement-format.ts` 整理成「題目敘述、解題限制、輸入說明、輸出說明、提示」Markdown 段落並移除範例（範例由測資欄位顯示，2026-12-03 使用者要求）；表單另有「整理成分段格式」按鈕。
 
 階段 0 另含作業與期限（2026-12-02 使用者決定提前，`lib/courses/assignments.ts`）：老師在課程「作業」頁籤建立作業（名稱、作業或考試、從題庫挑題、開始與截止時間；考試另設容忍次數與測資比例）。同一題在一門課只能放在一份作業。開始前學生只看到作業名稱與題數、打不開題目；截止時間到由 `lib/exam/deadline` 自動送出仍在作答的學生（作業與考試都一樣）。刪除作業只把題目移出課程，學生的作答與成績保留。
 
@@ -52,12 +52,12 @@ AICoding 是給程式設計初學者的 AI 輔助學習平台。老師建立課�
 - **學生程式碼永遠不在本專案的伺服器上執行。** 只能透過 `lib/runner` 送到 Judge0。`DockerRunner` 只供開發者在自己電腦上與 CI 測試，`NODE_ENV=production` 時拒絕啟用（唯一例外是 CI 端對端測試明確設定 `CODE_RUNNER_ALLOW_DOCKER_IN_PRODUCTION=true`，正式部署不得設定）。之後換成自架沙箱時，只改 `lib/runner`。
 - **語言由設定檔決定，不寫死。** 每種語言一份設定（Judge0 語言 id、開發用 Docker 映像與執行指令、檔名、時間與記憶體限制、給 AI 的常見錯誤提示），放在 `config/languages/`。目前有 Python、C、C++、Java、C#（2026-12-02 使用者要求開課時可選語言；Python 的 id 仍是 `python-3`，只有顯示名稱是 Python）；編譯式語言的 Docker 指令編譯失敗時在 stderr 印 `__AICODING_COMPILE_ERROR__`，執行器據此回報編譯錯誤。新增語言時也要在 `lib/runner/explain/` 補中文錯誤說明，並在 CI 預先拉 Docker 映像。
 - **題目放在 `problems/<slug>/`**（類 DOMjudge 結構：`problem.json`、`statement.md`、`data/sample`、`data/secret`、`submissions/accepted`）。`npm run seed` 先用參考解答跑過所有測資，全部通過才寫入資料庫。給前端的題目一律經過 `lib/problems/public.ts`，不含參考解答與隱藏測資。
-- **AI 助理與 AI 評分員是兩個獨立角色。** 助理只引導、不評分；評分員只讀完整作答紀錄、不和學生對話。兩者的 prompt 分別在 `prompts/assistant.md` 與 `prompts/grader.md`。
+- **AI 助理與 AI 評分員是兩個獨立角色。** 助理只引導、不評分；評分員只讀完整作答紀錄、不和學生對話。兩者的 prompt 分別在 `prompts/assistant.md` 與 `prompts/grader.md`。模型分開設定（`lib/ai/models.ts`，2026-12-02 使用者要求）：助理預設 Claude Sonnet 5.5，評分預設 Claude Opus 5.5。學生結束作答與截止自動送出的評分走 Message Batches API（`lib/ai/grade-batch.ts`，半價）：成績停在待評分並記 `Grade.aiBatchId`，老師開審核頁或每日排程（`/api/cron/grade-batches`）時讀回結果；老師按立即評分或重改時直接呼叫。`AI_PROVIDER=fake` 或 `AI_GRADER_BATCH=off` 時直接評分。
 - **平台安全規則不可被老師的自訂 prompt 覆蓋。** 組 prompt 時，安全規則永遠放在最後並優先。老師在開課表單或課程設定可自訂該課的 AI 助理與 AI 評分 prompt（`Course.assistantPrompt`／`graderPrompt`，2026-12-02 使用者要求）：表單預填 `prompts/` 的預設，與預設相同或空白時存 null（沿用預設）；只能用 `lib/ai/prompt-placeholders.ts` 列出的變數，且要保留必要變數。評分尺規、輸出格式與平台評分規則由程式附加，不能自訂。
 - **送給 AI 的內容不得包含隱藏測資、參考解答或學生個資（姓名、學號、Email）。**
 - **AI 助理的回覆送出前要檢查**：程式碼區塊超過設定行數（預設 3 行）或與參考解答高度相似時，要求模型重寫。
 - **成績狀態**：待評分 → AI 已評 → 教師已確認 → 已公佈。只有「已公佈」的結果學生看得到。分數的每次修改都寫入只新增的稽核紀錄。
-- **編輯器禁止貼上**（paste、drop、右鍵貼上），並記錄編輯歷程，偵測「瞬間出現大段程式碼」並標記給老師。
+- **編輯器禁止貼上**（paste、drop、右鍵貼上），並記錄編輯歷程，偵測「瞬間出現大段程式碼」並標記給老師。編輯器語法提示（2026-12-02 使用者要求，`lib/editor/completions.ts`）：列出語言設定 `completions` 的關鍵字與常用函式（附中文說明）和學生程式裡的名稱，按 Tab 套用、Enter 一律換行；只提示單一名稱、不提供多行語法片段。每份作業可設定開關（`Assignment.codeHints`），一般作業預設開、考試預設關；老師預覽一律開。
 - 截止時仍未通過測資：自動以「未完成」送交評分，「學習反饋」面向記 1。重做預設不開放。
 
 ## 寫法規範

@@ -24,5 +24,164 @@
     "fillIn": "迴圈條件要寫 < 還是 <=",
     "print": "printf",
     "change": "如果把 i <= n 改成 i < n，結果會怎樣？"
-  }
+  },
+  "completions": [
+    {
+      "label": "break",
+      "kind": "keyword"
+    },
+    {
+      "label": "case",
+      "kind": "keyword"
+    },
+    {
+      "label": "char",
+      "kind": "keyword"
+    },
+    {
+      "label": "const",
+      "kind": "keyword"
+    },
+    {
+      "label": "continue",
+      "kind": "keyword"
+    },
+    {
+      "label": "default",
+      "kind": "keyword"
+    },
+    {
+      "label": "do",
+      "kind": "keyword"
+    },
+    {
+      "label": "double",
+      "kind": "keyword"
+    },
+    {
+      "label": "else",
+      "kind": "keyword"
+    },
+    {
+      "label": "float",
+      "kind": "keyword"
+    },
+    {
+      "label": "for",
+      "kind": "keyword"
+    },
+    {
+      "label": "if",
+      "kind": "keyword"
+    },
+    {
+      "label": "int",
+      "kind": "keyword"
+    },
+    {
+      "label": "long",
+      "kind": "keyword"
+    },
+    {
+      "label": "return",
+      "kind": "keyword"
+    },
+    {
+      "label": "short",
+      "kind": "keyword"
+    },
+    {
+      "label": "sizeof",
+      "kind": "keyword"
+    },
+    {
+      "label": "static",
+      "kind": "keyword"
+    },
+    {
+      "label": "struct",
+      "kind": "keyword"
+    },
+    {
+      "label": "switch",
+      "kind": "keyword"
+    },
+    {
+      "label": "unsigned",
+      "kind": "keyword"
+    },
+    {
+      "label": "void",
+      "kind": "keyword"
+    },
+    {
+      "label": "while",
+      "kind": "keyword"
+    },
+    {
+      "label": "#include",
+      "kind": "keyword",
+      "detail": "引入標頭檔"
+    },
+    {
+      "label": "stdio.h",
+      "kind": "module",
+      "detail": "標準輸入輸出（printf、scanf）"
+    },
+    {
+      "label": "stdlib.h",
+      "kind": "module",
+      "detail": "常用函式（abs、malloc）"
+    },
+    {
+      "label": "string.h",
+      "kind": "module",
+      "detail": "字串函式（strlen、strcmp）"
+    },
+    {
+      "label": "math.h",
+      "kind": "module",
+      "detail": "數學函式（sqrt、pow）"
+    },
+    {
+      "label": "main",
+      "kind": "function",
+      "detail": "程式從這裡開始執行"
+    },
+    {
+      "label": "printf",
+      "kind": "function",
+      "detail": "格式化輸出，例如 %d、%f、%s"
+    },
+    {
+      "label": "scanf",
+      "kind": "function",
+      "detail": "格式化輸入，變數前要加 &"
+    },
+    {
+      "label": "strlen",
+      "kind": "function",
+      "detail": "字串長度"
+    },
+    {
+      "label": "strcmp",
+      "kind": "function",
+      "detail": "比較兩個字串"
+    },
+    {
+      "label": "abs",
+      "kind": "function",
+      "detail": "整數絕對值"
+    },
+    {
+      "label": "sqrt",
+      "kind": "function",
+      "detail": "平方根"
+    },
+    {
+      "label": "pow",
+      "kind": "function",
+      "detail": "次方"
+    }
+  ]
 }

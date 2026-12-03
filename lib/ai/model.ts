@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { assistantModelId } from "./models";
 
 export interface ChatTurn {
   role: "user" | "assistant";
@@ -58,7 +59,7 @@ export class ClaudeAssistantModel implements AssistantModel {
   private readonly client: Anthropic;
 
   constructor(
-    private readonly model = process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
+    private readonly model = assistantModelId(),
     client?: Anthropic,
   ) {
     this.client = client ?? new Anthropic();

@@ -108,3 +108,26 @@ test("the usage page shows cost and agreement after a published grade", async ({
   // Published without edits: the teacher agreed with every level.
   await expect(teacher.getByTestId("exact-rate")).toHaveText("100%");
 });
+
+test("a grade waiting in an AI batch says so, and the teacher can grade it right away", async ({ signedIn: student, teacher }) => {
+  await solveAndFinish(student);
+  // As if the grade had been queued in a Message Batches request that has not ended yet.
+  await withDb((db) =>
+    db.query(
+      `UPDATE "Grade" SET status = 'PENDING', "resultJson" = NULL, total = NULL, "aiBatchId" = 'msgbatch_e2e'
+       WHERE "attemptId" IN (SELECT id FROM "Attempt" WHERE "userId" = $1)`,
+      [E2E_STUDENT.id],
+    ),
+  );
+  await teacher.goto("/teacher");
+  const row = teacher.getByTestId("queue-row").filter({ hasText: "測試學生" });
+  await expect(row.getByTestId("grade-status")).toHaveText("待評分");
+  await row.getByRole("link", { name: "審核" }).click();
+  await expect(teacher.getByTestId("grade-pending-note")).toContainText("已排入 AI 批次評分");
+
+  await teacher.getByRole("button", { name: "立即評分" }).click();
+  await expect(teacher.getByTestId("grade-status").first()).toHaveText("AI 已評");
+  expect(await gradeStatuses()).toEqual(["AI_GRADED"]);
+  const batchId = await withDb(async (db) => (await db.query(`SELECT "aiBatchId" FROM "Grade" g JOIN "Attempt" a ON a.id = g."attemptId" WHERE a."userId" = $1`, [E2E_STUDENT.id])).rows[0].aiBatchId);
+  expect(batchId).toBeNull();
+});

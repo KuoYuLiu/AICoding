@@ -10,6 +10,7 @@ import { getExamSettings } from "@/lib/exam/repository";
 import { latestRunViews } from "@/lib/attempts/run";
 import type { Role } from "@/lib/generated/prisma/enums";
 import { getPublishedGrade } from "@/lib/grading/student";
+import { codeHintsFor } from "@/lib/courses/assignments";
 import { getLanguage } from "@/lib/languages";
 import { findProblemId, getPublicProblem } from "@/lib/problems/repository";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
@@ -26,12 +27,13 @@ export async function ProblemScreen({ user, slug, course }: { user: { id: string
   // An exam whose time is up is finished (and graded) before it is shown.
   if (course && (await closeEndedAssignmentsAndGrade({ attemptId: attempt.id })) > 0) attempt = await getOrCreateAttempt(user.id, problemId, course.id);
   const language = getLanguage(problem.languageId);
-  const [initialResults, initialChat, grade, materials, exam] = await Promise.all([
+  const [initialResults, initialChat, grade, materials, exam, hints] = await Promise.all([
     latestRunViews(attempt.id, language.id),
     listChat(attempt.id),
     attempt.status === "IN_PROGRESS" ? null : getPublishedGrade(attempt.id),
     course ? listMaterials(course.id) : [],
     getExamSettings(course?.id ?? null, problemId),
+    codeHintsFor(course?.id ?? null, problemId),
   ]);
 
   return (
@@ -55,7 +57,7 @@ export async function ProblemScreen({ user, slug, course }: { user: { id: string
       <Workspace
         problem={problem}
         attempt={attempt}
-        language={{ name: language.name, editorMode: language.editorMode, fileName: language.fileName, limits: language.limits }}
+        language={{ name: language.name, editorMode: language.editorMode, fileName: language.fileName, limits: language.limits, completions: hints ? language.completions : null }}
         initialResults={initialResults}
         initialChat={initialChat}
         grade={grade}

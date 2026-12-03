@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
-import { getUsageReport, PRICE_PER_MTOK } from "@/lib/grading/usage";
+import { assistantModelId, graderModelId, MODEL_PRICES, priceOf } from "@/lib/ai/models";
+import { getUsageReport } from "@/lib/grading/usage";
 
 export default function UsagePage() {
   return (
@@ -101,7 +102,7 @@ async function UsageReport() {
             </table>
           </div>
           <p className="text-xs text-zinc-500">
-            以 Claude Opus 5.5 定價估算：輸入每百萬 tokens US$ {PRICE_PER_MTOK.input}、輸出 US$ {PRICE_PER_MTOK.output}。快取讀取實際只要 US$ 0.20，所以真實成本會更低。
+            <PriceNote />
           </p>
         </section>
 
@@ -124,5 +125,22 @@ async function UsageReport() {
         </section>
       </main>
     </div>
+  );
+}
+
+function modelName(model: string): string {
+  return MODEL_PRICES[model]?.name ?? model;
+}
+
+/** How the estimate is priced: the assistant at its model's list price, the grader per entry (batches at half price). */
+function PriceNote() {
+  const assistant = assistantModelId();
+  const grader = graderModelId();
+  const assistantPrice = priceOf(assistant);
+  const batchPrice = priceOf(grader, true);
+  return (
+    <span data-testid="price-note">
+      以定價估算（每百萬 tokens，輸入／輸出）：AI 助理 {modelName(assistant)} US$ {assistantPrice.input}／{assistantPrice.output}；AI 評分 {modelName(grader)}，批次評分半價 US$ {batchPrice.input}／{batchPrice.output}，老師按立即評分或重改為一般價格。舊的評分紀錄以 Claude Opus 5.5 一般價格計算，對話則一律以目前的助理模型計算。快取讀取的價格低很多，所以真實成本會更低。
+    </span>
   );
 }

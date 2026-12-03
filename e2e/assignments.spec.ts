@@ -48,6 +48,13 @@ test("a teacher creates an assignment that opens at its start time and closes at
   await teacher.getByRole("button", { name: "＋ 建立作業" }).click();
   const form = teacher.getByRole("form", { name: "建立作業" });
   await form.getByRole("textbox", { name: "作業名稱" }).fill("第二週 迴圈");
+  // Editor suggestions: on for homework, off once it becomes an exam, back on for homework.
+  const hints = form.getByRole("checkbox", { name: /編輯器語法提示/ });
+  await expect(hints).toBeChecked();
+  await form.getByRole("combobox", { name: "類型" }).selectOption("EXAM");
+  await expect(hints).not.toBeChecked();
+  await form.getByRole("combobox", { name: "類型" }).selectOption("HOMEWORK");
+  await expect(hints).toBeChecked();
   await form.getByLabel("開始時間").fill(await localInput(teacher, 1));
   await form.getByLabel("截止時間").fill(await localInput(teacher, 2));
   // Without a problem it is not saved.
@@ -58,6 +65,7 @@ test("a teacher creates an assignment that opens at its start time and closes at
   await expect(teacher.getByRole("status").filter({ hasText: "已建立「第二週 迴圈」，共 1 題" })).toBeVisible();
   const card = teacher.getByTestId("assignment-card").filter({ hasText: "第二週 迴圈" });
   await expect(card.getByTestId("assignment-state")).toHaveText("尚未開始");
+  await expect(card.getByTestId("assignment-hints")).toHaveText("語法提示：開");
   await expect(card.getByTestId("assignment-window")).toHaveText(/^\d+\/\d+ \d\d:\d\d – \d+\/\d+ \d\d:\d\d$/);
   await expect(teacher.getByRole("tab", { name: /^作業/ })).toContainText("1");
 

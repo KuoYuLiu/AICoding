@@ -15,10 +15,11 @@ interface Draft {
   endsAt: string;
   leaveLimit: string;
   testWeight: string;
+  codeHints: boolean;
   problemIds: string[];
 }
 
-const EMPTY: Draft = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveLimit: "3", testWeight: "30", problemIds: [] };
+const EMPTY: Draft = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveLimit: "3", testWeight: "30", codeHints: true, problemIds: [] };
 
 const field =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
@@ -59,6 +60,7 @@ export function CourseAssignments({ courseId, assignments, bank }: { courseId: s
         endsAt: toLocalInput(assignment.endsAt),
         leaveLimit: String(assignment.leaveLimit),
         testWeight: String(assignment.testWeight),
+        codeHints: assignment.codeHints,
         problemIds: assignment.problems.map((problem) => problem.id),
       },
     });
@@ -183,6 +185,9 @@ function AssignmentCard({
           <p data-testid="assignment-window" className="mt-1 text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
             {formatAssignmentWindow(assignment.startsAt, assignment.endsAt)}
           </p>
+          <p data-testid="assignment-hints" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+            語法提示：{assignment.codeHints ? "開" : "關"}
+          </p>
           {assignment.mode === "EXAM" && (
             <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
               容忍離開 {assignment.leaveLimit} 次 · 測資 {assignment.testWeight}% · 思路 {100 - assignment.testWeight}%
@@ -286,6 +291,7 @@ function AssignmentForm({
           endsAt: draft.endsAt ? new Date(draft.endsAt).toISOString() : null,
           leaveLimit: Number(draft.leaveLimit),
           testWeight: Number(draft.testWeight),
+          codeHints: draft.codeHints,
           problemIds: draft.problemIds,
         }),
       });
@@ -315,7 +321,15 @@ function AssignmentForm({
         </label>
         <label className="text-sm sm:w-36">
           類型
-          <select value={draft.mode} onChange={(event) => set("mode", event.target.value as Mode)} className={field}>
+          <select
+            value={draft.mode}
+            onChange={(event) => {
+              const mode = event.target.value as Mode;
+              // Exams start without suggestions, homework with them; the teacher can still change it.
+              setDraft((current) => ({ ...current, mode, codeHints: mode !== "EXAM" }));
+            }}
+            className={field}
+          >
             <option value="HOMEWORK">作業</option>
             <option value="EXAM">考試</option>
           </select>
@@ -333,6 +347,13 @@ function AssignmentForm({
           <span className="mt-1 block text-xs text-zinc-500">時間到會自動送出仍在作答的學生；留空表示不截止。</span>
         </label>
       </div>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" checked={draft.codeHints} onChange={(event) => set("codeHints", event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" />
+        <span>
+          編輯器語法提示
+          <span className="block text-xs text-zinc-500">學生打字時列出關鍵字、常用函式和自己用過的名稱，按 Tab 套用。考試預設關閉。</span>
+        </span>
+      </label>
       {draft.mode === "EXAM" && (
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm">

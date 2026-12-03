@@ -8,6 +8,8 @@ import { computeExamScore, computeTotal, DIMENSIONS, LEVEL_LABELS } from "@/lib/
 import type { GradeVersionView, ReviewAction } from "@/lib/grading/review";
 
 const ACTION_LABELS: Record<string, string> = {
+  ai_queued: "排入 AI 批次評分",
+  ai_retried: "AI 評分格式不符，自動重試",
   ai_graded: "AI 評分完成",
   ai_failed: "AI 評分失敗",
   edited: "修改評分",
@@ -105,14 +107,20 @@ export function GradePanel({ grades }: { grades: GradeVersionView[] }) {
 
       {current.status === "PENDING" && (
         <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <p>AI 還沒有完成評分。{current.audit.some((entry) => entry.action === "ai_failed") ? "上一次評分失敗了。" : "通常一分鐘內完成，請稍後重新整理。"}</p>
+          <p data-testid="grade-pending-note">
+            {current.queued
+              ? "已排入 AI 批次評分（費用為一般的一半），通常一小時內完成，最久 24 小時；重新整理頁面就會讀取結果。急著看可以按下方按鈕立即評分（一般價格）。"
+              : current.audit.some((entry) => entry.action === "ai_failed")
+                ? "AI 還沒有完成評分，上一次評分失敗了。"
+                : "AI 還沒有完成評分，請稍後重新整理。"}
+          </p>
           <button
             type="button"
             onClick={() => void act({ action: "retry" })}
             disabled={busy !== null}
             className="mt-2 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-60"
           >
-            {busy === "retry" ? "評分中…" : "重新執行 AI 評分"}
+            {busy === "retry" ? "評分中…" : current.queued ? "立即評分" : "重新執行 AI 評分"}
           </button>
         </div>
       )}

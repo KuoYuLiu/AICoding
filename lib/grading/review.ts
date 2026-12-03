@@ -202,10 +202,14 @@ export interface GradeVersionView {
   /** Set without a result only for a locked exam attempt (0 points). */
   total: number | null;
   createdAt: string;
+  /** Waiting in a Message Batches request for the AI grader's result. */
+  queued: boolean;
   audit: { action: string; actor: string; at: string; detail: unknown }[];
 }
 
 export const ACTION_LABELS: Record<string, string> = {
+  ai_queued: "排入 AI 批次評分",
+  ai_retried: "AI 評分格式不符，自動重試",
   ai_graded: "AI 評分完成",
   ai_failed: "AI 評分失敗",
   edited: "老師修改",
@@ -253,6 +257,7 @@ export async function getReviewDetail(attemptId: string, ownerId: string) {
           resultJson: true,
           total: true,
           createdAt: true,
+          aiBatchId: true,
           auditLogs: { orderBy: { createdAt: "asc" }, select: { action: true, actorEmail: true, createdAt: true, detailJson: true } },
         },
       },
@@ -266,6 +271,7 @@ export async function getReviewDetail(attemptId: string, ownerId: string) {
     result: grade.resultJson as unknown as StoredGrade | null,
     total: grade.total,
     createdAt: grade.createdAt.toISOString(),
+    queued: grade.status === "PENDING" && grade.aiBatchId !== null,
     audit: grade.auditLogs.map((entry) => ({ action: entry.action, actor: entry.actorEmail, at: entry.createdAt.toISOString(), detail: entry.detailJson })),
   }));
   const entry = rosterIn(attempt.user.roster, attempt.courseId);

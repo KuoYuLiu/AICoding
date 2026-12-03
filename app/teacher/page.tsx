@@ -7,6 +7,7 @@ import { requireTeacher } from "@/lib/auth/teacher";
 import { listTeacherCourses } from "@/lib/courses/repository";
 import { listReviewQueue } from "@/lib/grading/review";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
+import { collectGradeBatchesQuietly } from "@/lib/ai/grade-batch";
 
 export default function TeacherPage({ searchParams }: PageProps<"/teacher">) {
   return (
@@ -31,6 +32,8 @@ async function ReviewQueue({ searchParams }: { searchParams: Promise<Record<stri
   const selected = courses.find((course) => course.id === requested) ?? null;
   // Exams whose time is up are finished and sent to AI grading before listing.
   await closeEndedAssignmentsAndGrade({ courseIds: courses.map((course) => course.id) });
+  // Batch grading results that came back since the last visit are stored before listing.
+  await collectGradeBatchesQuietly();
   const items = await listReviewQueue(user.id, selected?.id);
   const waiting = items.filter((item) => item.gradeStatus === "AI_GRADED" || item.gradeStatus === "PENDING").length;
 
