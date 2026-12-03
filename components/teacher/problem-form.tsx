@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { formatStatement } from "@/lib/problems/statement-format";
 
 type Case = { input: string; output: string };
 
@@ -165,6 +166,7 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
   const [values, setValues] = useState<ProblemFormValues>(initial ?? { ...EMPTY, languageId: languages[0]?.id ?? "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [formatNote, setFormatNote] = useState<string | null>(null);
   const [results, setResults] = useState<VerifyResult[] | null>(null);
   const set = <K extends keyof ProblemFormValues>(key: K, value: ProblemFormValues[K]) => setValues((current) => ({ ...current, [key]: value }));
 
@@ -240,9 +242,25 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
             rows={10}
             required
             className={field}
-            placeholder={"說明題目要做什麼、輸入與輸出的格式。\n\n## 輸入\n一個正整數 n\n\n## 輸出\n…"}
+            placeholder={"## 題目敘述\n說明題目要做什麼。\n\n## 解題限制\n1 ≤ n ≤ 100000\n\n## 輸入說明\n一個正整數 n\n\n## 輸出說明\n…"}
           />
         </label>
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
+          <button
+            type="button"
+            onClick={() => {
+              const formatted = formatStatement(values.statement, values.title);
+              setFormatNote(formatted === values.statement.trim() ? "沒有找到可以整理的段落（例如 Input、Output、輸入、輸出）。" : "已整理成「題目敘述、解題限制、輸入說明、輸出說明」等段落，範例已移除（範例測資另外顯示）。請檢查後再儲存。");
+              set("statement", formatted);
+            }}
+            className="rounded-lg border border-zinc-300 px-2.5 py-1 font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            整理成分段格式
+          </button>
+          <span aria-live="polite" data-testid="statement-format-note">
+            {formatNote}
+          </span>
+        </div>
         <label className="mt-4 block text-sm">
           變化題提示（選填）
           <input value={values.variationHint ?? ""} onChange={(event) => set("variationHint", event.target.value || null)} maxLength={300} className={field} placeholder="學習反饋階段 AI 會用它出一個小變化，例如：只加總偶數" />
