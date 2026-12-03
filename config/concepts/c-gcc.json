@@ -167,7 +167,7 @@
         "variables"
       ],
       "patterns": [
-        "^[ \\t]*(?:static\\s+|inline\\s+)*(?:const\\s+)?(?:unsigned\\s+)?(?:void|int|long|long\\s+long|short|double|float|char|bool|struct\\s+\\w+)\\s*\\**\\s*(?!main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*\\{?\\s*$"
+        "^[ \\t]*(?:static\\s+|inline\\s+)*(?:const\\s+)?(?:unsigned\\s+)?(?:void|int|long|long\\s+long|short|double|float|char|bool|struct\\s+\\w+)\\s*\\**\\s*(?!main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*(?:\\{.*)?$"
       ]
     },
     {
