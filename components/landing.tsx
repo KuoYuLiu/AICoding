@@ -1,5 +1,6 @@
 import { signIn } from "@/auth";
 import { Brand } from "@/components/brand";
+import { LegalLinks } from "@/components/legal-page";
 
 /** The signed-out home page: what the platform does, and Google sign-in. */
 export function Landing() {
@@ -119,6 +120,7 @@ export function Landing() {
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© AICoding · 給程式設計初學者的 AI 輔助學習平台</p>
           <p>登入即表示你同意平台記錄作答過程（程式碼編輯與 AI 對話），供老師評量學習使用。</p>
+          <LegalLinks />
         </div>
       </footer>
     </div>
