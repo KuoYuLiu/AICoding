@@ -92,6 +92,7 @@
 | `ANTHROPIC_ASSISTANT_MODEL` | 想讓 AI 助理改用其他模型時。預設 `claude-haiku-5-5`；引導品質要更好可設 `claude-sonnet-5-5`（費用約 4 倍以上） |
 | `ANTHROPIC_GRADER_MODEL` | 想讓 AI 評分改用其他模型時。預設 `claude-opus-5-5` |
 | `AI_GRADER_BATCH` | 設 `off` 表示學生結束作答後立即評分（一般價格）。不設則走半價批次，通常一小時內完成 |
+| `CONTACT_EMAIL` | 想在隱私權政策與服務條款頁顯示聯絡信箱時（公開可見）。不設則請使用者洽授課老師 |
 | `COURSE_NAME` | 舊版設定，已改用各課課名，可以不設 |
 
 **不要設定**：`CODE_RUNNER`、`CODE_RUNNER_ALLOW_DOCKER_IN_PRODUCTION`、`AI_PROVIDER`、`TEACHER_EMAILS`、`AUTH_TRUST_HOST`、`AUTH_URL`。
@@ -153,9 +154,10 @@
 
 OAuth 同意畫面（Google Auth Platform → **目標對象／Audience**）預設是「測試中」，只有列在「測試使用者」的 Gmail 能登入。
 
-1. 按 **發布應用程式（Publish app）** → 確認，狀態變成「正式版（In production）」。
-2. 平台只要求基本登入資訊（openid、email、profile），不需要送 Google 審查。不要上傳應用程式標誌，上傳標誌會觸發品牌審查。
-3. 學生第一次登入會看到「AICoding 想存取您的 Google 帳戶」的同意畫面，屬正常。
+1. Google 會要求填應用程式首頁、隱私權政策與服務條款連結（**品牌塑造／Branding**），填網站網址、`https://網址/privacy`、`https://網址/terms`，並在「已授權網域」加上網站的網域（例如 `ai-learning.com.tw` 或 `vercel.app`）。這兩頁網站已內建，不用登入就能開。
+2. 按 **發布應用程式（Publish app）** → 確認，狀態變成「正式版（In production）」。
+3. 平台只要求基本登入資訊（openid、email、profile），不需要送 Google 審查。不要上傳應用程式標誌，上傳標誌會觸發品牌審查。
+4. 學生第一次登入會看到「AICoding 想存取您的 Google 帳戶」的同意畫面，屬正常。
 
 > 學校有 Google Workspace 且只給校內帳號登入時，使用者類型可選「內部」，就不需要發布。
 
