@@ -32,29 +32,45 @@ export function judge0Headers(baseUrl: string, apiKey?: string): Record<string, 
   return headers;
 }
 
+const RATE_LIMIT_RETRIES = 2;
+const RETRY_DELAY_MS = 1000;
+
+/** The first 200 characters of an error response, on one line. */
+export function errorExcerpt(text: string): string {
+  return text.replace(/\s+/g, " ").trim().slice(0, 200);
+}
+
 export class Judge0Runner implements CodeRunner {
   constructor(
     private readonly baseUrl: string,
     private readonly apiKey?: string,
+    private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   ) {}
 
   async run({ language, sourceCode, stdin }: RunRequest): Promise<RunResult> {
     const headers = judge0Headers(this.baseUrl, this.apiKey);
 
-    const response = await fetch(`${this.baseUrl}/submissions?base64_encoded=false&wait=true`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        language_id: language.judge0LanguageId,
-        source_code: sourceCode,
-        stdin,
-        cpu_time_limit: language.limits.timeSec,
-        memory_limit: language.limits.memoryMb * 1024,
-      }),
+    const body = JSON.stringify({
+      language_id: language.judge0LanguageId,
+      source_code: sourceCode,
+      stdin,
+      cpu_time_limit: language.limits.timeSec,
+      memory_limit: language.limits.memoryMb * 1024,
     });
 
-    if (!response.ok) {
-      return { status: "internal_error", stdout: "", stderr: `Judge0 HTTP ${response.status}`, timeSec: null, memoryKb: null };
+    let response: Response | undefined;
+    for (let attempt = 0; attempt <= RATE_LIMIT_RETRIES; attempt++) {
+      response = await fetch(`${this.baseUrl}/submissions?base64_encoded=false&wait=true`, { method: "POST", headers, body });
+      // A rate-limited (429) request is retried after a short pause; other failures are reported right away.
+      if (response.status !== 429 || attempt === RATE_LIMIT_RETRIES) break;
+      await this.sleep(RETRY_DELAY_MS * (attempt + 1));
+    }
+    if (!response || !response.ok) {
+      const status = response?.status ?? 0;
+      const detail = response ? errorExcerpt(await response.text().catch(() => "")) : "";
+      // The body is Judge0's or RapidAPI's error message (never our key); it is kept for teachers and the server log.
+      console.error(`Judge0 HTTP ${status}${detail ? `: ${detail}` : ""}`);
+      return { status: "internal_error", stdout: "", stderr: `Judge0 HTTP ${status}${detail ? `: ${detail}` : ""}`, timeSec: null, memoryKb: null };
     }
 
     const data = (await response.json()) as Judge0Response;
