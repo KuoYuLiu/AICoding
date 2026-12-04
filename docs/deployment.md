@@ -101,9 +101,7 @@
 - `TEACHER_EMAILS` 是舊版設定，新的資料庫用 `ADMIN_EMAILS` 就好。
 - Vercel 上 Auth.js 會自動認得網址，不需要 `AUTH_TRUST_HOST`、`AUTH_URL`。
 
-接著設定網站函式的位置，讓它靠近 Neon（不改的話預設在美國東岸，每次查資料庫都要跨太平洋，頁面會明顯變慢）：
-
-- **Settings → Functions → Function Region** 選 **Singapore, Southeast Asia (sin1)**，按 **Save**。
+網站函式的位置已由 repo 的 `vercel.json`（`"regions": ["sin1"]`）固定在 **Singapore（sin1）**，靠近 Neon，不用另外設定。部署後可在 **Settings → Functions** 確認顯示 Singapore；若顯示其他地區，手動改成 **Singapore, Southeast Asia (sin1)**（不改的話每次查資料庫都要跨太平洋，頁面會明顯變慢）。
 
 ## 第 4 步：第一次部署
 
@@ -234,7 +232,7 @@ OAuth 同意畫面（Google Auth Platform → **目標對象／Audience**）預�
 | 學生登入顯示「存取遭拒，應用程式未完成驗證」 | 同意畫面還在「測試中」，做第 6-2 步 |
 | 登入後顯示 Server error／Configuration | `AUTH_SECRET`、`AUTH_GOOGLE_ID`、`AUTH_GOOGLE_SECRET` 少填或填錯；改完要 Redeploy |
 | 建置失敗，紀錄有 `prisma migrate deploy` 錯誤 | 確認 `DATABASE_URL_UNPOOLED` 存在且勾了 Production |
-| 頁面很慢 | 確認第 3 步的 Function Region 是 Singapore |
+| 頁面很慢 | 確認 **Settings → Functions** 的 Function Region 是 Singapore（`vercel.json` 已設 sin1） |
 | 按「執行」顯示執行服務錯誤 | `JUDGE0_URL`／`JUDGE0_API_KEY` 錯誤，或 RapidAPI 額度用完（到 RapidAPI 的 Billing 頁查看） |
 | AI 助理沒有回應 | `ANTHROPIC_API_KEY` 錯誤，或 Console 的花費上限已到 |
 | 成績一直停在待評分 | 老師開一次「審核作答」頁就會收批次結果；仍不行時在審核頁按「立即評分」 |
