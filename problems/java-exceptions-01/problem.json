@@ -1,0 +1,10 @@
+{
+  "slug": "java-exceptions-01",
+  "title": "安全除法",
+  "languageId": "java",
+  "concepts": [
+    "exceptions"
+  ],
+  "difficulty": 1,
+  "variationHint": "另外印出成功的次數"
+}

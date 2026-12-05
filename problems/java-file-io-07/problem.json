@@ -1,0 +1,12 @@
+{
+  "slug": "java-file-io-07",
+  "title": "統計檔案行數與字數",
+  "languageId": "java",
+  "concepts": [
+    "file-io",
+    "strings",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "找出最長的一行"
+}

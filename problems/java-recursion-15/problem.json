@@ -1,0 +1,12 @@
+{
+  "slug": "java-recursion-15",
+  "title": "淹水填色",
+  "languageId": "java",
+  "concepts": [
+    "recursion",
+    "arrays-2d",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "算出有幾塊獨立的空地"
+}

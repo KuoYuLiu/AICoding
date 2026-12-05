@@ -1,0 +1,12 @@
+{
+  "slug": "java-variables-16",
+  "title": "計程車費",
+  "languageId": "java",
+  "concepts": [
+    "variables",
+    "arithmetic",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上等候時間費"
+}

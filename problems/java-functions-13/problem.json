@@ -1,0 +1,11 @@
+{
+  "slug": "java-functions-13",
+  "title": "費氏數判斷",
+  "languageId": "java",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出下一個費氏數"
+}

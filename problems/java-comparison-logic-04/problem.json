@@ -1,0 +1,10 @@
+{
+  "slug": "java-comparison-logic-04",
+  "title": "不是負數",
+  "languageId": "java",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 1,
+  "variationHint": "判斷是不是正偶數"
+}

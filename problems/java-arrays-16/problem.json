@@ -1,0 +1,11 @@
+{
+  "slug": "java-arrays-16",
+  "title": "成績排名",
+  "languageId": "java",
+  "concepts": [
+    "arrays",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "名次改成不跳號（密集排名）"
+}

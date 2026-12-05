@@ -1,0 +1,12 @@
+{
+  "slug": "java-for-loop-11",
+  "title": "跳過不印",
+  "languageId": "java",
+  "concepts": [
+    "for-loop",
+    "conditionals",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成 3 的倍數或含 3"
+}

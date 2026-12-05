@@ -1,0 +1,10 @@
+{
+  "slug": "java-type-conversion-02",
+  "title": "字元與編碼",
+  "languageId": "java",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "由編碼印出字元"
+}

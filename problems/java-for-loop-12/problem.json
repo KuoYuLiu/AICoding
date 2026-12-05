@@ -1,0 +1,11 @@
+{
+  "slug": "java-for-loop-12",
+  "title": "重複數字三角形",
+  "languageId": "java",
+  "concepts": [
+    "for-loop",
+    "nested-loops"
+  ],
+  "difficulty": 3,
+  "variationHint": "改印 1 到 i"
+}

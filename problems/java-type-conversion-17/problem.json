@@ -1,0 +1,12 @@
+{
+  "slug": "java-type-conversion-17",
+  "title": "IPv4 位址轉整數",
+  "languageId": "java",
+  "concepts": [
+    "type-conversion",
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "把整數轉回 IPv4"
+}

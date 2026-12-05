@@ -1,0 +1,11 @@
+{
+  "slug": "java-recursion-04",
+  "title": "遞迴次方",
+  "languageId": "java",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成快速冪（e 減半）"
+}

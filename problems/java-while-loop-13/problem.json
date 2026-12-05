@@ -1,0 +1,11 @@
+{
+  "slug": "java-while-loop-13",
+  "title": "人口成長",
+  "languageId": "java",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出每年的人口"
+}

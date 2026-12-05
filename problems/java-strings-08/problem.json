@@ -1,0 +1,10 @@
+{
+  "slug": "java-strings-08",
+  "title": "串接字串",
+  "languageId": "java",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成三個單字"
+}

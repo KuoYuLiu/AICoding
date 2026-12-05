@@ -1,0 +1,12 @@
+{
+  "slug": "java-for-loop-09",
+  "title": "數列規律",
+  "languageId": "java",
+  "concepts": [
+    "for-loop",
+    "conditionals",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成立方數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "java-print-05",
+  "title": "不換行輸出",
+  "languageId": "java",
+  "concepts": [
+    "print",
+    "for-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成用逗號隔開"
+}

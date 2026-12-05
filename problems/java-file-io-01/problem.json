@@ -1,0 +1,11 @@
+{
+  "slug": "java-file-io-01",
+  "title": "寫入再讀出",
+  "languageId": "java",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "寫兩次再讀"
+}

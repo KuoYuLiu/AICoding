@@ -1,0 +1,10 @@
+{
+  "slug": "java-inheritance-14",
+  "title": "資料夾大小",
+  "languageId": "java",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 4,
+  "variationHint": "再加一個方法印出整棵樹（依層次縮排）"
+}

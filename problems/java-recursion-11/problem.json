@@ -1,0 +1,11 @@
+{
+  "slug": "java-recursion-11",
+  "title": "河內塔",
+  "languageId": "java",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "只印出步數"
+}

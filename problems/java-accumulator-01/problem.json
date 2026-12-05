@@ -1,0 +1,11 @@
+{
+  "slug": "java-accumulator-01",
+  "title": "1 加到 n",
+  "languageId": "java",
+  "concepts": [
+    "accumulator",
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "只加奇數"
+}

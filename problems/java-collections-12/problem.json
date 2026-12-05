@@ -1,0 +1,10 @@
+{
+  "slug": "java-collections-12",
+  "title": "兩數之和的位置",
+  "languageId": "java",
+  "concepts": [
+    "collections"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出所有符合的數對個數"
+}

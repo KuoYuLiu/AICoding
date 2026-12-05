@@ -1,0 +1,11 @@
+{
+  "slug": "java-print-19",
+  "title": "九九乘法表格",
+  "languageId": "java",
+  "concepts": [
+    "print",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "只印出上三角"
+}

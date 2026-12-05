@@ -1,0 +1,12 @@
+{
+  "slug": "java-debugging-17",
+  "title": "找出錯誤的資料",
+  "languageId": "java",
+  "concepts": [
+    "debugging",
+    "conditionals",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出所有錯誤資料的位置"
+}

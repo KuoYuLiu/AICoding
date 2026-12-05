@@ -1,0 +1,10 @@
+{
+  "slug": "java-classes-03",
+  "title": "計數器物件",
+  "languageId": "java",
+  "concepts": [
+    "classes"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上上限，超過上限回到 0"
+}

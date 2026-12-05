@@ -1,0 +1,11 @@
+{
+  "slug": "java-variables-11",
+  "title": "大數用 long",
+  "languageId": "java",
+  "concepts": [
+    "variables",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "再印出 a² + b²"
+}

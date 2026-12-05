@@ -1,0 +1,11 @@
+{
+  "slug": "java-classes-13",
+  "title": "二維向量",
+  "languageId": "java",
+  "concepts": [
+    "classes",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上外積與夾角"
+}

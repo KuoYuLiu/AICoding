@@ -1,0 +1,10 @@
+{
+  "slug": "java-inheritance-01",
+  "title": "動物的叫聲",
+  "languageId": "java",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 1,
+  "variationHint": "加一種動物 Duck，叫聲是 quack"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "java-file-io-20",
+  "title": "加密備份",
+  "languageId": "java",
+  "concepts": [
+    "file-io",
+    "strings",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成凱薩位移加密"
+}

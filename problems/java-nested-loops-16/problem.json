@@ -1,0 +1,10 @@
+{
+  "slug": "java-nested-loops-16",
+  "title": "數字矩陣螺旋層",
+  "languageId": "java",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成離中心的距離"
+}

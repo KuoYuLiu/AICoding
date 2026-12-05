@@ -1,0 +1,11 @@
+{
+  "slug": "java-classes-10",
+  "title": "購物車",
+  "languageId": "java",
+  "concepts": [
+    "classes",
+    "collections"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上折扣碼"
+}

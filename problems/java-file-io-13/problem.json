@@ -1,0 +1,12 @@
+{
+  "slug": "java-file-io-13",
+  "title": "記錄最高分",
+  "languageId": "java",
+  "concepts": [
+    "file-io",
+    "conditionals",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "保存前三名"
+}

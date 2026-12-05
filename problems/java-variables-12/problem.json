@@ -1,0 +1,11 @@
+{
+  "slug": "java-variables-12",
+  "title": "平均與差距",
+  "languageId": "java",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "再印出中位數"
+}

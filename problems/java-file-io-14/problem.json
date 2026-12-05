@@ -1,0 +1,12 @@
+{
+  "slug": "java-file-io-14",
+  "title": "檔案中的單字頻率",
+  "languageId": "java",
+  "concepts": [
+    "file-io",
+    "strings",
+    "collections"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出出現最多的前三個"
+}

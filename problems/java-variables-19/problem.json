@@ -1,0 +1,11 @@
+{
+  "slug": "java-variables-19",
+  "title": "電梯模擬",
+  "languageId": "java",
+  "concepts": [
+    "variables",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "記錄最高到過幾樓"
+}

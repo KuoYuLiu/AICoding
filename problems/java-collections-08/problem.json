@@ -1,0 +1,10 @@
+{
+  "slug": "java-collections-08",
+  "title": "共同元素",
+  "languageId": "java",
+  "concepts": [
+    "collections"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成只在第一組出現的數"
+}

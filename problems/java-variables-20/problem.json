@@ -1,0 +1,11 @@
+{
+  "slug": "java-variables-20",
+  "title": "儲值卡",
+  "languageId": "java",
+  "concepts": [
+    "variables",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上單日扣款上限"
+}

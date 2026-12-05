@@ -1,0 +1,12 @@
+{
+  "slug": "java-arithmetic-14",
+  "title": "三角形判斷",
+  "languageId": "java",
+  "concepts": [
+    "arithmetic",
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 4,
+  "variationHint": "判斷鈍角或銳角"
+}

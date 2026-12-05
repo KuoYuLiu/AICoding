@@ -1,0 +1,11 @@
+{
+  "slug": "java-nested-loops-08",
+  "title": "所有配對",
+  "languageId": "java",
+  "concepts": [
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成允許 i = j"
+}

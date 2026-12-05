@@ -1,0 +1,10 @@
+{
+  "slug": "java-arithmetic-06",
+  "title": "拆數字",
+  "languageId": "java",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成四位數"
+}

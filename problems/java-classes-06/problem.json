@@ -1,0 +1,11 @@
+{
+  "slug": "java-classes-06",
+  "title": "點與距離",
+  "languageId": "java",
+  "concepts": [
+    "classes",
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上 translate(dx, dy) 方法"
+}

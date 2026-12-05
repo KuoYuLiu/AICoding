@@ -1,0 +1,11 @@
+{
+  "slug": "java-strings-09",
+  "title": "數單字",
+  "languageId": "java",
+  "concepts": [
+    "strings",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出最長的單字"
+}

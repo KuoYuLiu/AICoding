@@ -1,0 +1,11 @@
+{
+  "slug": "java-functions-05",
+  "title": "是不是質數",
+  "languageId": "java",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "寫 nextPrime 找下一個質數"
+}

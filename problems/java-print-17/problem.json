@@ -1,0 +1,12 @@
+{
+  "slug": "java-print-17",
+  "title": "直式加法",
+  "languageId": "java",
+  "concepts": [
+    "print",
+    "strings",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成直式乘法"
+}

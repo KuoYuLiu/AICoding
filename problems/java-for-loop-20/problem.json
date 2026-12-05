@@ -1,0 +1,12 @@
+{
+  "slug": "java-for-loop-20",
+  "title": "最佳買賣時機",
+  "languageId": "java",
+  "concepts": [
+    "for-loop",
+    "conditionals",
+    "variables"
+  ],
+  "difficulty": 5,
+  "variationHint": "可以買賣很多次"
+}

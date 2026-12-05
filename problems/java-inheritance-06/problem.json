@@ -1,0 +1,10 @@
+{
+  "slug": "java-inheritance-06",
+  "title": "員工薪資計算",
+  "languageId": "java",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 2,
+  "variationHint": "Manager 的獎金改成底薪的某個百分比"
+}

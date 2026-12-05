@@ -1,0 +1,11 @@
+{
+  "slug": "java-sorting-searching-03",
+  "title": "內建排序與中位數",
+  "languageId": "java",
+  "concepts": [
+    "sorting-searching",
+    "arrays"
+  ],
+  "difficulty": 1,
+  "variationHint": "n 為偶數時取中間兩數平均"
+}

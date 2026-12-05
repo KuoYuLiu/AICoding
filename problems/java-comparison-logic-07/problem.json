@@ -1,0 +1,10 @@
+{
+  "slug": "java-comparison-logic-07",
+  "title": "三數中有幾個正數",
+  "languageId": "java",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成判斷負數"
+}

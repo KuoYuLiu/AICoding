@@ -1,0 +1,12 @@
+{
+  "slug": "java-exceptions-19",
+  "title": "日期驗證",
+  "languageId": "java",
+  "concepts": [
+    "exceptions",
+    "strings",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出星期幾"
+}

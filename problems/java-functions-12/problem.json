@@ -1,0 +1,11 @@
+{
+  "slug": "java-functions-12",
+  "title": "數字轉英文",
+  "languageId": "java",
+  "concepts": [
+    "functions",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成中文數字"
+}

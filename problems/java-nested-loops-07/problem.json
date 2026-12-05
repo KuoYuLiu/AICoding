@@ -1,0 +1,11 @@
+{
+  "slug": "java-nested-loops-07",
+  "title": "棋盤",
+  "languageId": "java",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "每格放大成 2×2"
+}

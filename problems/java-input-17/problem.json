@@ -1,0 +1,12 @@
+{
+  "slug": "java-input-17",
+  "title": "指令解析器",
+  "languageId": "java",
+  "concepts": [
+    "input",
+    "collections",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 del 指令"
+}

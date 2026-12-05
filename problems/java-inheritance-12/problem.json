@@ -1,0 +1,10 @@
+{
+  "slug": "java-inheritance-12",
+  "title": "商品折扣",
+  "languageId": "java",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 3,
+  "variationHint": "讓 BundleProduct 的「買幾送一」可以設定"
+}

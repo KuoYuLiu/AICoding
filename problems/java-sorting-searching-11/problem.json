@@ -1,0 +1,12 @@
+{
+  "slug": "java-sorting-searching-11",
+  "title": "排序加雙指標找數對",
+  "languageId": "java",
+  "concepts": [
+    "sorting-searching",
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "算出有幾組"
+}

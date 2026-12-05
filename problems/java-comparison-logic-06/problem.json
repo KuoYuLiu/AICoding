@@ -1,0 +1,11 @@
+{
+  "slug": "java-comparison-logic-06",
+  "title": "字串相等",
+  "languageId": "java",
+  "concepts": [
+    "comparison-logic",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "忽略大小寫比較"
+}

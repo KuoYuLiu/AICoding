@@ -1,0 +1,12 @@
+{
+  "slug": "java-recursion-20",
+  "title": "組合列舉",
+  "languageId": "java",
+  "concepts": [
+    "recursion",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "只印出總和為偶數的組合"
+}

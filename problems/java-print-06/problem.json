@@ -1,0 +1,12 @@
+{
+  "slug": "java-print-06",
+  "title": "小數點兩位",
+  "languageId": "java",
+  "concepts": [
+    "print",
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "再打九折"
+}

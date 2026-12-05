@@ -1,0 +1,11 @@
+{
+  "slug": "java-collections-07",
+  "title": "簡易翻譯機",
+  "languageId": "java",
+  "concepts": [
+    "collections",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "統計有幾個字翻不出來"
+}

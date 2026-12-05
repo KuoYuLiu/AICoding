@@ -1,0 +1,11 @@
+{
+  "slug": "java-input-03",
+  "title": "讀一整行",
+  "languageId": "java",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "也印出字數"
+}

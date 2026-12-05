@@ -1,0 +1,11 @@
+{
+  "slug": "java-collections-11",
+  "title": "依出現次數排序",
+  "languageId": "java",
+  "concepts": [
+    "collections",
+    "sorting-searching"
+  ],
+  "difficulty": 3,
+  "variationHint": "只印出現次數前三名"
+}

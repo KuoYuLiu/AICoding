@@ -1,0 +1,11 @@
+{
+  "slug": "java-comparison-logic-01",
+  "title": "比大小",
+  "languageId": "java",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "三個數排大小"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "java-classes-20",
+  "title": "停車場收費",
+  "languageId": "java",
+  "concepts": [
+    "classes",
+    "collections"
+  ],
+  "difficulty": 5,
+  "variationHint": "夜間（22:00–06:00）半價"
+}

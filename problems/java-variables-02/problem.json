@@ -1,0 +1,11 @@
+{
+  "slug": "java-variables-02",
+  "title": "長方形面積",
+  "languageId": "java",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成三角形"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "java-inheritance-18",
+  "title": "事件訂閱通知",
+  "languageId": "java",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 5,
+  "variationHint": "讓同一個監聽者可以訂閱多個主題"
+}

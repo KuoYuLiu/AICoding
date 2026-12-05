@@ -1,0 +1,10 @@
+{
+  "slug": "java-classes-08",
+  "title": "靜態計數",
+  "languageId": "java",
+  "concepts": [
+    "classes"
+  ],
+  "difficulty": 2,
+  "variationHint": "編號改成 T001 這種格式"
+}

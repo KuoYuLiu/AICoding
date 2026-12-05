@@ -1,0 +1,11 @@
+{
+  "slug": "java-variables-10",
+  "title": "時間換算",
+  "languageId": "java",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "再加上週"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "java-comparison-logic-10",
+  "title": "矩形是否重疊",
+  "languageId": "java",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "碰到邊也算重疊"
+}

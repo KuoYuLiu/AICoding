@@ -1,0 +1,10 @@
+{
+  "slug": "java-inheritance-16",
+  "title": "各車種停車費",
+  "languageId": "java",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 4,
+  "variationHint": "週末時所有車種費用加一成"
+}

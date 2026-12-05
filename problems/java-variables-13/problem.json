@@ -1,0 +1,11 @@
+{
+  "slug": "java-variables-13",
+  "title": "不用第三個變數交換",
+  "languageId": "java",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改用 XOR 交換"
+}

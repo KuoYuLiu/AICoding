@@ -1,0 +1,11 @@
+{
+  "slug": "java-classes-17",
+  "title": "LRU 快取",
+  "languageId": "java",
+  "concepts": [
+    "classes",
+    "collections"
+  ],
+  "difficulty": 5,
+  "variationHint": "記錄命中率"
+}

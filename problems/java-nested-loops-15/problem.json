@@ -1,0 +1,11 @@
+{
+  "slug": "java-nested-loops-15",
+  "title": "質數表格",
+  "languageId": "java",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成每行 5 個"
+}

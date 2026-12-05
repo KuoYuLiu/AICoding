@@ -1,0 +1,11 @@
+10
+open checking A 100
+open savings B 5
+deposit B 1000
+withdraw A 50
+transfer B A 30
+month
+show A
+show B
+withdraw A 81
+withdraw B 2000

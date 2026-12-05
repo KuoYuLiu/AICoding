@@ -1,0 +1,12 @@
+{
+  "slug": "java-for-loop-16",
+  "title": "成長率",
+  "languageId": "java",
+  "concepts": [
+    "for-loop",
+    "arrays",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出平均成長率"
+}

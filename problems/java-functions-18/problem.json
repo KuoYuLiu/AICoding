@@ -1,0 +1,12 @@
+{
+  "slug": "java-functions-18",
+  "title": "質因數分解函式",
+  "languageId": "java",
+  "concepts": [
+    "functions",
+    "while-loop",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "用分解結果算因數個數"
+}

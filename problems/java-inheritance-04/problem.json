@@ -1,0 +1,10 @@
+{
+  "slug": "java-inheritance-04",
+  "title": "交通工具的輪子",
+  "languageId": "java",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 1,
+  "variationHint": "加 Truck 子類別，輪子數由輸入決定"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "java-arrays-06",
+  "title": "計數陣列",
+  "languageId": "java",
+  "concepts": [
+    "arrays"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印出出現最多的點數"
+}

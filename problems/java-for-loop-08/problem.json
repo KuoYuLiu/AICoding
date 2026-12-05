@@ -1,0 +1,11 @@
+{
+  "slug": "java-for-loop-08",
+  "title": "因數",
+  "languageId": "java",
+  "concepts": [
+    "for-loop",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "判斷完美數"
+}

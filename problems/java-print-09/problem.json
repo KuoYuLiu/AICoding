@@ -1,0 +1,12 @@
+{
+  "slug": "java-print-09",
+  "title": "收據",
+  "languageId": "java",
+  "concepts": [
+    "print",
+    "accumulator",
+    "for-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上 5% 服務費"
+}

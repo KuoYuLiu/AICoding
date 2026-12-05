@@ -1,0 +1,10 @@
+{
+  "slug": "java-while-loop-01",
+  "title": "數位數",
+  "languageId": "java",
+  "concepts": [
+    "while-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時算位數和"
+}

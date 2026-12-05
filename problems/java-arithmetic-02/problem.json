@@ -1,0 +1,11 @@
+{
+  "slug": "java-arithmetic-02",
+  "title": "梯形面積",
+  "languageId": "java",
+  "concepts": [
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成平行四邊形"
+}

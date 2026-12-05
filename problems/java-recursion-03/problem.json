@@ -1,0 +1,11 @@
+{
+  "slug": "java-recursion-03",
+  "title": "遞迴倒數",
+  "languageId": "java",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成由 1 數到 n"
+}

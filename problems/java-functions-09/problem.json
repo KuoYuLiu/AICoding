@@ -1,0 +1,11 @@
+{
+  "slug": "java-functions-09",
+  "title": "回文數函式",
+  "languageId": "java",
+  "concepts": [
+    "functions",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成二進位回文"
+}

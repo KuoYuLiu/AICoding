@@ -1,0 +1,10 @@
+{
+  "slug": "java-arrays-01",
+  "title": "倒著印出來",
+  "languageId": "java",
+  "concepts": [
+    "arrays"
+  ],
+  "difficulty": 1,
+  "variationHint": "只印偶數位置"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "java-strings-20",
+  "title": "最長不重複子字串",
+  "languageId": "java",
+  "concepts": [
+    "strings",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "允許每個字母最多出現兩次"
+}

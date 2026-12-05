@@ -1,0 +1,11 @@
+{
+  "slug": "java-recursion-08",
+  "title": "遞迴最大公因數",
+  "languageId": "java",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出 gcd 呼叫了幾次"
+}

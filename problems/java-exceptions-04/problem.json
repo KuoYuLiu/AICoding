@@ -1,0 +1,11 @@
+{
+  "slug": "java-exceptions-04",
+  "title": "年齡檢查",
+  "languageId": "java",
+  "concepts": [
+    "exceptions",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "未滿 18 歲時丟出另一種訊息"
+}

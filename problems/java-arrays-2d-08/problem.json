@@ -1,0 +1,11 @@
+{
+  "slug": "java-arrays-2d-08",
+  "title": "井字遊戲勝負",
+  "languageId": "java",
+  "concepts": [
+    "arrays-2d",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "判斷棋盤是否已下滿"
+}

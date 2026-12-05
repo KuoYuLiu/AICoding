@@ -1,0 +1,10 @@
+{
+  "slug": "java-nested-loops-02",
+  "title": "直角三角形",
+  "languageId": "java",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 1,
+  "variationHint": "倒過來印"
+}

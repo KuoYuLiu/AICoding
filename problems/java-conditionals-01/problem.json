@@ -1,0 +1,10 @@
+{
+  "slug": "java-conditionals-01",
+  "title": "及格與否",
+  "languageId": "java",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成 70 分及格"
+}

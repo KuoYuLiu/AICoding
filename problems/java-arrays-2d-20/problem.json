@@ -1,0 +1,12 @@
+{
+  "slug": "java-arrays-2d-20",
+  "title": "影像縮小",
+  "languageId": "java",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成取區塊最大值"
+}

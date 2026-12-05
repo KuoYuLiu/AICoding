@@ -1,0 +1,11 @@
+{
+  "slug": "java-accumulator-17",
+  "title": "數列的最大子段和",
+  "languageId": "java",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出那一段的起訖位置"
+}

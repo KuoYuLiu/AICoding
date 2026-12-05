@@ -1,0 +1,10 @@
+{
+  "slug": "java-classes-02",
+  "title": "學生類別",
+  "languageId": "java",
+  "concepts": [
+    "classes"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上等第 A–F"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "java-functions-14",
+  "title": "進位制轉換",
+  "languageId": "java",
+  "concepts": [
+    "functions",
+    "strings",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "寫反方向的 fromBase"
+}

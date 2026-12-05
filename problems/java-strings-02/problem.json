@@ -1,0 +1,10 @@
+{
+  "slug": "java-strings-02",
+  "title": "打招呼",
+  "languageId": "java",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "印成大寫"
+}

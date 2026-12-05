@@ -1,0 +1,10 @@
+{
+  "slug": "java-inheritance-07",
+  "title": "儲蓄帳戶",
+  "languageId": "java",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 2,
+  "variationHint": "加一個每月重設提款次數的指令 month"
+}

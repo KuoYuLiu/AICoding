@@ -1,0 +1,10 @@
+{
+  "slug": "java-strings-01",
+  "title": "字串長度",
+  "languageId": "java",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出中間的字元"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "java-for-loop-18",
+  "title": "移動平均線",
+  "languageId": "java",
+  "concepts": [
+    "for-loop",
+    "arrays",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成指數移動平均"
+}

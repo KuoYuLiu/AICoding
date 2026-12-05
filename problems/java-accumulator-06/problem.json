@@ -1,0 +1,11 @@
+{
+  "slug": "java-accumulator-06",
+  "title": "數字位數和",
+  "languageId": "java",
+  "concepts": [
+    "accumulator",
+    "while-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "算位數的乘積"
+}

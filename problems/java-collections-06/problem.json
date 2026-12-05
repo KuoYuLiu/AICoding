@@ -1,0 +1,11 @@
+{
+  "slug": "java-collections-06",
+  "title": "最高分登記",
+  "languageId": "java",
+  "concepts": [
+    "collections",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成記平均分數"
+}
