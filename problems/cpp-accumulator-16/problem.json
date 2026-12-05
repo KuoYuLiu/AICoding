@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-accumulator-16",
+  "title": "成績等第統計",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "再印出人數最多的等第"
+}

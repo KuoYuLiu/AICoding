@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-arrays-09",
+  "title": "前綴和查詢",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成區間平均"
+}

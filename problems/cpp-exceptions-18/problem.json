@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-exceptions-18",
+  "title": "轉帳交易回滾",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "exceptions",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出每筆交易實際移動的總金額"
+}

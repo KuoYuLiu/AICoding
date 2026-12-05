@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-print-14",
+  "title": "數字金字塔",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "print",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "倒過來印"
+}

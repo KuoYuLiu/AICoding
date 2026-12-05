@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-for-loop-15",
+  "title": "字串統計",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "for-loop",
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "再分大小寫"
+}

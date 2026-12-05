@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-arrays-02",
+  "title": "第 k 個元素",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "k 可以是負的，從後面數"
+}

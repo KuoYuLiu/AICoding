@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-variables-17",
+  "title": "費氏數列（只用兩個變數）",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "variables",
+    "for-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成 Tribonacci"
+}

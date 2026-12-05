@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-accumulator-06",
+  "title": "數字位數和",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "accumulator",
+    "while-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "算位數的乘積"
+}

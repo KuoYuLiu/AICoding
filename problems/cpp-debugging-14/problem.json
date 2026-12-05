@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-debugging-14",
+  "title": "中間值溢位",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "debugging",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成向上取整"
+}

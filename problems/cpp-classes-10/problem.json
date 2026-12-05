@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-classes-10",
+  "title": "購物車",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "classes",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上折扣碼"
+}

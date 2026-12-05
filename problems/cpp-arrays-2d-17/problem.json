@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-arrays-2d-17",
+  "title": "島嶼周長",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "算陸地面積"
+}

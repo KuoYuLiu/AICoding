@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-comparison-logic-03",
+  "title": "週末嗎",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上國定假日"
+}

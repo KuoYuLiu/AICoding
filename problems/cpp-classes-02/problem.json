@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-classes-02",
+  "title": "學生類別",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "classes"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上等第 A–F"
+}

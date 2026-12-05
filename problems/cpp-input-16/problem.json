@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-input-16",
+  "title": "不定長度的列",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "input",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出最長的那一行"
+}

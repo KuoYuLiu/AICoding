@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-sorting-searching-20",
+  "title": "最長遞增子序列",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "sorting-searching",
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成非嚴格遞增"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-while-loop-03",
+  "title": "倒過來的數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "判斷是不是回文數"
+}

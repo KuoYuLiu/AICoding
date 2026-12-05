@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-accumulator-13",
+  "title": "第二大的數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出第三大"
+}

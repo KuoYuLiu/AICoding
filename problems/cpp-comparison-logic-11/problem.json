@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-comparison-logic-11",
+  "title": "密碼強度",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "comparison-logic",
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "再要求要有符號"
+}

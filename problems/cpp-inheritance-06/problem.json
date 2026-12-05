@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-inheritance-06",
+  "title": "員工薪資計算",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 2,
+  "variationHint": "Manager 的獎金改成底薪的某個百分比"
+}

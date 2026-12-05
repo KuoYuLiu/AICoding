@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-nested-loops-17",
+  "title": "畢氏三元組",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "只列出互質的三元組"
+}

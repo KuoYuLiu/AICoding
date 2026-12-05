@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-functions-05",
+  "title": "是不是質數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "寫 nextPrime 找下一個質數"
+}

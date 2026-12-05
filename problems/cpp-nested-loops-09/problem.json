@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-nested-loops-09",
+  "title": "找出和為 k 的數對",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "nested-loops",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成三個數相加"
+}

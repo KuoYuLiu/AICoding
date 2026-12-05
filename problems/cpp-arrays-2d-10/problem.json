@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-arrays-2d-10",
+  "title": "矩陣乘法",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "算 A 的平方"
+}

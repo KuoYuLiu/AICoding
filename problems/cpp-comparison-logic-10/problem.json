@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-comparison-logic-10",
+  "title": "矩形是否重疊",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "碰到邊也算重疊"
+}

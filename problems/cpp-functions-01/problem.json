@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-functions-01",
+  "title": "平方函式",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions",
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "再寫 cube 函式"
+}

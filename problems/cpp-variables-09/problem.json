@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-variables-09",
+  "title": "三個數輪轉",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成向右轉"
+}

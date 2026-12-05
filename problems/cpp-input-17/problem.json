@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-input-17",
+  "title": "指令解析器",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "input",
+    "maps",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 del 指令"
+}

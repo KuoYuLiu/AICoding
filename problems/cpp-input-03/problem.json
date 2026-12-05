@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-input-03",
+  "title": "讀一整行",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "也印出字數"
+}

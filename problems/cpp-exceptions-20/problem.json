@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-exceptions-20",
+  "title": "成績匯入報告",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "exceptions",
+    "strings",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "把錯誤的行另外存成清單一起印"
+}

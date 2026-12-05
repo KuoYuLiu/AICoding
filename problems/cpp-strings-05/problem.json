@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-strings-05",
+  "title": "反轉字串",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "判斷是不是回文"
+}

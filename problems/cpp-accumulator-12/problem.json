@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-accumulator-12",
+  "title": "統計字母",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "accumulator",
+    "conditionals",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "再算數字個數"
+}

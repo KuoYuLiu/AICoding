@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-arithmetic-06",
+  "title": "拆數字",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成四位數"
+}

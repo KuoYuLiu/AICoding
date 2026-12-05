@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-recursion-11",
+  "title": "河內塔",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "只印出步數"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-inheritance-08",
+  "title": "不同步伐的計數器",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 2,
+  "variationHint": "加一個 reset() 方法，所有計數器都能用"
+}

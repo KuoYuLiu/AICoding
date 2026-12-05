@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-comparison-logic-05",
+  "title": "閏年",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "comparison-logic",
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出下一個閏年"
+}

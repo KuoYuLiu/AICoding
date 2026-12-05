@@ -13,6 +13,7 @@ const listedConcepts = (slug: string) => (JSON.parse(readFileSync(path.join(root
 const SETS = [
   { name: "Python", prefix: "py", languageId: "python-3" },
   { name: "C", prefix: "c", languageId: "c-gcc" },
+  { name: "C++", prefix: "cpp", languageId: "cpp-gpp" },
 ] as const;
 
 describe.each(SETS)("$name practice set", ({ prefix, languageId }) => {

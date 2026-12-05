@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-inheritance-09",
+  "title": "圖形依面積排序",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成面積由大到小，相同時依標籤字典順序"
+}

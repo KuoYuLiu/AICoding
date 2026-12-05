@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-sorting-searching-19",
+  "title": "合併區間",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "sorting-searching",
+    "arrays-2d"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出沒被覆蓋的空隙"
+}

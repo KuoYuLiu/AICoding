@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-maps-15",
+  "title": "最長連續整數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "maps",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出整段數字"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-print-10",
+  "title": "印出時間",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "print",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "再印出總共幾分鐘"
+}

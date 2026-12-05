@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-arithmetic-18",
+  "title": "大數取餘數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arithmetic",
+    "strings",
+    "type-conversion"
+  ],
+  "difficulty": 5,
+  "variationHint": "判斷能不能被 7 整除"
+}

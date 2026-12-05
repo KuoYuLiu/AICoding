@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-functions-12",
+  "title": "數字轉英文",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成中文數字"
+}

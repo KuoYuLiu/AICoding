@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-file-io-09",
+  "title": "二進位檔",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "file-io",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "只讀回第 k 個整數（跳到指定位置）"
+}

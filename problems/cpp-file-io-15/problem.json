@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-file-io-15",
+  "title": "簡易資料庫",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上 del 指令"
+}

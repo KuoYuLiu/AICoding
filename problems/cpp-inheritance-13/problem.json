@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-inheritance-13",
+  "title": "遊戲角色對戰",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 4,
+  "variationHint": "加 Healer：每次攻擊後自己回 2 點血"
+}

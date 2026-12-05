@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-comparison-logic-01",
+  "title": "比大小",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "三個數排大小"
+}

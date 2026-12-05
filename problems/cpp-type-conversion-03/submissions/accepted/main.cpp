@@ -1,0 +1,12 @@
+#include <iostream>
+#include <iomanip>
+#include <string>
+#include <cmath>
+using namespace std;
+
+int main() {
+    string s1, s2;
+    cin >> s1 >> s2;
+    cout << s1 + s2 << "\n" << stoi(s1) + stoi(s2) << "\n";
+    return 0;
+}

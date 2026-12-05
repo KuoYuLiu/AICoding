@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-conditionals-16",
+  "title": "簡易計算機（switch）",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "支援 ^ 次方"
+}

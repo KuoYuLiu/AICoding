@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-classes-16",
+  "title": "封裝與驗證",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "classes",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "記錄被拒絕的次數"
+}

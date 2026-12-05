@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-debugging-01",
+  "title": "整數除法的陷阱",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "debugging",
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "三個數的平均"
+}

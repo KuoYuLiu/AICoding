@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-arrays-08",
+  "title": "兩陣列對應相加",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成內積"
+}

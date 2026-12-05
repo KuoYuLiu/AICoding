@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-input-01",
+  "title": "讀入兩個數相加",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "input",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成三個數"
+}

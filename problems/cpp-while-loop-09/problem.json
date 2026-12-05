@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-while-loop-09",
+  "title": "二分法猜數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出猜的次數"
+}

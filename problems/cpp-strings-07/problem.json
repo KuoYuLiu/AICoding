@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-strings-07",
+  "title": "母音個數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "strings",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "把母音都換成 *"
+}

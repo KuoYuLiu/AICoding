@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-print-08",
+  "title": "跳脫字元",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "print",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出單引號"
+}

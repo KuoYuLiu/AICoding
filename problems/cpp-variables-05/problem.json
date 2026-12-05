@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-variables-05",
+  "title": "溫度換算",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "反過來由華氏轉攝氏"
+}

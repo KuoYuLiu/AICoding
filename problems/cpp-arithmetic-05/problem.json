@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-arithmetic-05",
+  "title": "兩點距離",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "三維空間"
+}

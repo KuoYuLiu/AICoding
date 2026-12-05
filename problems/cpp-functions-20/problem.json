@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-functions-20",
+  "title": "選單驅動的成績系統",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions",
+    "arrays",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上依分數排序的指令"
+}

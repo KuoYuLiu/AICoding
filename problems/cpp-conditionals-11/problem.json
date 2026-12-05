@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-conditionals-11",
+  "title": "每月天數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改用 switch"
+}

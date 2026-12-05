@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-conditionals-09",
+  "title": "電費級距",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "夏季電價較高"
+}

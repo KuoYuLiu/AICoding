@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-type-conversion-08",
+  "title": "布林與整數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "type-conversion",
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出 true 的個數"
+}

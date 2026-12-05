@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-sorting-searching-05",
+  "title": "選擇排序",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "sorting-searching",
+    "arrays",
+    "nested-loops"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出總交換次數"
+}

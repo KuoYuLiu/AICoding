@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-file-io-12",
+  "title": "日記檔加上行號",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成每行前面加日期"
+}

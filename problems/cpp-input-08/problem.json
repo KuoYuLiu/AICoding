@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-input-08",
+  "title": "日期輸入",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "input",
+    "strings",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成中文年月日"
+}

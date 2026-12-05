@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-file-io-17",
+  "title": "日誌分析",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "file-io",
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "依小時統計錯誤次數"
+}

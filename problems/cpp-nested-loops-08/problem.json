@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-nested-loops-08",
+  "title": "所有配對",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成允許 i = j"
+}

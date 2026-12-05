@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-maps-16",
+  "title": "聯集與差集",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "maps"
+  ],
+  "difficulty": 4,
+  "variationHint": "再印出交集"
+}

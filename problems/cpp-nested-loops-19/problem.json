@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-nested-loops-19",
+  "title": "湊零錢方法數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "限制硬幣總數不超過 m 枚"
+}

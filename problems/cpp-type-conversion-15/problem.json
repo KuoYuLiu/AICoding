@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-type-conversion-15",
+  "title": "任意進位轉換",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "type-conversion",
+    "strings",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "支援小寫字母輸入"
+}

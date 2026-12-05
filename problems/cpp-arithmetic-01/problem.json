@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-arithmetic-01",
+  "title": "四則運算",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出小數除法"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-functions-14",
+  "title": "進位制轉換",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions",
+    "strings",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "寫反方向的 fromBase"
+}

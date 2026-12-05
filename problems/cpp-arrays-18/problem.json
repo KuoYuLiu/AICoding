@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-arrays-18",
+  "title": "大數加法",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成大數減法"
+}

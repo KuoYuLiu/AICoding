@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-nested-loops-10",
+  "title": "百錢買百雞",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出公雞最多的組合"
+}

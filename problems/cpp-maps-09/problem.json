@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-maps-09",
+  "title": "投票開票",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "maps",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "票數相同時印出所有並列第一的人"
+}

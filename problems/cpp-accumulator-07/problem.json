@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-accumulator-07",
+  "title": "讀到 0 為止的統計",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "accumulator",
+    "while-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成讀到負數為止"
+}

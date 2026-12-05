@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-sorting-searching-11",
+  "title": "排序加雙指標找數對",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "sorting-searching",
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "算出有幾組"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-inheritance-05",
+  "title": "圖形面積加總",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 2,
+  "variationHint": "再加上周長 perimeter()（三角形只給底和高時要怎麼辦？）"
+}

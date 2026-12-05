@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-arithmetic-12",
+  "title": "等差數列",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arithmetic",
+    "variables"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成等比數列"
+}
