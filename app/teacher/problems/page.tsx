@@ -108,6 +108,17 @@ function ProblemRows({ problems, highlighted }: { problems: BankProblem[]; highl
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="font-medium">{problem.title}</span>
               <DifficultyStars value={problem.difficulty} />
+              {problem.aiGenerated && (
+                <span
+                  data-testid="ai-problem-badge"
+                  title={problem.aiReviewPending ? "自學模式由 AI 出的複習題，出題老師檢查後在編輯頁按儲存即標為已審" : "自學模式由 AI 出的複習題，已經老師檢查"}
+                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                    problem.aiReviewPending ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : "bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300"
+                  }`}
+                >
+                  {problem.aiReviewPending ? "AI 出題・待審" : "AI 出題"}
+                </span>
+              )}
             </p>
             <p className="mt-0.5 text-sm text-zinc-500">
               {[

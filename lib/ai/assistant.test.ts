@@ -11,8 +11,10 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 vi.mock("@/lib/attempts/run", () => ({ latestRunViews: async () => ({ run: null, submit: null }) }));
+const reviews = vi.hoisted(() => ({ startReview: vi.fn(), listReviews: vi.fn(async () => []) }));
+vi.mock("@/lib/self-study/reviews", async (original) => ({ ...(await original<typeof import("@/lib/self-study/reviews")>()), ...reviews }));
 
-import { CHAT_PER_MINUTE, GREETING, MAX_MESSAGE_CHARS, respond } from "./assistant";
+import { CHAT_PER_MINUTE, GREETING, MAX_MESSAGE_CHARS, NO_REVIEW_NOTE, respond } from "./assistant";
 import { SAFE_FALLBACK_REPLY } from "./guards";
 
 const REFERENCE = "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n";
@@ -221,5 +223,57 @@ describe("respond", () => {
     expect(calls[0].status).toContain("較弱的知識點：（目前沒有）");
     expect(calls[0].status).toContain("已掌握的知識點：（目前沒有）");
     expect(db.attempt.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("self-study", () => {
+  const selfStudyCourse = () => db.course.findUnique.mockResolvedValueOnce({ name: "程式設計", assistantPrompt: null, selfStudy: true, materials: [] } as never);
+  const link = { attemptId: "r1", href: "/courses/c1/practice/r1", title: "練習：for 迴圈", conceptName: "for 迴圈", status: "IN_PROGRESS" as const };
+  const demo = "我們看一個例子：\n```python\nfor day in range(3):\n    print(day)\nfor c in 'ab':\n    print(c)\nprint('done')\n```\n你猜會印出什麼？";
+
+  it("teaches with the self-study block, allows a 6-line demonstration and gives the review problem the assistant asked for", async () => {
+    selfStudyCourse();
+    reviews.startReview.mockResolvedValueOnce({ ok: true, review: link });
+    const { model, calls } = scripted({ reply: demo, review: "for-range" });
+    const outcome = await respond("a1", "u1", "還是不懂", model, now);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].system).toContain("自學模式：講解與複習題");
+    expect(calls[0].status).toContain("複習題：（本題還沒有出過複習題）");
+    expect(reviews.startReview).toHaveBeenCalledWith("a1", "for-range", {});
+    expect(outcome).toMatchObject({ ok: true, review: link });
+    expect(savedReply().content).toBe(demo);
+  });
+
+  it("adds a note when no review problem could be found", async () => {
+    selfStudyCourse();
+    reviews.startReview.mockResolvedValueOnce({ ok: false, reason: "no_problem" });
+    const { model } = scripted({ reply: "先做一題小練習。", review: "for-range" });
+    const outcome = await respond("a1", "u1", "還是不懂", model, now);
+    expect(outcome).toMatchObject({ ok: true });
+    expect(savedReply().content).toBe(`先做一題小練習。\n\n${NO_REVIEW_NOTE}`);
+  });
+
+  it("ignores a review request and keeps the 3-line limit when self-study is off or on an exam", async () => {
+    const { model, calls } = scripted({ reply: demo, review: "for-range" });
+    await respond("a1", "u1", "還是不懂", model, now);
+    expect(calls).toHaveLength(2);
+    expect(calls[0].system).not.toContain("自學模式：講解與複習題");
+    selfStudyCourse();
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "EXAM" } });
+    const exam = scripted({ reply: "你覺得呢？", review: "for-range" });
+    await respond("a1", "u1", "還是不懂", exam.model, now);
+    expect(exam.calls[0].system).not.toContain("自學模式");
+    expect(reviews.startReview).not.toHaveBeenCalled();
+  });
+
+  it("uses the review block on a review problem and never opens another review from it", async () => {
+    selfStudyCourse();
+    db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ reviewOfId: "a0", reviewConceptId: "for-range" }));
+    const { model, calls } = scripted({ reply: demo, review: "for-range" });
+    await respond("r1", "u1", "這是什麼", model, now);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].system).toContain("作答模式：複習題");
+    expect(calls[0].system).not.toContain("自學模式：講解與複習題");
+    expect(reviews.startReview).not.toHaveBeenCalled();
   });
 });

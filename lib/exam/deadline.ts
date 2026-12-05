@@ -1,4 +1,5 @@
 import { finishAttempt } from "@/lib/attempts/finish";
+import { closeOpenReviews } from "@/lib/self-study/reviews";
 import { getDb } from "@/lib/db";
 
 export const NO_ANSWER_FEEDBACK = "截止時沒有作答（沒有程式碼也沒有提交），本題以 0 分計。";
@@ -26,6 +27,7 @@ export async function closeEndedAssignments(filter: EndedAttemptFilter, now: Dat
   const attempts = await db.attempt.findMany({
     where: {
       status: "IN_PROGRESS",
+      reviewOfId: null,
       ...(filter.attemptId ? { id: filter.attemptId } : {}),
       ...(filter.userId ? { userId: filter.userId } : {}),
       OR: ended.map(({ courseId, problemId }) => ({ courseId, problemId })),
@@ -41,6 +43,7 @@ export async function closeEndedAssignments(filter: EndedAttemptFilter, now: Dat
       await db.$transaction(async (tx) => {
         const updated = await tx.attempt.updateMany({ where: { id: attempt.id, status: "IN_PROGRESS" }, data: { status: "INCOMPLETE", finishedAt: endsAt } });
         if (updated.count === 0) return;
+        await closeOpenReviews(tx, attempt.id, endsAt);
         await tx.examEvent.create({ data: { attemptId: attempt.id, kind: "time_up", createdAt: endsAt } });
         const previous = await tx.grade.findFirst({ where: { attemptId: attempt.id }, orderBy: { version: "desc" }, select: { version: true } });
         const grade = await tx.grade.create({
@@ -55,7 +58,7 @@ export async function closeEndedAssignments(filter: EndedAttemptFilter, now: Dat
     const outcome = await finishAttempt(attempt.id, null, endsAt);
     if (!outcome.ok) continue;
     await db.examEvent.create({ data: { attemptId: attempt.id, kind: "time_up", createdAt: endsAt } });
-    pending.push(outcome.gradeId);
+    if (outcome.gradeId) pending.push(outcome.gradeId);
     closed++;
   }
   return { closed, pending };

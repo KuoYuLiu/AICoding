@@ -14,6 +14,8 @@ export interface CourseInput {
   assistantPrompt: string | null;
   /** null: the default prompt in prompts/grader.md. */
   graderPrompt: string | null;
+  /** Self-study mode (homework only). */
+  selfStudy: boolean;
 }
 
 /** Validates the course form; returns the cleaned values or an error to show the teacher. */
@@ -30,7 +32,8 @@ export function parseCourseInput(body: unknown): { ok: true; value: CourseInput 
   if (!assistantPrompt.ok) return assistantPrompt;
   const graderPrompt = parseCoursePrompt(raw.graderPrompt, "grader", languageId);
   if (!graderPrompt.ok) return graderPrompt;
-  return { ok: true, value: { name, term: term || null, languageId, assistantPrompt: assistantPrompt.value, graderPrompt: graderPrompt.value } };
+  const selfStudy = raw.selfStudy === true;
+  return { ok: true, value: { name, term: term || null, languageId, assistantPrompt: assistantPrompt.value, graderPrompt: graderPrompt.value, selfStudy } };
 }
 
 /** What the course log keeps: the details, and only whether each prompt is the course's own. */
@@ -41,6 +44,7 @@ function logDetail(input: CourseInput) {
     languageId: input.languageId,
     assistantPrompt: input.assistantPrompt === null ? "default" : "custom",
     graderPrompt: input.graderPrompt === null ? "default" : "custom",
+    selfStudy: input.selfStudy,
   };
 }
 
@@ -52,6 +56,7 @@ export interface CourseSummary {
   joinCode: string | null;
   assistantPrompt: string | null;
   graderPrompt: string | null;
+  selfStudy: boolean;
   students: number;
   bound: number;
 }
@@ -70,6 +75,7 @@ const summarySelect = {
   joinCode: true,
   assistantPrompt: true,
   graderPrompt: true,
+  selfStudy: true,
   ownerId: true,
   owner: { select: { name: true, email: true } },
   _count: { select: { roster: true } },
@@ -85,6 +91,7 @@ function toSummary(course: Prisma.CourseGetPayload<{ select: typeof summarySelec
     joinCode: course.joinCode,
     assistantPrompt: course.assistantPrompt,
     graderPrompt: course.graderPrompt,
+    selfStudy: course.selfStudy,
     students: course._count.roster,
     bound: course.roster.length,
   };

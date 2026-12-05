@@ -133,12 +133,12 @@ export function formatMaterialsForPrompt(materials: Pick<MaterialView, "kind" | 
 }
 
 /** The assistant's view of one course: its name and materials. Null course (a teacher's preview) has none. */
-export async function loadCourseContext(courseId: string | null): Promise<{ courseName: string | null; materials: string; assistantPrompt: string | null }> {
-  if (!courseId) return { courseName: null, materials: NO_MATERIALS, assistantPrompt: null };
+export async function loadCourseContext(courseId: string | null): Promise<{ courseName: string | null; materials: string; assistantPrompt: string | null; selfStudy: boolean }> {
+  if (!courseId) return { courseName: null, materials: NO_MATERIALS, assistantPrompt: null, selfStudy: false };
   const course = await getDb().course.findUnique({
     where: { id: courseId },
-    select: { name: true, assistantPrompt: true, materials: { orderBy: { createdAt: "asc" }, select: { kind: true, title: true, url: true, content: true } } },
+    select: { name: true, assistantPrompt: true, selfStudy: true, materials: { orderBy: { createdAt: "asc" }, select: { kind: true, title: true, url: true, content: true } } },
   });
-  if (!course) return { courseName: null, materials: NO_MATERIALS, assistantPrompt: null };
-  return { courseName: course.name, materials: formatMaterialsForPrompt(course.materials), assistantPrompt: course.assistantPrompt };
+  if (!course) return { courseName: null, materials: NO_MATERIALS, assistantPrompt: null, selfStudy: false };
+  return { courseName: course.name, materials: formatMaterialsForPrompt(course.materials), assistantPrompt: course.assistantPrompt, selfStudy: course.selfStudy };
 }

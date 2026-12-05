@@ -21,6 +21,8 @@ export interface ModelReply {
   stage: number;
   /** Knowledge point evidence for this turn (homework only); validated by the caller. */
   diagnosis?: unknown;
+  /** Self-study: a knowledge point id to give a review problem for; empty or missing for none. Validated by the caller. */
+  review?: string;
   inputTokens: number;
   outputTokens: number;
 }
@@ -48,8 +50,9 @@ const REPLY_SCHEMA = {
         additionalProperties: false,
       },
     },
+    review: { type: "string", description: "自學模式要出複習題的知識點代號；不出題時為空字串" },
   },
-  required: ["reply", "stage", "diagnosis"],
+  required: ["reply", "stage", "diagnosis", "review"],
   additionalProperties: false,
 } as const;
 
@@ -83,8 +86,15 @@ export class ClaudeAssistantModel implements AssistantModel {
       return { reply: REFUSAL_REPLY, stage: 0, inputTokens, outputTokens: usage.output_tokens };
     }
     const text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
-    const parsed = JSON.parse(text) as { reply: string; stage: number; diagnosis?: unknown };
-    return { reply: parsed.reply, stage: parsed.stage, diagnosis: parsed.diagnosis, inputTokens, outputTokens: usage.output_tokens };
+    const parsed = JSON.parse(text) as { reply: string; stage: number; diagnosis?: unknown; review?: unknown };
+    return {
+      reply: parsed.reply,
+      stage: parsed.stage,
+      diagnosis: parsed.diagnosis,
+      review: typeof parsed.review === "string" ? parsed.review : "",
+      inputTokens,
+      outputTokens: usage.output_tokens,
+    };
   }
 }
 
@@ -92,11 +102,12 @@ export class ClaudeAssistantModel implements AssistantModel {
  * Deterministic stand-in for tests and CI (AI_PROVIDER=fake). It never sees real student data.
  * The trigger word __FAKE_LEAK__ makes its first draft include a full solution, to exercise the output check.
  * In homework mode, 「不懂」 and 「懂了」 report the problem's first concept as struggling or understood.
+ * In self-study, 「還是不懂」 asks for a review problem on that concept.
  */
 export class FakeAssistantModel implements AssistantModel {
   async generate(request: ModelRequest): Promise<ModelReply> {
     const reply = await this.draft(request);
-    return { ...reply, diagnosis: fakeDiagnosis(request) };
+    return { ...reply, diagnosis: fakeDiagnosis(request), review: fakeReview(request) };
   }
 
   private async draft({ history, correction }: ModelRequest): Promise<ModelReply> {
@@ -116,6 +127,12 @@ export class FakeAssistantModel implements AssistantModel {
     }
     return { reply: "很好的開始！先用你自己的話說說看：這題的輸入是什麼？", stage, inputTokens: 10, outputTokens: 10 };
   }
+}
+
+function fakeReview({ system, history }: ModelRequest): string {
+  if (!system.includes("自學模式：講解與複習題")) return "";
+  const concept = /本題用到的知識點：\n- ([\w-]+)：/.exec(system)?.[1];
+  return concept && (history.at(-1)?.content ?? "").includes("還是不懂") ? concept : "";
 }
 
 function fakeDiagnosis({ system, history }: ModelRequest): unknown[] {

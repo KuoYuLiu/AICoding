@@ -16,11 +16,13 @@ interface AssistantPaneProps {
   onDismissError: () => void;
   /** Opens the finish dialog. Left out once the attempt has ended. */
   onFinish?: () => void;
+  /** The finish button's words: 「完成複習」 on a self-study review problem. */
+  finishLabel?: string;
   /** Shown in place of the message box once the attempt has ended. */
   closedNotice?: ReactNode;
 }
 
-export function AssistantPane({ chat, disabled, onSend, onDismissError, onFinish, closedNotice }: AssistantPaneProps) {
+export function AssistantPane({ chat, disabled, onSend, onDismissError, onFinish, finishLabel = "結束作答", closedNotice }: AssistantPaneProps) {
   const current = STAGES.find((item) => item.id === chat.stage) ?? STAGES[0];
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
@@ -91,7 +93,7 @@ export function AssistantPane({ chat, disabled, onSend, onDismissError, onFinish
                 onClick={onFinish}
                 className="rounded-md px-2 py-1 text-xs font-medium text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
               >
-                結束作答
+                {finishLabel}
               </button>
             )}
           </div>
@@ -148,14 +150,15 @@ export function AssistantPane({ chat, disabled, onSend, onDismissError, onFinish
           className="mx-3 mb-2 flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm dark:border-emerald-500/30 dark:bg-emerald-500/10"
         >
           <p className="flex-1 text-emerald-900 dark:text-emerald-100">
-            <span className="font-medium">測資全部通過！</span>回答完 AI 的回顧問題後，就可以結束作答。
+            <span className="font-medium">測資全部通過！</span>
+            {finishLabel === "結束作答" ? "回答完 AI 的回顧問題後，就可以結束作答。" : `回答完 AI 的問題後，按「${finishLabel}」回到原來的題目。`}
           </p>
           <button
             type="button"
             onClick={onFinish}
             className="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500"
           >
-            結束作答
+            {finishLabel}
           </button>
         </div>
       )}

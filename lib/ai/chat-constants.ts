@@ -8,6 +8,11 @@ export const GREETING = "嗨！我是這一題的 AI 助理。我不會直接給
 export const REFLECTION_OPENER =
   "恭喜你通過所有隱藏測資！🎉 我們花幾分鐘回顧一下這一題，一共三個問題。第一個問題：請用三句話說明你的程式是怎麼解出這題的。";
 
+/** Self-study review problem: sent when its hidden tests all pass, asking the student to put the knowledge point in words. */
+export function reviewOpener(conceptName: string): string {
+  return `複習題全部通過了！🎉 最後一個問題：請用一兩句話說說，「${conceptName}」是做什麼用的、這題你怎麼用上它？說完就可以按「完成複習」回到原來的題目。`;
+}
+
 export interface ChatMessageView {
   id: string;
   role: "student" | "assistant";

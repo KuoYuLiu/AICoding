@@ -54,6 +54,14 @@ export function checkReply(reply: string, referenceSolution: string, studentCode
   return null;
 }
 
+/** The rewrite request for a code block over the limit (self-study allows longer demonstrations). */
+export function correctionFor(problem: Exclude<ReplyProblem, null>, maxCodeLines = 3): string {
+  if (problem === "too_much_code" && maxCodeLines !== 3) {
+    return `你上一版的回覆包含超過 ${maxCodeLines} 行的程式碼。請重寫：範例只用與本題無關的情境、${maxCodeLines} 行以內，並用一個問題確認學生懂了。`;
+  }
+  return CORRECTIONS[problem];
+}
+
 export const CORRECTIONS: Record<Exclude<ReplyProblem, null>, string> = {
   too_much_code: "你上一版的回覆包含超過 3 行的程式碼。請重寫：不要給程式碼，或只用與本題無關、3 行以內的小例子，並用一個問題引導學生自己想。",
   resembles_solution: "你上一版的回覆太接近本題的完整解答。請重寫：不要寫出解法的程式碼，改用一個問題引導學生想下一小步。",

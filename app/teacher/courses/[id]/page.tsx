@@ -79,7 +79,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
           <div className="mt-4">
             <CourseForm
               courseId={course.id}
-              initial={{ name: course.name, term: course.term, languageId: course.languageId, assistantPrompt: course.assistantPrompt, graderPrompt: course.graderPrompt }}
+              initial={{ name: course.name, term: course.term, languageId: course.languageId, assistantPrompt: course.assistantPrompt, graderPrompt: course.graderPrompt, selfStudy: course.selfStudy }}
               languages={languages}
               defaultPrompts={defaultPromptsByLanguage()}
             />
@@ -111,7 +111,14 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
           </nav>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight">{course.name}</h1>
+              <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">
+                {course.name}
+                {course.selfStudy && (
+                  <span data-testid="self-study-badge" className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">
+                    自學模式
+                  </span>
+                )}
+              </h1>
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{[course.term, getLanguage(course.languageId).name, course.ownerId === user.id ? null : `開課老師 ${course.ownerName}`].filter(Boolean).join(" · ")}</p>
             </div>
             <div className="flex flex-wrap items-center gap-4">

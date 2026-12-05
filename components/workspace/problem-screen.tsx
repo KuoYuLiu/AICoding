@@ -4,7 +4,8 @@ import { listChat } from "@/lib/ai/assistant";
 import { Brand } from "@/components/brand";
 import { UserMenu, ViewAsBanner, type MenuViewer } from "@/components/user-menu";
 import { Workspace } from "@/components/workspace/workspace";
-import { getOrCreateAttempt } from "@/lib/attempts/repository";
+import { getAttemptView, getOrCreateAttempt } from "@/lib/attempts/repository";
+import { courseSelfStudy, listReviews, type ReviewAttemptContext } from "@/lib/self-study/reviews";
 import { listMaterials } from "@/lib/courses/materials";
 import { getExamSettings } from "@/lib/exam/repository";
 import { latestRunViews } from "@/lib/attempts/run";
@@ -16,24 +17,39 @@ import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
 /**
  * The solving screen for one problem. `course` is where the attempt belongs; null is a teacher's
- * preview outside any course.
+ * preview outside any course. `review`: a self-study review problem (its own attempt, under an original one).
  */
-export async function ProblemScreen({ user, slug, course }: { user: MenuViewer & { id: string; displayName: string }; slug: string; course: { id: string; name: string } | null }) {
+export async function ProblemScreen({
+  user,
+  slug,
+  course,
+  review = null,
+}: {
+  user: MenuViewer & { id: string; displayName: string };
+  slug: string;
+  course: { id: string; name: string } | null;
+  review?: ReviewAttemptContext | null;
+}) {
   const [problem, problemId] = await Promise.all([getPublicProblem(slug), findProblemId(slug)]);
   if (!problem || !problemId) notFound();
 
-  let attempt = await getOrCreateAttempt(user.id, problemId, course?.id ?? null);
+  let attempt = review ? await getAttemptView(review.attemptId) : await getOrCreateAttempt(user.id, problemId, course?.id ?? null);
+  if (!attempt) notFound();
   // An exam whose time is up is finished (and graded) before it is shown.
-  if (course && (await closeEndedAssignmentsAndGrade({ attemptId: attempt.id })) > 0) attempt = await getOrCreateAttempt(user.id, problemId, course.id);
+  if (course && !review && (await closeEndedAssignmentsAndGrade({ attemptId: attempt.id })) > 0) attempt = await getOrCreateAttempt(user.id, problemId, course.id);
   const language = getLanguage(problem.languageId);
-  const [initialResults, initialChat, grade, materials, exam, hints] = await Promise.all([
+  const [initialResults, initialChat, grade, materials, exam, hints, selfStudy] = await Promise.all([
     latestRunViews(attempt.id, language.id),
     listChat(attempt.id),
-    attempt.status === "IN_PROGRESS" ? null : getPublishedGrade(attempt.id),
+    // A review problem has no grade of its own.
+    review || attempt.status === "IN_PROGRESS" ? null : getPublishedGrade(attempt.id),
     course ? listMaterials(course.id) : [],
-    getExamSettings(course?.id ?? null, problemId),
-    codeHintsFor(course?.id ?? null, problemId),
+    review ? null : getExamSettings(course?.id ?? null, problemId),
+    review ? true : codeHintsFor(course?.id ?? null, problemId),
+    review ? false : courseSelfStudy(course?.id ?? null),
   ]);
+  // Self-study homework: the review problems given so far, so the student can go back to an open one.
+  const reviews = selfStudy && !exam ? await listReviews(attempt.id) : null;
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
@@ -43,12 +59,23 @@ export async function ProblemScreen({ user, slug, course }: { user: MenuViewer &
           <Link href="/" className="hidden shrink-0 text-zinc-500 hover:text-zinc-900 sm:inline dark:hover:text-zinc-100">
             {course ? course.name : "題目總覽"}
           </Link>
+          {review && (
+            <>
+              <span aria-hidden className="hidden text-zinc-300 sm:inline dark:text-zinc-700">
+                /
+              </span>
+              <Link href={review.parent.href} className="hidden max-w-48 shrink truncate text-zinc-500 hover:text-zinc-900 sm:inline dark:hover:text-zinc-100">
+                {review.parent.title}
+              </Link>
+            </>
+          )}
           <span aria-hidden className="hidden text-zinc-300 sm:inline dark:text-zinc-700">
             /
           </span>
           <span aria-current="page" className="truncate font-medium">
             {problem.title}
           </span>
+          {review && <span className="shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">複習題</span>}
           {!course && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">預覽</span>}
         </nav>
         <UserMenu name={user.displayName} viewer={user} />
@@ -63,6 +90,8 @@ export async function ProblemScreen({ user, slug, course }: { user: MenuViewer &
         grade={grade}
         materials={materials}
         exam={exam ? { leaveLimit: exam.leaveLimit, endsAt: exam.endsAt?.toISOString() ?? null } : null}
+        reviews={reviews}
+        reviewOf={review ? { conceptName: review.conceptName, href: review.parent.href, title: review.parent.title } : null}
       />
     </div>
   );

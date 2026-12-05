@@ -60,7 +60,8 @@ export async function listReviewQueue(viewer: StaffViewer, courseId: string): Pr
   const course = await db.course.findFirst({ where: { id: courseId, ...courseScope(viewer) }, select: { id: true } });
   if (!course) return null;
   const attempts = await db.attempt.findMany({
-    where: { courseId: course.id, status: { not: "IN_PROGRESS" } },
+    // Self-study review problems are not graded on their own; they appear under their original attempt.
+    where: { courseId: course.id, status: { not: "IN_PROGRESS" }, reviewOfId: null },
     orderBy: { finishedAt: "desc" },
     select: {
       id: true,
@@ -130,7 +131,7 @@ export async function countWaitingByCourse(courseIds: string[]): Promise<Map<str
   const counts = new Map<string, number>();
   if (courseIds.length === 0) return counts;
   const attempts = await getDb().attempt.findMany({
-    where: { courseId: { in: courseIds }, status: { not: "IN_PROGRESS" } },
+    where: { courseId: { in: courseIds }, status: { not: "IN_PROGRESS" }, reviewOfId: null },
     select: { courseId: true, grades: { orderBy: { version: "desc" }, take: 1, select: { status: true } } },
   });
   for (const attempt of attempts) {
@@ -310,6 +311,19 @@ export async function getReviewDetail(attemptId: string, viewer: StaffViewer) {
       leaveCount: true,
       examEvents: { orderBy: { createdAt: "asc" }, select: { kind: true, actor: true, createdAt: true } },
       observations: { orderBy: { createdAt: "asc" }, select: { id: true, conceptId: true, signal: true, evidence: true, messageId: true, createdAt: true } },
+      // Self-study review problems given under this attempt; the grader reads them too.
+      reviews: {
+        orderBy: { startedAt: "asc" },
+        select: {
+          id: true,
+          status: true,
+          reviewConceptId: true,
+          code: true,
+          problem: { select: { title: true, aiGenerated: true } },
+          messages: { orderBy: { createdAt: "asc" }, select: { id: true, role: true, content: true } },
+          runs: { where: { kind: "submit" }, orderBy: { createdAt: "desc" }, take: 1, select: { passedCount: true, totalCount: true } },
+        },
+      },
       user: { select: { name: true, email: true, roster: { select: { courseId: true, studentNumber: true, name: true } } } },
       problem: { select: { title: true, slug: true, languageId: true } },
       messages: { orderBy: { createdAt: "asc" }, select: { id: true, role: true, content: true, createdAt: true } },
