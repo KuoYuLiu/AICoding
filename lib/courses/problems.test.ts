@@ -23,8 +23,8 @@ describe("listStudentCourses", () => {
     ];
     const assignment = (id: string, startsAt: Date | null) => ({ id, title: id, mode: "HOMEWORK", startsAt, endsAt: null, createdAt: new Date("2026-11-01T00:00:00Z"), problems: [problem(attempts)] });
     db.rosterEntry.findMany.mockResolvedValue([
-      { studentNumber: "B1", name: "王小明", course: { id: "c1", name: "程設一", term: null, assignments: [assignment("hw1", null), assignment("hw2", LATER)] } },
-      { studentNumber: "B1", name: "王小明", course: { id: "c2", name: "程設二", term: "115-2", reportsPublishedAt: new Date(), assignments: [assignment("hw1", null)] } },
+      { studentNumber: "B1", name: "王小明", course: { id: "c1", name: "程設一", term: null, _count: { materials: 0 }, assignments: [assignment("hw1", null), assignment("hw2", LATER)] } },
+      { studentNumber: "B1", name: "王小明", course: { id: "c2", name: "程設二", term: "115-2", reportsPublishedAt: new Date(), _count: { materials: 2 }, assignments: [assignment("hw1", null)] } },
     ]);
     const [first, second] = await listStudentCourses("u1", NOW);
     // Newest first: hw2 starts later, but has not started, so the newest open one (hw1) is expanded.
@@ -35,6 +35,7 @@ describe("listStudentCourses", () => {
     expect(first.assignments[1].problems[0]).toMatchObject({ attemptStatus: "IN_PROGRESS", publishedTotal: null });
     expect(second.assignments[0].problems[0]).toMatchObject({ attemptStatus: "COMPLETED", publishedTotal: 90 });
     expect([first.reportsPublished, second.reportsPublished]).toEqual([false, true]);
+    expect([first.materialCount, second.materialCount]).toEqual([0, 2]);
   });
 });
 

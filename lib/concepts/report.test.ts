@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getConceptCatalog } from "./catalog";
-import { buildClassMap, buildStudentReport, coveredConcepts, type AttemptRecord, type CourseLearningData } from "./report";
+import { buildClassMap, buildStudentProgress, buildStudentReport, coveredConcepts, type AttemptRecord, type CourseLearningData } from "./report";
 
 function record(overrides: Partial<AttemptRecord>): AttemptRecord {
   return {
@@ -87,5 +87,22 @@ describe("student report", () => {
     expect(report.notes.get("accumulator")?.map((note) => note.evidence)).toEqual(["說得出累加的步驟", "忘了先設 total = 0"]);
     // type-conversion was a struggle in a finished homework (0.5, developing); the exam was mostly failed (0.25).
     expect(report.suggestions.map((item) => item.conceptId)).toEqual(["conditionals"]);
+  });
+});
+
+describe("student progress on the course page", () => {
+  it("has the report's mastery and suggestions but no grades or assistant notes", () => {
+    const progress = buildStudentProgress(data, data.students[0]);
+    const report = buildStudentReport(data, data.students[0], "student");
+    expect(progress.concepts).toEqual(report.concepts);
+    expect(progress.mastery).toEqual(report.mastery);
+    expect(progress.suggestions).toEqual(report.suggestions);
+    expect(Object.keys(progress).sort()).toEqual(["concepts", "depths", "mastery", "suggestions"]);
+  });
+
+  it("shows covered concepts as unpracticed for a student who has not started", () => {
+    const progress = buildStudentProgress(data, data.students[1]);
+    expect(progress.mastery.every((item) => item.level === "UNPRACTICED")).toBe(true);
+    expect(progress.suggestions).toEqual([]);
   });
 });

@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { Brand } from "@/components/brand";
+import { StudentProgressView } from "@/components/learning/student-progress";
+import { AssignmentList } from "@/components/student/assignment-list";
+import { MaterialItems } from "@/components/student/material-items";
+import { CourseTabs, type CourseTab } from "@/components/teacher/course-tabs";
+import { UserMenu, ViewAsBanner } from "@/components/user-menu";
+import { homeFor } from "@/lib/auth/view-as";
+import { getViewer } from "@/lib/auth/viewer";
+import { buildStudentProgress, loadCourseLearning } from "@/lib/concepts/report";
+import { listMaterials } from "@/lib/courses/materials";
+import { listStudentCourses } from "@/lib/courses/problems";
+import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
+
+/** A student's page for one course: its assignments, their own learning map, and the teacher's reference materials. */
+export default function StudentCoursePage({ params }: PageProps<"/courses/[courseId]">) {
+  return (
+    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+      <CoursePage params={params} />
+    </Suspense>
+  );
+}
+
+async function CoursePage({ params }: { params: Promise<{ courseId: string }> }) {
+  await connection();
+  const viewer = await getViewer();
+  if (!viewer) redirect("/");
+  if (viewer.role !== "STUDENT") redirect(homeFor(viewer.role));
+  const { courseId } = await params;
+  await closeEndedAssignmentsAndGrade({ userId: viewer.id });
+  const now = new Date();
+  const course = (await listStudentCourses(viewer.id, now)).find((item) => item.courseId === courseId);
+  if (!course) notFound();
+
+  const [materials, learning] = await Promise.all([listMaterials(courseId), loadCourseLearning(courseId, { userId: viewer.id, startedBy: now })]);
+  const student = learning?.students[0];
+
+  const tabs: CourseTab[] = [
+    {
+      id: "assignments",
+      label: "作業",
+      badge: String(course.assignments.length),
+      content: <AssignmentList courseId={course.courseId} assignments={course.assignments} />,
+    },
+    {
+      id: "learning",
+      label: "學習地圖",
+      content: (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">每次作答後都會更新。熟練度是估計值，用來找出值得再複習的觀念，不影響成績。</p>
+            {course.reportsPublished && (
+              <Link
+                href={`/courses/${course.courseId}/report`}
+                className="rounded-lg border border-indigo-300 px-3 py-1.5 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:border-indigo-500/50 dark:text-indigo-300 dark:hover:bg-indigo-500/10"
+              >
+                我的學習報告
+              </Link>
+            )}
+          </div>
+          {learning && student ? (
+            <StudentProgressView progress={buildStudentProgress(learning, student)} catalog={learning.catalog} name={course.name} />
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      id: "materials",
+      label: "參考資料",
+      badge: String(materials.length),
+      content:
+        materials.length === 0 ? (
+          <div data-testid="materials-empty" className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
+            <p className="font-medium">老師還沒有提供參考資料</p>
+            <p className="mt-1 text-sm text-zinc-500">老師新增講義或影片連結後，會出現在這裡，解題畫面也看得到。</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">老師提供的講義與影片。講義點開就能閱讀，連結會在新分頁開啟。</p>
+            <MaterialItems materials={materials} size="large" />
+          </div>
+        ),
+    },
+  ];
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+          <Brand />
+          <UserMenu name={`${course.studentNumber} ${course.name}`} viewer={viewer} />
+        </div>
+        <ViewAsBanner viewer={viewer} />
+      </header>
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-8 sm:px-6">
+        <div>
+          <nav aria-label="導覽路徑" className="mb-3 text-sm text-zinc-500">
+            <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100">
+              我的作業
+            </Link>
+            <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
+            <span aria-current="page" className="text-zinc-800 dark:text-zinc-200">
+              {course.courseName}
+            </span>
+          </nav>
+          <h1 className="text-2xl font-semibold tracking-tight">{course.courseName}</h1>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{[course.term, `學號 ${course.studentNumber}`].filter(Boolean).join(" · ")}</p>
+        </div>
+        <CourseTabs tabs={tabs} />
+      </main>
+    </div>
+  );
+}

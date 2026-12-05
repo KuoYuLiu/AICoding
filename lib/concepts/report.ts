@@ -49,7 +49,12 @@ export interface CourseLearningData {
 }
 
 /** Everything the learning map and reports need for one course (callers check access first). Pass `userId` to load a single student. */
-export async function loadCourseLearning(courseId: string, scope: { userId?: string } = {}): Promise<CourseLearningData | null> {
+/**
+ * Everything the learning map and reports need for one course. `userId` narrows the roster to one student;
+ * `startedBy` leaves out problems whose assignment has not started then, so a student's own map never
+ * hints at what an upcoming assignment covers.
+ */
+export async function loadCourseLearning(courseId: string, scope: { userId?: string; startedBy?: Date } = {}): Promise<CourseLearningData | null> {
   const db = getDb();
   const course = await db.course.findFirst({
     where: { id: courseId },
@@ -60,6 +65,7 @@ export async function loadCourseLearning(courseId: string, scope: { userId?: str
       languageId: true,
       reportsPublishedAt: true,
       problems: {
+        where: scope.startedBy ? { assignment: { OR: [{ startsAt: null }, { startsAt: { lte: scope.startedBy } }] } } : {},
         orderBy: [{ assignment: { createdAt: "asc" } }, { order: "asc" }],
         select: { assignment: { select: { mode: true } }, problem: { select: { id: true, slug: true, title: true, concepts: true } } },
       },
@@ -237,10 +243,26 @@ export interface StudentReport {
   timeline: ReportTimelineItem[];
 }
 
-export function buildStudentReport(data: CourseLearningData, student: StudentRecord, audience: ReportAudience): StudentReport {
+export interface StudentProgress {
+  concepts: string[];
+  depths: Map<string, number>;
+  mastery: ConceptMastery[];
+  suggestions: { conceptId: string; becauseOf?: string }[];
+}
+
+/**
+ * What a student always sees on their course page: mastery per covered concept and what to review.
+ * No grades and none of the assistant's notes; those stay in the report the teacher publishes.
+ */
+export function buildStudentProgress(data: CourseLearningData, student: StudentRecord): StudentProgress {
   const concepts = coveredConcepts(data);
   const mastery = studentMastery(data, student, concepts);
   const prerequisites = new Map(data.catalog.map((concept) => [concept.id, concept.prerequisites]));
+  return { concepts, depths: conceptDepths(data.catalog), mastery, suggestions: suggestReview(mastery, prerequisites) };
+}
+
+export function buildStudentReport(data: CourseLearningData, student: StudentRecord, audience: ReportAudience): StudentReport {
+  const { concepts, depths, mastery, suggestions } = buildStudentProgress(data, student);
   const notes = new Map<string, { signal: ConceptSignalName; evidence: string; title: string; at: Date }[]>();
   for (const attempt of [...student.attempts].reverse()) {
     if (attempt.mode !== "HOMEWORK") continue;
@@ -278,9 +300,9 @@ export function buildStudentReport(data: CourseLearningData, student: StudentRec
   return {
     student: { entryId: student.entryId, studentNumber: student.studentNumber, name: student.name },
     concepts,
-    depths: conceptDepths(data.catalog),
+    depths,
     mastery,
-    suggestions: suggestReview(mastery, prerequisites),
+    suggestions,
     notes,
     timeline,
   };

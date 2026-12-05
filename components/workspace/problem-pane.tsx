@@ -1,5 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { MaterialItems } from "@/components/student/material-items";
 import type { MaterialView } from "@/lib/courses/materials";
 import type { PublicProblem } from "@/lib/problems/public";
 
@@ -52,7 +53,7 @@ export function ProblemPane({ problem, languageName, limits, materials = [] }: P
   );
 }
 
-/** The course's reference materials: links open in a new tab, notes expand in place. */
+/** The course's reference materials beside the problem. */
 function MaterialList({ materials }: { materials: MaterialView[] }) {
   return (
     <section className="mt-8" aria-labelledby="materials-heading">
@@ -60,37 +61,7 @@ function MaterialList({ materials }: { materials: MaterialView[] }) {
         課程參考資料
       </h2>
       <p className="mt-1 text-xs text-zinc-500">老師提供的講義與影片。卡住時先回來找找看，AI 助理也會提醒你看哪一份。</p>
-      <ul className="mt-3 space-y-2">
-        {materials.map((material) => (
-          <li key={material.id} className="rounded-lg border border-zinc-200 dark:border-zinc-800">
-            {material.kind === "LINK" && material.url ? (
-              <div className="px-3 py-2.5">
-                <a
-                  href={material.url}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 underline-offset-2 hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-indigo-300"
-                >
-                  {material.title}
-                  <span aria-hidden>↗</span>
-                  <span className="sr-only">（在新分頁開啟）</span>
-                </a>
-                {material.content && <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-zinc-600 dark:text-zinc-400">{material.content}</p>}
-              </div>
-            ) : (
-              <details className="group">
-                <summary className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40">
-                  <span>{material.title}</span>
-                  <span aria-hidden className="text-zinc-400 transition group-open:rotate-90">›</span>
-                </summary>
-                <article className="prose prose-sm prose-zinc max-w-none border-t border-zinc-200 px-3 py-3 dark:prose-invert dark:border-zinc-800">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{material.content}</ReactMarkdown>
-                </article>
-              </details>
-            )}
-          </li>
-        ))}
-      </ul>
+      <MaterialItems materials={materials} className="mt-3" />
     </section>
   );
 }
