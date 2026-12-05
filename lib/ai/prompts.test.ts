@@ -28,6 +28,8 @@ describe("buildAssistantSystemPrompt", () => {
     // Hand-calculating a sample is only for students whose explanation is still unclear.
     expect(main).toContain("說得清楚就不必再手算");
     expect(main).toContain("學生先前在對話中已經回答過的問題就跳過");
+    // Samples passing means "submit now", not edge case questions or an early reflection.
+    expect(main).toContain("請學生按「提交測試」，不要先問邊界情況");
     expect(buildAssistantSystemPrompt(problem)).toContain("已經理解的觀念不補強");
   });
 
