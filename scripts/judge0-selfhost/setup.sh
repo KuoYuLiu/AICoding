@@ -44,8 +44,9 @@ if [ ! -f judge0.conf ]; then
   unzip -o -q judge0.zip && cp -r "judge0-v${JUDGE0_VERSION}/." . && rm -rf judge0.zip "judge0-v${JUDGE0_VERSION}"
 fi
 set_conf() { sed -i "s|^$1=.*|$1=$2|" judge0.conf; }
-set_conf REDIS_PASSWORD "$(openssl rand -hex 24)"
-set_conf POSTGRES_PASSWORD "$(openssl rand -hex 24)"
+# Database passwords are generated once; running the script again keeps them, so the existing database still opens.
+grep -q '^REDIS_PASSWORD=.\+' judge0.conf || set_conf REDIS_PASSWORD "$(openssl rand -hex 24)"
+grep -q '^POSTGRES_PASSWORD=.\+' judge0.conf || set_conf POSTGRES_PASSWORD "$(openssl rand -hex 24)"
 set_conf AUTHN_HEADER X-Auth-Token
 set_conf AUTHN_TOKEN "$JUDGE0_AUTHN_TOKEN"
 chmod 600 judge0.conf
