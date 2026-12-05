@@ -18,7 +18,14 @@ export async function handleRunRequest(request: Request, attemptId: string, kind
     return Response.json({ error: "資料格式錯誤" }, { status: 400 });
   }
 
-  const outcome = await runAttempt(attemptId, session.user.id, kind, code);
+  let outcome: Awaited<ReturnType<typeof runAttempt>>;
+  try {
+    outcome = await runAttempt(attemptId, session.user.id, kind, code);
+  } catch (error) {
+    // Logged with the stack for the server log; the student gets a clear message instead of a bare 500.
+    console.error(`${kind} failed for attempt ${attemptId}`, error);
+    return Response.json({ error: "系統暫時無法執行，這不是你的程式的問題。請稍後再試，若持續發生請告訴老師。" }, { status: 500 });
+  }
   if (outcome.ok) return Response.json(outcome.reflection ? { ...outcome.view, reflection: outcome.reflection } : outcome.view);
 
   switch (outcome.reason) {

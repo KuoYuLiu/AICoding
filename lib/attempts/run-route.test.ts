@@ -38,4 +38,13 @@ describe("handleRunRequest", () => {
     expect(ok.status).toBe(200);
     expect(mocks.runAttempt).toHaveBeenLastCalledWith("a1", "u1", "submit", "x");
   });
+
+  it("answers an unexpected failure with a message instead of a bare error", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.runAttempt.mockRejectedValueOnce(new Error("boom"));
+    const failed = await handleRunRequest(post({ code: "x" }), "a1", "run");
+    expect(failed.status).toBe(500);
+    expect((await failed.json()).error).toContain("系統暫時無法執行");
+    vi.restoreAllMocks();
+  });
 });
