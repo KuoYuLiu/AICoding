@@ -1,0 +1,11 @@
+{
+  "slug": "cs-variables-15",
+  "title": "記錄前一個值",
+  "languageId": "csharp",
+  "concepts": [
+    "variables",
+    "for-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出最大的減少量"
+}

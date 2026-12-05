@@ -1,0 +1,10 @@
+{
+  "slug": "cs-collections-05",
+  "title": "第一次重複",
+  "languageId": "csharp",
+  "concepts": [
+    "collections"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出所有重複過的數"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "cs-functions-07",
+  "title": "傳值不會改到原變數",
+  "languageId": "csharp",
+  "concepts": [
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "改用 ref 參數讓 a 也被改到"
+}

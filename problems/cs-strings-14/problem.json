@@ -1,0 +1,11 @@
+{
+  "slug": "cs-strings-14",
+  "title": "壓縮字串",
+  "languageId": "csharp",
+  "concepts": [
+    "strings",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "寫出解壓縮"
+}

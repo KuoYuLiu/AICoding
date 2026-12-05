@@ -1,0 +1,7 @@
+6
+add pen 10 2
+add cup 50 1
+add pen 12 3
+list
+remove tea
+total

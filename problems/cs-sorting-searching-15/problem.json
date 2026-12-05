@@ -1,0 +1,12 @@
+{
+  "slug": "cs-sorting-searching-15",
+  "title": "穩定排序",
+  "languageId": "csharp",
+  "concepts": [
+    "sorting-searching",
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "同分改依姓名排序"
+}

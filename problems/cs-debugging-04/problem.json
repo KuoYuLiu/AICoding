@@ -1,0 +1,12 @@
+{
+  "slug": "cs-debugging-04",
+  "title": "分號放錯位置",
+  "languageId": "csharp",
+  "concepts": [
+    "debugging",
+    "for-loop",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "只加偶數"
+}

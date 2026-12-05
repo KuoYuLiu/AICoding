@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arithmetic-03",
+  "title": "奇數還是偶數",
+  "languageId": "csharp",
+  "concepts": [
+    "arithmetic",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "判斷是不是 5 的倍數"
+}

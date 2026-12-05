@@ -1,0 +1,10 @@
+{
+  "slug": "cs-nested-loops-03",
+  "title": "九九乘法表",
+  "languageId": "csharp",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 1,
+  "variationHint": "每格寬度對齊成 3"
+}

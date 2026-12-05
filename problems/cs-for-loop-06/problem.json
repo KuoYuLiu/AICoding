@@ -1,0 +1,10 @@
+{
+  "slug": "cs-for-loop-06",
+  "title": "倒數計時",
+  "languageId": "csharp",
+  "concepts": [
+    "for-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "每次減 2"
+}

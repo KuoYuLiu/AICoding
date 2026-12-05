@@ -1,0 +1,10 @@
+{
+  "slug": "cs-for-loop-03",
+  "title": "偶數列表",
+  "languageId": "csharp",
+  "concepts": [
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成奇數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cs-debugging-08",
+  "title": "0.1 + 0.2 不等於 0.3？",
+  "languageId": "csharp",
+  "concepts": [
+    "debugging",
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成判斷 a × b 是否等於 c"
+}

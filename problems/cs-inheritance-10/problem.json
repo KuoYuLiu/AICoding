@@ -1,0 +1,10 @@
+{
+  "slug": "cs-inheritance-10",
+  "title": "付款介面",
+  "languageId": "csharp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 3,
+  "variationHint": "多一種 Refund，金額是負的"
+}

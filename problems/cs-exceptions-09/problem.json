@@ -1,0 +1,11 @@
+{
+  "slug": "cs-exceptions-09",
+  "title": "多個 catch",
+  "languageId": "csharp",
+  "concepts": [
+    "exceptions",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "新增 sqrt 指令，負數時印 bad input"
+}

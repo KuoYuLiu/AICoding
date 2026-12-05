@@ -1,0 +1,12 @@
+{
+  "slug": "cs-sorting-searching-02",
+  "title": "泡沫排序",
+  "languageId": "csharp",
+  "concepts": [
+    "sorting-searching",
+    "arrays",
+    "nested-loops"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成由大到小"
+}

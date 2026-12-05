@@ -1,0 +1,12 @@
+{
+  "slug": "cs-comparison-logic-16",
+  "title": "點在圓內",
+  "languageId": "csharp",
+  "concepts": [
+    "comparison-logic",
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成矩形"
+}

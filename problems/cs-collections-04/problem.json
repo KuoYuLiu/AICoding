@@ -1,0 +1,10 @@
+{
+  "slug": "cs-collections-04",
+  "title": "是否出現過",
+  "languageId": "csharp",
+  "concepts": [
+    "collections"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出出現過的查詢有幾個"
+}

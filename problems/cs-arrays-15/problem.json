@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arrays-15",
+  "title": "最接近的兩個數",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成差最大的兩個數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cs-comparison-logic-09",
+  "title": "短路求值",
+  "languageId": "csharp",
+  "concepts": [
+    "comparison-logic",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成判斷 a / b 是否小於 -2"
+}

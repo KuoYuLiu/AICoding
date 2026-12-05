@@ -1,0 +1,11 @@
+{
+  "slug": "cs-print-01",
+  "title": "Hello, World!",
+  "languageId": "csharp",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成用中文打招呼"
+}

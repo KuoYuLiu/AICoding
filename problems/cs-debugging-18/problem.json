@@ -1,0 +1,12 @@
+{
+  "slug": "cs-debugging-18",
+  "title": "迴圈停不下來",
+  "languageId": "csharp",
+  "concepts": [
+    "debugging",
+    "while-loop",
+    "variables"
+  ],
+  "difficulty": 5,
+  "variationHint": "限制最多 1000 步"
+}

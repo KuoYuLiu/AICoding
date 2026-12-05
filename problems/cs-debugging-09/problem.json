@@ -1,0 +1,11 @@
+{
+  "slug": "cs-debugging-09",
+  "title": "除以零",
+  "languageId": "csharp",
+  "concepts": [
+    "debugging",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "n 是負數時印 invalid"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "cs-recursion-17",
+  "title": "N 皇后",
+  "languageId": "csharp",
+  "concepts": [
+    "recursion",
+    "arrays",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出所有解"
+}

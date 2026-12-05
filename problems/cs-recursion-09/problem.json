@@ -1,0 +1,11 @@
+{
+  "slug": "cs-recursion-09",
+  "title": "二進位表示",
+  "languageId": "csharp",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成任意進位"
+}

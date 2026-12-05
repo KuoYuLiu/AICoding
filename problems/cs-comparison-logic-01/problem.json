@@ -1,0 +1,11 @@
+{
+  "slug": "cs-comparison-logic-01",
+  "title": "比大小",
+  "languageId": "csharp",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "三個數排大小"
+}

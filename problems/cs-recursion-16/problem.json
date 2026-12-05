@@ -1,0 +1,12 @@
+{
+  "slug": "cs-recursion-16",
+  "title": "遞迴二分搜尋",
+  "languageId": "csharp",
+  "concepts": [
+    "recursion",
+    "sorting-searching",
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "找第一個 ≥ x 的位置"
+}

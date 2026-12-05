@@ -1,0 +1,12 @@
+{
+  "slug": "cs-debugging-11",
+  "title": "&& 還是 ||",
+  "languageId": "csharp",
+  "concepts": [
+    "debugging",
+    "comparison-logic",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成 3 或 5 但不是 15 的倍數"
+}

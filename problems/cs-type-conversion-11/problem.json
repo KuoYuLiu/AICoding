@@ -1,0 +1,11 @@
+{
+  "slug": "cs-type-conversion-11",
+  "title": "成績換算",
+  "languageId": "csharp",
+  "concepts": [
+    "type-conversion",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成 4.3 制"
+}

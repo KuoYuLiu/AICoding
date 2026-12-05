@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arrays-10",
+  "title": "合併兩個已排序陣列",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "合併時去掉重複"
+}

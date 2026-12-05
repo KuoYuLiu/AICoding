@@ -1,0 +1,11 @@
+{
+  "slug": "cs-classes-14",
+  "title": "矩陣類別",
+  "languageId": "csharp",
+  "concepts": [
+    "classes",
+    "arrays-2d"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上矩陣相加"
+}

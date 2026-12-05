@@ -1,0 +1,12 @@
+{
+  "slug": "cs-recursion-14",
+  "title": "子集合總和",
+  "languageId": "csharp",
+  "concepts": [
+    "recursion",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出其中一組"
+}

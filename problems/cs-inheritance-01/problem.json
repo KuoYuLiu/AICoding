@@ -1,0 +1,10 @@
+{
+  "slug": "cs-inheritance-01",
+  "title": "動物的叫聲",
+  "languageId": "csharp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 1,
+  "variationHint": "加一種動物 Duck，叫聲是 quack"
+}

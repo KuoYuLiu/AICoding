@@ -1,0 +1,12 @@
+{
+  "slug": "cs-exceptions-08",
+  "title": "溫度轉換檢查",
+  "languageId": "csharp",
+  "concepts": [
+    "exceptions",
+    "functions",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "也檢查華氏轉攝氏"
+}

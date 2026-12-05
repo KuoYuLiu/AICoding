@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arithmetic-05",
+  "title": "兩點距離",
+  "languageId": "csharp",
+  "concepts": [
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "三維空間"
+}

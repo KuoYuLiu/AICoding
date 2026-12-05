@@ -1,0 +1,12 @@
+{
+  "slug": "cs-sorting-searching-12",
+  "title": "依長度排序單字",
+  "languageId": "csharp",
+  "concepts": [
+    "sorting-searching",
+    "strings",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成依最後一個字母排序"
+}

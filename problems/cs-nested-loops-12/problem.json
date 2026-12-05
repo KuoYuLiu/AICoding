@@ -1,0 +1,11 @@
+{
+  "slug": "cs-nested-loops-12",
+  "title": "因數最多的數",
+  "languageId": "csharp",
+  "concepts": [
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "有好幾個時全部印出"
+}

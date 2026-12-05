@@ -1,0 +1,10 @@
+{
+  "slug": "cs-while-loop-01",
+  "title": "數位數",
+  "languageId": "csharp",
+  "concepts": [
+    "while-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時算位數和"
+}

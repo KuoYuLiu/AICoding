@@ -1,0 +1,11 @@
+{
+  "slug": "cs-nested-loops-18",
+  "title": "沙漏",
+  "languageId": "csharp",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成空心沙漏"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "cs-nested-loops-04",
+  "title": "數字階梯",
+  "languageId": "csharp",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 1,
+  "variationHint": "每行改印 i 個 i"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cs-conditionals-12",
+  "title": "象限判斷",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 3,
+  "variationHint": "判斷兩點是否在同一象限"
+}

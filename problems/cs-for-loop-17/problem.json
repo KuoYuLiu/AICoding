@@ -1,0 +1,12 @@
+{
+  "slug": "cs-for-loop-17",
+  "title": "完全數",
+  "languageId": "csharp",
+  "concepts": [
+    "for-loop",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "找親和數"
+}

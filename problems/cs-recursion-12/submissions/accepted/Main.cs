@@ -1,0 +1,19 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Program
+{
+    static long[] memo = new long[91];
+
+    static long ways(int n) {
+        if (n <= 1) return 1;
+        if (memo[n] != 0) return memo[n];
+        return memo[n] = ways(n - 1) + ways(n - 2);
+    }
+
+    static void Main()
+    {
+        Console.WriteLine(ways(int.Parse(Console.ReadLine())));
+    }
+}

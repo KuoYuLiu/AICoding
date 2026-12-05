@@ -1,0 +1,6 @@
+2 5
+in AB12 0
+in CD34 10
+in EF56 20
+out AB12 61
+in EF56 70

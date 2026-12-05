@@ -1,0 +1,12 @@
+{
+  "slug": "cs-conditionals-18",
+  "title": "日期合法性",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals",
+    "comparison-logic",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出隔天的日期"
+}

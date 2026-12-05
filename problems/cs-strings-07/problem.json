@@ -1,0 +1,11 @@
+{
+  "slug": "cs-strings-07",
+  "title": "母音個數",
+  "languageId": "csharp",
+  "concepts": [
+    "strings",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "把母音都換成 *"
+}

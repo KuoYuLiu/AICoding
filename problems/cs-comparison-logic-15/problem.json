@@ -1,0 +1,11 @@
+{
+  "slug": "cs-comparison-logic-15",
+  "title": "XOR 與奇偶",
+  "languageId": "csharp",
+  "concepts": [
+    "comparison-logic",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "再印出位元 AND 與 OR"
+}

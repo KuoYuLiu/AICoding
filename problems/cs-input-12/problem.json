@@ -1,0 +1,11 @@
+{
+  "slug": "cs-input-12",
+  "title": "讀入矩陣",
+  "languageId": "csharp",
+  "concepts": [
+    "input",
+    "nested-loops"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成每一行（直的）的總和"
+}

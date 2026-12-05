@@ -1,0 +1,12 @@
+{
+  "slug": "cs-exceptions-13",
+  "title": "有容量的堆疊",
+  "languageId": "csharp",
+  "concepts": [
+    "exceptions",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成佇列（先進先出）"
+}

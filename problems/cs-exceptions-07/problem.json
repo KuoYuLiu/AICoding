@@ -1,0 +1,11 @@
+{
+  "slug": "cs-exceptions-07",
+  "title": "銀行提款",
+  "languageId": "csharp",
+  "concepts": [
+    "exceptions",
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "每次提款收 5 元手續費"
+}

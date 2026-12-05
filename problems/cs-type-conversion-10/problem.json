@@ -1,0 +1,10 @@
+{
+  "slug": "cs-type-conversion-10",
+  "title": "二進位與十六進位",
+  "languageId": "csharp",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "反過來把二進位轉十進位"
+}

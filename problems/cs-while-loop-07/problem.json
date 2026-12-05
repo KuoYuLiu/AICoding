@@ -1,0 +1,11 @@
+{
+  "slug": "cs-while-loop-07",
+  "title": "猜數字",
+  "languageId": "csharp",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "限制最多猜 5 次"
+}

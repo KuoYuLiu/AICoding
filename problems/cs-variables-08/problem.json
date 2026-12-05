@@ -1,0 +1,11 @@
+{
+  "slug": "cs-variables-08",
+  "title": "存款利息",
+  "languageId": "csharp",
+  "concepts": [
+    "variables",
+    "for-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出第幾年翻倍"
+}

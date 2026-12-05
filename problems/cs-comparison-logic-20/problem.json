@@ -1,0 +1,12 @@
+{
+  "slug": "cs-comparison-logic-20",
+  "title": "線段相交",
+  "languageId": "csharp",
+  "concepts": [
+    "comparison-logic",
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出交點座標"
+}

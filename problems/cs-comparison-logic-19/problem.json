@@ -1,0 +1,11 @@
+{
+  "slug": "cs-comparison-logic-19",
+  "title": "會員折扣規則",
+  "languageId": "csharp",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "折扣只能擇優一項"
+}

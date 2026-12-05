@@ -1,0 +1,10 @@
+{
+  "slug": "cs-conditionals-06",
+  "title": "switch 星期",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成中文"
+}

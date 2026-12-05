@@ -1,0 +1,12 @@
+{
+  "slug": "cs-debugging-06",
+  "title": "沒有初始化",
+  "languageId": "csharp",
+  "concepts": [
+    "debugging",
+    "accumulator",
+    "variables"
+  ],
+  "difficulty": 2,
+  "variationHint": "也印出負數的個數"
+}

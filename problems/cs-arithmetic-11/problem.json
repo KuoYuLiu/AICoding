@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arithmetic-11",
+  "title": "時鐘夾角",
+  "languageId": "csharp",
+  "concepts": [
+    "arithmetic",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "找出一天中兩針重疊的時刻"
+}

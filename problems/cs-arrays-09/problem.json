@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arrays-09",
+  "title": "前綴和查詢",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成區間平均"
+}

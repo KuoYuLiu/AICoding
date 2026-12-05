@@ -1,0 +1,11 @@
+{
+  "slug": "cs-accumulator-03",
+  "title": "計算及格人數",
+  "languageId": "csharp",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時算不及格人數"
+}

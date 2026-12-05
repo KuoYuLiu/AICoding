@@ -1,0 +1,10 @@
+{
+  "slug": "cs-arrays-12",
+  "title": "反轉一段",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "反轉後檢查是不是由小到大"
+}

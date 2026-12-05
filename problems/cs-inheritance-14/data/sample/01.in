@@ -1,0 +1,11 @@
+5
+dir docs root
+file a.txt 100 docs
+file b.txt 250 docs
+dir pics docs
+file c.png 4000 pics
+4
+root
+docs
+pics
+a.txt

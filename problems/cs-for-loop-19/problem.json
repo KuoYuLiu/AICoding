@@ -1,0 +1,11 @@
+{
+  "slug": "cs-for-loop-19",
+  "title": "帕斯卡三角形",
+  "languageId": "csharp",
+  "concepts": [
+    "for-loop",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "把奇數換成 * 、偶數換成空白"
+}

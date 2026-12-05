@@ -1,0 +1,12 @@
+{
+  "slug": "cs-conditionals-19",
+  "title": "井字棋勝負",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals",
+    "comparison-logic",
+    "arrays-2d"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成 4×4 連四"
+}

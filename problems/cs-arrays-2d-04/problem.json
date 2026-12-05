@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arrays-2d-04",
+  "title": "對角線和",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays-2d",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "判斷是不是對角矩陣"
+}

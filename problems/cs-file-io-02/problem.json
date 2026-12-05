@@ -1,0 +1,11 @@
+{
+  "slug": "cs-file-io-02",
+  "title": "寫入數字再加總",
+  "languageId": "csharp",
+  "concepts": [
+    "file-io",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "讀回時算平均"
+}

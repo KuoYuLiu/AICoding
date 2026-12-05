@@ -1,0 +1,12 @@
+{
+  "slug": "cs-comparison-logic-05",
+  "title": "閏年",
+  "languageId": "csharp",
+  "concepts": [
+    "comparison-logic",
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出下一個閏年"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "cs-input-05",
+  "title": "先讀個數再讀資料",
+  "languageId": "csharp",
+  "concepts": [
+    "input",
+    "for-loop",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出第一個數"
+}

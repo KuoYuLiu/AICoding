@@ -1,0 +1,11 @@
+{
+  "slug": "cs-variables-04",
+  "title": "常數與圓",
+  "languageId": "csharp",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "算球的體積"
+}

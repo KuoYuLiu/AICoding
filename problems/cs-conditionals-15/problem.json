@@ -1,0 +1,11 @@
+{
+  "slug": "cs-conditionals-15",
+  "title": "自動販賣機",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "可以一次買多瓶"
+}

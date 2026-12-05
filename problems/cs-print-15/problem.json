@@ -1,0 +1,11 @@
+{
+  "slug": "cs-print-15",
+  "title": "千分位",
+  "languageId": "csharp",
+  "concepts": [
+    "print",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "支援負數"
+}

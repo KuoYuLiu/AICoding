@@ -1,0 +1,11 @@
+{
+  "slug": "cs-conditionals-14",
+  "title": "BMI 與建議",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出建議體重範圍"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "cs-print-17",
+  "title": "直式加法",
+  "languageId": "csharp",
+  "concepts": [
+    "print",
+    "strings",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成直式乘法"
+}

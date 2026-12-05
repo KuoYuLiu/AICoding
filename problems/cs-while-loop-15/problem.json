@@ -1,0 +1,11 @@
+{
+  "slug": "cs-while-loop-15",
+  "title": "電梯排程",
+  "languageId": "csharp",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "電梯容量有限"
+}

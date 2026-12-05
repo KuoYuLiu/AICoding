@@ -1,0 +1,12 @@
+{
+  "slug": "cs-file-io-10",
+  "title": "合併兩個檔案",
+  "languageId": "csharp",
+  "concepts": [
+    "file-io",
+    "functions",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "合併時去除重複"
+}

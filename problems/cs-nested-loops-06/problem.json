@@ -1,0 +1,10 @@
+{
+  "slug": "cs-nested-loops-06",
+  "title": "金字塔",
+  "languageId": "csharp",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 2,
+  "variationHint": "印成菱形"
+}

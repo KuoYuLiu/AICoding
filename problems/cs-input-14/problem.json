@@ -1,0 +1,12 @@
+{
+  "slug": "cs-input-14",
+  "title": "名單與分數",
+  "languageId": "csharp",
+  "concepts": [
+    "input",
+    "while-loop",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出不及格的人"
+}

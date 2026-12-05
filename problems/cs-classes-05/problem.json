@@ -1,0 +1,10 @@
+{
+  "slug": "cs-classes-05",
+  "title": "銀行帳戶",
+  "languageId": "csharp",
+  "concepts": [
+    "classes"
+  ],
+  "difficulty": 2,
+  "variationHint": "記錄交易歷史並全部印出"
+}

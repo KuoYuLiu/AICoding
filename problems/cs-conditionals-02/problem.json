@@ -1,0 +1,10 @@
+{
+  "slug": "cs-conditionals-02",
+  "title": "正負零",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時判斷奇偶"
+}

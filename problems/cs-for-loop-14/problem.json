@@ -1,0 +1,11 @@
+{
+  "slug": "cs-for-loop-14",
+  "title": "費氏數列前 n 項",
+  "languageId": "csharp",
+  "concepts": [
+    "for-loop",
+    "variables"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印偶數項"
+}

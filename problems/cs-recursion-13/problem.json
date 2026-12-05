@@ -1,0 +1,12 @@
+{
+  "slug": "cs-recursion-13",
+  "title": "全排列",
+  "languageId": "csharp",
+  "concepts": [
+    "recursion",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出第 k 個排列"
+}

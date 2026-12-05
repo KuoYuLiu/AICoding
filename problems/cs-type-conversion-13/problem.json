@@ -1,0 +1,11 @@
+{
+  "slug": "cs-type-conversion-13",
+  "title": "隱式轉型陷阱",
+  "languageId": "csharp",
+  "concepts": [
+    "type-conversion",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成 c / b * a 的寫法"
+}

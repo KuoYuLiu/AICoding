@@ -1,0 +1,11 @@
+{
+  "slug": "cs-classes-07",
+  "title": "時間類別",
+  "languageId": "csharp",
+  "concepts": [
+    "classes",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上秒"
+}

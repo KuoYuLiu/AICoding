@@ -1,0 +1,11 @@
+{
+  "slug": "cs-debugging-03",
+  "title": "數字後面讀整行",
+  "languageId": "csharp",
+  "concepts": [
+    "debugging",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成每行印出文字的長度"
+}

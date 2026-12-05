@@ -1,0 +1,11 @@
+{
+  "slug": "cs-strings-12",
+  "title": "字串轉整數",
+  "languageId": "csharp",
+  "concepts": [
+    "strings",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "支援開頭的負號"
+}

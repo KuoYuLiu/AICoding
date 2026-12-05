@@ -1,0 +1,11 @@
+{
+  "slug": "cs-strings-17",
+  "title": "子字串出現位置",
+  "languageId": "csharp",
+  "concepts": [
+    "strings",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成不可重疊"
+}

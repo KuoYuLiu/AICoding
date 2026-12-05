@@ -1,0 +1,10 @@
+{
+  "slug": "cs-inheritance-19",
+  "title": "支票與儲蓄帳戶",
+  "languageId": "csharp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 5,
+  "variationHint": "加一種 Fixed 定存帳戶：開戶後 3 個月內不能提款"
+}

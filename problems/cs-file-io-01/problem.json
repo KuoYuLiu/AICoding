@@ -1,0 +1,11 @@
+{
+  "slug": "cs-file-io-01",
+  "title": "寫入再讀出",
+  "languageId": "csharp",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "寫兩次再讀"
+}

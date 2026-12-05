@@ -1,0 +1,11 @@
+{
+  "slug": "cs-while-loop-04",
+  "title": "存錢目標",
+  "languageId": "csharp",
+  "concepts": [
+    "while-loop",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "每月多存 100"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "cs-classes-01",
+  "title": "矩形類別",
+  "languageId": "csharp",
+  "concepts": [
+    "classes"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上 isSquare() 方法"
+}

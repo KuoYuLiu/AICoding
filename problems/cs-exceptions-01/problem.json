@@ -1,0 +1,10 @@
+{
+  "slug": "cs-exceptions-01",
+  "title": "安全除法",
+  "languageId": "csharp",
+  "concepts": [
+    "exceptions"
+  ],
+  "difficulty": 1,
+  "variationHint": "另外印出成功的次數"
+}

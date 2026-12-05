@@ -1,0 +1,10 @@
+{
+  "slug": "cs-arrays-01",
+  "title": "倒著印出來",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays"
+  ],
+  "difficulty": 1,
+  "variationHint": "只印偶數位置"
+}

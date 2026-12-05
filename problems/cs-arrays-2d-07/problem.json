@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arrays-2d-07",
+  "title": "矩陣相加",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成 A − B"
+}

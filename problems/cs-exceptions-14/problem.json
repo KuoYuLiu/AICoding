@@ -1,0 +1,12 @@
+{
+  "slug": "cs-exceptions-14",
+  "title": "分數計算機",
+  "languageId": "csharp",
+  "concepts": [
+    "exceptions",
+    "functions",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "支援帶分數，例如 1_1/2"
+}

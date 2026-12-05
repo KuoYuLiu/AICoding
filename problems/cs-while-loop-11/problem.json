@@ -1,0 +1,11 @@
+{
+  "slug": "cs-while-loop-11",
+  "title": "do-while 選單",
+  "languageId": "csharp",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上選項 4 分數翻倍"
+}

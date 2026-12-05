@@ -1,0 +1,10 @@
+{
+  "slug": "cs-conditionals-05",
+  "title": "成績等第",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上 A+（≥ 95）"
+}
