@@ -226,6 +226,18 @@ OAuth 同意畫面（Google Auth Platform → **目標對象／Audience**）預�
 
 學生程式碼會送到 Judge0 服務商執行。若學校有資料規範，改用學校自架的 Judge0：`JUDGE0_URL` 填自架網址，`JUDGE0_API_KEY` 填 Judge0 設定的 `AUTHN_TOKEN`（以 `X-Auth-Token` 送出）。Judge0 語言 id：Python 71、C 50、C++ 54、Java 62、C#（Mono）51（見 `config/languages/`）。
 
+## 自架 Judge0（建議正式使用）
+
+RapidAPI 的 BASIC（免費）方案額度很小，一個班上課一次就會用完，網站「執行」會顯示「系統暫時無法執行」。正式使用建議自架 Judge0，沒有次數限制：
+
+1. 開一台雲端主機（例如 DigitalOcean 新加坡 SGP1、Ubuntu 22.04、2 vCPU／4 GB）。防火牆只開 22、80、443，**不要**對外開 2358。
+2. 在 DNS 新增 A 紀錄，例如 `judge0.ai-learning.com.tw` 指向主機 IP（網域在 Vercel 管理時：Vercel → Domains → 網域 → DNS Records）。
+3. 產生一組亂碼當 `JUDGE0_AUTHN_TOKEN`，以 root 執行 repo 的 `scripts/judge0-selfhost/setup.sh` 兩次（第一次切換 cgroup v1 後自動重開機，第二次安裝 Docker、Judge0 1.13.1 與 Caddy 自動 HTTPS）：
+   ```bash
+   JUDGE0_DOMAIN=judge0.ai-learning.com.tw JUDGE0_AUTHN_TOKEN=... bash setup.sh
+   ```
+4. Vercel 環境變數：`JUDGE0_URL` 改成 `https://judge0.ai-learning.com.tw`，`JUDGE0_API_KEY` 改成同一組 `JUDGE0_AUTHN_TOKEN`（網站會以 `X-Auth-Token` 送出），然後 Redeploy。
+
 ## 常見問題
 
 | 狀況 | 原因與處理 |
