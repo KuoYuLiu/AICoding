@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-05",
+  "title": "兩個獨立的物件",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "把錢包放進字典，用名字查"
+}

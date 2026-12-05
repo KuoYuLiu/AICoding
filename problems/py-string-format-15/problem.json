@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-15",
+  "title": "帶正負號的變化量",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成印出百分比變化，帶正負號、一位小數"
+}

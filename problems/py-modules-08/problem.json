@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-08",
+  "title": "角度與三角函數",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "string-format"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印出 tan"
+}

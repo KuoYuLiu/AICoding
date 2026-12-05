@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-14",
+  "title": "第 k 小的數",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "tuples-sets"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成第 k 大"
+}

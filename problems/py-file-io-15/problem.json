@@ -1,0 +1,12 @@
+{
+  "slug": "py-file-io-15",
+  "title": "字典存成設定檔",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "dicts",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上刪除設定的指令"
+}

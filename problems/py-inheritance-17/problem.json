@@ -1,0 +1,13 @@
+{
+  "slug": "py-inheritance-17",
+  "title": "形狀集合與多型排序",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "sorting-searching",
+    "modules"
+  ],
+  "difficulty": 4,
+  "variationHint": "另外印出每種類別的面積總和"
+}

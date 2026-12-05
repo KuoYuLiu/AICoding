@@ -1,0 +1,10 @@
+{
+  "slug": "py-nested-lists-09",
+  "title": "矩陣加法",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成矩陣相減"
+}

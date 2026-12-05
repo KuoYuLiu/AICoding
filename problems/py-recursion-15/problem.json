@@ -1,0 +1,11 @@
+{
+  "slug": "py-recursion-15",
+  "title": "所有子集合",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出長度剛好 k 的子集合"
+}

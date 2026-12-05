@@ -1,0 +1,10 @@
+{
+  "slug": "py-classes-02",
+  "title": "會叫的狗",
+  "languageId": "python-3",
+  "concepts": [
+    "classes"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上 sit 方法"
+}

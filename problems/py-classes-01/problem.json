@@ -1,0 +1,10 @@
+{
+  "slug": "py-classes-01",
+  "title": "建立第一個物件",
+  "languageId": "python-3",
+  "concepts": [
+    "classes"
+  ],
+  "difficulty": 1,
+  "variationHint": "再加上年齡屬性"
+}

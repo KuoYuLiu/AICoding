@@ -1,0 +1,11 @@
+{
+  "slug": "py-exceptions-04",
+  "title": "查不到的鍵",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "dicts"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成可以一次查好幾樣"
+}

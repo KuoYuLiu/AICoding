@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-lists-10",
+  "title": "轉置矩陣",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "nested-loops"
+  ],
+  "difficulty": 3,
+  "variationHint": "判斷矩陣是不是對稱矩陣"
+}

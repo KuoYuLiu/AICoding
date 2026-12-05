@@ -1,0 +1,12 @@
+{
+  "slug": "py-sorting-searching-10",
+  "title": "選擇排序",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "nested-loops",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成每輪找最大值放到最後"
+}

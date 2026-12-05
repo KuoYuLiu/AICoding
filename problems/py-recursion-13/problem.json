@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-13",
+  "title": "巢狀串列攤平",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成算出最深有幾層"
+}

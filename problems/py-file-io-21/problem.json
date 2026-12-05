@@ -1,0 +1,11 @@
+{
+  "slug": "py-file-io-21",
+  "title": "分割大檔",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "再把小檔合併回來，檢查和原檔一樣"
+}

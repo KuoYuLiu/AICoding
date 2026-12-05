@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-11",
+  "title": "購物車",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "同一商品加兩次時合併數量"
+}

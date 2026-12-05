@@ -1,0 +1,12 @@
+{
+  "slug": "py-inheritance-06",
+  "title": "多型：同一個呼叫不同結果",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上 Contractor：時薪 × 時數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-exceptions-10",
+  "title": "多種錯誤一起處理",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "把三種錯誤寫成一個 except 元組"
+}

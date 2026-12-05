@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-04",
+  "title": "圓周率與圓面積",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "string-format"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成算球的體積"
+}

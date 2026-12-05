@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-10",
+  "title": "字母表常數",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "用這張表把一句話加密"
+}

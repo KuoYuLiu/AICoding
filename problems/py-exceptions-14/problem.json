@@ -1,0 +1,11 @@
+{
+  "slug": "py-exceptions-14",
+  "title": "轉換多種格式",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "再加一種：True／False 轉成布林值"
+}

@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import type { StoredGrade } from "@/lib/grading/rubric";
-import { conceptDepths, getConceptCatalog, orderConceptIds, type Concept } from "./catalog";
+import { getConceptCatalog, orderConceptIds, type Concept } from "./catalog";
 import type { ConceptSignalName } from "./diagnosis";
 import { computeMastery, levelOf, suggestReview, type AttemptEvidence, type AttemptOutcome, type ConceptMastery, type MasteryLevel } from "./mastery";
 
@@ -184,7 +184,6 @@ export interface ClassConceptSummary {
 
 export interface ClassMap {
   concepts: string[];
-  depths: Map<string, number>;
   summaries: ClassConceptSummary[];
   rows: { student: StudentRecord; mastery: Map<string, ConceptMastery> }[];
 }
@@ -212,7 +211,7 @@ export function buildClassMap(data: CourseLearningData): ClassMap {
       counts,
     };
   });
-  return { concepts, depths: conceptDepths(data.catalog), summaries, rows };
+  return { concepts, summaries, rows };
 }
 
 export interface ReportTimelineItem {
@@ -235,7 +234,6 @@ export interface ReportTimelineItem {
 export interface StudentReport {
   student: Pick<StudentRecord, "entryId" | "studentNumber" | "name">;
   concepts: string[];
-  depths: Map<string, number>;
   mastery: ConceptMastery[];
   suggestions: { conceptId: string; becauseOf?: string }[];
   /** The assistant's latest notes per concept, newest first (at most 3 each). */
@@ -245,7 +243,6 @@ export interface StudentReport {
 
 export interface StudentProgress {
   concepts: string[];
-  depths: Map<string, number>;
   mastery: ConceptMastery[];
   suggestions: { conceptId: string; becauseOf?: string }[];
 }
@@ -258,11 +255,11 @@ export function buildStudentProgress(data: CourseLearningData, student: StudentR
   const concepts = coveredConcepts(data);
   const mastery = studentMastery(data, student, concepts);
   const prerequisites = new Map(data.catalog.map((concept) => [concept.id, concept.prerequisites]));
-  return { concepts, depths: conceptDepths(data.catalog), mastery, suggestions: suggestReview(mastery, prerequisites) };
+  return { concepts, mastery, suggestions: suggestReview(mastery, prerequisites) };
 }
 
 export function buildStudentReport(data: CourseLearningData, student: StudentRecord, audience: ReportAudience): StudentReport {
-  const { concepts, depths, mastery, suggestions } = buildStudentProgress(data, student);
+  const { concepts, mastery, suggestions } = buildStudentProgress(data, student);
   const notes = new Map<string, { signal: ConceptSignalName; evidence: string; title: string; at: Date }[]>();
   for (const attempt of [...student.attempts].reverse()) {
     if (attempt.mode !== "HOMEWORK") continue;
@@ -300,7 +297,6 @@ export function buildStudentReport(data: CourseLearningData, student: StudentRec
   return {
     student: { entryId: student.entryId, studentNumber: student.studentNumber, name: student.name },
     concepts,
-    depths,
     mastery,
     suggestions,
     notes,

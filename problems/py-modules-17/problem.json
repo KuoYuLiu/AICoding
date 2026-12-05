@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-17",
+  "title": "自己的工具函式搭配 math",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成印出最大的質數"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "py-classes-19",
+  "title": "停車場",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "dicts",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上包月車輛不收費"
+}

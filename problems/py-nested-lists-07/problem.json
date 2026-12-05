@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-lists-07",
+  "title": "找最大值的位置",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成找最小值"
+}

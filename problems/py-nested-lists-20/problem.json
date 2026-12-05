@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-lists-20",
+  "title": "最大子方陣總和",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成 r × c 的長方形子矩陣"
+}

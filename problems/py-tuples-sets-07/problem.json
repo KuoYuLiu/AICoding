@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-07",
+  "title": "第一次重複",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印出所有重複的數（依出現順序）"
+}

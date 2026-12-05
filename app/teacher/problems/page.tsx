@@ -5,6 +5,7 @@ import { DifficultyStars } from "@/components/difficulty-stars";
 import { DeleteProblemButton } from "@/components/teacher/delete-problem-button";
 import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
+import { conceptMap } from "@/lib/concepts/catalog";
 import { listLanguages } from "@/lib/languages";
 import { filterBank, listBank, parseBankFilter, type BankProblem } from "@/lib/problems/authoring";
 import { groupBank, parseBankSort } from "@/lib/problems/bank-sort";
@@ -29,6 +30,8 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name, count: all.filter((problem) => problem.languageId === language.id).length }));
   // Counts within the chosen language, so a teacher sees which knowledge points have problems at all.
   const conceptCounts: Record<string, number> = {};
+  const unitCounts: Record<string, number> = {};
+  const catalog = conceptMap(filter.languageId ?? "");
   const difficultyCounts: Record<string, number> = {};
   for (const problem of all) {
     if (filter.languageId && problem.languageId !== filter.languageId) continue;
@@ -36,6 +39,8 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
     difficultyCounts[stars] = (difficultyCounts[stars] ?? 0) + 1;
     if (problem.languageId !== filter.languageId) continue;
     for (const concept of problem.concepts) conceptCounts[concept.id] = (conceptCounts[concept.id] ?? 0) + 1;
+    const unit = problem.primaryConceptId ? catalog.get(problem.primaryConceptId)?.unit : undefined;
+    if (unit) unitCounts[unit] = (unitCounts[unit] ?? 0) + 1;
   }
   const saved = typeof params.saved === "string" ? SAVED[params.saved] : undefined;
 
@@ -62,7 +67,7 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
         )}
 
         {all.length > 0 && (
-          <BankFilters languages={languages} languageId={filter.languageId} conceptIds={filter.conceptIds} difficulty={filter.difficulty} sort={sort} difficultyCounts={difficultyCounts} shown={problems.length} total={all.length} conceptCounts={conceptCounts} />
+          <BankFilters languages={languages} languageId={filter.languageId} unitId={filter.unitId} unitCounts={unitCounts} conceptIds={filter.conceptIds} difficulty={filter.difficulty} sort={sort} difficultyCounts={difficultyCounts} shown={problems.length} total={all.length} conceptCounts={conceptCounts} />
         )}
 
         {all.length > 0 && problems.length === 0 ? (

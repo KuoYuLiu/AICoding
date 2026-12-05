@@ -1,0 +1,10 @@
+{
+  "slug": "py-string-format-13",
+  "title": "星號補滿的置中標題",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成兩旁用 = 補"
+}

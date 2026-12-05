@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-21",
+  "title": "切木頭的最長長度",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成可以切出非整數長度（印到小數兩位）"
+}

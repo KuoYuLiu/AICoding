@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-12",
+  "title": "對齊的乘法表",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "nested-loops"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上第一列與第一行的標題"
+}

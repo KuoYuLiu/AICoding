@@ -1,0 +1,12 @@
+{
+  "slug": "py-modules-15",
+  "title": "日期相差幾天",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "functions",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出兩個日期之間有幾個星期日"
+}

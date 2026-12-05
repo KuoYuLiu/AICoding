@@ -1,0 +1,11 @@
+{
+  "slug": "py-recursion-03",
+  "title": "遞迴加總 1 到 n",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成只加偶數"
+}

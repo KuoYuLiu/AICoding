@@ -1,0 +1,11 @@
+{
+  "slug": "py-file-io-02",
+  "title": "寫入多行",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "for-range"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出時在前面加上行號"
+}

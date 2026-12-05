@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-07",
+  "title": "補零編號",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成 3 位數"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "py-inheritance-13",
+  "title": "繼承內建型別",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "繼承 dict 做一個找不到鍵時回傳 0 的字典"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-21",
+  "title": "庫存管理系統",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "dicts"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 price 指令調整單價"
+}

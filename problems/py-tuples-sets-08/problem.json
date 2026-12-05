@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-08",
+  "title": "座標元組",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成找最近的點"
+}

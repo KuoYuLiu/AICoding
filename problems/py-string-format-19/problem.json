@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-19",
+  "title": "置中的金字塔",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "for-range"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成倒過來的金字塔"
+}

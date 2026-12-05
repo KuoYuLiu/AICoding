@@ -1,0 +1,11 @@
+{
+  "slug": "py-recursion-02",
+  "title": "遞迴倒數",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成從 1 數到 n"
+}

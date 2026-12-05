@@ -1,0 +1,10 @@
+{
+  "slug": "py-classes-09",
+  "title": "類別屬性計數",
+  "languageId": "python-3",
+  "concepts": [
+    "classes"
+  ],
+  "difficulty": 2,
+  "variationHint": "號碼改成 A001 這種格式"
+}

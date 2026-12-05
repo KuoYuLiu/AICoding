@@ -1,0 +1,12 @@
+{
+  "slug": "py-file-io-20",
+  "title": "日誌分析",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "dicts",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "另外統計每個小時的 ERROR 數"
+}

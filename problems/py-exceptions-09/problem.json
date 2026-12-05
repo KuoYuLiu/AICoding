@@ -1,0 +1,11 @@
+{
+  "slug": "py-exceptions-09",
+  "title": "取得錯誤訊息",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "改用 type(e).__name__ 印出錯誤類型"
+}

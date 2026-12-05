@@ -1,0 +1,12 @@
+{
+  "slug": "py-exceptions-15",
+  "title": "自訂例外類別",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "classes",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "讓例外帶著出錯的數字，印出 `-4 沒有平方根`"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-20",
+  "title": "雙向佇列模擬",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上指令 leave x：x 離開隊伍"
+}

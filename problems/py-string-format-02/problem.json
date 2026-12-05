@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-02",
+  "title": "圓面積",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出圓周長"
+}

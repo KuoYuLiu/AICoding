@@ -1,0 +1,12 @@
+{
+  "slug": "py-file-io-17",
+  "title": "記帳本",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "functions",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上 report 指令：依月份列出總額"
+}

@@ -1,5 +1,6 @@
 import { conceptNames } from "@/lib/concepts/catalog";
 import { getDb } from "@/lib/db";
+import { primaryConcept } from "@/lib/problems/bank-sort";
 import type { AssignmentMode } from "@/lib/generated/prisma/enums";
 import { logRoster } from "@/lib/roster/repository";
 
@@ -99,6 +100,8 @@ export interface BankChoice {
   title: string;
   /** Knowledge points in catalog order, for filtering while picking. */
   concepts: { id: string; name: string }[];
+  /** The main knowledge point (first in problem.json), which decides the problem's unit. */
+  primaryConceptId: string | null;
   /** 1–5 stars; null: not set. */
   difficulty: number | null;
   /** The assignment in this course that already holds the problem, if any. */
@@ -138,7 +141,7 @@ export async function listCourseAssignments(courseId: string, languageId: string
       state: assignmentState(assignment, now),
       problems: assignment.problems.map((item) => item.problem),
     })),
-    bank: bank.map(({ courses, concepts, ...problem }) => ({ ...problem, concepts: conceptNames(languageId, concepts), assignmentId: courses[0]?.assignmentId ?? null })),
+    bank: bank.map(({ courses, concepts, ...problem }) => ({ ...problem, concepts: conceptNames(languageId, concepts), primaryConceptId: primaryConcept(languageId, concepts), assignmentId: courses[0]?.assignmentId ?? null })),
   };
 }
 

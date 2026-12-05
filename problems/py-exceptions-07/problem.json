@@ -1,0 +1,12 @@
+{
+  "slug": "py-exceptions-07",
+  "title": "重新輸入直到正確",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "最多只能試 3 次"
+}

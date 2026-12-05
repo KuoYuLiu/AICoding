@@ -1,0 +1,6 @@
+5
+mkdir root docs
+touch docs a.txt 10
+touch root b.py 5
+mkdir docs img
+touch img c.png 100

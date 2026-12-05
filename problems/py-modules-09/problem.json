@@ -1,0 +1,10 @@
+{
+  "slug": "py-modules-09",
+  "title": "排列組合數",
+  "languageId": "python-3",
+  "concepts": [
+    "modules"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出巴斯卡三角形第 n 列"
+}

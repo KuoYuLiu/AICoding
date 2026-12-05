@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-09",
+  "title": "收據金額",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "再加上 5% 稅金一行"
+}

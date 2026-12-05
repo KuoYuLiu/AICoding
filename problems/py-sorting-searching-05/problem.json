@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-05",
+  "title": "中位數",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "lists"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成 n 可能是偶數，印出中間兩數的平均"
+}

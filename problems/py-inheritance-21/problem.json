@@ -1,0 +1,12 @@
+{
+  "slug": "py-inheritance-21",
+  "title": "回合制戰鬥模擬",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出每一回合後各單位的 hp"
+}

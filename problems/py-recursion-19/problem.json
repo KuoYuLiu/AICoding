@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-19",
+  "title": "八皇后計數",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "tuples-sets"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出第一種放法的棋盤"
+}

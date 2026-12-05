@@ -1,0 +1,10 @@
+{
+  "slug": "py-file-io-03",
+  "title": "數檔案有幾行",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出最長的那一行"
+}

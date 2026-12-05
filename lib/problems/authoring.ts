@@ -1,4 +1,4 @@
-import { conceptMap, conceptNames, detectConcepts, orderConceptIds } from "@/lib/concepts/catalog";
+import { conceptMap, conceptNames, detectConcepts, getConceptUnits, orderConceptIds, type UnitId } from "@/lib/concepts/catalog";
 import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { getLanguage, listLanguages } from "@/lib/languages";
@@ -220,6 +220,8 @@ export function asDifficulty(value: number | null): Difficulty | null {
 
 export interface BankFilter {
   languageId: string | null;
+  /** Only problems whose main knowledge point is in this unit (needs a language). */
+  unitId: UnitId | null;
   /** A problem must have every one of these. */
   conceptIds: string[];
   /** A star count, "unset" for problems without one, or null for any. */
@@ -232,19 +234,26 @@ function readDifficultyFilter(value: string | string[] | undefined): BankFilter[
   return parsed === "invalid" ? null : parsed;
 }
 
-/** Reads ?language=…&concept=… ; concepts count only with a known language. */
+/** Reads ?language=…&unit=…&concept=… ; units and concepts count only with a known language. */
 export function parseBankFilter(params: Record<string, string | string[] | undefined>): BankFilter {
   const language = typeof params.language === "string" && listLanguages().some((item) => item.id === params.language) ? params.language : null;
   const difficulty = readDifficultyFilter(params.difficulty);
-  if (!language) return { languageId: null, conceptIds: [], difficulty };
+  if (!language) return { languageId: null, unitId: null, conceptIds: [], difficulty };
+  const unit = getConceptUnits(language).find((item) => item.id === params.unit) ?? null;
   const raw = params.concept === undefined ? [] : Array.isArray(params.concept) ? params.concept : [params.concept];
   const known = conceptMap(language);
-  return { languageId: language, conceptIds: orderConceptIds(language, raw.filter((id) => known.has(id))), difficulty };
+  // A concept outside the chosen unit would hide every problem of the unit, so it is dropped.
+  const allowed = (id: string) => known.has(id) && (!unit || known.get(id)?.unit === unit.id);
+  return { languageId: language, unitId: unit?.id ?? null, conceptIds: orderConceptIds(language, raw.filter(allowed)), difficulty };
 }
 
-export function filterBank<T extends { languageId: string; concepts: { id: string }[]; difficulty: number | null }>(problems: T[], filter: BankFilter): T[] {
+export function filterBank<T extends { languageId: string; concepts: { id: string }[]; difficulty: number | null; primaryConceptId?: string | null }>(problems: T[], filter: BankFilter): T[] {
   return problems.filter((problem) => {
     if (filter.languageId && problem.languageId !== filter.languageId) return false;
+    if (filter.unitId) {
+      const main = problem.primaryConceptId === undefined ? problem.concepts[0]?.id : problem.primaryConceptId;
+      if (!main || conceptMap(problem.languageId).get(main)?.unit !== filter.unitId) return false;
+    }
     if (filter.difficulty === "unset" ? problem.difficulty !== null : filter.difficulty !== null && problem.difficulty !== filter.difficulty) return false;
     const has = new Set(problem.concepts.map((concept) => concept.id));
     return filter.conceptIds.every((id) => has.has(id));

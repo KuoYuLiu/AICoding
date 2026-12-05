@@ -1,0 +1,11 @@
+{
+  "slug": "py-inheritance-09",
+  "title": "呼叫父類別的方法再加工",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes"
+  ],
+  "difficulty": 2,
+  "variationHint": "做一個同時繼承 Polite 與 Loud 的類別，看看結果"
+}

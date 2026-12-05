@@ -1,0 +1,11 @@
+{
+  "slug": "py-inheritance-02",
+  "title": "繼承來的方法",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes"
+  ],
+  "difficulty": 1,
+  "variationHint": "讓 Student 覆寫 hello，加上「學生」兩個字"
+}

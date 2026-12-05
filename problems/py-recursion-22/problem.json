@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-22",
+  "title": "填色",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "nested-lists"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成印出填色區域的大小"
+}

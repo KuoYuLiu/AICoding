@@ -1,0 +1,10 @@
+{
+  "slug": "py-nested-lists-04",
+  "title": "建立零矩陣",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成把第 i 列全部設成 1"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "py-nested-lists-01",
+  "title": "讀入表格印出指定格",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成列號、行號從 1 開始"
+}

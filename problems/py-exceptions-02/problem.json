@@ -1,0 +1,11 @@
+{
+  "slug": "py-exceptions-02",
+  "title": "接住除以零",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時印出餘數"
+}

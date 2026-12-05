@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-06",
+  "title": "交集聯集差集",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "sorting-searching"
+  ],
+  "difficulty": 2,
+  "variationHint": "再加上對稱差集 A ^ B"
+}

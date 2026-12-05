@@ -83,3 +83,18 @@ test("a student's newest started assignment is open on top and the others are co
   await expect(newest).not.toHaveAttribute("open");
   await context.close();
 });
+
+test("a teacher narrows the bank to a unit, then to knowledge points in it", async ({ teacher }) => {
+  await teacher.goto("/teacher/problems?language=python-3");
+  await expect(teacher.getByTestId("bank-unit-basics")).toContainText("格式化輸出");
+  await teacher.getByTestId("bank-unit").selectOption("oop");
+  await expect(teacher).toHaveURL(/unit=oop/);
+  await expect(teacher.getByTestId("bank-count")).toContainText("符合 44 題");
+  await expect(teacher.getByRole("checkbox", { name: /繼承/ })).toBeAttached();
+  await expect(teacher.getByRole("checkbox", { name: /串列 list/ })).toHaveCount(0);
+  await teacher.getByRole("checkbox", { name: /繼承/ }).click({ force: true });
+  await expect(teacher).toHaveURL(/concept=inheritance/);
+  await expect(teacher.getByTestId("bank-count")).toContainText("符合 22 題");
+  await expect(teacher.getByRole("heading", { name: /物件導向 › 繼承/ })).toBeVisible();
+  await teacher.screenshot({ path: "test-results/bank-unit-oop.png", fullPage: false });
+});

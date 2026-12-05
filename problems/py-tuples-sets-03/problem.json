@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-03",
+  "title": "最大與最小一起回傳",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "再一起回傳平均"
+}

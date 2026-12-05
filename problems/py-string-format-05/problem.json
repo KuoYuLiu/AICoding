@@ -1,0 +1,10 @@
+{
+  "slug": "py-string-format-05",
+  "title": "答對率百分比",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成不顯示小數"
+}

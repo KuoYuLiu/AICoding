@@ -1,0 +1,12 @@
+{
+  "slug": "py-inheritance-20",
+  "title": "運算式樹",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "recursion"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 Sub 與 Div"
+}

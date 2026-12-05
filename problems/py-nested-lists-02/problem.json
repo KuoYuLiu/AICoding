@@ -1,0 +1,10 @@
+{
+  "slug": "py-nested-lists-02",
+  "title": "每一列的總和",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成印出每一列的最大值"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "py-classes-06",
+  "title": "印出物件 __str__",
+  "languageId": "python-3",
+  "concepts": [
+    "classes"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上計算到原點距離的方法"
+}

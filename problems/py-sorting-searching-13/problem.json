@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-13",
+  "title": "多條件排序",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "tuples-sets"
+  ],
+  "difficulty": 3,
+  "variationHint": "讓使用者指定依哪一欄排序"
+}

@@ -9,7 +9,8 @@
       "prerequisites": [],
       "patterns": [
         "System\\.out\\.print(?:ln|f)?\\s*\\("
-      ]
+      ],
+      "unit": "basics"
     },
     {
       "id": "variables",
@@ -21,7 +22,8 @@
       "patterns": [
         "\\b(?:int|long|short|double|float|char|boolean|String|var)\\s+[A-Za-z_]\\w*\\s*[=;,]",
         "^[ \\t]*[A-Za-z_]\\w*(\\[[^\\]\\n]*\\])?\\s*=[^=]"
-      ]
+      ],
+      "unit": "basics"
     },
     {
       "id": "input",
@@ -34,7 +36,8 @@
         "new\\s+Scanner\\s*\\(",
         "\\bBufferedReader\\b",
         "\\.next(?:Int|Line|Double|Long)?\\s*\\(\\s*\\)"
-      ]
+      ],
+      "unit": "basics"
     },
     {
       "id": "type-conversion",
@@ -47,7 +50,8 @@
         "\\((int|long|double|float|char|short)\\)\\s*[\\w(]",
         "\\b(double|float)\\b",
         "\\b(?:Integer\\.parseInt|Double\\.parseDouble|Long\\.parseLong|String\\.valueOf|Integer\\.toString)\\s*\\("
-      ]
+      ],
+      "unit": "basics"
     },
     {
       "id": "arithmetic",
@@ -60,7 +64,8 @@
         "[\\w)\\]]\\s*[+\\-/%]=?\\s*[\\w(]",
         "\\b(?!(?:int|long|short|double|float|char|boolean|String|var|void)\\b)[A-Za-z_]\\w*\\s*\\*=?\\s*[\\w(]",
         "[)\\]]\\s*\\*=?\\s*[\\w(]"
-      ]
+      ],
+      "unit": "basics"
     },
     {
       "id": "comparison-logic",
@@ -75,7 +80,8 @@
         "[\\w)\\]][<>][\\w(][\\w.\\[\\]()]*\\s*[;)&|]",
         "&&|\\|\\|",
         "!\\s*[A-Za-z_(]"
-      ]
+      ],
+      "unit": "control"
     },
     {
       "id": "conditionals",
@@ -87,7 +93,8 @@
       "patterns": [
         "\\bif\\s*\\(",
         "\\bswitch\\s*\\("
-      ]
+      ],
+      "unit": "control"
     },
     {
       "id": "for-loop",
@@ -98,7 +105,8 @@
       ],
       "patterns": [
         "\\bfor\\s*\\("
-      ]
+      ],
+      "unit": "control"
     },
     {
       "id": "while-loop",
@@ -109,7 +117,8 @@
       ],
       "patterns": [
         "\\bwhile\\s*\\("
-      ]
+      ],
+      "unit": "control"
     },
     {
       "id": "accumulator",
@@ -124,7 +133,8 @@
         "(?:^|[{)])[ \\t]*[A-Za-z_][\\w.\\[\\]]*(\\+\\+|--)\\s*;",
         "(?:^|[{)])[ \\t]*(\\+\\+|--)[A-Za-z_]\\w*\\s*;",
         "^[ \\t]*([A-Za-z_][\\w.]*)\\s*=\\s*\\1\\s*[+\\-*]"
-      ]
+      ],
+      "unit": "control"
     },
     {
       "id": "nested-loops",
@@ -135,7 +145,8 @@
       ],
       "patterns": [
         "^([ \\t]*)(?:for|while|do)\\b.*\\n(?:\\1[ \\t]+\\S.*\\n|\\1\\{[ \\t]*\\n|[ \\t]*\\n)*?\\1[ \\t]+(?:for|while|do)\\b"
-      ]
+      ],
+      "unit": "control"
     },
     {
       "id": "arrays",
@@ -148,7 +159,24 @@
         "\\bnew\\s+\\w+\\s*\\[",
         "[A-Za-z_]\\w*\\s*\\[[^\\]\\n]+\\]",
         "\\[\\]\\s+(?!args\\b)[A-Za-z_]\\w*\\s*[=;]"
-      ]
+      ],
+      "unit": "data"
+    },
+    {
+      "id": "arrays-2d",
+      "name": "二維陣列",
+      "description": "用二維陣列表示表格或矩陣，會用 a[i][j] 存取，並用巢狀迴圈走訪。",
+      "prerequisites": [
+        "arrays",
+        "nested-loops"
+      ],
+      "patterns": [
+        "\\w\\[[^\\]\\n]*\\]\\s*\\[[^\\]\\n]*\\]",
+        "\\w\\[\\s*,\\s*\\]",
+        "\\w\\[[^\\]\\n]+,[^\\]\\n]+\\]",
+        "vector\\s*<\\s*vector\\b"
+      ],
+      "unit": "data"
     },
     {
       "id": "strings",
@@ -161,18 +189,8 @@
         "\\bString\\s+(?!\\[)[A-Za-z_]",
         "\\.(charAt|substring|split|trim|equals|equalsIgnoreCase|indexOf|toUpperCase|toLowerCase|contains|startsWith|endsWith|toCharArray)\\s*\\(",
         "\\bStringBuilder\\b"
-      ]
-    },
-    {
-      "id": "functions",
-      "name": "方法 method",
-      "description": "自己定義 static 方法、傳入參數並用 return 回傳結果。",
-      "prerequisites": [
-        "variables"
       ],
-      "patterns": [
-        "^[ \\t]*(?:(?:public|private|protected|static|final)\\s+)+(?!class\\b)[\\w<>\\[\\],.]+(?:\\s*<[^>\\n]*>)?(?:\\[\\])*\\s+(?!main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*(?:throws\\s+[\\w., ]+)?(?:\\{.*)?$"
-      ]
+      "unit": "data"
     },
     {
       "id": "collections",
@@ -183,7 +201,50 @@
       ],
       "patterns": [
         "\\b(?:ArrayList|LinkedList|List|HashMap|TreeMap|Map|HashSet|TreeSet|Set)\\s*<"
+      ],
+      "unit": "data"
+    },
+    {
+      "id": "functions",
+      "name": "方法 method",
+      "description": "自己定義 static 方法、傳入參數並用 return 回傳結果。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "^[ \\t]*(?:(?:public|private|protected|static|final)\\s+)+(?!class\\b)[\\w<>\\[\\],.]+(?:\\s*<[^>\\n]*>)?(?:\\[\\])*\\s+(?!main\\b)[A-Za-z_]\\w*\\s*\\([^;{]*\\)\\s*(?:throws\\s+[\\w., ]+)?(?:\\{.*)?$"
+      ],
+      "unit": "functions"
+    },
+    {
+      "id": "recursion",
+      "name": "遞迴",
+      "description": "函式呼叫自己來解決較小的同類問題，知道一定要有停止條件（base case）。",
+      "prerequisites": [
+        "functions",
+        "conditionals"
+      ],
+      "patterns": [],
+      "unit": "functions",
+      "detectors": [
+        "self-call"
       ]
+    },
+    {
+      "id": "sorting-searching",
+      "name": "排序與搜尋",
+      "description": "會用內建排序，也能自己寫線性搜尋、二分搜尋或泡沫、選擇排序。",
+      "prerequisites": [
+        "arrays",
+        "functions"
+      ],
+      "patterns": [
+        "\\b(Arrays|Collections)\\.(sort|binarySearch)\\s*\\(",
+        "\\.sort\\s*\\(",
+        "\\b(lo|low|left)\\s*<=?\\s*(hi|high|right)\\b",
+        "\\b(tmp|temp)\\s*=\\s*\\w+\\[[^\\]\\n]+\\]\\s*;"
+      ],
+      "unit": "functions"
     },
     {
       "id": "debugging",
@@ -192,7 +253,63 @@
       "prerequisites": [
         "print"
       ],
-      "patterns": []
+      "patterns": [],
+      "unit": "errors-files"
+    },
+    {
+      "id": "exceptions",
+      "name": "例外處理",
+      "description": "用 try／catch 接住錯誤（如格式錯誤、除以零），必要時用 throw 丟出例外。",
+      "prerequisites": [
+        "conditionals"
+      ],
+      "patterns": [
+        "\\btry\\s*\\{",
+        "\\bcatch\\s*\\(",
+        "\\bthrow\\b"
+      ],
+      "unit": "errors-files"
+    },
+    {
+      "id": "file-io",
+      "name": "檔案讀寫",
+      "description": "開啟文字檔讀取或寫入，知道讀寫模式，用完要關閉檔案。",
+      "prerequisites": [
+        "strings",
+        "while-loop"
+      ],
+      "patterns": [
+        "\\b(File|FileReader|FileWriter|FileInputStream|FileOutputStream)\\s*\\(",
+        "\\bFiles\\.\\w+\\s*\\("
+      ],
+      "unit": "errors-files"
+    },
+    {
+      "id": "classes",
+      "name": "類別與物件",
+      "description": "用 class 定義自己的型別，會寫建構子設定屬性、撰寫方法，並建立多個物件。",
+      "prerequisites": [
+        "functions"
+      ],
+      "patterns": [
+        "^[ \\t]*(?:(?:public|private|protected|static|final|abstract)[ \\t]+)*class[ \\t]+(?!Main\\b)\\w+",
+        "\\bnew[ \\t]+(?!(?:Scanner|int|long|double|char|String|StringBuilder|ArrayList|HashMap|HashSet|LinkedList|TreeMap|File\\w*|BufferedReader|InputStreamReader|PrintWriter|Random)\\b)[A-Z]\\w*[ \\t]*\\("
+      ],
+      "unit": "oop"
+    },
+    {
+      "id": "inheritance",
+      "name": "繼承",
+      "description": "讓子類別繼承父類別的屬性與方法，會覆寫方法並呼叫父類別的版本。",
+      "prerequisites": [
+        "classes"
+      ],
+      "patterns": [
+        "\\bclass[ \\t]+\\w+[ \\t]+extends\\b",
+        "\\bsuper[ \\t]*[.(]",
+        "@Override\\b"
+      ],
+      "unit": "oop"
     }
   ]
 }

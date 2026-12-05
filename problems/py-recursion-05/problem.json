@@ -1,0 +1,11 @@
+{
+  "slug": "py-recursion-05",
+  "title": "費氏數列",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出 fib 一共被呼叫了幾次"
+}

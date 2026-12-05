@@ -1,0 +1,12 @@
+{
+  "slug": "py-exceptions-08",
+  "title": "計算機的錯誤處理",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "conditionals",
+    "string-format"
+  ],
+  "difficulty": 2,
+  "variationHint": "支援 // 和 %"
+}

@@ -34,7 +34,7 @@ describe("problem bank order", () => {
       ["C · 指標與位址", ["c-ptr"]],
     ]);
     // With one language chosen the heading drops the language name.
-    expect(groupBank(bank.slice(0, 2), "concept", { languageChosen: true }).map((group) => group.label)).toEqual(["輸出 print", "串列 list"]);
+    expect(groupBank(bank.slice(0, 2), "concept", { languageChosen: true }).map((group) => group.label)).toEqual(["基礎 › 輸出 print", "資料結構 › 串列 list"]);
   });
 
   it("groups by stars, unset last", () => {

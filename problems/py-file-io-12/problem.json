@@ -1,0 +1,11 @@
+{
+  "slug": "py-file-io-12",
+  "title": "過濾資料另存",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成依正、負、零分三個檔案"
+}

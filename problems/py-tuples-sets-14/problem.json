@@ -1,0 +1,10 @@
+{
+  "slug": "py-tuples-sets-14",
+  "title": "相同字母組成",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成判斷字母和次數都相同（變位字）"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-19",
+  "title": "堆積取前 k 大",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "sorting-searching"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成用 sorted 寫寫看"
+}

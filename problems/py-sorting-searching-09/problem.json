@@ -1,0 +1,12 @@
+{
+  "slug": "py-sorting-searching-09",
+  "title": "泡沫排序與交換次數",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "while-loop",
+    "lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出每一輪之後的串列"
+}

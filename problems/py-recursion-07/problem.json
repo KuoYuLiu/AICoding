@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-07",
+  "title": "反轉字串",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "用遞迴判斷是不是迴文"
+}

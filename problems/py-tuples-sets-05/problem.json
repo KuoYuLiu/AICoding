@@ -1,0 +1,10 @@
+{
+  "slug": "py-tuples-sets-05",
+  "title": "共同的興趣",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出共同的興趣，依字母排序"
+}

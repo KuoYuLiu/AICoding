@@ -1,0 +1,12 @@
+{
+  "slug": "py-exceptions-21",
+  "title": "成績檔匯入報告",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "functions",
+    "tuples-sets"
+  ],
+  "difficulty": 5,
+  "variationHint": "把錯誤依種類統計次數"
+}

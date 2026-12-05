@@ -1,0 +1,12 @@
+{
+  "slug": "py-modules-22",
+  "title": "質因數分解表",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "functions",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "另外印出因數的個數"
+}

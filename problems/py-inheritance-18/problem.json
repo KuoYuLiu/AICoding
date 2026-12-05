@@ -1,0 +1,12 @@
+{
+  "slug": "py-inheritance-18",
+  "title": "通知系統",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上 Line 管道：訊息後面加上貼圖符號"
+}

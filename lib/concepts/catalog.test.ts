@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { listLanguages } from "@/lib/languages";
-import { conceptDepths, detectConcepts, getConceptCatalog, orderConceptIds } from "./catalog";
+import { UNITS, conceptDepths, detectConcepts, getConceptCatalog, getConceptUnits, orderConceptIds } from "./catalog";
 
 const SUM_TO_N = "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n";
 
@@ -20,6 +20,74 @@ describe("concept catalog", () => {
       // Every concept is reachable from the roots, so the map has no cycles to hide.
       expect(conceptDepths(catalog).size).toBe(catalog.length);
     }
+  });
+
+  it("puts every concept in a known unit, with each unit's concepts next to each other in teaching order", () => {
+    const unitOrder = UNITS.map((unit) => unit.id);
+    for (const language of listLanguages()) {
+      const catalog = getConceptCatalog(language.id);
+      const units = catalog.map((concept) => concept.unit);
+      for (const unit of units) expect(unitOrder, `${language.id}: ${unit}`).toContain(unit);
+      const indices = units.map((unit) => unitOrder.indexOf(unit));
+      expect(indices, language.id).toEqual([...indices].sort((a, b) => a - b));
+      expect(getConceptUnits(language.id).flatMap((unit) => unit.concepts)).toEqual(catalog);
+    }
+    expect(getConceptUnits("python-3").map((unit) => unit.name)).toEqual(["基礎", "流程控制", "資料結構", "函式與演算法", "除錯、例外與檔案", "物件導向"]);
+    // C has no classes, so it has no object-oriented unit.
+    expect(getConceptUnits("c-gcc").map((unit) => unit.id)).not.toContain("oop");
+    expect(getConceptUnits("cobol")).toEqual([]);
+  });
+
+  it("finds the Python formatting, 2D list, tuple/set, module, sorting, exception, file and class concepts", () => {
+    const cases: [string, string][] = [
+      ["string-format", 'x = 3.14159\nprint(f"{x:.2f}")\n'],
+      ["string-format", 'print("{} + {}".format(1, 2))\n'],
+      ["nested-lists", "grid = [[0] * 3 for _ in range(3)]\ngrid[1][2] = 5\n"],
+      ["tuples-sets", "seen = set()\nseen.add(3)\n"],
+      ["tuples-sets", "a = {1, 2, 3}\nprint(a & {2})\n"],
+      ["modules", "import math\nprint(math.sqrt(4))\n"],
+      ["modules", "from math import gcd\n"],
+      ["sorting-searching", "nums = sorted(nums, key=lambda x: -x)\n"],
+      ["sorting-searching", "while lo <= hi:\n    mid = (lo + hi) // 2\n"],
+      ["exceptions", "try:\n    n = int(input())\nexcept ValueError:\n    print('bad')\n"],
+      ["file-io", "with open('data.txt', 'w') as f:\n    f.write('hi')\n"],
+      ["classes", "class Dog:\n    def __init__(self, name):\n        self.name = name\n"],
+      ["inheritance", "class Cat(Animal):\n    def speak(self):\n        return super().speak()\n"],
+    ];
+    for (const [id, code] of cases) expect(detectConcepts("python-3", code), `${id}: ${code}`).toContain(id);
+    // Plain f-strings without a format spec, dicts and classes without a parent are not those concepts.
+    expect(detectConcepts("python-3", 'name = input()\nprint(f"hi {name}")\n')).not.toContain("string-format");
+    expect(detectConcepts("python-3", "d = {'a': 1}\n")).not.toContain("tuples-sets");
+    expect(detectConcepts("python-3", "class Dog:\n    pass\n")).not.toContain("inheritance");
+    expect(detectConcepts("python-3", "class Dog(object):\n    pass\n")).not.toContain("inheritance");
+  });
+
+  it("finds recursion only when a function calls itself", () => {
+    const fact = "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\n\nprint(fact(int(input())))\n";
+    expect(detectConcepts("python-3", fact)).toContain("recursion");
+    // Calling a function from outside, or another function with a longer name, is not recursion.
+    expect(detectConcepts("python-3", "def f(n):\n    return n + 1\n\nprint(f(f(2)))\n")).not.toContain("recursion");
+    expect(detectConcepts("python-3", "def go(n):\n    return gone(n) + self.go(n)\n")).not.toContain("recursion");
+    expect(detectConcepts("c-gcc", "int fib(int n) {\n    if (n < 2) return n;\n    return fib(n - 1) + fib(n - 2);\n}\nint main(void) { printf(\"%d\", fib(10)); }\n")).toContain("recursion");
+    expect(detectConcepts("c-gcc", "int sq(int n) { return n * n; }\nint main(void) { printf(\"%d\", sq(sq(2))); }\n")).not.toContain("recursion");
+    expect(detectConcepts("java", "public class Main {\n    static int f(int n) {\n        if (n == 0) { return 0; }\n        return n + f(n - 1);\n    }\n    public static void main(String[] a) { System.out.println(f(3)); }\n}\n")).toContain("recursion");
+    expect(detectConcepts("csharp", "class Program {\n    static void Main() { while (true) { Main2(); } }\n    static void Main2() { }\n}\n")).not.toContain("recursion");
+  });
+
+  it("finds C-family 2D arrays, sorting, exceptions, files and classes", () => {
+    expect(detectConcepts("c-gcc", "int main(void) { int a[3][4]; a[1][2] = 0; FILE *fp = fopen(\"x.txt\", \"r\"); qsort(a, 3, 4, cmp); }\n")).toEqual(
+      expect.arrayContaining(["arrays-2d", "file-io", "sorting-searching"]),
+    );
+    expect(detectConcepts("c-gcc", 'int main(void) { fprintf(stderr, "x"); }\n')).not.toContain("file-io");
+    const cpp = detectConcepts("cpp-gpp", "#include <fstream>\nclass Shape { public: virtual double area() = 0; };\nclass Sq : public Shape { };\nint main() { vector<vector<int>> g; try { throw 1; } catch (int e) {} ifstream in(\"a\"); sort(v.begin(), v.end()); }\n");
+    expect(cpp).toEqual(expect.arrayContaining(["arrays-2d", "exceptions", "file-io", "classes", "inheritance", "sorting-searching"]));
+    // Java's own Main class and C#'s Program class are not the student's classes.
+    expect(detectConcepts("java", "public class Main {\n    public static void main(String[] a) { Scanner s = new Scanner(System.in); }\n}\n")).not.toContain("classes");
+    expect(detectConcepts("java", "class Dog extends Animal {\n    @Override\n    void speak() { super.speak(); }\n}\npublic class Main { }\n")).toEqual(expect.arrayContaining(["classes", "inheritance"]));
+    expect(detectConcepts("csharp", "class Program {\n    static void Main() { }\n}\n")).not.toContain("classes");
+    expect(detectConcepts("csharp", "class Dog : Animal {\n    public override string Speak() { return base.Speak(); }\n}\nclass Program { static void Main() { int[,] g = new int[2, 3]; var t = File.ReadAllLines(\"a\"); try { } catch (FormatException) { } } }\n")).toEqual(
+      expect.arrayContaining(["classes", "inheritance", "arrays-2d", "file-io", "exceptions"]),
+    );
   });
 
   it("returns no concepts for an unknown language", () => {
@@ -87,8 +155,8 @@ describe("concept catalog", () => {
     expect(depths.get("variables")).toBe(1);
     expect(depths.get("accumulator")).toBeGreaterThan(depths.get("for-range") ?? 99);
     const cyclic = conceptDepths([
-      { id: "a", name: "a", description: "", prerequisites: ["b"], patterns: [] },
-      { id: "b", name: "b", description: "", prerequisites: ["a"], patterns: [] },
+      { id: "a", name: "a", description: "", prerequisites: ["b"], patterns: [], unit: "basics" },
+      { id: "b", name: "b", description: "", prerequisites: ["a"], patterns: [], unit: "basics" },
     ]);
     expect(cyclic.size).toBe(2);
   });

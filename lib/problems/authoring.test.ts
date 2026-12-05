@@ -80,12 +80,12 @@ describe("bank filter", () => {
   ];
 
   it("reads the language and knowledge points from the address", () => {
-    expect(parseBankFilter({})).toEqual({ languageId: null, conceptIds: [], difficulty: null });
-    expect(parseBankFilter({ language: "cobol", concept: "lists" })).toEqual({ languageId: null, conceptIds: [], difficulty: null });
+    expect(parseBankFilter({})).toEqual({ languageId: null, unitId: null, conceptIds: [], difficulty: null });
+    expect(parseBankFilter({ language: "cobol", concept: "lists" })).toEqual({ languageId: null, unitId: null, conceptIds: [], difficulty: null });
     // Knowledge points need a language; unknown ones are ignored and the rest are put in catalog order.
-    expect(parseBankFilter({ concept: "lists" })).toEqual({ languageId: null, conceptIds: [], difficulty: null });
-    expect(parseBankFilter({ language: "python-3", concept: ["lists", "pointers", "for-range"] })).toEqual({ languageId: "python-3", conceptIds: ["for-range", "lists"], difficulty: null });
-    expect(parseBankFilter({ language: "c-gcc", concept: "pointers" })).toEqual({ languageId: "c-gcc", conceptIds: ["pointers"], difficulty: null });
+    expect(parseBankFilter({ concept: "lists" })).toEqual({ languageId: null, unitId: null, conceptIds: [], difficulty: null });
+    expect(parseBankFilter({ language: "python-3", concept: ["lists", "pointers", "for-range"] })).toEqual({ languageId: "python-3", unitId: null, conceptIds: ["for-range", "lists"], difficulty: null });
+    expect(parseBankFilter({ language: "c-gcc", concept: "pointers" })).toEqual({ languageId: "c-gcc", unitId: null, conceptIds: ["pointers"], difficulty: null });
     expect(parseBankFilter({ difficulty: "3" }).difficulty).toBe(3);
     expect(parseBankFilter({ difficulty: "unset" }).difficulty).toBe("unset");
     expect(parseBankFilter({ difficulty: "9" }).difficulty).toBeNull();
@@ -93,14 +93,27 @@ describe("bank filter", () => {
 
   it("keeps problems of the language that have every chosen knowledge point", () => {
     const ids = (filter: Parameters<typeof filterBank>[1]) => filterBank(problems, filter).map((problem) => problem.id);
-    expect(ids({ languageId: null, conceptIds: [], difficulty: null })).toEqual(["a", "b", "c"]);
-    expect(ids({ languageId: "python-3", conceptIds: [], difficulty: null })).toEqual(["a", "b"]);
-    expect(ids({ languageId: "python-3", conceptIds: ["for-range"], difficulty: null })).toEqual(["a", "b"]);
-    expect(ids({ languageId: "python-3", conceptIds: ["for-range", "lists"], difficulty: null })).toEqual(["a"]);
-    expect(ids({ languageId: "c-gcc", conceptIds: ["lists"], difficulty: null })).toEqual([]);
-    expect(ids({ languageId: null, conceptIds: [], difficulty: 2 })).toEqual(["a", "c"]);
-    expect(ids({ languageId: "python-3", conceptIds: [], difficulty: 2 })).toEqual(["a"]);
-    expect(ids({ languageId: null, conceptIds: [], difficulty: "unset" })).toEqual(["b"]);
+    expect(ids({ unitId: null, languageId: null, conceptIds: [], difficulty: null })).toEqual(["a", "b", "c"]);
+    expect(ids({ unitId: null, languageId: "python-3", conceptIds: [], difficulty: null })).toEqual(["a", "b"]);
+    expect(ids({ unitId: null, languageId: "python-3", conceptIds: ["for-range"], difficulty: null })).toEqual(["a", "b"]);
+    expect(ids({ unitId: null, languageId: "python-3", conceptIds: ["for-range", "lists"], difficulty: null })).toEqual(["a"]);
+    expect(ids({ unitId: null, languageId: "c-gcc", conceptIds: ["lists"], difficulty: null })).toEqual([]);
+    expect(ids({ unitId: null, languageId: null, conceptIds: [], difficulty: 2 })).toEqual(["a", "c"]);
+    expect(ids({ unitId: null, languageId: "python-3", conceptIds: [], difficulty: 2 })).toEqual(["a"]);
+    expect(ids({ unitId: null, languageId: null, conceptIds: [], difficulty: "unset" })).toEqual(["b"]);
+  });
+
+  it("narrows to a unit by each problem's main knowledge point", () => {
+    expect(parseBankFilter({ language: "python-3", unit: "data", concept: ["lists", "for-range"] })).toEqual({ languageId: "python-3", unitId: "data", conceptIds: ["lists"], difficulty: null });
+    expect(parseBankFilter({ language: "c-gcc", unit: "oop" }).unitId).toBeNull();
+    expect(parseBankFilter({ unit: "data" }).unitId).toBeNull();
+    const mixed = [
+      { id: "loop", languageId: "python-3", concepts: [{ id: "for-range" }, { id: "lists" }], difficulty: 1, primaryConceptId: "for-range" },
+      { id: "list", languageId: "python-3", concepts: [{ id: "lists" }, { id: "for-range" }], difficulty: 1, primaryConceptId: "lists" },
+      { id: "none", languageId: "python-3", concepts: [], difficulty: 1, primaryConceptId: null },
+    ];
+    expect(filterBank(mixed, { languageId: "python-3", unitId: "data", conceptIds: [], difficulty: null }).map((problem) => problem.id)).toEqual(["list"]);
+    expect(filterBank(mixed, { languageId: "python-3", unitId: "control", conceptIds: ["lists"], difficulty: null }).map((problem) => problem.id)).toEqual(["loop"]);
   });
 });
 

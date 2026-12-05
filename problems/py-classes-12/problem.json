@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-12",
+  "title": "比較物件 __eq__ 與 __lt__",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "sorting-searching"
+  ],
+  "difficulty": 3,
+  "variationHint": "寫 is_compatible：主版本號相同"
+}

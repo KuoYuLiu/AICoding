@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-lists-03",
+  "title": "全部元素總和",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成印出平均"
+}

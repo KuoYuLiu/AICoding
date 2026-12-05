@@ -1,0 +1,12 @@
+{
+  "slug": "py-classes-13",
+  "title": "時間物件",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "string-format",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上 minus 方法計算兩個時間差幾分鐘"
+}

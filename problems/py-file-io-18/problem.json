@@ -1,0 +1,11 @@
+{
+  "slug": "py-file-io-18",
+  "title": "成績檔轉報表",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "string-format"
+  ],
+  "difficulty": 4,
+  "variationHint": "依平均由高到低排序再寫入"
+}

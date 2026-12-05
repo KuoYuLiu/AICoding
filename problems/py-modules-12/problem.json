@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-12",
+  "title": "所有排列",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "sorting-searching"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成只列出長度 2 的排列"
+}

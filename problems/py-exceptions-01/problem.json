@@ -1,0 +1,11 @@
+{
+  "slug": "py-exceptions-01",
+  "title": "安全的整數輸入",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成接受小數"
+}

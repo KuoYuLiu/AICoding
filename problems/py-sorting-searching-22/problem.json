@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-22",
+  "title": "穩定排序的學生名冊",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "dicts"
+  ],
+  "difficulty": 5,
+  "variationHint": "用一次 sort 加上元組 key 做出一樣的結果"
+}

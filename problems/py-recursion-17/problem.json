@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-17",
+  "title": "二分搜尋（遞迴版）",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "sorting-searching"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出搜尋過程中每次看的位置"
+}

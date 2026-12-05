@@ -1,0 +1,11 @@
+{
+  "slug": "py-recursion-10",
+  "title": "十進位轉二進位",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成可以轉成任意 2 到 16 進位"
+}

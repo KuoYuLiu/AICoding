@@ -1,0 +1,12 @@
+{
+  "slug": "py-inheritance-22",
+  "title": "外掛式的折扣規則",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "dicts"
+  ],
+  "difficulty": 5,
+  "variationHint": "讓同一類規則只套用折扣最多的一條"
+}

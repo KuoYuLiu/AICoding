@@ -1,0 +1,10 @@
+{
+  "slug": "py-modules-02",
+  "title": "無條件進位與捨去",
+  "languageId": "python-3",
+  "concepts": [
+    "modules"
+  ],
+  "difficulty": 1,
+  "variationHint": "再加上 round 的結果"
+}

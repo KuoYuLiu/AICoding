@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-18",
+  "title": "溫度對照表",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成華氏轉攝氏"
+}

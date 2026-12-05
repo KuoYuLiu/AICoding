@@ -73,7 +73,6 @@ export function StudentProgressView({
           <ConceptMap
             label={`${name}的知識點學習地圖`}
             catalog={catalog}
-            depths={progress.depths}
             covered={new Set(progress.concepts)}
             nodes={
               new Map(

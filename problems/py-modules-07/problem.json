@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-07",
+  "title": "斜邊長",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "string-format"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成用 math.sqrt 自己算"
+}

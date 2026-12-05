@@ -1,0 +1,11 @@
+{
+  "slug": "py-file-io-13",
+  "title": "日記附加",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出符合的日記有幾篇"
+}

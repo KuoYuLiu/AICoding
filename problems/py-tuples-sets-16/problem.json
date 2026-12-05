@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-16",
+  "title": "朋友的朋友",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "dicts"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出兩人共同的朋友"
+}

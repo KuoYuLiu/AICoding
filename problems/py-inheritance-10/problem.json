@@ -1,0 +1,13 @@
+{
+  "slug": "py-inheritance-10",
+  "title": "抽象的圖形",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "modules",
+    "exceptions"
+  ],
+  "difficulty": 3,
+  "variationHint": "依面積由大到小排序後印出"
+}

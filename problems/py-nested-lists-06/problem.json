@@ -1,0 +1,10 @@
+{
+  "slug": "py-nested-lists-06",
+  "title": "主對角線",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "再算副對角線的總和"
+}

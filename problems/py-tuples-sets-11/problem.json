@@ -1,0 +1,12 @@
+{
+  "slug": "py-tuples-sets-11",
+  "title": "全班到齊了嗎",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "sorting-searching",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "另外印出不在名單上卻簽到的人"
+}

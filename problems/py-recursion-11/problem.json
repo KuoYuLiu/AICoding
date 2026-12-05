@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-11",
+  "title": "爬樓梯方法數",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "dicts"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成每次可以走 1、2 或 3 階"
+}

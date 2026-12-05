@@ -1,0 +1,12 @@
+{
+  "slug": "py-exceptions-20",
+  "title": "安全的指令直譯器",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "classes",
+    "lists"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 dup（複製頂端）與 swap 指令"
+}

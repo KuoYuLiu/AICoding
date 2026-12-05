@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-02",
+  "title": "由大到小排序",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "lists"
+  ],
+  "difficulty": 1,
+  "variationHint": "只印出前三大"
+}

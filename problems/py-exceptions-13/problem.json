@@ -1,0 +1,11 @@
+{
+  "slug": "py-exceptions-13",
+  "title": "安全的串列取值函式",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "也接住 TypeError（k 不是整數）"
+}

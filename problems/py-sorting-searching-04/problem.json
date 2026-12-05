@@ -1,0 +1,10 @@
+{
+  "slug": "py-sorting-searching-04",
+  "title": "依字母排序名字",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成依名字長度排序"
+}

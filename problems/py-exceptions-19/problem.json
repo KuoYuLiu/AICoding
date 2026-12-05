@@ -1,0 +1,12 @@
+{
+  "slug": "py-exceptions-19",
+  "title": "分數解析器",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "functions",
+    "modules"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援帶分數 1 1/2"
+}

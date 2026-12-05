@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-08",
+  "title": "銀行帳戶",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "記錄每一筆交易，最後印出明細"
+}

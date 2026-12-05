@@ -1,0 +1,11 @@
+{
+  "slug": "py-exceptions-03",
+  "title": "接住 IndexError",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "lists"
+  ],
+  "difficulty": 1,
+  "variationHint": "k 不是整數時也要處理"
+}

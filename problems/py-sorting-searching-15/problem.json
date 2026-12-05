@@ -1,0 +1,12 @@
+{
+  "slug": "py-sorting-searching-15",
+  "title": "計數排序成績",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "lists",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成依分數區間（0–59、60–69…）統計人數"
+}

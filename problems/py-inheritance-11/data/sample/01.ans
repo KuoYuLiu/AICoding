@@ -1,0 +1,5 @@
+Tank -> Gandalf 20
+Gandalf -> Tank 80
+Tank -> Gandalf 5
+Gandalf -> Tank 60
+Tank wins

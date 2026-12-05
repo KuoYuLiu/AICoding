@@ -1,0 +1,11 @@
+{
+  "slug": "py-file-io-14",
+  "title": "大小寫轉換複製",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上 title 模式"
+}

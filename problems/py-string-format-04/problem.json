@@ -1,0 +1,10 @@
+{
+  "slug": "py-string-format-04",
+  "title": "千分位逗號",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format"
+  ],
+  "difficulty": 1,
+  "variationHint": "金額前面再加上 $ 符號"
+}
