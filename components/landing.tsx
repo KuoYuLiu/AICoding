@@ -1,5 +1,6 @@
 import { signIn } from "@/auth";
 import { Brand } from "@/components/brand";
+import { LandingFeatures } from "@/components/landing-features";
 import { LegalLinks } from "@/components/legal-page";
 
 /** The signed-out home page: what the platform does, and Google sign-in. */
@@ -12,6 +13,9 @@ export function Landing() {
           <nav aria-label="首頁導覽" className="flex items-center gap-1 text-sm">
             <a href="#how" className="hidden rounded-md px-3 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 sm:inline dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
               怎麼學
+            </a>
+            <a href="#features" className="hidden rounded-md px-3 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 sm:inline dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+              平台特色
             </a>
             <a href="#teachers" className="hidden rounded-md px-3 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 sm:inline dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
               給老師
@@ -73,8 +77,10 @@ export function Landing() {
           </div>
         </section>
 
+        <LandingFeatures />
+
         {/* Rubric */}
-        <section aria-labelledby="rubric-title" className="py-16 sm:py-20">
+        <section aria-labelledby="rubric-title" className="border-y border-zinc-200 bg-white py-16 sm:py-20 dark:border-zinc-800 dark:bg-zinc-900/40">
           <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:items-center">
             <div>
               <h2 id="rubric-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -143,10 +149,10 @@ const DIMENSIONS = [
 ];
 
 const TEACHER_FEATURES = [
-  { title: "開課與名單", body: "匯入學號與姓名，公布課程代碼，學生用 Google 帳號自行加入。" },
-  { title: "可調整的 AI 助理", body: "AI 只引導不給答案，回覆送出前自動檢查是否洩漏解答。" },
-  { title: "AI 初評、老師定案", body: "每份作答附上證據與評語，老師修改、確認後才公佈。" },
-  { title: "掌握學習狀況", body: "看到每位學生的對話、編輯歷程與異常貼上，以及 AI 用量。" },
+  { title: "開課與名單", body: "匯入學號與姓名，公布課程代碼，學生用 Google 帳號自行加入；可以加入助教一起審核。" },
+  { title: "可調整的 AI 助理", body: "每門課可以調整 AI 助理與評分的 prompt；平台的安全規則一律優先，回覆送出前自動檢查是否洩漏解答。" },
+  { title: "AI 初評、老師定案", body: "每份作答附上證據與評語，老師修改、確認後才公佈，每次改分都留下紀錄。" },
+  { title: "掌握學習狀況", body: "看到每位學生的對話、編輯歷程與異常貼上，全班的知識點掌握度，以及 AI 用量。" },
 ];
 
 function SignInButton({ variant }: { variant: "hero" | "compact" }) {
