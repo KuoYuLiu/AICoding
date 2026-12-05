@@ -34,6 +34,8 @@ export interface StudentCourse {
   term: string | null;
   /** The teacher has published learning reports. */
   reportsPublished: boolean;
+  /** Reference materials the teacher has added. */
+  materialCount: number;
   studentNumber: string;
   name: string;
   assignments: StudentAssignment[];
@@ -53,6 +55,7 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
           name: true,
           term: true,
           reportsPublishedAt: true,
+          _count: { select: { materials: true } },
           assignments: {
             select: {
               id: true,
@@ -93,6 +96,7 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
     courseName: course.name,
     term: course.term,
     reportsPublished: Boolean(course.reportsPublishedAt),
+    materialCount: course._count.materials,
     studentNumber,
     name,
     assignments: markExpanded(newestFirst(course.assignments).map((assignment) => {
