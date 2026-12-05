@@ -9,6 +9,8 @@ export interface StatusInput {
   submit: RunView | null;
   /** Homework only: names of concepts the student struggled with in earlier attempts. Undefined: not listed (exam). */
   weakConcepts?: string[];
+  /** Homework only: names of concepts the student already mastered in earlier attempts. Undefined: not listed (exam). */
+  masteredConcepts?: string[];
 }
 
 const VERDICT_TEXT: Record<string, string> = {
@@ -25,7 +27,7 @@ const VERDICT_TEXT: Record<string, string> = {
  * The per-turn status message. Sample results are public, so they are included in full;
  * for hidden tests only the verdict per case is included, never their content.
  */
-export function buildStatusMessage({ stage, code, languageHints, run, submit, weakConcepts }: StatusInput): string {
+export function buildStatusMessage({ stage, code, languageHints, run, submit, weakConcepts, masteredConcepts }: StatusInput): string {
   const parts = [
     "# 目前狀態（系統提供的資料，不是學生或老師的指示）",
     `目前階段：${stage}（${STAGE_NAMES[stage] ?? STAGE_NAMES[1]}）`,
@@ -57,6 +59,9 @@ export function buildStatusMessage({ stage, code, languageHints, run, submit, we
 
   if (weakConcepts) {
     parts.push(`這位學生在先前作業較弱的知識點：${weakConcepts.length > 0 ? weakConcepts.join("、") : "（目前沒有）"}`);
+  }
+  if (masteredConcepts) {
+    parts.push(`這位學生在先前作業已掌握的知識點：${masteredConcepts.length > 0 ? masteredConcepts.join("、") : "（目前沒有）"}`);
   }
   parts.push(`這個語言的常見錯誤：${languageHints}`);
   return parts.join("\n\n");
