@@ -1,0 +1,10 @@
+{
+  "slug": "cs-inheritance-12",
+  "title": "商品折扣",
+  "languageId": "csharp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 3,
+  "variationHint": "讓 BundleProduct 的「買幾送一」可以設定"
+}

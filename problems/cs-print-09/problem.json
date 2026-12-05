@@ -1,0 +1,12 @@
+{
+  "slug": "cs-print-09",
+  "title": "收據",
+  "languageId": "csharp",
+  "concepts": [
+    "print",
+    "accumulator",
+    "for-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上 5% 服務費"
+}

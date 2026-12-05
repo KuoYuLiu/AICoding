@@ -1,0 +1,10 @@
+{
+  "slug": "cs-conditionals-07",
+  "title": "運費計算",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "會員再減 30"
+}

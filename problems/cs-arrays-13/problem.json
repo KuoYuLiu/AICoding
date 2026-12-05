@@ -1,0 +1,10 @@
+{
+  "slug": "cs-arrays-13",
+  "title": "眾數",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出所有眾數"
+}

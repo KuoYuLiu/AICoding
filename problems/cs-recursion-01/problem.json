@@ -1,0 +1,11 @@
+{
+  "slug": "cs-recursion-01",
+  "title": "遞迴階乘",
+  "languageId": "csharp",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "算 n!! 雙階乘"
+}

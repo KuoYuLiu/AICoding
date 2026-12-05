@@ -1,0 +1,11 @@
+{
+  "slug": "cs-input-04",
+  "title": "讀入小數",
+  "languageId": "csharp",
+  "concepts": [
+    "input",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "身高改用公分輸入"
+}

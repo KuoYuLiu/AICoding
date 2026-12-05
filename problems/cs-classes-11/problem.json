@@ -1,0 +1,11 @@
+{
+  "slug": "cs-classes-11",
+  "title": "統計物件",
+  "languageId": "csharp",
+  "concepts": [
+    "classes",
+    "collections"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上中位數"
+}

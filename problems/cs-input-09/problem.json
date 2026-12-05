@@ -1,0 +1,11 @@
+{
+  "slug": "cs-input-09",
+  "title": "逗號分隔的輸入",
+  "languageId": "csharp",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成分號分隔"
+}

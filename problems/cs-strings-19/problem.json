@@ -1,0 +1,11 @@
+{
+  "slug": "cs-strings-19",
+  "title": "括號配對",
+  "languageId": "csharp",
+  "concepts": [
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出最深的巢狀層數"
+}

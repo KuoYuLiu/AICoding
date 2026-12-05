@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arrays-07",
+  "title": "去掉相鄰重複",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出每段重複了幾次"
+}

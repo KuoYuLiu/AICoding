@@ -1,0 +1,10 @@
+{
+  "slug": "cs-inheritance-11",
+  "title": "多層繼承：會游泳的鳥",
+  "languageId": "csharp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 3,
+  "variationHint": "再加一層 Ostrich（鴕鳥）：不能飛、runs"
+}

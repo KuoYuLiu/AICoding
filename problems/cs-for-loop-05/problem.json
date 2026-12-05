@@ -1,0 +1,11 @@
+{
+  "slug": "cs-for-loop-05",
+  "title": "總和與平均",
+  "languageId": "csharp",
+  "concepts": [
+    "for-loop",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "也印出最大值"
+}

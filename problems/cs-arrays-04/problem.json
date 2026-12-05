@@ -1,0 +1,10 @@
+{
+  "slug": "cs-arrays-04",
+  "title": "每週溫度",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出比前一天熱的天數"
+}

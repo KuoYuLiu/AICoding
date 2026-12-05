@@ -1,0 +1,11 @@
+{
+  "slug": "cs-debugging-07",
+  "title": "整數溢位",
+  "languageId": "csharp",
+  "concepts": [
+    "debugging",
+    "variables"
+  ],
+  "difficulty": 2,
+  "variationHint": "乘積超過 10¹⁸ 時印 overflow"
+}

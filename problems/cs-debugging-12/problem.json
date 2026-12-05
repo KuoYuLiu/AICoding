@@ -1,0 +1,12 @@
+{
+  "slug": "cs-debugging-12",
+  "title": "字元不是數字",
+  "languageId": "csharp",
+  "concepts": [
+    "debugging",
+    "strings",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成只保留偶數位數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cs-file-io-11",
+  "title": "CSV 成績報表",
+  "languageId": "csharp",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "報表也寫出各科平均"
+}

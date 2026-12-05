@@ -1,0 +1,11 @@
+{
+  "slug": "cs-classes-09",
+  "title": "分數類別",
+  "languageId": "csharp",
+  "concepts": [
+    "classes",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上減法與除法"
+}

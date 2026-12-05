@@ -1,0 +1,12 @@
+{
+  "slug": "cs-accumulator-02",
+  "title": "n 個數的總和",
+  "languageId": "csharp",
+  "concepts": [
+    "accumulator",
+    "for-loop",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成算平均"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "cs-exceptions-19",
+  "title": "日期驗證",
+  "languageId": "csharp",
+  "concepts": [
+    "exceptions",
+    "strings",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出星期幾"
+}

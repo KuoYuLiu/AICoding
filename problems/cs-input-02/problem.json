@@ -1,0 +1,10 @@
+{
+  "slug": "cs-input-02",
+  "title": "分行輸入",
+  "languageId": "csharp",
+  "concepts": [
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成十年後"
+}

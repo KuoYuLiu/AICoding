@@ -1,0 +1,10 @@
+{
+  "slug": "cs-inheritance-14",
+  "title": "資料夾大小",
+  "languageId": "csharp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 4,
+  "variationHint": "再加一個方法印出整棵樹（依層次縮排）"
+}

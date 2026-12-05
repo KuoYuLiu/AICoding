@@ -1,0 +1,11 @@
+{
+  "slug": "cs-file-io-06",
+  "title": "逐字元複製",
+  "languageId": "csharp",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "複製時去掉所有空白"
+}

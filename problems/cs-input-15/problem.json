@@ -1,0 +1,11 @@
+{
+  "slug": "cs-input-15",
+  "title": "鍵值對解析",
+  "languageId": "csharp",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "依 key 字典順序印出"
+}

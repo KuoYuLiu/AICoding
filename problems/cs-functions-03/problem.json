@@ -1,0 +1,11 @@
+{
+  "slug": "cs-functions-03",
+  "title": "印出分隔線",
+  "languageId": "csharp",
+  "concepts": [
+    "functions",
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "讓標題置中"
+}

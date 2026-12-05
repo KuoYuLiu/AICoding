@@ -1,0 +1,11 @@
+{
+  "slug": "cs-debugging-02",
+  "title": "if 後面多了分號",
+  "languageId": "csharp",
+  "concepts": [
+    "debugging",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "再判斷奇偶"
+}

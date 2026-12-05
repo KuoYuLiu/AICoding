@@ -1,0 +1,11 @@
+{
+  "slug": "cs-recursion-04",
+  "title": "遞迴次方",
+  "languageId": "csharp",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成快速冪（e 減半）"
+}

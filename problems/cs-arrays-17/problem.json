@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arrays-17",
+  "title": "質數篩",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成印出 n 以內的雙生質數"
+}

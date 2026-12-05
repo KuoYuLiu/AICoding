@@ -1,0 +1,12 @@
+{
+  "slug": "cs-conditionals-20",
+  "title": "信用卡號驗證",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals",
+    "strings",
+    "for-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "產生一個合法的檢查碼"
+}

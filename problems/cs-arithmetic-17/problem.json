@@ -1,0 +1,12 @@
+{
+  "slug": "cs-arithmetic-17",
+  "title": "質因數分解",
+  "languageId": "csharp",
+  "concepts": [
+    "arithmetic",
+    "while-loop",
+    "for-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出因數個數"
+}

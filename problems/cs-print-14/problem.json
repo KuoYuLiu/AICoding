@@ -1,0 +1,11 @@
+{
+  "slug": "cs-print-14",
+  "title": "數字金字塔",
+  "languageId": "csharp",
+  "concepts": [
+    "print",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "倒過來印"
+}

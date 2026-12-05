@@ -1,0 +1,10 @@
+{
+  "slug": "cs-arithmetic-06",
+  "title": "拆數字",
+  "languageId": "csharp",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成四位數"
+}

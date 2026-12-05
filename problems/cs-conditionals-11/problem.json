@@ -1,0 +1,11 @@
+{
+  "slug": "cs-conditionals-11",
+  "title": "每月天數",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改用 switch"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "cs-accumulator-04",
+  "title": "連乘積",
+  "languageId": "csharp",
+  "concepts": [
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "把 0 跳過不乘"
+}

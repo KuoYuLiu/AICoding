@@ -1,0 +1,11 @@
+{
+  "slug": "cs-exceptions-02",
+  "title": "數字轉換",
+  "languageId": "csharp",
+  "concepts": [
+    "exceptions",
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "把失敗的字串另外收集起來最後一起印"
+}

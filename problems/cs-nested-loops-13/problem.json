@@ -1,0 +1,11 @@
+{
+  "slug": "cs-nested-loops-13",
+  "title": "菱形",
+  "languageId": "csharp",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成空心菱形"
+}

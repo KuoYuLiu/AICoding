@@ -1,0 +1,12 @@
+{
+  "slug": "cs-conditionals-10",
+  "title": "猜拳",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals",
+    "comparison-logic",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "三戰兩勝"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "cs-while-loop-02",
+  "title": "翻倍到超過",
+  "languageId": "csharp",
+  "concepts": [
+    "while-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成乘 3"
+}

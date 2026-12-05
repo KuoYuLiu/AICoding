@@ -1,0 +1,10 @@
+{
+  "slug": "cs-inheritance-03",
+  "title": "學生也是人",
+  "languageId": "csharp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 1,
+  "variationHint": "再加 Teacher 子類別，介紹後接上教的科目"
+}

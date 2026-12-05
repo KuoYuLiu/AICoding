@@ -1,0 +1,12 @@
+{
+  "slug": "cs-accumulator-18",
+  "title": "收支結算",
+  "languageId": "csharp",
+  "concepts": [
+    "accumulator",
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成找最高點"
+}

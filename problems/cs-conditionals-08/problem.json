@@ -1,0 +1,10 @@
+{
+  "slug": "cs-conditionals-08",
+  "title": "三個數排序",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "由大到小"
+}

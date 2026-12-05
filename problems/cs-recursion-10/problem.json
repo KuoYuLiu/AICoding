@@ -1,0 +1,11 @@
+{
+  "slug": "cs-recursion-10",
+  "title": "遞迴陣列最大值",
+  "languageId": "csharp",
+  "concepts": [
+    "recursion",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "遞迴算最小值"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "cs-type-conversion-18",
+  "title": "時間戳記轉日期",
+  "languageId": "csharp",
+  "concepts": [
+    "type-conversion",
+    "arithmetic",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出星期幾"
+}

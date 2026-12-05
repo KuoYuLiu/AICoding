@@ -1,0 +1,12 @@
+{
+  "slug": "cs-debugging-15",
+  "title": "讀到輸入結束",
+  "languageId": "csharp",
+  "concepts": [
+    "debugging",
+    "while-loop",
+    "input"
+  ],
+  "difficulty": 4,
+  "variationHint": "遇到非數字時停止並印出警告"
+}

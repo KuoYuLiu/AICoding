@@ -1,0 +1,11 @@
+{
+  "slug": "cs-collections-06",
+  "title": "最高分登記",
+  "languageId": "csharp",
+  "concepts": [
+    "collections",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成記平均分數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cs-while-loop-19",
+  "title": "水壺問題",
+  "languageId": "csharp",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出每一步的狀態"
+}

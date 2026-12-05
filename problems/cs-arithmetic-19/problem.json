@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arithmetic-19",
+  "title": "牛頓法開根號",
+  "languageId": "csharp",
+  "concepts": [
+    "arithmetic",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成開立方根"
+}

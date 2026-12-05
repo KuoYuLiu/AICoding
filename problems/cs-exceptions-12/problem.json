@@ -1,0 +1,12 @@
+{
+  "slug": "cs-exceptions-12",
+  "title": "時間格式驗證",
+  "languageId": "csharp",
+  "concepts": [
+    "exceptions",
+    "strings",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "跨過午夜時把差加上 1440"
+}

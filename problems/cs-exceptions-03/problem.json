@@ -1,0 +1,11 @@
+{
+  "slug": "cs-exceptions-03",
+  "title": "索引範圍檢查",
+  "languageId": "csharp",
+  "concepts": [
+    "exceptions",
+    "arrays"
+  ],
+  "difficulty": 1,
+  "variationHint": "負數索引改成從後面數"
+}

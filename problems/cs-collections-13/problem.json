@@ -1,0 +1,12 @@
+{
+  "slug": "cs-collections-13",
+  "title": "庫存管理",
+  "languageId": "csharp",
+  "concepts": [
+    "collections",
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "記錄每樣商品的進出次數"
+}

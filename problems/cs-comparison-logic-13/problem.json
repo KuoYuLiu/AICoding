@@ -1,0 +1,10 @@
+{
+  "slug": "cs-comparison-logic-13",
+  "title": "德摩根定律",
+  "languageId": "csharp",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 4,
+  "variationHint": "三個變數的德摩根定律"
+}

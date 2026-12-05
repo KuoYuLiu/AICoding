@@ -1,0 +1,12 @@
+{
+  "slug": "cs-strings-10",
+  "title": "凱薩密碼",
+  "languageId": "csharp",
+  "concepts": [
+    "strings",
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成解密"
+}

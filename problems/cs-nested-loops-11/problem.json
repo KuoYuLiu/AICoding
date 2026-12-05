@@ -1,0 +1,11 @@
+{
+  "slug": "cs-nested-loops-11",
+  "title": "空心正方形",
+  "languageId": "csharp",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "再畫出兩條對角線"
+}

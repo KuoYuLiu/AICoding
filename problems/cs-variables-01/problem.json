@@ -1,0 +1,10 @@
+{
+  "slug": "cs-variables-01",
+  "title": "交換兩個變數",
+  "languageId": "csharp",
+  "concepts": [
+    "variables"
+  ],
+  "difficulty": 1,
+  "variationHint": "三個變數輪轉"
+}

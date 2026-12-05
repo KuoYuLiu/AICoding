@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arrays-2d-01",
+  "title": "印出二維陣列",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops"
+  ],
+  "difficulty": 1,
+  "variationHint": "每格都乘 2"
+}

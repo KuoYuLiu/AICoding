@@ -1,0 +1,11 @@
+{
+  "slug": "cs-functions-10",
+  "title": "陣列當參數",
+  "languageId": "csharp",
+  "concepts": [
+    "functions",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "再寫 maxOf"
+}

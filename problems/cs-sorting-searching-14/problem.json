@@ -1,0 +1,11 @@
+{
+  "slug": "cs-sorting-searching-14",
+  "title": "會議室安排",
+  "languageId": "csharp",
+  "concepts": [
+    "sorting-searching",
+    "arrays-2d"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成兩間會議室"
+}

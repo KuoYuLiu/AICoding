@@ -1,0 +1,12 @@
+{
+  "slug": "cs-variables-18",
+  "title": "紅綠燈狀態機",
+  "languageId": "csharp",
+  "concepts": [
+    "variables",
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上閃黃燈模式"
+}

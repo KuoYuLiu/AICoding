@@ -1,0 +1,9 @@
+8
+sub printer log temp
+sub summer acc temp
+sub alert hot temp 30
+pub temp 25
+pub temp 31
+pub rain 5
+unsub log
+pub temp 40

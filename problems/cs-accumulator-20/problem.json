@@ -1,0 +1,12 @@
+{
+  "slug": "cs-accumulator-20",
+  "title": "數字出現次數",
+  "languageId": "csharp",
+  "concepts": [
+    "accumulator",
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出出現最多次的數字"
+}

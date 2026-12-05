@@ -1,0 +1,11 @@
+{
+  "slug": "cs-print-07",
+  "title": "對齊的表格",
+  "languageId": "csharp",
+  "concepts": [
+    "print",
+    "for-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上表頭"
+}

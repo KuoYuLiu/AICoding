@@ -1,0 +1,11 @@
+{
+  "slug": "cs-input-11",
+  "title": "讀到 0 為止",
+  "languageId": "csharp",
+  "concepts": [
+    "input",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成讀到 -1 為止"
+}

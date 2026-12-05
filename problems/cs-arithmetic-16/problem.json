@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arithmetic-16",
+  "title": "向量運算",
+  "languageId": "csharp",
+  "concepts": [
+    "arithmetic",
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "算出平行四邊形面積"
+}

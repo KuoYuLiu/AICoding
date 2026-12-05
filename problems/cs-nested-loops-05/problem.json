@@ -1,0 +1,10 @@
+{
+  "slug": "cs-nested-loops-05",
+  "title": "右對齊三角形",
+  "languageId": "csharp",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成倒過來的右對齊三角形"
+}

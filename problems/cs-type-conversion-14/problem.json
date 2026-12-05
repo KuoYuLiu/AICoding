@@ -1,0 +1,12 @@
+{
+  "slug": "cs-type-conversion-14",
+  "title": "羅馬數字轉換",
+  "languageId": "csharp",
+  "concepts": [
+    "type-conversion",
+    "while-loop",
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "羅馬數字轉回整數"
+}

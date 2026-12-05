@@ -1,0 +1,11 @@
+{
+  "slug": "cs-recursion-07",
+  "title": "遞迴反轉字串",
+  "languageId": "csharp",
+  "concepts": [
+    "recursion",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "判斷是不是回文（遞迴）"
+}

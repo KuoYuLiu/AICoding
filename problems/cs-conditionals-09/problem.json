@@ -1,0 +1,11 @@
+{
+  "slug": "cs-conditionals-09",
+  "title": "電費級距",
+  "languageId": "csharp",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "夏季電價較高"
+}

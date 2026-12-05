@@ -1,0 +1,10 @@
+{
+  "slug": "cs-arrays-11",
+  "title": "找出缺少的數",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "少了兩個數"
+}

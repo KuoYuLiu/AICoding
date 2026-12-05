@@ -1,0 +1,10 @@
+{
+  "slug": "cs-comparison-logic-04",
+  "title": "不是負數",
+  "languageId": "csharp",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 1,
+  "variationHint": "判斷是不是正偶數"
+}

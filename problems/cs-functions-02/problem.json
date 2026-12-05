@@ -1,0 +1,11 @@
+{
+  "slug": "cs-functions-02",
+  "title": "較大值函式",
+  "languageId": "csharp",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "寫 min3"
+}

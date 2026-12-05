@@ -1,0 +1,10 @@
+{
+  "slug": "cs-inheritance-20",
+  "title": "可復原的堆疊指令",
+  "languageId": "csharp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 redo：重做最近一次被復原的指令"
+}

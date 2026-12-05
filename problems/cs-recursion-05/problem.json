@@ -1,0 +1,11 @@
+{
+  "slug": "cs-recursion-05",
+  "title": "遞迴費氏數列",
+  "languageId": "csharp",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "用陣列記住算過的值"
+}

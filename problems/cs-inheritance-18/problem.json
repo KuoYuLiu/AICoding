@@ -1,0 +1,10 @@
+{
+  "slug": "cs-inheritance-18",
+  "title": "事件訂閱通知",
+  "languageId": "csharp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 5,
+  "variationHint": "讓同一個監聽者可以訂閱多個主題"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cs-input-03",
+  "title": "讀一整行",
+  "languageId": "csharp",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "也印出字數"
+}

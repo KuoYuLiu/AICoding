@@ -1,0 +1,11 @@
+{
+  "slug": "cs-arrays-03",
+  "title": "比平均高的數",
+  "languageId": "csharp",
+  "concepts": [
+    "arrays",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出比平均低的數"
+}

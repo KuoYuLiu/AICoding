@@ -1,0 +1,11 @@
+{
+  "slug": "cs-functions-04",
+  "title": "攝氏轉華氏",
+  "languageId": "csharp",
+  "concepts": [
+    "functions",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再寫 f2c"
+}

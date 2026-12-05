@@ -1,0 +1,11 @@
+{
+  "slug": "cs-variables-07",
+  "title": "變數的型別",
+  "languageId": "csharp",
+  "concepts": [
+    "variables",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成前一個字元"
+}

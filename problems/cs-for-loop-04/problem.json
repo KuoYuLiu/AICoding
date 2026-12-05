@@ -1,0 +1,11 @@
+{
+  "slug": "cs-for-loop-04",
+  "title": "逐字印出",
+  "languageId": "csharp",
+  "concepts": [
+    "for-loop",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "倒著印"
+}

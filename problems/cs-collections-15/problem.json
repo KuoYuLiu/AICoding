@@ -1,0 +1,11 @@
+{
+  "slug": "cs-collections-15",
+  "title": "最長連續整數",
+  "languageId": "csharp",
+  "concepts": [
+    "collections",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出整段數字"
+}

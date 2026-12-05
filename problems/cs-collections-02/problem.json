@@ -1,0 +1,10 @@
+{
+  "slug": "cs-collections-02",
+  "title": "不重複的數",
+  "languageId": "csharp",
+  "concepts": [
+    "collections"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成由大到小印"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "cs-exceptions-15",
+  "title": "設定檔解析",
+  "languageId": "csharp",
+  "concepts": [
+    "exceptions",
+    "strings",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "key 重複時也算錯誤"
+}

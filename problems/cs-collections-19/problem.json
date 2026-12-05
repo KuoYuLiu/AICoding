@@ -1,0 +1,11 @@
+{
+  "slug": "cs-collections-19",
+  "title": "朋友的朋友",
+  "languageId": "csharp",
+  "concepts": [
+    "collections",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出朋友最多的人"
+}

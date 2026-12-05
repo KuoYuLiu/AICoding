@@ -1,0 +1,11 @@
+{
+  "slug": "cs-classes-04",
+  "title": "圓形類別",
+  "languageId": "csharp",
+  "concepts": [
+    "classes",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上直徑與比較兩個圓的大小"
+}

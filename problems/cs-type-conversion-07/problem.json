@@ -1,0 +1,11 @@
+{
+  "slug": "cs-type-conversion-07",
+  "title": "大小寫轉換",
+  "languageId": "csharp",
+  "concepts": [
+    "type-conversion",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "字母往後移 3 位"
+}

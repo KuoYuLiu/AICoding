@@ -1,0 +1,11 @@
+{
+  "slug": "cs-accumulator-05",
+  "title": "平均與最高分",
+  "languageId": "csharp",
+  "concepts": [
+    "accumulator",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "也印最低分"
+}

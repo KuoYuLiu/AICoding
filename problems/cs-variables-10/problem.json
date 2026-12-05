@@ -1,0 +1,11 @@
+{
+  "slug": "cs-variables-10",
+  "title": "時間換算",
+  "languageId": "csharp",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "再加上週"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cs-collections-03",
+  "title": "單字出現次數",
+  "languageId": "csharp",
+  "concepts": [
+    "collections",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成不分大小寫"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cs-variables-06",
+  "title": "找零錢",
+  "languageId": "csharp",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上 500 元鈔票"
+}
