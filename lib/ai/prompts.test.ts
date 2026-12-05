@@ -21,6 +21,24 @@ describe("buildAssistantSystemPrompt", () => {
     expect(loadAssistantTemplate()).toContain("先讓學生試，試不出來再引導");
   });
 
+  it("stops probing once the student has shown understanding", () => {
+    const main = loadAssistantTemplate();
+    expect(main).toContain("學生已經懂的事不再追問");
+    expect(main).toContain("不要再追問同一件事的細節");
+    // Hand-calculating a sample is only for students whose explanation is still unclear.
+    expect(main).toContain("說得清楚就不必再手算");
+    expect(main).toContain("學生先前在對話中已經回答過的問題就跳過");
+    expect(buildAssistantSystemPrompt(problem)).toContain("已經理解的觀念不補強");
+  });
+
+  it("can build the prompt from another version of the markdown", () => {
+    const source = "## 主 prompt\n\n```text\n舊版：{{題目敘述}}\n{{作答模式}}\n```\n\n## 課程模式：知識點診斷\n\n```text\n舊課程模式\n```\n\n## 考試模式\n\n```text\n舊考試模式\n```\n";
+    const old = buildAssistantSystemPrompt(problem, {}, undefined, source);
+    expect(old.startsWith("舊版：# 從 1 加到 n")).toBe(true);
+    expect(old).toContain("舊課程模式");
+    expect(old).not.toContain("學生已經懂的事不再追問");
+  });
+
   it("fills in the problem and samples and leaves no placeholder", () => {
     expect(prompt).toContain("讀入 n，輸出 1 + 2 + … + n。");
     expect(prompt).toContain("範例 2\n輸入：\n10\n輸出：\n55");

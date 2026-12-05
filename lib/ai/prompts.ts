@@ -104,12 +104,13 @@ export interface CourseForPrompt {
   languageId?: string;
 }
 
-export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: CourseForPrompt = {}, template = loadAssistantTemplate()): string {
+/** `source`: another version of prompts/assistant.md (scripts compare it with the current one); the mode block comes from it too. */
+export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: CourseForPrompt = {}, template?: string, source?: string): string {
   const mode = course.mode ?? "HOMEWORK";
   const languageId = course.languageId ?? problem.languageId ?? DEFAULT_LANGUAGE_ID;
   const concepts = formatProblemConcepts(languageId, problem.concepts ?? []);
   const diagnosisFormat = DIAGNOSIS_FORMAT[mode];
-  const modeBlock = loadModeTemplate(mode)
+  const modeBlock = loadModeTemplate(mode, source)
     .replace("{{本題知識點}}", concepts.listed)
     .replace("{{其他知識點}}", concepts.others)
     .trim();
@@ -131,7 +132,7 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
     測資結果摘要: STATUS_POINTER,
   };
   // A teacher's own prompt may leave out {{作答模式}}; the mode block is then added after it, so exams still only guide.
-  const main = course.assistantPrompt || template;
+  const main = course.assistantPrompt || template || loadAssistantTemplate(source);
   const withMode = main.includes("{{作答模式}}") ? main : `${main.trim()}\n\n{{作答模式}}`;
   const filled = applyLanguageTerms(withMode, languageId).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
   return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}`);
