@@ -126,6 +126,7 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
     變化題提示: problem.variationHint ?? "（換一個類似的條件）",
     作答模式: modeBlock,
     先前較弱的知識點: mode === "EXAM" ? "（考試不使用）" : STATUS_POINTER,
+    已掌握的知識點: mode === "EXAM" ? "（考試不使用）" : STATUS_POINTER,
     目前階段: STATUS_POINTER,
     學生程式碼: STATUS_POINTER,
     執行結果: STATUS_POINTER,
