@@ -6,7 +6,8 @@ import { DeleteProblemButton } from "@/components/teacher/delete-problem-button"
 import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { listLanguages } from "@/lib/languages";
-import { filterBank, listBank, parseBankFilter } from "@/lib/problems/authoring";
+import { filterBank, listBank, parseBankFilter, type BankProblem } from "@/lib/problems/authoring";
+import { groupBank, parseBankSort } from "@/lib/problems/bank-sort";
 
 export default function ProblemBankPage({ searchParams }: PageProps<"/teacher/problems">) {
   return (
@@ -23,6 +24,8 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
   const [all, params] = await Promise.all([listBank(user.id), searchParams]);
   const filter = parseBankFilter(params);
   const problems = filterBank(all, filter);
+  const sort = parseBankSort(params.sort);
+  const groups = groupBank(problems, sort, { languageChosen: filter.languageId !== null });
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name, count: all.filter((problem) => problem.languageId === language.id).length }));
   // Counts within the chosen language, so a teacher sees which knowledge points have problems at all.
   const conceptCounts: Record<string, number> = {};
@@ -35,7 +38,6 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
     for (const concept of problem.concepts) conceptCounts[concept.id] = (conceptCounts[concept.id] ?? 0) + 1;
   }
   const saved = typeof params.saved === "string" ? SAVED[params.saved] : undefined;
-  const link = "rounded-md px-2.5 py-1 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-indigo-300 dark:hover:bg-indigo-500/10";
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -60,7 +62,7 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
         )}
 
         {all.length > 0 && (
-          <BankFilters languages={languages} languageId={filter.languageId} conceptIds={filter.conceptIds} difficulty={filter.difficulty} difficultyCounts={difficultyCounts} shown={problems.length} total={all.length} conceptCounts={conceptCounts} />
+          <BankFilters languages={languages} languageId={filter.languageId} conceptIds={filter.conceptIds} difficulty={filter.difficulty} sort={sort} difficultyCounts={difficultyCounts} shown={problems.length} total={all.length} conceptCounts={conceptCounts} />
         )}
 
         {all.length > 0 && problems.length === 0 ? (
@@ -74,55 +76,77 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
             <p className="mt-1 text-sm text-zinc-500">按「新增題目」建立第一題。</p>
           </div>
         ) : (
-          <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
-            {problems.map((problem) => (
-              <li key={problem.id} data-testid="bank-problem" className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="font-medium">{problem.title}</span>
-                    <DifficultyStars value={problem.difficulty} />
-                  </p>
-                  <p className="mt-0.5 text-sm text-zinc-500">
-                    {[
-                      problem.languageName,
-                      problem.mine ? "我出的題" : problem.authorName ? `出題：${problem.authorName}` : "內建題目",
-                      `範例 ${problem.samples} 筆、隱藏 ${problem.hidden} 筆`,
-                      problem.courses > 0 ? `${problem.courses} 門課使用` : "尚未指派",
-                    ].join(" · ")}
-                  </p>
-                  {problem.concepts.length > 0 && (
-                    <ul aria-label="知識點" className="mt-2 flex flex-wrap gap-1.5">
-                      {problem.concepts.map((concept) => (
-                        <li
-                          key={concept.id}
-                          className={`rounded-full px-2 py-0.5 text-xs ${
-                            filter.conceptIds.includes(concept.id)
-                              ? "bg-indigo-100 font-medium text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-100"
-                              : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                          }`}
-                        >
-                          {concept.name}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Link href={`/problems/${problem.slug}`} className={link} aria-label={`預覽「${problem.title}」`}>
-                    預覽
-                  </Link>
-                  {problem.mine && (
-                    <Link href={`/teacher/problems/${problem.id}/edit`} className={link} aria-label={`編輯「${problem.title}」`}>
-                      編輯
-                    </Link>
-                  )}
-                  {problem.mine && problem.courses === 0 && problem.attempts === 0 && <DeleteProblemButton problemId={problem.id} title={problem.title} />}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-6">
+            {groups.map((group) =>
+              group.label === null ? (
+                <ProblemRows key={group.key} problems={group.problems} highlighted={filter.conceptIds} />
+              ) : (
+                <section key={group.key} aria-labelledby={`bank-group-${group.key}`} data-testid="bank-group" className="space-y-2">
+                  <h2 id={`bank-group-${group.key}`} className="flex items-baseline gap-2 text-base font-semibold">
+                    {group.label}
+                    <span className="text-sm font-normal text-zinc-500">{group.problems.length} 題</span>
+                  </h2>
+                  <ProblemRows problems={group.problems} highlighted={filter.conceptIds} />
+                </section>
+              ),
+            )}
+          </div>
         )}
       </main>
     </div>
+  );
+}
+
+const link = "rounded-md px-2.5 py-1 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-indigo-300 dark:hover:bg-indigo-500/10";
+
+function ProblemRows({ problems, highlighted }: { problems: BankProblem[]; highlighted: string[] }) {
+  return (
+    <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+      {problems.map((problem) => (
+        <li key={problem.id} data-testid="bank-problem" className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="font-medium">{problem.title}</span>
+              <DifficultyStars value={problem.difficulty} />
+            </p>
+            <p className="mt-0.5 text-sm text-zinc-500">
+              {[
+                problem.languageName,
+                problem.mine ? "我出的題" : problem.authorName ? `出題：${problem.authorName}` : "內建題目",
+                `範例 ${problem.samples} 筆、隱藏 ${problem.hidden} 筆`,
+                problem.courses > 0 ? `${problem.courses} 門課使用` : "尚未指派",
+              ].join(" · ")}
+            </p>
+            {problem.concepts.length > 0 && (
+              <ul aria-label="知識點" className="mt-2 flex flex-wrap gap-1.5">
+                {problem.concepts.map((concept) => (
+                  <li
+                    key={concept.id}
+                    className={`rounded-full px-2 py-0.5 text-xs ${
+                      highlighted.includes(concept.id)
+                        ? "bg-indigo-100 font-medium text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-100"
+                        : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                    }`}
+                  >
+                    {concept.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="flex items-center gap-1">
+            <Link href={`/problems/${problem.slug}`} className={link} aria-label={`預覽「${problem.title}」`}>
+              預覽
+            </Link>
+            {problem.mine && (
+              <Link href={`/teacher/problems/${problem.id}/edit`} className={link} aria-label={`編輯「${problem.title}」`}>
+                編輯
+              </Link>
+            )}
+            {problem.mine && problem.courses === 0 && problem.attempts === 0 && <DeleteProblemButton problemId={problem.id} title={problem.title} />}
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

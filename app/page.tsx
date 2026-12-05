@@ -126,30 +126,48 @@ async function HomeContent() {
             {course.assignments.length === 0 ? (
               <Empty title="還沒有作業" body="老師還沒有在這門課建立作業，請稍後再來看看。" />
             ) : (
-              <div className="space-y-6">
-                {course.assignments.map((assignment) => (
-                  <div key={assignment.id} data-testid="student-assignment" className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <h3 className="font-semibold">{assignment.title}</h3>
-                      {assignment.mode === "EXAM" && (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">考試</span>
-                      )}
-                      {assignment.state !== "open" && (
-                        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                          {assignment.state === "upcoming" ? "尚未開始" : "已截止"}
+              <div className="space-y-3">
+                {course.assignments.map((assignment) => {
+                  const handedIn = assignment.problems.filter((problem) => problem.attemptStatus !== null && problem.attemptStatus !== "IN_PROGRESS").length;
+                  return (
+                    <details
+                      key={assignment.id}
+                      open={assignment.expanded}
+                      data-testid="student-assignment"
+                      className="group rounded-xl border border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/40"
+                    >
+                      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-4 py-3 outline-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:hover:bg-zinc-800/60 [&::-webkit-details-marker]:hidden">
+                        <svg aria-hidden viewBox="0 0 20 20" fill="currentColor" className="size-4 shrink-0 text-zinc-500 transition-transform group-open:rotate-90">
+                          <path fillRule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.17 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clipRule="evenodd" />
+                        </svg>
+                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+                          <h3 className="font-semibold">{assignment.title}</h3>
+                          {assignment.mode === "EXAM" && (
+                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">考試</span>
+                          )}
+                          {assignment.state !== "open" && (
+                            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                              {assignment.state === "upcoming" ? "尚未開始" : "已截止"}
+                            </span>
+                          )}
+                          <span className="text-sm text-zinc-500 tabular-nums">{formatAssignmentWindow(assignment.startsAt, assignment.endsAt)}</span>
+                        </div>
+                        <span className="shrink-0 text-sm text-zinc-500 tabular-nums" data-testid="assignment-progress">
+                          {assignment.state === "upcoming" ? `${assignment.problemCount} 題` : `已交 ${handedIn}／${assignment.problemCount} 題`}
                         </span>
-                      )}
-                      <span className="text-sm text-zinc-500 tabular-nums">{formatAssignmentWindow(assignment.startsAt, assignment.endsAt)}</span>
-                    </div>
-                    {assignment.state === "upcoming" ? (
-                      <p className="rounded-xl border border-dashed border-zinc-300 px-5 py-4 text-sm text-zinc-500 dark:border-zinc-700">
-                        共 {assignment.problemCount} 題，開始後就能作答。
-                      </p>
-                    ) : (
-                      <ProblemList items={assignment.problems.map((problem) => ({ ...problem, href: `/courses/${course.courseId}/problems/${problem.slug}` }))} />
-                    )}
-                  </div>
-                ))}
+                      </summary>
+                      <div className="px-4 pb-4">
+                        {assignment.state === "upcoming" ? (
+                          <p className="rounded-xl border border-dashed border-zinc-300 px-5 py-4 text-sm text-zinc-500 dark:border-zinc-700">
+                            共 {assignment.problemCount} 題，開始後就能作答。
+                          </p>
+                        ) : (
+                          <ProblemList items={assignment.problems.map((problem) => ({ ...problem, href: `/courses/${course.courseId}/problems/${problem.slug}` }))} />
+                        )}
+                      </div>
+                    </details>
+                  );
+                })}
               </div>
             )}
           </section>

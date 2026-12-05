@@ -24,6 +24,8 @@ export interface StudentAssignment {
   /** How many problems; the problems themselves stay hidden until the start. */
   problemCount: number;
   problems: StudentProblem[];
+  /** Shown open on the home page: the newest assignment that has started; the others start collapsed. */
+  expanded: boolean;
 }
 
 export interface StudentCourse {
@@ -37,7 +39,7 @@ export interface StudentCourse {
   assignments: StudentAssignment[];
 }
 
-/** The student's courses (oldest joined first), each with its assignments and this student's attempt on each problem. */
+/** The student's courses (oldest joined first), each with its assignments (newest first) and this student's attempt on each problem. */
 export async function listStudentCourses(userId: string, now: Date = new Date()): Promise<StudentCourse[]> {
   const entries = await getDb().rosterEntry.findMany({
     where: { userId },
@@ -52,9 +54,9 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
           term: true,
           reportsPublishedAt: true,
           assignments: {
-            orderBy: [{ startsAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
             select: {
               id: true,
+              createdAt: true,
               title: true,
               mode: true,
               startsAt: true,
@@ -93,7 +95,7 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
     reportsPublished: Boolean(course.reportsPublishedAt),
     studentNumber,
     name,
-    assignments: course.assignments.map((assignment) => {
+    assignments: markExpanded(newestFirst(course.assignments).map((assignment) => {
       const state = assignmentState(assignment, now);
       return {
         id: assignment.id,
@@ -117,9 +119,26 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
                   publishedTotal: attempt?.grades[0]?.total ?? null,
                 };
               }),
+        expanded: false,
       };
-    }),
+    })),
   }));
+}
+
+/** When an assignment opens: its start time, or when it was created if it has none (open from the start). */
+function openedAt(assignment: { startsAt: Date | null; createdAt: Date }): number {
+  return (assignment.startsAt ?? assignment.createdAt).getTime();
+}
+
+/** Newest first, by when each assignment opens; ties keep the newer one created first. */
+export function newestFirst<T extends { startsAt: Date | null; createdAt: Date }>(assignments: T[]): T[] {
+  return [...assignments].sort((a, b) => openedAt(b) - openedAt(a) || b.createdAt.getTime() - a.createdAt.getTime());
+}
+
+/** Expands the first (newest) assignment the student can already open; upcoming ones have nothing to show. */
+export function markExpanded<T extends { state: AssignmentState; expanded: boolean }>(assignments: T[]): T[] {
+  const index = assignments.findIndex((assignment) => assignment.state !== "upcoming");
+  return assignments.map((assignment, i) => ({ ...assignment, expanded: i === index }));
 }
 
 export type StudentProblemAccess =

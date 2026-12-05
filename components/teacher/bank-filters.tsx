@@ -3,13 +3,14 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { getConceptCatalog } from "@/lib/concepts/catalog";
+import { BANK_SORT_LABELS, BANK_SORTS, type BankSort } from "@/lib/problems/bank-sort";
 import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from "@/lib/problems/difficulty";
 
 const field =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
 
 /**
- * Filters the problem bank by language and knowledge points through the address (?language=…&concept=…),
+ * Filters and orders the problem bank through the address (?language=…&concept=…&difficulty=…&sort=…),
  * so a filtered list can be bookmarked and works with the back button.
  */
 export function BankFilters({
@@ -17,6 +18,7 @@ export function BankFilters({
   languageId,
   conceptIds,
   difficulty,
+  sort,
   shown,
   total,
   conceptCounts,
@@ -26,6 +28,7 @@ export function BankFilters({
   languageId: string | null;
   conceptIds: string[];
   difficulty: number | "unset" | null;
+  sort: BankSort;
   /** Problems per star count ("unset" for none), within the chosen language. */
   difficultyCounts: Record<string, number>;
   shown: number;
@@ -37,11 +40,13 @@ export function BankFilters({
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
 
-  function go(language: string | null, concepts: string[], stars: number | "unset" | null = difficulty) {
+  function go(language: string | null, concepts: string[], stars: number | "unset" | null = difficulty, order: BankSort = sort) {
     const params = new URLSearchParams();
     if (language) params.set("language", language);
     for (const id of concepts) params.append("concept", id);
     if (stars !== null) params.set("difficulty", String(stars));
+    // Knowledge point order is the default, so it stays out of the address.
+    if (order !== "concept") params.set("sort", order);
     const query = params.toString();
     startTransition(() => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false }));
   }
@@ -81,6 +86,16 @@ export function BankFilters({
               </option>
             ))}
             <option value="unset">未設定（{difficultyCounts.unset ?? 0}）</option>
+          </select>
+        </label>
+        <label className="w-full text-sm sm:w-44">
+          排序
+          <select value={sort} onChange={(event) => go(languageId, conceptIds, difficulty, event.target.value as BankSort)} className={field} data-testid="bank-sort">
+            {BANK_SORTS.map((value) => (
+              <option key={value} value={value}>
+                依{BANK_SORT_LABELS[value]}
+              </option>
+            ))}
           </select>
         </label>
         <p className="pb-2 text-sm text-zinc-600 dark:text-zinc-400" aria-live="polite" data-testid="bank-count">

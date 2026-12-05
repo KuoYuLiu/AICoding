@@ -2,6 +2,7 @@ import { conceptMap, conceptNames, detectConcepts, orderConceptIds } from "@/lib
 import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { getLanguage, listLanguages } from "@/lib/languages";
+import { primaryConcept } from "./bank-sort";
 import { parseDifficulty, type Difficulty } from "./difficulty";
 import { runTestCases, type CodeRunner, type RunStatus, type TestCase } from "@/lib/runner";
 
@@ -193,6 +194,8 @@ export interface BankProblem {
   languageName: string;
   /** Knowledge points in catalog order. */
   concepts: { id: string; name: string }[];
+  /** The main knowledge point, used to order the bank. */
+  primaryConceptId: string | null;
   difficulty: Difficulty | null;
   authorName: string | null;
   mine: boolean;
@@ -201,6 +204,7 @@ export interface BankProblem {
   samples: number;
   hidden: number;
   updatedAt: string;
+  createdAt: string;
 }
 
 /** A stored difficulty outside 1–5 (should not happen) reads as not set. */
@@ -242,7 +246,7 @@ export function filterBank<T extends { languageId: string; concepts: { id: strin
   });
 }
 
-/** Every problem in the bank, newest first, marking the ones this teacher wrote. */
+/** Every problem in the bank (newest first; the page orders it with groupBank), marking the ones this teacher wrote. */
 export async function listBank(teacherId: string): Promise<BankProblem[]> {
   const problems = await getDb().problem.findMany({
     orderBy: { createdAt: "desc" },
@@ -255,6 +259,7 @@ export async function listBank(teacherId: string): Promise<BankProblem[]> {
       difficulty: true,
       authorId: true,
       updatedAt: true,
+      createdAt: true,
       author: { select: { name: true, email: true } },
       testCases: { select: { hidden: true } },
       _count: { select: { courses: true, attempts: STUDENT_ATTEMPTS } },
@@ -267,6 +272,7 @@ export async function listBank(teacherId: string): Promise<BankProblem[]> {
     languageId: problem.languageId,
     languageName: getLanguage(problem.languageId).name,
     concepts: conceptNames(problem.languageId, problem.concepts),
+    primaryConceptId: primaryConcept(problem.languageId, problem.concepts),
     difficulty: asDifficulty(problem.difficulty),
     authorName: problem.author ? (problem.author.name ?? problem.author.email) : null,
     mine: problem.authorId === teacherId,
@@ -275,6 +281,7 @@ export async function listBank(teacherId: string): Promise<BankProblem[]> {
     samples: problem.testCases.filter((item) => !item.hidden).length,
     hidden: problem.testCases.filter((item) => item.hidden).length,
     updatedAt: problem.updatedAt.toISOString(),
+    createdAt: problem.createdAt.toISOString(),
   }));
 }
 
