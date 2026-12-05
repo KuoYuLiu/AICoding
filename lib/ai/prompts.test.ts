@@ -163,6 +163,20 @@ describe("assignment modes", () => {
     expect(buildStatusMessage(base)).not.toContain("較弱的知識點");
   });
 
+  it("lists earlier mastered concepts in the status only when given (homework)", () => {
+    const base = { stage: 1, code: "", languageHints: "", run: null, submit: null };
+    expect(buildStatusMessage({ ...base, masteredConcepts: ["累加與計數（accumulator）"] })).toContain("已掌握的知識點：累加與計數（accumulator）");
+    expect(buildStatusMessage({ ...base, masteredConcepts: [] })).toContain("已掌握的知識點：（目前沒有）");
+    expect(buildStatusMessage(base)).not.toContain("已掌握的知識點");
+  });
+
+  it("tells the homework assistant to skip mastered concepts unless the student gets them wrong", () => {
+    const homework = buildAssistantSystemPrompt(problem);
+    expect(homework).toContain("已掌握的觀念");
+    expect(homework).toContain("只有在這次對話中他在該觀念上出錯時");
+    expect(buildAssistantSystemPrompt(problem, { mode: "EXAM" })).not.toContain("已掌握的觀念");
+  });
+
   it("words the default prompt for the problem's language", () => {
     expect(buildAssistantSystemPrompt(problem)).toContain("Python 程式學習助教");
     expect(buildAssistantSystemPrompt(problem)).toContain("如果把 range(1, n) 改成 range(n)");

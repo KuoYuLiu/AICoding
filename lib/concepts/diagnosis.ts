@@ -1,4 +1,3 @@
-import { getDb } from "@/lib/db";
 import { conceptMap } from "./catalog";
 
 /** One piece of knowledge point evidence the assistant returns with a homework reply. */
@@ -48,19 +47,4 @@ export function latestSignals(rows: { conceptId: string; signal: ConceptSignalNa
   const latest = new Map<string, ConceptSignalName>();
   for (const row of rows) latest.set(row.conceptId, row.signal);
   return latest;
-}
-
-/** Concepts whose latest signal across the student's earlier attempts in the course is "struggling", in catalog order. */
-export async function loadEarlierWeakConcepts(input: { userId: string; courseId: string; attemptId: string; languageId: string }, limit = 5): Promise<string[]> {
-  const rows = await getDb().conceptObservation.findMany({
-    where: { attempt: { userId: input.userId, courseId: input.courseId, id: { not: input.attemptId } } },
-    orderBy: { createdAt: "asc" },
-    select: { conceptId: true, signal: true },
-  });
-  const latest = latestSignals(rows);
-  const catalog = conceptMap(input.languageId);
-  return [...catalog.values()]
-    .filter((concept) => latest.get(concept.id) === "STRUGGLING")
-    .slice(0, limit)
-    .map((concept) => `${concept.name}（${concept.id}）`);
 }

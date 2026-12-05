@@ -1,5 +1,6 @@
 import { latestRunViews } from "@/lib/attempts/run";
-import { cleanDiagnosis, latestSignals, loadEarlierWeakConcepts } from "@/lib/concepts/diagnosis";
+import { cleanDiagnosis, latestSignals } from "@/lib/concepts/diagnosis";
+import { loadLearnerProfile } from "@/lib/concepts/learner-profile";
 import { loadCourseContext } from "@/lib/courses/materials";
 import { getDb } from "@/lib/db";
 import { getLanguage } from "@/lib/languages";
@@ -121,9 +122,21 @@ export async function respond(
     },
     { ...course, mode, languageId: language.id },
   );
-  const weakConcepts =
-    diagnosing && attempt.courseId ? await loadEarlierWeakConcepts({ userId, courseId: attempt.courseId, attemptId, languageId: language.id }) : diagnosing ? [] : undefined;
-  const status = buildStatusMessage({ stage: attempt.stage, code: attempt.code, languageHints: language.aiHints, run, submit, weakConcepts });
+  // Homework only: what the student showed in earlier attempts of this course, so the assistant skips what they know.
+  const profile = !diagnosing
+    ? undefined
+    : attempt.courseId
+      ? await loadLearnerProfile({ userId, courseId: attempt.courseId, attemptId, languageId: language.id })
+      : { weak: [], mastered: [] };
+  const status = buildStatusMessage({
+    stage: attempt.stage,
+    code: attempt.code,
+    languageHints: language.aiHints,
+    run,
+    submit,
+    weakConcepts: profile?.weak,
+    masteredConcepts: profile?.mastered,
+  });
 
   const draft = await generateCheckedReply(model, { system, history, status }, attempt.problem.referenceSolution, attempt.code);
   const reply = draft.reply;
