@@ -1,0 +1,12 @@
+{
+  "slug": "c-file-io-19",
+  "title": "大檔案分頁讀取",
+  "languageId": "c-gcc",
+  "concepts": [
+    "file-io",
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出總頁數"
+}

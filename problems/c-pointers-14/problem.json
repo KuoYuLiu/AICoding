@@ -1,0 +1,11 @@
+{
+  "slug": "c-pointers-14",
+  "title": "函式指標計算",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上 min 函式"
+}

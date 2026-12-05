@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-01",
+  "title": "交換兩個變數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "不用 tmp 交換"
+}

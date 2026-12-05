@@ -1,0 +1,12 @@
+{
+  "slug": "c-while-loop-18",
+  "title": "電梯模擬",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "conditionals",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "電梯容量有限"
+}

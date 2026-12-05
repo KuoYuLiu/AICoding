@@ -1,0 +1,11 @@
+{
+  "slug": "c-while-loop-17",
+  "title": "牛頓法平方根",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成求立方根"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "c-for-loop-02",
+  "title": "倒數計時",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "每次減 2"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-nested-loops-12",
+  "title": "完美數列表",
+  "languageId": "c-gcc",
+  "concepts": [
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成找豐數"
+}

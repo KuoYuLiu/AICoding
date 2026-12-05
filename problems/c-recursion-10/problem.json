@@ -1,0 +1,12 @@
+{
+  "slug": "c-recursion-10",
+  "title": "遞迴陣列最大值",
+  "languageId": "c-gcc",
+  "concepts": [
+    "recursion",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "遞迴算最小值"
+}

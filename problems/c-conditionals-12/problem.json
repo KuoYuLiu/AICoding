@@ -1,0 +1,11 @@
+{
+  "slug": "c-conditionals-12",
+  "title": "BMI 分類",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出理想體重範圍"
+}

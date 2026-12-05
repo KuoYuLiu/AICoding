@@ -1,0 +1,11 @@
+{
+  "slug": "c-strings-16",
+  "title": "變位字",
+  "languageId": "c-gcc",
+  "concepts": [
+    "strings",
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出要刪掉幾個字母才會變成變位字"
+}

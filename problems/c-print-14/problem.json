@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-14",
+  "title": "八進位與十六進位",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 3,
+  "variationHint": "十六進位前面加上 0x"
+}

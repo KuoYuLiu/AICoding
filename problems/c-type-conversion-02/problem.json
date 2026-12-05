@@ -1,0 +1,10 @@
+{
+  "slug": "c-type-conversion-02",
+  "title": "小數捨去",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成四捨五入"
+}

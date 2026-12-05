@@ -1,0 +1,12 @@
+{
+  "slug": "c-file-io-10",
+  "title": "合併兩個檔案",
+  "languageId": "c-gcc",
+  "concepts": [
+    "file-io",
+    "functions",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "合併時去除重複"
+}

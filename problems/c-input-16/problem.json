@@ -1,0 +1,12 @@
+{
+  "slug": "c-input-16",
+  "title": "讀入成績並分級",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "conditionals",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "再印出平均"
+}

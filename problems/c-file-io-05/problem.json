@@ -1,0 +1,11 @@
+{
+  "slug": "c-file-io-05",
+  "title": "成績檔",
+  "languageId": "c-gcc",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "另外寫一個 pass.txt 只存及格的人"
+}

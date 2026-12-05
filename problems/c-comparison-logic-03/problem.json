@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-03",
+  "title": "週末判斷",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上國定假日"
+}

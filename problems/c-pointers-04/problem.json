@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-04",
+  "title": "陣列的最大最小",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時回傳位置"
+}

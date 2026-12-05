@@ -1,0 +1,10 @@
+{
+  "slug": "c-comparison-logic-12",
+  "title": "區間重疊",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出重疊的區間"
+}

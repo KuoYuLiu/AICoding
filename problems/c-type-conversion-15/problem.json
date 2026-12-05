@@ -1,0 +1,12 @@
+{
+  "slug": "c-type-conversion-15",
+  "title": "十六進位轉十進位",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "反過來把十進位轉成十六進位"
+}

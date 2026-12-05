@@ -1,0 +1,12 @@
+{
+  "slug": "c-structs-17",
+  "title": "矩形重疊面積",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成三個矩形"
+}

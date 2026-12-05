@@ -1,0 +1,10 @@
+{
+  "slug": "c-structs-08",
+  "title": "複製結構",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs"
+  ],
+  "difficulty": 2,
+  "variationHint": "改用指標，看看有什麼不同"
+}

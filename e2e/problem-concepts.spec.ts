@@ -71,7 +71,11 @@ test("a teacher picks a problem's knowledge points, then filters the bank and th
   await teacher.reload();
   await expect(teacher.getByRole("checkbox", { name: /^除錯與邊界情況/ })).toBeChecked();
   await teacher.getByRole("combobox", { name: "程式語言" }).selectOption("c-gcc");
-  await expect(teacher.getByText("沒有符合篩選的題目")).toBeVisible();
+  // Another language starts over without knowledge points: the Python problem goes away and the
+  // bundled C practice set (problems/c-*) shows instead.
+  await expect(row).toHaveCount(0);
+  const cCount = await withDb(async (db) => Number((await db.query(`SELECT count(*) FROM "Problem" WHERE "languageId" = 'c-gcc'`)).rows[0].count));
+  await expect(teacher.getByTestId("bank-count")).toHaveText(new RegExp(`符合 ${cCount} 題`));
   await teacher.getByRole("button", { name: "清除篩選" }).click();
   await expect(row).toBeVisible();
   await expect(seeded).toBeVisible();

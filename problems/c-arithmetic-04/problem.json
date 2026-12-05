@@ -1,0 +1,11 @@
+{
+  "slug": "c-arithmetic-04",
+  "title": "梯形面積",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成三角形面積"
+}

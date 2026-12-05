@@ -1,0 +1,12 @@
+{
+  "slug": "c-type-conversion-09",
+  "title": "數字字串轉整數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "strings",
+    "for-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "支援負號"
+}

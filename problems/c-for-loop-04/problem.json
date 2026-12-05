@@ -1,0 +1,10 @@
+{
+  "slug": "c-for-loop-04",
+  "title": "印出偶數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成奇數"
+}

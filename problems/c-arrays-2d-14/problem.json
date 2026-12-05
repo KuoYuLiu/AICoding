@@ -1,0 +1,12 @@
+{
+  "slug": "c-arrays-2d-14",
+  "title": "生命遊戲一代",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成上下左右相接的環狀世界"
+}

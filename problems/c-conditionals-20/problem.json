@@ -1,0 +1,12 @@
+{
+  "slug": "c-conditionals-20",
+  "title": "西洋棋騎士",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals",
+    "comparison-logic",
+    "input"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出騎士從該位置能跳到的格數"
+}

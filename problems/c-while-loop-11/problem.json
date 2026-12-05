@@ -1,0 +1,12 @@
+{
+  "slug": "c-while-loop-11",
+  "title": "數字根",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "nested-loops",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成乘法的數字根"
+}

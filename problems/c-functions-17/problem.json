@@ -1,0 +1,12 @@
+{
+  "slug": "c-functions-17",
+  "title": "計算機函式",
+  "languageId": "c-gcc",
+  "concepts": [
+    "functions",
+    "pointers",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援次方 ^"
+}

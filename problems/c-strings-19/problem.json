@@ -1,0 +1,12 @@
+{
+  "slug": "c-strings-19",
+  "title": "括號配對",
+  "languageId": "c-gcc",
+  "concepts": [
+    "strings",
+    "arrays",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出最深的巢狀層數"
+}

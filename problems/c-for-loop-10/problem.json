@@ -1,0 +1,11 @@
+{
+  "slug": "c-for-loop-10",
+  "title": "因數列表",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "判斷是不是完美數"
+}

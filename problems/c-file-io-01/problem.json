@@ -1,0 +1,11 @@
+{
+  "slug": "c-file-io-01",
+  "title": "寫入再讀出",
+  "languageId": "c-gcc",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "寫兩次再讀"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-accumulator-12",
+  "title": "統計字母",
+  "languageId": "c-gcc",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "再算數字個數"
+}

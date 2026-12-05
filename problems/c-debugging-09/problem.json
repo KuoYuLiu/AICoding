@@ -1,0 +1,11 @@
+{
+  "slug": "c-debugging-09",
+  "title": "空輸入與 0",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "n 是負數時印 invalid"
+}

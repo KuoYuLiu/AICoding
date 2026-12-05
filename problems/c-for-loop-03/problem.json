@@ -1,0 +1,10 @@
+{
+  "slug": "c-for-loop-03",
+  "title": "九九乘法的一列",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "印到 k x n"
+}

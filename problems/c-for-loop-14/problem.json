@@ -1,0 +1,11 @@
+{
+  "slug": "c-for-loop-14",
+  "title": "數位倒印",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出位數和"
+}

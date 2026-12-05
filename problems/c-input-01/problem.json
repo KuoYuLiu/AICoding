@@ -1,0 +1,10 @@
+{
+  "slug": "c-input-01",
+  "title": "讀入一個整數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出 n - 1"
+}

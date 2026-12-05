@@ -1,0 +1,11 @@
+{
+  "slug": "c-while-loop-19",
+  "title": "Ulam 開心數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "找出 1 到 100 的開心數"
+}

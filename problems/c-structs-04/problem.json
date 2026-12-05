@@ -1,0 +1,11 @@
+{
+  "slug": "c-structs-04",
+  "title": "結構陣列",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "arrays"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出最貴的書"
+}

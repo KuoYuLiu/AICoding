@@ -1,0 +1,11 @@
+{
+  "slug": "c-debugging-13",
+  "title": "最大值的初值",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出最大值出現幾次"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "c-strings-18",
+  "title": "單字排序",
+  "languageId": "c-gcc",
+  "concepts": [
+    "strings",
+    "sorting-searching",
+    "arrays-2d"
+  ],
+  "difficulty": 5,
+  "variationHint": "依長度排序"
+}

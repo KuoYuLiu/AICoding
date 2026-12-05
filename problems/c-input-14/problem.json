@@ -1,0 +1,11 @@
+{
+  "slug": "c-input-14",
+  "title": "讀表格",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "nested-loops"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出每一行的總和"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "c-for-loop-05",
+  "title": "重複印字",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "每次換一行"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "c-input-09",
+  "title": "讀入名字與分數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "for-loop",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出最低分的人"
+}

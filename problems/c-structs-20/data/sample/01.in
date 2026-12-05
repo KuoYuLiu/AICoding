@@ -1,0 +1,7 @@
+6
+open A 100
+open B 50
+withdraw A 30
+transfer A B 100
+transfer B A 20
+deposit C 5

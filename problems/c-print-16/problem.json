@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-16",
+  "title": "對齊的成績單",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "for-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "最後印出全班平均"
+}

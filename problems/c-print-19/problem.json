@@ -1,0 +1,12 @@
+{
+  "slug": "c-print-19",
+  "title": "月曆",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "for-loop",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成星期一排第一格"
+}

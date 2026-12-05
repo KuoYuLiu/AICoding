@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-10",
+  "title": "找出指定字元",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "strings",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "找最後一個"
+}

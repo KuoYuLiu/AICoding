@@ -1,0 +1,11 @@
+{
+  "slug": "c-debugging-03",
+  "title": "scanf 忘了 &",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時印出最小值"
+}

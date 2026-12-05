@@ -1,0 +1,12 @@
+{
+  "slug": "c-arithmetic-15",
+  "title": "質數判斷",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "for-loop",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出最小的質因數"
+}

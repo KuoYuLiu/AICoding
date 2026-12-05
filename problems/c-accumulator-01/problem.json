@@ -1,0 +1,11 @@
+{
+  "slug": "c-accumulator-01",
+  "title": "1 加到 n",
+  "languageId": "c-gcc",
+  "concepts": [
+    "accumulator",
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "只加奇數"
+}

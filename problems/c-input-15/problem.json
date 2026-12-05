@@ -1,0 +1,12 @@
+{
+  "slug": "c-input-15",
+  "title": "混合讀取字元與數字",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上 * 和 /"
+}

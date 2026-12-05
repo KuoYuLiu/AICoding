@@ -1,0 +1,11 @@
+{
+  "slug": "c-recursion-05",
+  "title": "費氏數列",
+  "languageId": "c-gcc",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "用陣列記住算過的值"
+}

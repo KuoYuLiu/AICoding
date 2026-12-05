@@ -1,0 +1,11 @@
+{
+  "slug": "c-arithmetic-19",
+  "title": "星期幾",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出那個月有幾天"
+}

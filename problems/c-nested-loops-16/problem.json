@@ -1,0 +1,11 @@
+{
+  "slug": "c-nested-loops-16",
+  "title": "數字矩陣螺旋層",
+  "languageId": "c-gcc",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成離中心的距離"
+}

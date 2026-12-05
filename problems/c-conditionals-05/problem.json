@@ -1,0 +1,10 @@
+{
+  "slug": "c-conditionals-05",
+  "title": "成績等第",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "改用 switch 與 s / 10"
+}

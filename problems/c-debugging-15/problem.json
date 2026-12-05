@@ -1,0 +1,12 @@
+{
+  "slug": "c-debugging-15",
+  "title": "feof 的陷阱",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "while-loop",
+    "input"
+  ],
+  "difficulty": 4,
+  "variationHint": "遇到非數字時停止並印出警告"
+}

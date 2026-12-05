@@ -1,0 +1,12 @@
+{
+  "slug": "c-type-conversion-13",
+  "title": "百分比換算",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "for-loop",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成依級距對照表換算"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-14",
+  "title": "XOR 判斷",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "for-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "三個開關時怎麼判斷"
+}

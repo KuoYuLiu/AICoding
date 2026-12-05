@@ -1,0 +1,12 @@
+{
+  "slug": "c-debugging-18",
+  "title": "迴圈停不下來",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "while-loop",
+    "variables"
+  ],
+  "difficulty": 5,
+  "variationHint": "限制最多 1000 步"
+}

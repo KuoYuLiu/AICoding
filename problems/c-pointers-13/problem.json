@@ -1,0 +1,11 @@
+{
+  "slug": "c-pointers-13",
+  "title": "動態字串串接",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "用逗號連接"
+}

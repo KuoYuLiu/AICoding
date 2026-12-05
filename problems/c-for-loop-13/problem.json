@@ -1,0 +1,12 @@
+{
+  "slug": "c-for-loop-13",
+  "title": "質數列表",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出質數個數"
+}

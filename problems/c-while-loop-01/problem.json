@@ -1,0 +1,11 @@
+{
+  "slug": "c-while-loop-01",
+  "title": "累加到超過",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出那時的總和"
+}

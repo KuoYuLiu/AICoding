@@ -1,0 +1,10 @@
+{
+  "slug": "c-for-loop-08",
+  "title": "平方表",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "再加立方"
+}

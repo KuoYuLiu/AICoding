@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-06",
+  "title": "累積存款",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改用迴圈讀 n 天"
+}

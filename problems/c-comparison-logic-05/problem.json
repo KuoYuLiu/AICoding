@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-05",
+  "title": "三角形成立",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "判斷是不是直角三角形"
+}

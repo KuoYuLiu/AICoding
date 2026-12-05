@@ -1,0 +1,11 @@
+{
+  "slug": "c-arrays-2d-07",
+  "title": "矩陣相加",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成 A − B"
+}

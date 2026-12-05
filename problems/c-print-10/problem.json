@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-10",
+  "title": "跳脫字元",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印出一個 Tab 字元隔開的兩欄"
+}

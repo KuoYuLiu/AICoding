@@ -1,0 +1,12 @@
+{
+  "slug": "c-type-conversion-20",
+  "title": "時間差（跨日）",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "arithmetic",
+    "input"
+  ],
+  "difficulty": 5,
+  "variationHint": "印成「X 小時 Y 分 Z 秒」"
+}

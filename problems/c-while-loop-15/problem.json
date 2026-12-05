@@ -1,0 +1,12 @@
+{
+  "slug": "c-while-loop-15",
+  "title": "數字中的 7",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出這些數"
+}

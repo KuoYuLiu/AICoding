@@ -1,0 +1,10 @@
+{
+  "slug": "c-conditionals-07",
+  "title": "季節",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出那一季的月份"
+}

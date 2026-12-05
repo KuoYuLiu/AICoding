@@ -1,0 +1,10 @@
+{
+  "slug": "c-arithmetic-05",
+  "title": "分鐘換算",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上天數"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "c-accumulator-14",
+  "title": "兩個數一組的乘積和",
+  "languageId": "c-gcc",
+  "concepts": [
+    "accumulator",
+    "arithmetic",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "滿 2000 打八折"
+}

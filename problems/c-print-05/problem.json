@@ -1,0 +1,12 @@
+{
+  "slug": "c-print-05",
+  "title": "印出百分比符號",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "正確率改成保留一位小數"
+}

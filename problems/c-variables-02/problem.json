@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-02",
+  "title": "變數重新指定",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "再加一行 y = y + 1"
+}

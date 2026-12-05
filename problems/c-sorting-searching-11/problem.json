@@ -1,0 +1,11 @@
+{
+  "slug": "c-sorting-searching-11",
+  "title": "找數對（排序加雙指標）",
+  "languageId": "c-gcc",
+  "concepts": [
+    "sorting-searching",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "算出有幾組"
+}

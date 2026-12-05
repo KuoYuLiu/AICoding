@@ -1,0 +1,12 @@
+{
+  "slug": "c-arrays-2d-09",
+  "title": "鄰居個數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成八個方向（踩地雷）"
+}

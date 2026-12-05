@@ -1,0 +1,11 @@
+{
+  "slug": "c-while-loop-08",
+  "title": "do-while 選單",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上選項 3：印出目前選了幾次"
+}

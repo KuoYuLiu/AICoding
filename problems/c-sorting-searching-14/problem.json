@@ -1,0 +1,11 @@
+{
+  "slug": "c-sorting-searching-14",
+  "title": "會議室安排",
+  "languageId": "c-gcc",
+  "concepts": [
+    "sorting-searching",
+    "structs"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成兩間會議室"
+}

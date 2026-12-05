@@ -1,0 +1,11 @@
+{
+  "slug": "c-sorting-searching-19",
+  "title": "合併區間",
+  "languageId": "c-gcc",
+  "concepts": [
+    "sorting-searching",
+    "structs"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出沒被覆蓋的空隙"
+}

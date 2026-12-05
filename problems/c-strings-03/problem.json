@@ -1,0 +1,11 @@
+{
+  "slug": "c-strings-03",
+  "title": "逐字元印出",
+  "languageId": "c-gcc",
+  "concepts": [
+    "strings",
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成每個字元一行"
+}

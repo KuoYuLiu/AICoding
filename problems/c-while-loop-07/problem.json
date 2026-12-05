@@ -1,0 +1,11 @@
+{
+  "slug": "c-while-loop-07",
+  "title": "數字反轉",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "判斷是不是迴文"
+}

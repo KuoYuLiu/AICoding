@@ -1,0 +1,12 @@
+{
+  "slug": "c-variables-20",
+  "title": "BMI 與建議",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "conditionals",
+    "type-conversion"
+  ],
+  "difficulty": 5,
+  "variationHint": "同時印出理想體重"
+}

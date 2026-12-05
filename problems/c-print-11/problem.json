@@ -1,0 +1,12 @@
+{
+  "slug": "c-print-11",
+  "title": "收據",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上 5% 稅"
+}

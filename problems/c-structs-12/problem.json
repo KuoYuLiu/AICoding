@@ -1,0 +1,11 @@
+{
+  "slug": "c-structs-12",
+  "title": "巢狀結構",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出年紀最小的"
+}

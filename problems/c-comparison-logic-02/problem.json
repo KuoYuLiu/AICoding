@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-02",
+  "title": "是否在範圍內",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成判斷在範圍外"
+}

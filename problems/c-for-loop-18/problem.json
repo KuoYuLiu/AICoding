@@ -1,0 +1,11 @@
+{
+  "slug": "c-for-loop-18",
+  "title": "等差與等比",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出第 n 項的公式驗證"
+}

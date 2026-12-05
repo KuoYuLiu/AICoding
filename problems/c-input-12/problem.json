@@ -1,0 +1,12 @@
+{
+  "slug": "c-input-12",
+  "title": "讀到 0 為止",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成讀到 -1 為止"
+}

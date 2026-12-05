@@ -1,0 +1,12 @@
+{
+  "slug": "c-recursion-18",
+  "title": "合併排序",
+  "languageId": "c-gcc",
+  "concepts": [
+    "recursion",
+    "sorting-searching",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成由大到小"
+}

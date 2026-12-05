@@ -1,0 +1,10 @@
+{
+  "slug": "c-while-loop-05",
+  "title": "翻倍幾次",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成每小時增加 50%"
+}

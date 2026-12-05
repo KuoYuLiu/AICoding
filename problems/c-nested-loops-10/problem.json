@@ -1,0 +1,11 @@
+{
+  "slug": "c-nested-loops-10",
+  "title": "百錢買百雞",
+  "languageId": "c-gcc",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出公雞最多的組合"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-arrays-05",
+  "title": "陣列旋轉",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成向左旋轉"
+}

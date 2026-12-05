@@ -1,0 +1,11 @@
+{
+  "slug": "c-while-loop-10",
+  "title": "猜數字（二分）",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出猜的次數"
+}

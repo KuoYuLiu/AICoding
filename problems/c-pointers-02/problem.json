@@ -1,0 +1,10 @@
+{
+  "slug": "c-pointers-02",
+  "title": "用指標改值",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers"
+  ],
+  "difficulty": 1,
+  "variationHint": "用兩個指標指向同一個變數"
+}

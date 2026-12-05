@@ -1,0 +1,11 @@
+{
+  "slug": "c-nested-loops-20",
+  "title": "最大正方形全 1",
+  "languageId": "c-gcc",
+  "concepts": [
+    "nested-loops",
+    "arrays-2d"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成找最大的全 1 長方形面積"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "c-arithmetic-17",
+  "title": "分數加法",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "while-loop",
+    "input"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成分數乘法"
+}

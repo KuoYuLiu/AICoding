@@ -1,0 +1,11 @@
+{
+  "slug": "c-input-02",
+  "title": "讀入兩個數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出積"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "c-conditionals-19",
+  "title": "郵資計算",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改用陣列存級距"
+}

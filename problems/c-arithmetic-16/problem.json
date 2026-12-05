@@ -1,0 +1,11 @@
+{
+  "slug": "c-arithmetic-16",
+  "title": "快速冪取餘數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "用快速冪算費氏數列"
+}

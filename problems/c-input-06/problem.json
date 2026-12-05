@@ -1,0 +1,12 @@
+{
+  "slug": "c-input-06",
+  "title": "讀到檔案結尾",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "while-loop",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印出最大值"
+}

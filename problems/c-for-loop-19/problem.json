@@ -1,0 +1,11 @@
+{
+  "slug": "c-for-loop-19",
+  "title": "找出最長的連續遞增",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成非嚴格遞增"
+}

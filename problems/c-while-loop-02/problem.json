@@ -1,0 +1,11 @@
+{
+  "slug": "c-while-loop-02",
+  "title": "位數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出最高位數字"
+}

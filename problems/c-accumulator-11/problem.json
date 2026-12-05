@@ -1,0 +1,11 @@
+{
+  "slug": "c-accumulator-11",
+  "title": "存錢計畫",
+  "languageId": "c-gcc",
+  "concepts": [
+    "accumulator",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "每天多存 d%"
+}

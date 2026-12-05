@@ -1,0 +1,10 @@
+{
+  "slug": "c-input-05",
+  "title": "讀入單字",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "讀入兩個單字"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-strings-14",
+  "title": "壓縮字串",
+  "languageId": "c-gcc",
+  "concepts": [
+    "strings",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "寫出解壓縮"
+}

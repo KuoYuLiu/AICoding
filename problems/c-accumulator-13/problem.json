@@ -1,0 +1,11 @@
+{
+  "slug": "c-accumulator-13",
+  "title": "第二大的數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出第三大"
+}

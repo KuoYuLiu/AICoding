@@ -1,0 +1,11 @@
+{
+  "slug": "c-for-loop-16",
+  "title": "考拉茲步數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出每個數的步數"
+}

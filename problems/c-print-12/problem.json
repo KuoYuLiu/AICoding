@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-12",
+  "title": "表格標題",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "for-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "再加一欄立方"
+}

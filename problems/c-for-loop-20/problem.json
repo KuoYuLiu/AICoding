@@ -1,0 +1,12 @@
+{
+  "slug": "c-for-loop-20",
+  "title": "質因數分解",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "nested-loops",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出因數個數"
+}

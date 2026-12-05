@@ -1,0 +1,11 @@
+{
+  "slug": "c-functions-03",
+  "title": "印出分隔線",
+  "languageId": "c-gcc",
+  "concepts": [
+    "functions",
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "讓標題置中"
+}

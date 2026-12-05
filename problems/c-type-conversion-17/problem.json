@@ -1,0 +1,12 @@
+{
+  "slug": "c-type-conversion-17",
+  "title": "羅馬數字",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "反過來把羅馬數字轉成整數"
+}

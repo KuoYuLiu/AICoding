@@ -1,0 +1,12 @@
+{
+  "slug": "c-recursion-17",
+  "title": "N 皇后",
+  "languageId": "c-gcc",
+  "concepts": [
+    "recursion",
+    "arrays",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出所有解"
+}

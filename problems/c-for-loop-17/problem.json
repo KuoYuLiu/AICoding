@@ -1,0 +1,12 @@
+{
+  "slug": "c-for-loop-17",
+  "title": "數字三角形",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "nested-loops",
+    "print"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成每行從 1 開始"
+}

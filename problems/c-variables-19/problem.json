@@ -1,0 +1,12 @@
+{
+  "slug": "c-variables-19",
+  "title": "收銀找零最少張數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "arrays",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成每種面額數量有限"
+}

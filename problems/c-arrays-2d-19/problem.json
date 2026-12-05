@@ -1,0 +1,12 @@
+{
+  "slug": "c-arrays-2d-19",
+  "title": "最短路徑步數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays-2d",
+    "while-loop",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出走過的路線"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-17",
+  "title": "時間格式",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "反過來把 hh:mm:ss 換成秒數"
+}

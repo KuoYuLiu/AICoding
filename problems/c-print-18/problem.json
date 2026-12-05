@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-18",
+  "title": "數字金字塔",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成倒過來的金字塔"
+}

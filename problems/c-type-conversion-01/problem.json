@@ -1,0 +1,11 @@
+{
+  "slug": "c-type-conversion-01",
+  "title": "整數除法與小數除法",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成三個數的平均"
+}

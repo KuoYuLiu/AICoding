@@ -1,0 +1,12 @@
+{
+  "slug": "c-arrays-2d-16",
+  "title": "迷宮走一步",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays-2d",
+    "conditionals",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "記錄走過的格子數"
+}

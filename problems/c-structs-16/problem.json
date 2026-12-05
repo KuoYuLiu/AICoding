@@ -1,0 +1,11 @@
+{
+  "slug": "c-structs-16",
+  "title": "選課系統",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "超過 25 學分時警告"
+}

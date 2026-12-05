@@ -1,0 +1,10 @@
+{
+  "slug": "c-comparison-logic-04",
+  "title": "反向條件",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 1,
+  "variationHint": "說明 !!x 的用途"
+}

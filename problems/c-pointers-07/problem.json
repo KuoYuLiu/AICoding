@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-07",
+  "title": "字串指標長度",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "strings",
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "寫 myCopy"
+}

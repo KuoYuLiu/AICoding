@@ -1,0 +1,11 @@
+{
+  "slug": "c-arithmetic-09",
+  "title": "平方根",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "判斷 n 是不是完全平方數"
+}

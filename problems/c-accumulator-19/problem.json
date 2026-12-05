@@ -1,0 +1,12 @@
+{
+  "slug": "c-accumulator-19",
+  "title": "質數個數與總和",
+  "languageId": "c-gcc",
+  "concepts": [
+    "accumulator",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出最大的質數"
+}

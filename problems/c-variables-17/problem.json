@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-17",
+  "title": "三角形三邊",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "再判斷等腰與正三角形"
+}

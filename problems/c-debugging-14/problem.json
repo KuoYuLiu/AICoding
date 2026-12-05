@@ -1,0 +1,11 @@
+{
+  "slug": "c-debugging-14",
+  "title": "中間值溢位",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成向上取整"
+}

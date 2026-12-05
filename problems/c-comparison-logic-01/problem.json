@@ -1,0 +1,10 @@
+{
+  "slug": "c-comparison-logic-01",
+  "title": "比大小",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再加上 >= 與 !="
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-conditionals-10",
+  "title": "所得稅",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出實質稅率"
+}

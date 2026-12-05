@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-06",
+  "title": "印出小數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成保留三位小數"
+}

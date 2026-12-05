@@ -1,0 +1,11 @@
+{
+  "slug": "c-input-13",
+  "title": "讀座標",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出歐幾里得距離"
+}

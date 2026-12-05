@@ -1,0 +1,11 @@
+{
+  "slug": "c-input-08",
+  "title": "讀日期",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "print"
+  ],
+  "difficulty": 2,
+  "variationHint": "讀入時間 HH:MM"
+}

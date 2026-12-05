@@ -1,0 +1,12 @@
+{
+  "slug": "c-recursion-07",
+  "title": "遞迴反轉字串",
+  "languageId": "c-gcc",
+  "concepts": [
+    "recursion",
+    "strings",
+    "pointers"
+  ],
+  "difficulty": 2,
+  "variationHint": "判斷是不是回文（遞迴）"
+}

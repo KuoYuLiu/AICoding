@@ -1,0 +1,11 @@
+{
+  "slug": "c-input-07",
+  "title": "先讀個數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "for-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印出大於平均的個數"
+}

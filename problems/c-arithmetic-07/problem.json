@@ -1,0 +1,11 @@
+{
+  "slug": "c-arithmetic-07",
+  "title": "次方運算",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "for-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "改用 pow 再比較"
+}

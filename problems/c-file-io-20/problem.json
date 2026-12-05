@@ -1,0 +1,12 @@
+{
+  "slug": "c-file-io-20",
+  "title": "加密備份",
+  "languageId": "c-gcc",
+  "concepts": [
+    "file-io",
+    "strings",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成凱薩位移加密"
+}

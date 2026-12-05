@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-10",
+  "title": "找零",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上 100 元鈔票"
+}

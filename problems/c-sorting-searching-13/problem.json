@@ -1,0 +1,12 @@
+{
+  "slug": "c-sorting-searching-13",
+  "title": "下界搜尋",
+  "languageId": "c-gcc",
+  "concepts": [
+    "sorting-searching",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出 ≤ x 的最後一個位置"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "c-conditionals-01",
+  "title": "及格與否",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上 90 分以上印 excellent"
+}

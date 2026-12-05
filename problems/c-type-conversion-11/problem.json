@@ -1,0 +1,11 @@
+{
+  "slug": "c-type-conversion-11",
+  "title": "隱式轉型陷阱",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "再加上 (float) 的版本"
+}

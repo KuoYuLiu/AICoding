@@ -1,0 +1,11 @@
+{
+  "slug": "c-strings-04",
+  "title": "比較兩個字串",
+  "languageId": "c-gcc",
+  "concepts": [
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "忽略大小寫比較"
+}

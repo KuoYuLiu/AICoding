@@ -1,0 +1,12 @@
+{
+  "slug": "c-type-conversion-06",
+  "title": "平均分數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "for-loop",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出平均的整數部分"
+}

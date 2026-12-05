@@ -1,0 +1,10 @@
+{
+  "slug": "c-arrays-2d-03",
+  "title": "取出一格",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays-2d"
+  ],
+  "difficulty": 1,
+  "variationHint": "也印最大值的位置"
+}

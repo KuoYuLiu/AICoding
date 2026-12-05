@@ -1,0 +1,12 @@
+{
+  "slug": "c-sorting-searching-02",
+  "title": "泡沫排序",
+  "languageId": "c-gcc",
+  "concepts": [
+    "sorting-searching",
+    "arrays",
+    "nested-loops"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成由大到小"
+}

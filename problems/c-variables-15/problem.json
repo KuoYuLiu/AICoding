@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-15",
+  "title": "費氏數列的兩個變數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "for-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出第 n 項"
+}

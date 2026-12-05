@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-09",
+  "title": "時間換算",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "再換算成星期"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-while-loop-14",
+  "title": "ATM 提款",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "每天最多提領 3 次"
+}

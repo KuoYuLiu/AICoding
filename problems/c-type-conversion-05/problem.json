@@ -1,0 +1,10 @@
+{
+  "slug": "c-type-conversion-05",
+  "title": "ASCII 碼",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出 code 到 code+4 的五個字元"
+}

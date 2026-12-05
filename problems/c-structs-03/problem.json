@@ -1,0 +1,11 @@
+{
+  "slug": "c-structs-03",
+  "title": "長方形結構",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "比較兩個長方形誰比較大"
+}

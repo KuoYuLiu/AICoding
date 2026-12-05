@@ -1,0 +1,11 @@
+{
+  "slug": "c-arithmetic-02",
+  "title": "圓的面積",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成球的體積"
+}
