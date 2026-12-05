@@ -49,7 +49,8 @@ grep -q '^REDIS_PASSWORD=.\+' judge0.conf || set_conf REDIS_PASSWORD "$(openssl 
 grep -q '^POSTGRES_PASSWORD=.\+' judge0.conf || set_conf POSTGRES_PASSWORD "$(openssl rand -hex 24)"
 set_conf AUTHN_HEADER X-Auth-Token
 set_conf AUTHN_TOKEN "$JUDGE0_AUTHN_TOKEN"
-chmod 600 judge0.conf
+# The Judge0 containers run as uid 1000 and must be able to read the config.
+chown 1000:0 judge0.conf && chmod 600 judge0.conf
 # Listen on localhost only; Caddy is the public entry point.
 sed -i 's|"2358:2358"|"127.0.0.1:2358:2358"|; s|- 2358:2358|- "127.0.0.1:2358:2358"|' docker-compose.yml
 docker compose up -d db redis
