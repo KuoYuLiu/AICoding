@@ -1,0 +1,11 @@
+{
+  "slug": "java-type-conversion-12",
+  "title": "解析價格字串",
+  "languageId": "java",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "輸出也加上千分位"
+}

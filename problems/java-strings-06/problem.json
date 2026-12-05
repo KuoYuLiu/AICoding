@@ -1,0 +1,11 @@
+{
+  "slug": "java-strings-06",
+  "title": "大小寫互換",
+  "languageId": "java",
+  "concepts": [
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "只把每個單字的第一個字母變大寫"
+}

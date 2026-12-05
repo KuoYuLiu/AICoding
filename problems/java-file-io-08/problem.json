@@ -1,0 +1,11 @@
+{
+  "slug": "java-file-io-08",
+  "title": "存取設定檔",
+  "languageId": "java",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "支援修改某個 key 的值"
+}

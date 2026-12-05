@@ -1,0 +1,12 @@
+{
+  "slug": "java-print-13",
+  "title": "成績單",
+  "languageId": "java",
+  "concepts": [
+    "print",
+    "conditionals",
+    "for-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "最後一行印全班平均"
+}

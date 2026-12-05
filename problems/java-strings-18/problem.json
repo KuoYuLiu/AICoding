@@ -1,0 +1,12 @@
+{
+  "slug": "java-strings-18",
+  "title": "單字排序",
+  "languageId": "java",
+  "concepts": [
+    "strings",
+    "sorting-searching",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "依長度排序"
+}

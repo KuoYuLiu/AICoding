@@ -1,0 +1,11 @@
+{
+  "slug": "java-arrays-2d-13",
+  "title": "螺旋矩陣",
+  "languageId": "java",
+  "concepts": [
+    "arrays-2d",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成逆時針螺旋"
+}

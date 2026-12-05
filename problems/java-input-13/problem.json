@@ -1,0 +1,12 @@
+{
+  "slug": "java-input-13",
+  "title": "時間字串",
+  "languageId": "java",
+  "concepts": [
+    "input",
+    "strings",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "允許跨過午夜"
+}

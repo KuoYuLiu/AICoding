@@ -1,0 +1,11 @@
+{
+  "slug": "java-collections-10",
+  "title": "第一個只出現一次的字元",
+  "languageId": "java",
+  "concepts": [
+    "collections",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成最後一個只出現一次的字元"
+}

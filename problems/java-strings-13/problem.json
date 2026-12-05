@@ -1,0 +1,10 @@
+{
+  "slug": "java-strings-13",
+  "title": "回文判斷（忽略非字母）",
+  "languageId": "java",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出最長的回文子字串"
+}

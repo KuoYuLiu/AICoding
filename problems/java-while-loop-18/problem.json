@@ -1,0 +1,12 @@
+{
+  "slug": "java-while-loop-18",
+  "title": "質因數個數",
+  "languageId": "java",
+  "concepts": [
+    "while-loop",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出最大的質因數"
+}

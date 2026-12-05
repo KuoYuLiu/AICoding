@@ -1,0 +1,11 @@
+{
+  "slug": "java-type-conversion-01",
+  "title": "整數除以整數",
+  "languageId": "java",
+  "concepts": [
+    "type-conversion",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出餘數"
+}

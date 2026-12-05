@@ -1,0 +1,11 @@
+{
+  "slug": "java-functions-17",
+  "title": "計算機函式",
+  "languageId": "java",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援次方 ^"
+}

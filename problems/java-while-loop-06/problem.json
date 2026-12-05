@@ -1,0 +1,11 @@
+{
+  "slug": "java-while-loop-06",
+  "title": "輸入檢查",
+  "languageId": "java",
+  "concepts": [
+    "while-loop",
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "最多只能錯 3 次"
+}

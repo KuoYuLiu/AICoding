@@ -1,0 +1,12 @@
+{
+  "slug": "java-comparison-logic-18",
+  "title": "撲克牌型（部分）",
+  "languageId": "java",
+  "concepts": [
+    "comparison-logic",
+    "conditionals",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "允許 10 J Q K A 的順子"
+}

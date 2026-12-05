@@ -1,0 +1,11 @@
+{
+  "slug": "java-while-loop-14",
+  "title": "Ulam 開心數",
+  "languageId": "java",
+  "concepts": [
+    "while-loop",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "找出 1 到 100 的開心數"
+}

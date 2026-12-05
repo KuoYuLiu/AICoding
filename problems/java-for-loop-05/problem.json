@@ -1,0 +1,11 @@
+{
+  "slug": "java-for-loop-05",
+  "title": "總和與平均",
+  "languageId": "java",
+  "concepts": [
+    "for-loop",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "也印出最大值"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "java-arrays-10",
+  "title": "合併兩個已排序陣列",
+  "languageId": "java",
+  "concepts": [
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "合併時去掉重複"
+}

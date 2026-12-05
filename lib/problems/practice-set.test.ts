@@ -14,6 +14,7 @@ const SETS = [
   { name: "Python", prefix: "py", languageId: "python-3" },
   { name: "C", prefix: "c", languageId: "c-gcc" },
   { name: "C++", prefix: "cpp", languageId: "cpp-gpp" },
+  { name: "Java", prefix: "java", languageId: "java" },
 ] as const;
 
 describe.each(SETS)("$name practice set", ({ prefix, languageId }) => {

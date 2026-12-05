@@ -1,0 +1,11 @@
+{
+  "slug": "java-file-io-04",
+  "title": "開檔失敗的處理",
+  "languageId": "java",
+  "concepts": [
+    "file-io",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成建立任何不存在的檔案"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "java-recursion-02",
+  "title": "遞迴加總",
+  "languageId": "java",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "只加奇數"
+}

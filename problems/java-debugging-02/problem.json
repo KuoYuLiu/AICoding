@@ -1,0 +1,11 @@
+{
+  "slug": "java-debugging-02",
+  "title": "if 後面多了分號",
+  "languageId": "java",
+  "concepts": [
+    "debugging",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "再判斷奇偶"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "java-conditionals-11",
+  "title": "每月天數",
+  "languageId": "java",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改用 switch"
+}

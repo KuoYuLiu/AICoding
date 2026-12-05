@@ -1,0 +1,11 @@
+{
+  "slug": "java-classes-11",
+  "title": "統計物件",
+  "languageId": "java",
+  "concepts": [
+    "classes",
+    "collections"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上中位數"
+}

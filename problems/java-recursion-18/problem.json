@@ -1,0 +1,12 @@
+{
+  "slug": "java-recursion-18",
+  "title": "合併排序與逆序數",
+  "languageId": "java",
+  "concepts": [
+    "recursion",
+    "sorting-searching",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成由大到小"
+}

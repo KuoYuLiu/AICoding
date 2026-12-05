@@ -1,0 +1,11 @@
+{
+  "slug": "java-collections-17",
+  "title": "和為 k 的區段個數",
+  "languageId": "java",
+  "concepts": [
+    "collections",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出最長的那一段長度"
+}

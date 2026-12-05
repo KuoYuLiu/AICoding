@@ -1,0 +1,12 @@
+{
+  "slug": "java-input-18",
+  "title": "成績 CSV",
+  "languageId": "java",
+  "concepts": [
+    "input",
+    "strings",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "依總分排序"
+}

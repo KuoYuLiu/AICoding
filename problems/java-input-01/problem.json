@@ -1,0 +1,11 @@
+{
+  "slug": "java-input-01",
+  "title": "讀入兩個數相加",
+  "languageId": "java",
+  "concepts": [
+    "input",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成三個數"
+}

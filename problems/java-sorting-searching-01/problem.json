@@ -1,0 +1,11 @@
+{
+  "slug": "java-sorting-searching-01",
+  "title": "線性搜尋",
+  "languageId": "java",
+  "concepts": [
+    "sorting-searching",
+    "arrays"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出所有出現位置"
+}

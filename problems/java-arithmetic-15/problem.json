@@ -1,0 +1,11 @@
+{
+  "slug": "java-arithmetic-15",
+  "title": "星期幾",
+  "languageId": "java",
+  "concepts": [
+    "arithmetic",
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出那個月 1 號是星期幾"
+}

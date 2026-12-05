@@ -1,0 +1,11 @@
+{
+  "slug": "java-print-03",
+  "title": "同一行印出多個值",
+  "languageId": "java",
+  "concepts": [
+    "print",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "也印出差和積"
+}

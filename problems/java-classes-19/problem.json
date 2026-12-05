@@ -1,0 +1,12 @@
+{
+  "slug": "java-classes-19",
+  "title": "多項式類別",
+  "languageId": "java",
+  "concepts": [
+    "classes",
+    "arrays",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上微分"
+}

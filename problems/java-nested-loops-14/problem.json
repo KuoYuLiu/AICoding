@@ -1,0 +1,10 @@
+{
+  "slug": "java-nested-loops-14",
+  "title": "巴斯卡三角形",
+  "languageId": "java",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出第 n 列"
+}

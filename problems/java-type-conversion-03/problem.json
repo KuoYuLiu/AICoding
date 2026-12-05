@@ -1,0 +1,11 @@
+{
+  "slug": "java-type-conversion-03",
+  "title": "字串轉數字",
+  "languageId": "java",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "數字轉字串後算長度"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "java-debugging-19",
+  "title": "安全的輸入檢查",
+  "languageId": "java",
+  "concepts": [
+    "debugging",
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援十六進位 0x 開頭"
+}

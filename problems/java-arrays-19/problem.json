@@ -1,0 +1,11 @@
+{
+  "slug": "java-arrays-19",
+  "title": "滑動視窗最大和",
+  "languageId": "java",
+  "concepts": [
+    "arrays",
+    "accumulator"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成找最小和"
+}

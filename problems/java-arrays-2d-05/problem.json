@@ -1,0 +1,11 @@
+{
+  "slug": "java-arrays-2d-05",
+  "title": "轉置矩陣",
+  "languageId": "java",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops"
+  ],
+  "difficulty": 2,
+  "variationHint": "判斷是不是對稱矩陣"
+}

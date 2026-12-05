@@ -1,0 +1,11 @@
+{
+  "slug": "java-accumulator-15",
+  "title": "移動平均",
+  "languageId": "java",
+  "concepts": [
+    "accumulator",
+    "type-conversion"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成最近三個的平均"
+}

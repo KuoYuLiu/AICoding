@@ -1,0 +1,12 @@
+{
+  "slug": "java-exceptions-17",
+  "title": "後序運算式計算機",
+  "languageId": "java",
+  "concepts": [
+    "exceptions",
+    "strings",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 % 運算子"
+}

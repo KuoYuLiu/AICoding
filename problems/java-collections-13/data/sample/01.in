@@ -1,0 +1,6 @@
+add pen 10
+add cup 3
+remove pen 4
+query pen
+remove cup 5
+end

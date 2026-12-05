@@ -1,0 +1,12 @@
+{
+  "slug": "java-type-conversion-19",
+  "title": "分數轉小數",
+  "languageId": "java",
+  "concepts": [
+    "type-conversion",
+    "arithmetic",
+    "collections"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援負數"
+}

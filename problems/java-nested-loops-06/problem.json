@@ -1,0 +1,10 @@
+{
+  "slug": "java-nested-loops-06",
+  "title": "金字塔",
+  "languageId": "java",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 2,
+  "variationHint": "印成菱形"
+}

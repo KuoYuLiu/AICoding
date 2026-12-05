@@ -1,0 +1,10 @@
+{
+  "slug": "java-nested-loops-01",
+  "title": "印矩形",
+  "languageId": "java",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成空心矩形"
+}

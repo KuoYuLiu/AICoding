@@ -1,0 +1,10 @@
+{
+  "slug": "java-type-conversion-05",
+  "title": "四捨五入到整數",
+  "languageId": "java",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成四捨五入到小數一位"
+}

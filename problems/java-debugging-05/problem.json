@@ -1,0 +1,11 @@
+{
+  "slug": "java-debugging-05",
+  "title": "差一錯誤",
+  "languageId": "java",
+  "concepts": [
+    "debugging",
+    "arrays"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出相鄰差的最大值"
+}

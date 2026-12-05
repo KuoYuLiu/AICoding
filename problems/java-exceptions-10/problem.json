@@ -1,0 +1,12 @@
+{
+  "slug": "java-exceptions-10",
+  "title": "自訂例外類別",
+  "languageId": "java",
+  "concepts": [
+    "exceptions",
+    "classes",
+    "inheritance"
+  ],
+  "difficulty": 3,
+  "variationHint": "例外裡另外存分數，印出差多少"
+}

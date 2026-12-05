@@ -1,0 +1,12 @@
+{
+  "slug": "java-sorting-searching-07",
+  "title": "插入排序",
+  "languageId": "java",
+  "concepts": [
+    "sorting-searching",
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成由大到小"
+}

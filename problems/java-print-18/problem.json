@@ -1,0 +1,12 @@
+{
+  "slug": "java-print-18",
+  "title": "長條圖",
+  "languageId": "java",
+  "concepts": [
+    "print",
+    "for-loop",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成直的長條圖"
+}

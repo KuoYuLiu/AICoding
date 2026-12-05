@@ -1,0 +1,11 @@
+{
+  "slug": "java-variables-03",
+  "title": "變數累加",
+  "languageId": "java",
+  "concepts": [
+    "variables",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成扣分"
+}

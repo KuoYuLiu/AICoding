@@ -1,0 +1,11 @@
+{
+  "slug": "java-while-loop-17",
+  "title": "約瑟夫問題",
+  "languageId": "java",
+  "concepts": [
+    "while-loop",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "只印出最後留下的人"
+}

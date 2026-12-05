@@ -1,0 +1,12 @@
+{
+  "slug": "java-variables-14",
+  "title": "變數的作用範圍",
+  "languageId": "java",
+  "concepts": [
+    "variables",
+    "for-loop",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "連續三天達標再加 100"
+}

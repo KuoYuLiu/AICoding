@@ -1,0 +1,11 @@
+{
+  "slug": "java-functions-06",
+  "title": "最大公因數函式",
+  "languageId": "java",
+  "concepts": [
+    "functions",
+    "while-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "算 n 個數的 gcd"
+}

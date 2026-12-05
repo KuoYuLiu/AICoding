@@ -1,0 +1,11 @@
+{
+  "slug": "java-while-loop-03",
+  "title": "倒過來的數",
+  "languageId": "java",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "判斷是不是回文數"
+}

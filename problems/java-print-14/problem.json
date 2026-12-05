@@ -1,0 +1,11 @@
+{
+  "slug": "java-print-14",
+  "title": "數字金字塔",
+  "languageId": "java",
+  "concepts": [
+    "print",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "倒過來印"
+}

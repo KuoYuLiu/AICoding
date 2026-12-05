@@ -1,0 +1,10 @@
+{
+  "slug": "java-collections-20",
+  "title": "選課統計",
+  "languageId": "java",
+  "concepts": [
+    "collections"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出沒有和別人同修任何一門課的學生"
+}

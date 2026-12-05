@@ -1,0 +1,12 @@
+{
+  "slug": "java-comparison-logic-17",
+  "title": "排班規則檢查",
+  "languageId": "java",
+  "concepts": [
+    "comparison-logic",
+    "conditionals",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上「不能連續上班 6 天」"
+}

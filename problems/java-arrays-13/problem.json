@@ -1,0 +1,10 @@
+{
+  "slug": "java-arrays-13",
+  "title": "眾數",
+  "languageId": "java",
+  "concepts": [
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出所有眾數"
+}

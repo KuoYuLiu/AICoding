@@ -1,0 +1,12 @@
+{
+  "slug": "java-recursion-17",
+  "title": "N 皇后",
+  "languageId": "java",
+  "concepts": [
+    "recursion",
+    "arrays",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出所有解"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "java-classes-07",
+  "title": "時間類別",
+  "languageId": "java",
+  "concepts": [
+    "classes",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上秒"
+}

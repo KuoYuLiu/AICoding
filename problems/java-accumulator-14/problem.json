@@ -1,0 +1,12 @@
+{
+  "slug": "java-accumulator-14",
+  "title": "購物結帳",
+  "languageId": "java",
+  "concepts": [
+    "accumulator",
+    "arithmetic",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "滿 2000 打八折"
+}

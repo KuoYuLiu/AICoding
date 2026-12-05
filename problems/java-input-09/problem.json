@@ -1,0 +1,11 @@
+{
+  "slug": "java-input-09",
+  "title": "逗號分隔的輸入",
+  "languageId": "java",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成分號分隔"
+}

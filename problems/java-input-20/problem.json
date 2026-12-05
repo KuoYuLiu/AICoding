@@ -1,0 +1,12 @@
+{
+  "slug": "java-input-20",
+  "title": "區塊輸入",
+  "languageId": "java",
+  "concepts": [
+    "input",
+    "while-loop",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出最大的前三個區塊總和"
+}

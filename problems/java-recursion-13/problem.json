@@ -1,0 +1,12 @@
+{
+  "slug": "java-recursion-13",
+  "title": "全排列",
+  "languageId": "java",
+  "concepts": [
+    "recursion",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出第 k 個排列"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "java-while-loop-08",
+  "title": "數字根",
+  "languageId": "java",
+  "concepts": [
+    "while-loop",
+    "nested-loops"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成各位數相乘"
+}

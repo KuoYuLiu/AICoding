@@ -1,0 +1,10 @@
+{
+  "slug": "java-collections-01",
+  "title": "電話簿查詢",
+  "languageId": "java",
+  "concepts": [
+    "collections"
+  ],
+  "difficulty": 1,
+  "variationHint": "找不到時印出最接近的名字"
+}

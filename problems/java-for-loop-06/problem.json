@@ -1,0 +1,10 @@
+{
+  "slug": "java-for-loop-06",
+  "title": "倒數計時",
+  "languageId": "java",
+  "concepts": [
+    "for-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "每次減 2"
+}

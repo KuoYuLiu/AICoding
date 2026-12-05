@@ -1,0 +1,12 @@
+{
+  "slug": "java-accumulator-02",
+  "title": "n 個數的總和",
+  "languageId": "java",
+  "concepts": [
+    "accumulator",
+    "for-loop",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成算平均"
+}

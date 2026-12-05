@@ -1,0 +1,11 @@
+{
+  "slug": "java-while-loop-12",
+  "title": "數字分解（二進位）",
+  "languageId": "java",
+  "concepts": [
+    "while-loop",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成八進位"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "java-arithmetic-08",
+  "title": "複利還是單利",
+  "languageId": "java",
+  "concepts": [
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "每月複利一次"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "java-file-io-18",
+  "title": "遊戲存檔",
+  "languageId": "java",
+  "concepts": [
+    "file-io",
+    "functions",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "存多個存檔欄位 slot1、slot2"
+}

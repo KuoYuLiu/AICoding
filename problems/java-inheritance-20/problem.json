@@ -1,0 +1,10 @@
+{
+  "slug": "java-inheritance-20",
+  "title": "可復原的堆疊指令",
+  "languageId": "java",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 redo：重做最近一次被復原的指令"
+}

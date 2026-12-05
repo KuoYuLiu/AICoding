@@ -1,0 +1,10 @@
+{
+  "slug": "java-for-loop-02",
+  "title": "乘法表一列",
+  "languageId": "java",
+  "concepts": [
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "印到 k x n"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "java-sorting-searching-18",
+  "title": "快速排序",
+  "languageId": "java",
+  "concepts": [
+    "sorting-searching",
+    "recursion",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "改用中間元素當基準"
+}

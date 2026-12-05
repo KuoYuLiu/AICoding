@@ -1,0 +1,11 @@
+{
+  "slug": "java-type-conversion-09",
+  "title": "溢位觀察",
+  "languageId": "java",
+  "concepts": [
+    "type-conversion",
+    "variables"
+  ],
+  "difficulty": 3,
+  "variationHint": "找出不溢位的最大 n"
+}

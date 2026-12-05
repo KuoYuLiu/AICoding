@@ -1,0 +1,11 @@
+{
+  "slug": "java-print-04",
+  "title": "印出方框",
+  "languageId": "java",
+  "concepts": [
+    "print",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成兩層框"
+}

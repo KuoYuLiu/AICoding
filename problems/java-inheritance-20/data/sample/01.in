@@ -1,0 +1,11 @@
+10
+push 3
+push 4
+add
+print
+undo
+print
+swap
+print
+undo
+print

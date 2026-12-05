@@ -1,0 +1,11 @@
+{
+  "slug": "java-arithmetic-07",
+  "title": "一元二次方程式",
+  "languageId": "java",
+  "concepts": [
+    "arithmetic",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出虛根"
+}

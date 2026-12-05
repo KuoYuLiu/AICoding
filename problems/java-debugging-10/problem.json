@@ -1,0 +1,12 @@
+{
+  "slug": "java-debugging-10",
+  "title": "陣列越界",
+  "languageId": "java",
+  "concepts": [
+    "debugging",
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成印出最大值"
+}

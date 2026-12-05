@@ -1,0 +1,11 @@
+{
+  "slug": "java-collections-18",
+  "title": "視窗內的不同數",
+  "languageId": "java",
+  "concepts": [
+    "collections",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成印出每個視窗的眾數"
+}

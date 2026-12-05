@@ -1,0 +1,11 @@
+{
+  "slug": "java-strings-12",
+  "title": "字串轉整數",
+  "languageId": "java",
+  "concepts": [
+    "strings",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "支援開頭的負號"
+}

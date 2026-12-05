@@ -1,0 +1,11 @@
+{
+  "slug": "java-strings-04",
+  "title": "比較兩個字串",
+  "languageId": "java",
+  "concepts": [
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "忽略大小寫比較"
+}

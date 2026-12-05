@@ -1,0 +1,12 @@
+{
+  "slug": "java-input-19",
+  "title": "簡易計算機",
+  "languageId": "java",
+  "concepts": [
+    "input",
+    "conditionals",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援次方 ^"
+}

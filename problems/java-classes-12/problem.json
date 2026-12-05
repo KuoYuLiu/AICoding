@@ -1,0 +1,11 @@
+{
+  "slug": "java-classes-12",
+  "title": "比較物件排序",
+  "languageId": "java",
+  "concepts": [
+    "classes",
+    "sorting-searching"
+  ],
+  "difficulty": 3,
+  "variationHint": "同分時名次相同"
+}

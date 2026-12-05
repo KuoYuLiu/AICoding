@@ -1,0 +1,12 @@
+{
+  "slug": "java-debugging-12",
+  "title": "字元不是數字",
+  "languageId": "java",
+  "concepts": [
+    "debugging",
+    "strings",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成只保留偶數位數"
+}

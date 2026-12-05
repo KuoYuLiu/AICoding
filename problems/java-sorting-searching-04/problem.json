@@ -1,0 +1,11 @@
+{
+  "slug": "java-sorting-searching-04",
+  "title": "找最小值的位置",
+  "languageId": "java",
+  "concepts": [
+    "sorting-searching",
+    "arrays"
+  ],
+  "difficulty": 1,
+  "variationHint": "找最大值最後一次出現的位置"
+}

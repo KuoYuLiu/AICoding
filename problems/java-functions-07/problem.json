@@ -1,0 +1,10 @@
+{
+  "slug": "java-functions-07",
+  "title": "傳值不會改到原變數",
+  "languageId": "java",
+  "concepts": [
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成傳入陣列，觀察陣列內容會被改到"
+}

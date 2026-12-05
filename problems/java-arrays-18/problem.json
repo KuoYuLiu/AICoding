@@ -1,0 +1,11 @@
+{
+  "slug": "java-arrays-18",
+  "title": "大數加法",
+  "languageId": "java",
+  "concepts": [
+    "arrays",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成大數減法"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "java-inheritance-02",
+  "title": "正方形是一種矩形",
+  "languageId": "java",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 1,
+  "variationHint": "Square 再加上方法 side() 回傳邊長"
+}

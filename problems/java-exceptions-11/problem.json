@@ -1,0 +1,11 @@
+{
+  "slug": "java-exceptions-11",
+  "title": "例外往外傳",
+  "languageId": "java",
+  "concepts": [
+    "exceptions",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成收集所有錯誤位置再一起回報"
+}

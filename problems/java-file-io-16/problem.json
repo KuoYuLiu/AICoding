@@ -1,0 +1,11 @@
+{
+  "slug": "java-file-io-16",
+  "title": "隨機存取紀錄",
+  "languageId": "java",
+  "concepts": [
+    "file-io",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "支援修改第 k 筆的分數"
+}

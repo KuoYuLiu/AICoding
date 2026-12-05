@@ -1,0 +1,11 @@
+{
+  "slug": "java-arithmetic-05",
+  "title": "兩點距離",
+  "languageId": "java",
+  "concepts": [
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "三維空間"
+}
