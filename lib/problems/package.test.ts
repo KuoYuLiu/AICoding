@@ -6,6 +6,9 @@ import { findFailingTestCases, isVerifiedCopy, loadAllProblemPackages, loadProbl
 
 const root = path.join(process.cwd(), "problems");
 const sumToN = loadProblemPackage(path.join(root, "sum-to-n"));
+// Load the bundled problems once, while collecting tests: reading ~2,400 folders can take longer than a
+// single test's timeout on a slow Windows disk.
+const allProblems = loadAllProblemPackages(root);
 
 describe("loadProblemPackage", () => {
   it("reads metadata, statement, reference solution and test cases", () => {
@@ -31,7 +34,7 @@ describe("loadProblemPackage", () => {
   });
 
   it("finds every problem folder, in folder-name order", () => {
-    const slugs = loadAllProblemPackages(root).map((problem) => problem.slug);
+    const slugs = allProblems.map((problem) => problem.slug);
     expect(slugs).toContain("sum-to-n");
     expect(slugs).toEqual([...slugs].sort());
   });
@@ -73,7 +76,7 @@ describe("findFailingTestCases", () => {
 
 // Real execution: DOCKER_TESTS=1 npm test
 describe.runIf(process.env.DOCKER_TESTS === "1")("reference solutions with real Docker", () => {
-  it.each(loadAllProblemPackages(root).map((problem) => [problem.slug, problem] as const))(
+  it.each(allProblems.map((problem) => [problem.slug, problem] as const))(
     "%s passes all its test cases",
     async (_slug, problem) => {
       expect(await findFailingTestCases(new DockerRunner(), problem)).toEqual([]);
