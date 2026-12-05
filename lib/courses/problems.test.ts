@@ -6,7 +6,8 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { findStudentCourseProblem, listStudentCourses } from "./problems";
+import type { AssignmentState } from "./assignments";
+import { findStudentCourseProblem, listStudentCourses, markExpanded, newestFirst } from "./problems";
 
 const NOW = new Date("2026-12-05T00:00:00Z");
 const LATER = new Date("2026-12-06T00:00:00Z");
@@ -20,19 +21,42 @@ describe("listStudentCourses", () => {
       { courseId: "c2", status: "COMPLETED", grades: [{ total: 90 }] },
       { courseId: "c1", status: "IN_PROGRESS", grades: [] },
     ];
-    const assignment = (id: string, startsAt: Date | null) => ({ id, title: id, mode: "HOMEWORK", startsAt, endsAt: null, problems: [problem(attempts)] });
+    const assignment = (id: string, startsAt: Date | null) => ({ id, title: id, mode: "HOMEWORK", startsAt, endsAt: null, createdAt: new Date("2026-11-01T00:00:00Z"), problems: [problem(attempts)] });
     db.rosterEntry.findMany.mockResolvedValue([
       { studentNumber: "B1", name: "王小明", course: { id: "c1", name: "程設一", term: null, assignments: [assignment("hw1", null), assignment("hw2", LATER)] } },
       { studentNumber: "B1", name: "王小明", course: { id: "c2", name: "程設二", term: "115-2", reportsPublishedAt: new Date(), assignments: [assignment("hw1", null)] } },
     ]);
     const [first, second] = await listStudentCourses("u1", NOW);
-    expect(first.assignments.map((item) => [item.id, item.state, item.problemCount, item.problems.length])).toEqual([
-      ["hw1", "open", 1, 1],
-      ["hw2", "upcoming", 1, 0],
+    // Newest first: hw2 starts later, but has not started, so the newest open one (hw1) is expanded.
+    expect(first.assignments.map((item) => [item.id, item.state, item.problemCount, item.problems.length, item.expanded])).toEqual([
+      ["hw2", "upcoming", 1, 0, false],
+      ["hw1", "open", 1, 1, true],
     ]);
-    expect(first.assignments[0].problems[0]).toMatchObject({ attemptStatus: "IN_PROGRESS", publishedTotal: null });
+    expect(first.assignments[1].problems[0]).toMatchObject({ attemptStatus: "IN_PROGRESS", publishedTotal: null });
     expect(second.assignments[0].problems[0]).toMatchObject({ attemptStatus: "COMPLETED", publishedTotal: 90 });
     expect([first.reportsPublished, second.reportsPublished]).toEqual([false, true]);
+  });
+});
+
+describe("assignment order on the student home page", () => {
+  const at = (day: number) => new Date(`2026-12-${String(day).padStart(2, "0")}T00:00:00Z`);
+
+  it("puts the newest first, by start time or, without one, by when it was created", () => {
+    const list = [
+      { id: "week1", startsAt: at(1), createdAt: at(1) },
+      { id: "no-start", startsAt: null, createdAt: at(3) },
+      { id: "week2", startsAt: at(2), createdAt: at(1) },
+      { id: "week3", startsAt: at(4), createdAt: at(1) },
+    ];
+    expect(newestFirst(list).map((item) => item.id)).toEqual(["week3", "no-start", "week2", "week1"]);
+  });
+
+  it("expands only the newest assignment that has started", () => {
+    const states = (list: AssignmentState[]) => markExpanded(list.map((state) => ({ state, expanded: false }))).map((item) => item.expanded);
+    expect(states(["upcoming", "open", "closed"])).toEqual([false, true, false]);
+    expect(states(["closed", "open"])).toEqual([true, false]);
+    expect(states(["upcoming"])).toEqual([false]);
+    expect(states([])).toEqual([]);
   });
 });
 
