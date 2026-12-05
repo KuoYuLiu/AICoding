@@ -1,0 +1,11 @@
+{
+  "slug": "c-arithmetic-03",
+  "title": "奇數還是偶數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "判斷能不能被 3 整除"
+}

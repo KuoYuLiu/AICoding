@@ -1,0 +1,11 @@
+{
+  "slug": "c-input-10",
+  "title": "讀一整行",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出空白的個數"
+}

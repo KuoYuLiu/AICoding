@@ -1,0 +1,11 @@
+{
+  "slug": "c-conditionals-15",
+  "title": "停車場收費",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上每日上限"
+}

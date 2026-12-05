@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-06",
+  "title": "陣列名稱就是位址",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "只加到偶數位置"
+}

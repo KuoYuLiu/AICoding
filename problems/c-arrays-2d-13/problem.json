@@ -1,0 +1,11 @@
+{
+  "slug": "c-arrays-2d-13",
+  "title": "螺旋矩陣",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays-2d",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成逆時針螺旋"
+}

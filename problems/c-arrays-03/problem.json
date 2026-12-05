@@ -1,0 +1,11 @@
+{
+  "slug": "c-arrays-03",
+  "title": "比平均高的數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出比平均低的數"
+}

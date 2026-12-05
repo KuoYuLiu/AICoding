@@ -1,0 +1,12 @@
+{
+  "slug": "c-functions-18",
+  "title": "質因數分解函式",
+  "languageId": "c-gcc",
+  "concepts": [
+    "functions",
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "用分解結果算因數個數"
+}

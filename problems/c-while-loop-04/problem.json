@@ -1,0 +1,12 @@
+{
+  "slug": "c-while-loop-04",
+  "title": "讀到 -1 為止",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "input",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時印出個數"
+}

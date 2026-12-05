@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-01",
+  "title": "印出問候",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成印出兩行問候"
+}

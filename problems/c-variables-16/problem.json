@@ -1,0 +1,12 @@
+{
+  "slug": "c-variables-16",
+  "title": "存款複利",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "for-loop",
+    "type-conversion"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成每月複利"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "c-type-conversion-04",
+  "title": "四捨五入",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成四捨五入到小數第一位"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "c-debugging-06",
+  "title": "沒有初始化",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "accumulator",
+    "variables"
+  ],
+  "difficulty": 2,
+  "variationHint": "也印出負數的個數"
+}

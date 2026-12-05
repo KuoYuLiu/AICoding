@@ -1,0 +1,12 @@
+{
+  "slug": "c-comparison-logic-20",
+  "title": "身分證檢查碼",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "arrays",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "自動算出最後一碼檢查碼"
+}

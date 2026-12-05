@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-02",
+  "title": "印出整數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "同時印出 n 的兩倍"
+}

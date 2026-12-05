@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-15",
+  "title": "雙指標去重複",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "每個值最多保留兩個"
+}

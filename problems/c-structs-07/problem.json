@@ -1,0 +1,12 @@
+{
+  "slug": "c-structs-07",
+  "title": "庫存清單",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "arrays",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出總值最高的商品"
+}

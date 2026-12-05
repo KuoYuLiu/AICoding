@@ -1,0 +1,11 @@
+{
+  "slug": "c-structs-05",
+  "title": "時間相加",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成相減"
+}

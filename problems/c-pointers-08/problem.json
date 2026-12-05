@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-08",
+  "title": "排序兩個數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成由大到小"
+}

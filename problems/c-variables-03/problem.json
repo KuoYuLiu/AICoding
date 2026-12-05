@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-03",
+  "title": "長方形",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再算對角線長"
+}

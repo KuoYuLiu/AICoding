@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-11",
+  "title": "數位拆解",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出反轉後的三位數"
+}

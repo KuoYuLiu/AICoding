@@ -1,0 +1,11 @@
+{
+  "slug": "c-strings-11",
+  "title": "字母頻率",
+  "languageId": "c-gcc",
+  "concepts": [
+    "strings",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "判斷是不是全字母句"
+}

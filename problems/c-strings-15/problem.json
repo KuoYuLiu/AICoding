@@ -1,0 +1,11 @@
+{
+  "slug": "c-strings-15",
+  "title": "取代單字",
+  "languageId": "c-gcc",
+  "concepts": [
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "不分大小寫比對"
+}

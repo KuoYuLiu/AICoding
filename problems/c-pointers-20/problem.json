@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-20",
+  "title": "通用排序 qsort",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "sorting-searching",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成依個位數排序"
+}

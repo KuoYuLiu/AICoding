@@ -1,0 +1,12 @@
+{
+  "slug": "c-sorting-searching-09",
+  "title": "依兩個條件排序",
+  "languageId": "c-gcc",
+  "concepts": [
+    "sorting-searching",
+    "structs",
+    "pointers"
+  ],
+  "difficulty": 3,
+  "variationHint": "依離原點的距離排序"
+}

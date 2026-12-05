@@ -1,0 +1,11 @@
+{
+  "slug": "c-functions-12",
+  "title": "數字轉文字",
+  "languageId": "c-gcc",
+  "concepts": [
+    "functions",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成中文數字"
+}

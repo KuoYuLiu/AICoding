@@ -1,0 +1,10 @@
+{
+  "slug": "c-functions-07",
+  "title": "傳值不會改到原變數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "改用指標讓 a 也被改到"
+}

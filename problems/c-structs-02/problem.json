@@ -1,0 +1,11 @@
+{
+  "slug": "c-structs-02",
+  "title": "點的距離",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出中點"
+}

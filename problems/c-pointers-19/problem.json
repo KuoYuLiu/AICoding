@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-19",
+  "title": "動態堆疊",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "structs",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "使用量低於一半時縮小容量"
+}

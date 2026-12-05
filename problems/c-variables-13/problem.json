@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-13",
+  "title": "最大與最小",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "comparison-logic"
+  ],
+  "difficulty": 4,
+  "variationHint": "再印出平均"
+}

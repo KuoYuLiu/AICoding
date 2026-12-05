@@ -1,0 +1,11 @@
+{
+  "slug": "c-arrays-15",
+  "title": "最接近的兩個數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成差最大的兩個數"
+}

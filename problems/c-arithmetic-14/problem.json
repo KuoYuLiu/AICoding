@@ -1,0 +1,11 @@
+{
+  "slug": "c-arithmetic-14",
+  "title": "迴文數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "找出下一個比 n 大的迴文數"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-12",
+  "title": "二維陣列的指標",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "arrays-2d",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成每一行的總和"
+}

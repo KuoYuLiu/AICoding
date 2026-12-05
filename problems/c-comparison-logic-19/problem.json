@@ -1,0 +1,12 @@
+{
+  "slug": "c-comparison-logic-19",
+  "title": "電費級距",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上非夏季的費率"
+}

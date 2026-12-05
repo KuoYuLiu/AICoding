@@ -1,0 +1,11 @@
+{
+  "slug": "c-pointers-17",
+  "title": "鏈結串列",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "structs"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成插在尾端"
+}

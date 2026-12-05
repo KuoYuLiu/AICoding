@@ -1,0 +1,11 @@
+{
+  "slug": "c-for-loop-09",
+  "title": "階乘表",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出 n! 的位數"
+}

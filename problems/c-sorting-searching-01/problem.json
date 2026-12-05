@@ -1,0 +1,12 @@
+{
+  "slug": "c-sorting-searching-01",
+  "title": "線性搜尋",
+  "languageId": "c-gcc",
+  "concepts": [
+    "sorting-searching",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出所有出現位置"
+}

@@ -98,3 +98,16 @@ test("a teacher narrows the bank to a unit, then to knowledge points in it", asy
   await expect(teacher.getByRole("heading", { name: /物件導向 › 繼承/ })).toBeVisible();
   await teacher.screenshot({ path: "test-results/bank-unit-oop.png", fullPage: false });
 });
+
+test("the bundled C practice set fills every unit of the C map", async ({ teacher }) => {
+  await teacher.goto("/teacher/problems?language=c-gcc");
+  await teacher.getByTestId("bank-unit").selectOption("functions");
+  await expect(teacher).toHaveURL(/unit=functions/);
+  await expect(teacher.getByTestId("bank-count")).toContainText("符合 80 題");
+  await teacher.getByRole("checkbox", { name: /遞迴/ }).click({ force: true });
+  await expect(teacher).toHaveURL(/concept=recursion/);
+  await expect(teacher.getByTestId("bank-count")).toContainText("符合 21 題");
+  await expect(teacher.getByRole("heading", { name: /函式與演算法 › 遞迴/ })).toBeVisible();
+  await expect(teacher.getByRole("link", { name: "河內塔" })).toBeVisible();
+  await teacher.screenshot({ path: "test-results/bank-c-recursion.png", fullPage: false });
+});

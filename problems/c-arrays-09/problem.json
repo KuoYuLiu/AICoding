@@ -1,0 +1,11 @@
+{
+  "slug": "c-arrays-09",
+  "title": "前綴和查詢",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成區間平均"
+}

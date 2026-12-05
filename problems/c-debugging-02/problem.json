@@ -1,0 +1,11 @@
+{
+  "slug": "c-debugging-02",
+  "title": "= 與 ==",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "再判斷奇偶"
+}

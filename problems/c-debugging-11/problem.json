@@ -1,0 +1,12 @@
+{
+  "slug": "c-debugging-11",
+  "title": "用 printf 找錯",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "comparison-logic",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成 3 或 5 但不是 15 的倍數"
+}

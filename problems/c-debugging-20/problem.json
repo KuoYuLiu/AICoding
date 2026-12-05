@@ -1,0 +1,12 @@
+{
+  "slug": "c-debugging-20",
+  "title": "測資邊界大檢查",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "conditionals",
+    "variables"
+  ],
+  "difficulty": 5,
+  "variationHint": "同時印出 i 與 j"
+}

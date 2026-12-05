@@ -1,0 +1,12 @@
+{
+  "slug": "c-print-20",
+  "title": "長條圖",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "arrays",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "長條依比例縮放到最多 20 個"
+}

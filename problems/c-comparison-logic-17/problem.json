@@ -1,0 +1,12 @@
+{
+  "slug": "c-comparison-logic-17",
+  "title": "猜拳裁判",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals",
+    "for-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成三戰兩勝就結束"
+}

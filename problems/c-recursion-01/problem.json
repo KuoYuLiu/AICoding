@@ -1,0 +1,11 @@
+{
+  "slug": "c-recursion-01",
+  "title": "遞迴階乘",
+  "languageId": "c-gcc",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "算 n!! 雙階乘"
+}

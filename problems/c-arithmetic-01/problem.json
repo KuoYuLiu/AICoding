@@ -1,0 +1,10 @@
+{
+  "slug": "c-arithmetic-01",
+  "title": "四則運算",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改用 double 再算一次"
+}

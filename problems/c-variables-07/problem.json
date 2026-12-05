@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-07",
+  "title": "long long 大數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出 a 的平方加 b 的平方"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "c-conditionals-16",
+  "title": "身高分組",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals",
+    "for-loop",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成可以自訂分組界線"
+}

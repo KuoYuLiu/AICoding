@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-15",
+  "title": "閏年與月份天數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出那天是那年的第幾天"
+}

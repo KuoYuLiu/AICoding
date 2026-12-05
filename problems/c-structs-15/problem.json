@@ -1,0 +1,11 @@
+{
+  "slug": "c-structs-15",
+  "title": "多項式相加",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成相乘"
+}

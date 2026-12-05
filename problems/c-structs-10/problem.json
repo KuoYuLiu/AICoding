@@ -1,0 +1,11 @@
+{
+  "slug": "c-structs-10",
+  "title": "結構當參數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "判斷兩個圓是否相交"
+}

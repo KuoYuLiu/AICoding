@@ -1,0 +1,12 @@
+{
+  "slug": "c-arrays-2d-06",
+  "title": "成績表",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays-2d",
+    "accumulator",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出總分最高的學生"
+}

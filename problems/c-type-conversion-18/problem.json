@@ -1,0 +1,12 @@
+{
+  "slug": "c-type-conversion-18",
+  "title": "任意進位轉換",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "strings",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援小寫字母"
+}

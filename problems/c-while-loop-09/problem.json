@@ -1,0 +1,11 @@
+{
+  "slug": "c-while-loop-09",
+  "title": "考拉茲猜想",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "只印出最大值"
+}

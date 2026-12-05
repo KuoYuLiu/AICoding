@@ -1,0 +1,10 @@
+{
+  "slug": "c-structs-01",
+  "title": "學生資料",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs"
+  ],
+  "difficulty": 1,
+  "variationHint": "再加上是否及格"
+}

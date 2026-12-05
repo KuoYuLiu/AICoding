@@ -1,0 +1,10 @@
+{
+  "slug": "c-conditionals-06",
+  "title": "switch 星期",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印出中文"
+}

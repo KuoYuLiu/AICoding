@@ -1,0 +1,12 @@
+{
+  "slug": "c-arrays-2d-12",
+  "title": "鞍點",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成列最小、行最大"
+}

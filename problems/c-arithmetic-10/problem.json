@@ -1,0 +1,10 @@
+{
+  "slug": "c-arithmetic-10",
+  "title": "兩點距離",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成三維空間"
+}

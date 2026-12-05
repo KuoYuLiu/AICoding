@@ -1,0 +1,12 @@
+{
+  "slug": "c-while-loop-12",
+  "title": "存錢目標",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成每年調高存款金額"
+}

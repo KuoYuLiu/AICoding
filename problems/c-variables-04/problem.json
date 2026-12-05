@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-04",
+  "title": "常數 const",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上第二種飲料"
+}

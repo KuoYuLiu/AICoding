@@ -1,0 +1,10 @@
+{
+  "slug": "c-type-conversion-07",
+  "title": "溢位的觀察",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "找出最大不會溢位的 n"
+}

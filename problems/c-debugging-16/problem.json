@@ -1,0 +1,11 @@
+{
+  "slug": "c-debugging-16",
+  "title": "負數取餘數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出中文星期名稱"
+}

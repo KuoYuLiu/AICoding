@@ -1,0 +1,11 @@
+{
+  "slug": "c-type-conversion-08",
+  "title": "大小寫轉換",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "只把第一個字母大寫"
+}

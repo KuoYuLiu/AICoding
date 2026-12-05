@@ -1,0 +1,11 @@
+{
+  "slug": "c-while-loop-03",
+  "title": "減到小於零",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "每天花費會增加 1 元"
+}

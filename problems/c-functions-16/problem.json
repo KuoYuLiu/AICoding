@@ -1,0 +1,11 @@
+{
+  "slug": "c-functions-16",
+  "title": "陣列工具函式",
+  "languageId": "c-gcc",
+  "concepts": [
+    "functions",
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "indexOf 改成從後面找"
+}

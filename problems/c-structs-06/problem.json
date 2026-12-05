@@ -1,0 +1,12 @@
+{
+  "slug": "c-structs-06",
+  "title": "分數相加",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "arithmetic",
+    "while-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成相乘"
+}

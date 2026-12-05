@@ -1,0 +1,11 @@
+{
+  "slug": "c-file-io-11",
+  "title": "CSV 成績報表",
+  "languageId": "c-gcc",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "報表也寫出各科平均"
+}

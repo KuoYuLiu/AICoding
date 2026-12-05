@@ -1,0 +1,13 @@
+{
+  "slug": "c-structs-20",
+  "title": "銀行帳戶模擬",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "pointers",
+    "strings",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "記錄每個帳戶的交易次數"
+}

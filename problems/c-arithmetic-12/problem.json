@@ -1,0 +1,11 @@
+{
+  "slug": "c-arithmetic-12",
+  "title": "一元二次方程式",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "判別式小於 0 時印出複數根"
+}

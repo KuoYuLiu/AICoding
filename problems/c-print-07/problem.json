@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-07",
+  "title": "固定寬度對齊",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成靠左對齊 %-6d"
+}

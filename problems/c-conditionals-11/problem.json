@@ -1,0 +1,11 @@
+{
+  "slug": "c-conditionals-11",
+  "title": "巢狀判斷",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成判斷點離哪個軸比較近"
+}

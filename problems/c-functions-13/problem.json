@@ -1,0 +1,11 @@
+{
+  "slug": "c-functions-13",
+  "title": "函式組合：完全平方與費氏",
+  "languageId": "c-gcc",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出下一個費氏數"
+}

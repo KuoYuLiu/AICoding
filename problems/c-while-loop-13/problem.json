@@ -1,0 +1,12 @@
+{
+  "slug": "c-while-loop-13",
+  "title": "質數的下一個",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "for-loop",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "找出小於 n 的最大質數"
+}

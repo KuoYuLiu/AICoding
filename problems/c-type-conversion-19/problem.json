@@ -1,0 +1,12 @@
+{
+  "slug": "c-type-conversion-19",
+  "title": "金額轉國字大寫",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "arrays",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "擴充到萬位"
+}

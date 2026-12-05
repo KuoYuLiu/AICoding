@@ -1,0 +1,11 @@
+{
+  "slug": "c-file-io-03",
+  "title": "附加模式",
+  "languageId": "c-gcc",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "每行前面加上行號"
+}

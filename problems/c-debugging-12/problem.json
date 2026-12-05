@@ -1,0 +1,11 @@
+{
+  "slug": "c-debugging-12",
+  "title": "字串沒有結尾",
+  "languageId": "c-gcc",
+  "concepts": [
+    "debugging",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成只保留數字"
+}

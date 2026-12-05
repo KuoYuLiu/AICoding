@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-11",
+  "title": "密碼強度",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上「有符號」條件"
+}

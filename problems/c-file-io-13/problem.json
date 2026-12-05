@@ -1,0 +1,11 @@
+{
+  "slug": "c-file-io-13",
+  "title": "記錄最高分（讀寫同一檔）",
+  "languageId": "c-gcc",
+  "concepts": [
+    "file-io",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "保存前三名"
+}

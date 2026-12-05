@@ -1,0 +1,11 @@
+{
+  "slug": "c-accumulator-10",
+  "title": "最長連續上升",
+  "languageId": "c-gcc",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成最長連續相同"
+}

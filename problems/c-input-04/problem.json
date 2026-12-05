@@ -1,0 +1,11 @@
+{
+  "slug": "c-input-04",
+  "title": "讀入字元",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "大寫轉小寫"
+}

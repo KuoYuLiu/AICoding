@@ -1,0 +1,13 @@
+{
+  "slug": "c-file-io-18",
+  "title": "存檔與讀檔（遊戲進度）",
+  "languageId": "c-gcc",
+  "concepts": [
+    "file-io",
+    "structs",
+    "pointers",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "存多個存檔欄位 slot1、slot2"
+}

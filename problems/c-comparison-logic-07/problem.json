@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-07",
+  "title": "門票優惠",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上週三全票打九折"
+}

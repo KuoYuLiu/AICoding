@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-08",
+  "title": "補零編號",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成 3 位數"
+}

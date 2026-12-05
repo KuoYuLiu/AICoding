@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-06",
+  "title": "字母還是數字",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "再分大寫小寫"
+}

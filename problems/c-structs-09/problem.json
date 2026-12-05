@@ -1,0 +1,12 @@
+{
+  "slug": "c-structs-09",
+  "title": "依分數排序",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "sorting-searching",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "依姓名排序"
+}

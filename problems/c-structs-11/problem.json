@@ -1,0 +1,12 @@
+{
+  "slug": "c-structs-11",
+  "title": "typedef 與平均",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "arrays-2d",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出每科最高的人"
+}

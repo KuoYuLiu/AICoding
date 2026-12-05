@@ -1,0 +1,11 @@
+{
+  "slug": "c-functions-15",
+  "title": "計分板（全域與區域變數）",
+  "languageId": "c-gcc",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出最高的 combo 數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-nested-loops-07",
+  "title": "棋盤",
+  "languageId": "c-gcc",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "每格放大成 2×2"
+}

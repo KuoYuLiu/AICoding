@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-08",
+  "title": "三數相等",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出相等的那個數"
+}

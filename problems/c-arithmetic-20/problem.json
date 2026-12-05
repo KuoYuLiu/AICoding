@@ -1,0 +1,11 @@
+{
+  "slug": "c-arithmetic-20",
+  "title": "整數平方根（不用 math）",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成立方根"
+}

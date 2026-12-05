@@ -1,0 +1,12 @@
+{
+  "slug": "c-strings-09",
+  "title": "數單字",
+  "languageId": "c-gcc",
+  "concepts": [
+    "strings",
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出最長的單字"
+}

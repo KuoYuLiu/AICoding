@@ -1,0 +1,11 @@
+{
+  "slug": "c-input-20",
+  "title": "成績單解析",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "同時印出最高平均的姓名"
+}

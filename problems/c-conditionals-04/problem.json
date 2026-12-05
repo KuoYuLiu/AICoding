@@ -1,0 +1,11 @@
+{
+  "slug": "c-conditionals-04",
+  "title": "兩數較大者",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成三個數"
+}

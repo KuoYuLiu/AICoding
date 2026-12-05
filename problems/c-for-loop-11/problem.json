@@ -1,0 +1,11 @@
+{
+  "slug": "c-for-loop-11",
+  "title": "跳著數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "comparison-logic"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出數列的總和"
+}

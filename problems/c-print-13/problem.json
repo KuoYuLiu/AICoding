@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-13",
+  "title": "科學記號",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成 %g 看看差別"
+}

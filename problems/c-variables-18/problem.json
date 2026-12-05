@@ -1,0 +1,12 @@
+{
+  "slug": "c-variables-18",
+  "title": "停車費",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "arithmetic",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成跨日也能算"
+}

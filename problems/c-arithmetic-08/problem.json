@@ -1,0 +1,10 @@
+{
+  "slug": "c-arithmetic-08",
+  "title": "負數的除法與餘數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "算出向下取整的除法"
+}

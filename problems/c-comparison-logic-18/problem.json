@@ -1,0 +1,12 @@
+{
+  "slug": "c-comparison-logic-18",
+  "title": "日期合法性",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals",
+    "for-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出下一天的日期"
+}

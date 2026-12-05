@@ -1,0 +1,11 @@
+{
+  "slug": "c-arrays-20",
+  "title": "數字消消樂",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成三個相同才消掉"
+}

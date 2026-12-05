@@ -1,0 +1,12 @@
+{
+  "slug": "c-structs-19",
+  "title": "排行榜更新",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "arrays",
+    "sorting-searching"
+  ],
+  "difficulty": 5,
+  "variationHint": "同一人只保留最高分"
+}

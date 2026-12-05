@@ -1,0 +1,12 @@
+{
+  "slug": "c-variables-12",
+  "title": "加權平均",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "再印出總學分"
+}

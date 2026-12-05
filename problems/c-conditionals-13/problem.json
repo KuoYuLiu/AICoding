@@ -1,0 +1,11 @@
+{
+  "slug": "c-conditionals-13",
+  "title": "三角形種類",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals",
+    "comparison-logic"
+  ],
+  "difficulty": 4,
+  "variationHint": "再判斷直角"
+}

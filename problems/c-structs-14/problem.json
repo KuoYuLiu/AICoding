@@ -1,0 +1,12 @@
+{
+  "slug": "c-structs-14",
+  "title": "結構指標與 ->",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "pointers",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "分數不足時扣等級"
+}

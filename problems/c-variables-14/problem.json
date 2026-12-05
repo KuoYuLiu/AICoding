@@ -1,0 +1,12 @@
+{
+  "slug": "c-variables-14",
+  "title": "變數的範圍",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "for-loop",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成立方和"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-arithmetic-13",
+  "title": "閏年",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "comparison-logic"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出某個範圍內的閏年個數"
+}

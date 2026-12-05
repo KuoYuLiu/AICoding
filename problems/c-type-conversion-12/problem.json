@@ -1,0 +1,11 @@
+{
+  "slug": "c-type-conversion-12",
+  "title": "取出小數部分",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "支援負數"
+}

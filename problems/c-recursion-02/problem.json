@@ -1,0 +1,11 @@
+{
+  "slug": "c-recursion-02",
+  "title": "遞迴加總",
+  "languageId": "c-gcc",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "只加奇數"
+}

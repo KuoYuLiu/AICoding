@@ -1,0 +1,11 @@
+{
+  "slug": "c-functions-10",
+  "title": "陣列當參數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "functions",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "再寫 maxOf"
+}

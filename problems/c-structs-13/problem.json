@@ -1,0 +1,12 @@
+{
+  "slug": "c-structs-13",
+  "title": "通訊錄查詢",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "strings",
+    "sorting-searching"
+  ],
+  "difficulty": 4,
+  "variationHint": "支援依電話反查"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-03",
+  "title": "三行自我介紹",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "再加一行興趣"
+}

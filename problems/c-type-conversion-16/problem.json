@@ -1,0 +1,11 @@
+{
+  "slug": "c-type-conversion-16",
+  "title": "浮點數比較",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "comparison-logic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成相對誤差"
+}

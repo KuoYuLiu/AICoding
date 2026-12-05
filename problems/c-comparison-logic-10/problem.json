@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-10",
+  "title": "時間先後",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成比較日期"
+}

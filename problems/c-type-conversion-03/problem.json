@@ -1,0 +1,11 @@
+{
+  "slug": "c-type-conversion-03",
+  "title": "字元轉數字",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "讀入兩個數字字元組成兩位數"
+}

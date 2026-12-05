@@ -1,0 +1,11 @@
+{
+  "slug": "c-for-loop-06",
+  "title": "倍數列表",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出倍數的個數"
+}

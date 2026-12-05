@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-09",
+  "title": "短路求值",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改用 || 寫出相反的條件"
+}

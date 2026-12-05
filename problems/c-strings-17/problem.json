@@ -1,0 +1,11 @@
+{
+  "slug": "c-strings-17",
+  "title": "子字串出現位置",
+  "languageId": "c-gcc",
+  "concepts": [
+    "strings",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成不可重疊"
+}

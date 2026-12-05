@@ -1,0 +1,12 @@
+{
+  "slug": "c-while-loop-16",
+  "title": "阿姆斯壯數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "while-loop",
+    "for-loop",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出個數"
+}

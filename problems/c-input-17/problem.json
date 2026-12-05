@@ -1,0 +1,12 @@
+{
+  "slug": "c-input-17",
+  "title": "時間區間",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "for-loop",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "印成 X 小時 Y 分"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "c-arrays-2d-18",
+  "title": "數獨檢查",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出第一個出錯的列或行"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "c-input-18",
+  "title": "讀入字串到結尾並計數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "while-loop",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出最短的單字"
+}

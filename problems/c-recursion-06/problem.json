@@ -1,0 +1,11 @@
+{
+  "slug": "c-recursion-06",
+  "title": "遞迴位數和",
+  "languageId": "c-gcc",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成位數的乘積"
+}

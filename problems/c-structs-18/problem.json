@@ -1,0 +1,12 @@
+{
+  "slug": "c-structs-18",
+  "title": "撲克牌比大小",
+  "languageId": "c-gcc",
+  "concepts": [
+    "structs",
+    "functions",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成比總點數"
+}

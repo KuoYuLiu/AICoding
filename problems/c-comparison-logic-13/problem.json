@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-13",
+  "title": "點在矩形內",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "for-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成判斷點在圓內"
+}

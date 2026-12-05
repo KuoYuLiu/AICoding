@@ -1,0 +1,11 @@
+{
+  "slug": "c-conditionals-17",
+  "title": "猜數字提示",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "限制最多猜 7 次"
+}

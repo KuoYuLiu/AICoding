@@ -1,0 +1,12 @@
+{
+  "slug": "c-sorting-searching-12",
+  "title": "排序字串長度",
+  "languageId": "c-gcc",
+  "concepts": [
+    "sorting-searching",
+    "strings",
+    "arrays-2d"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成依最後一個字母排序"
+}

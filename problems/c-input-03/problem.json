@@ -1,0 +1,11 @@
+{
+  "slug": "c-input-03",
+  "title": "讀入小數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "print"
+  ],
+  "difficulty": 1,
+  "variationHint": "讀兩個小數印出平均"
+}

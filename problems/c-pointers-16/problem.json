@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-16",
+  "title": "回傳指標的陷阱",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "functions",
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上間隔參數 step"
+}

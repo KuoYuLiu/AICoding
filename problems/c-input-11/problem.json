@@ -1,0 +1,11 @@
+{
+  "slug": "c-input-11",
+  "title": "多組測資",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "for-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成讀到 0 0 為止"
+}

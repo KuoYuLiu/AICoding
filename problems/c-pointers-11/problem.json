@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-11",
+  "title": "指標陣列排序名字",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "strings",
+    "sorting-searching"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成依長度排序"
+}

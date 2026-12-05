@@ -1,0 +1,11 @@
+{
+  "slug": "c-for-loop-07",
+  "title": "字母表",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成大寫"
+}

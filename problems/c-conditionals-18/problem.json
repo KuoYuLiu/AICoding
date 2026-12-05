@@ -1,0 +1,12 @@
+{
+  "slug": "c-conditionals-18",
+  "title": "會員等級",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals",
+    "comparison-logic",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上升級還差多少"
+}

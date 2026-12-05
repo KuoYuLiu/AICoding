@@ -1,0 +1,11 @@
+{
+  "slug": "c-type-conversion-10",
+  "title": "整數轉二進位",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成十六進位"
+}

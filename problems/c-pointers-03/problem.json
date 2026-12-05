@@ -1,0 +1,12 @@
+{
+  "slug": "c-pointers-03",
+  "title": "同時回傳商與餘數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "functions",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再回傳是否整除"
+}

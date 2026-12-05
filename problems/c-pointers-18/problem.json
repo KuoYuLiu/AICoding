@@ -1,0 +1,11 @@
+{
+  "slug": "c-pointers-18",
+  "title": "二維動態陣列",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "arrays-2d"
+  ],
+  "difficulty": 5,
+  "variationHint": "每一列長度不同（鋸齒陣列）"
+}

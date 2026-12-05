@@ -1,0 +1,12 @@
+{
+  "slug": "c-print-09",
+  "title": "印出字元",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "input",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印出下一個字元"
+}

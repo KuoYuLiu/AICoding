@@ -1,0 +1,11 @@
+{
+  "slug": "c-pointers-01",
+  "title": "交換兩數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "三個數輪轉"
+}

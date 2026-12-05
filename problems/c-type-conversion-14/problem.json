@@ -1,0 +1,11 @@
+{
+  "slug": "c-type-conversion-14",
+  "title": "字元的數字和",
+  "languageId": "c-gcc",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "把連續的數字當成一個數字加總"
+}

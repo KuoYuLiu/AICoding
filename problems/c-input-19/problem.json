@@ -1,0 +1,12 @@
+{
+  "slug": "c-input-19",
+  "title": "連續計算到結尾",
+  "languageId": "c-gcc",
+  "concepts": [
+    "input",
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援小數運算"
+}

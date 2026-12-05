@@ -1,0 +1,11 @@
+{
+  "slug": "c-pointers-09",
+  "title": "動態配置陣列",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "用 realloc 讓陣列長大"
+}

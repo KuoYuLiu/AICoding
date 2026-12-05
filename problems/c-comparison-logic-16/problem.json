@@ -1,0 +1,11 @@
+{
+  "slug": "c-comparison-logic-16",
+  "title": "排序三個數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "comparison-logic",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成由大到小"
+}

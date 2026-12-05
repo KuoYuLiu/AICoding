@@ -1,0 +1,11 @@
+{
+  "slug": "c-for-loop-12",
+  "title": "費氏數列前 n 項",
+  "languageId": "c-gcc",
+  "concepts": [
+    "for-loop",
+    "variables"
+  ],
+  "difficulty": 3,
+  "variationHint": "只印偶數項"
+}

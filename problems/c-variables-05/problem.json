@@ -1,0 +1,11 @@
+{
+  "slug": "c-variables-05",
+  "title": "三數輪替",
+  "languageId": "c-gcc",
+  "concepts": [
+    "variables",
+    "input"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成往右輪替"
+}

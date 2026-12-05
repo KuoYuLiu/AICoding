@@ -1,0 +1,12 @@
+{
+  "slug": "c-arithmetic-18",
+  "title": "大數階乘位數",
+  "languageId": "c-gcc",
+  "concepts": [
+    "arithmetic",
+    "for-loop",
+    "type-conversion"
+  ],
+  "difficulty": 5,
+  "variationHint": "算出 n! 結尾有幾個 0"
+}

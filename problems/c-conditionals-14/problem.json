@@ -1,0 +1,11 @@
+{
+  "slug": "c-conditionals-14",
+  "title": "switch 計算機",
+  "languageId": "c-gcc",
+  "concepts": [
+    "conditionals",
+    "input"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上 % 運算"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "c-sorting-searching-17",
+  "title": "二分答案：切木頭",
+  "languageId": "c-gcc",
+  "concepts": [
+    "sorting-searching",
+    "functions",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成分配給 k 個人的最大公平份量"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "c-pointers-05",
+  "title": "指標走訪陣列",
+  "languageId": "c-gcc",
+  "concepts": [
+    "pointers",
+    "arrays"
+  ],
+  "difficulty": 2,
+  "variationHint": "用指標倒著走訪"
+}

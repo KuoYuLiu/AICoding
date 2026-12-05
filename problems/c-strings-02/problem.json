@@ -1,0 +1,10 @@
+{
+  "slug": "c-strings-02",
+  "title": "打招呼",
+  "languageId": "c-gcc",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "印成大寫"
+}

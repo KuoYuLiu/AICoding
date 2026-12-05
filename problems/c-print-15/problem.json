@@ -1,0 +1,11 @@
+{
+  "slug": "c-print-15",
+  "title": "星號方塊",
+  "languageId": "c-gcc",
+  "concepts": [
+    "print",
+    "nested-loops"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成空心方塊"
+}
