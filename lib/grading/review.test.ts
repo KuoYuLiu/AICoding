@@ -161,7 +161,7 @@ describe("listReviewQueue", () => {
       },
     ]);
     const items = await listReviewQueue({ id: "u1", role: "TEACHER" }, "c1");
-    expect(db.attempt.findMany.mock.calls[0][0].where).toEqual({ courseId: "c1", status: { not: "IN_PROGRESS" } });
+    expect(db.attempt.findMany.mock.calls[0][0].where).toEqual({ courseId: "c1", status: { not: "IN_PROGRESS" }, reviewOfId: null });
     expect(items).toEqual([
       expect.objectContaining({ studentName: "王小明", studentNumber: "B1", assignment: { id: "as1", title: "第一週", mode: "EXAM", endsAt: "2026-12-02T00:00:00.000Z" } }),
     ]);

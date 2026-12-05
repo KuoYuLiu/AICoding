@@ -18,10 +18,21 @@ export interface AttemptView {
 export async function getOrCreateAttempt(userId: string, problemId: string, courseId: string | null): Promise<AttemptView> {
   const db = getDb();
   const existing = await db.attempt.findFirst({
-    where: { userId, problemId, courseId },
+    // Self-study review attempts live beside the course's own; never pick one up here.
+    where: { userId, problemId, courseId, reviewOfId: null },
     orderBy: { startedAt: "desc" },
   });
   const attempt = existing ?? (await db.attempt.create({ data: { userId, problemId, courseId } }));
+  return toAttemptView(attempt);
+}
+
+/** One attempt by id, for a self-study review problem (created when the assistant asked for it). */
+export async function getAttemptView(attemptId: string): Promise<AttemptView | null> {
+  const attempt = await getDb().attempt.findUnique({ where: { id: attemptId } });
+  return attempt ? toAttemptView(attempt) : null;
+}
+
+function toAttemptView(attempt: { id: string; status: AttemptStatus; code: string; stage: number; updatedAt: Date; leaveCount: number }): AttemptView {
   return {
     id: attempt.id,
     status: attempt.status,

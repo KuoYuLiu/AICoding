@@ -125,6 +125,23 @@ export function validateGradeResult(value: unknown): { ok: true; result: GradeRe
 }
 
 /** Incomplete attempts (tests not all passed) score 1 on reflection; the rest is graded as usual. */
+/** The dimensions a self-study review problem counts toward. */
+export const REVIEW_DIMENSIONS: DimensionName[] = ["語法理解", "學習反饋"];
+/** Highest level for those dimensions when a review problem was not completed. */
+export const UNFINISHED_REVIEW_MAX_LEVEL = 2;
+
+/** Self-study: a review problem the student did not complete caps 語法理解 and 學習反饋 at 2. */
+export function applyReviewRule(result: GradeResult): GradeResult {
+  return {
+    ...result,
+    dimensions: result.dimensions.map((dimension) =>
+      REVIEW_DIMENSIONS.includes(dimension.name) && dimension.level > UNFINISHED_REVIEW_MAX_LEVEL
+        ? { ...dimension, level: UNFINISHED_REVIEW_MAX_LEVEL, comment: `${dimension.comment}（自學複習題沒有完成，依規則最多 ${UNFINISHED_REVIEW_MAX_LEVEL} 級。）`.trim() }
+        : dimension,
+    ),
+  };
+}
+
 export function applyIncompleteRule(result: GradeResult): GradeResult {
   return {
     ...result,

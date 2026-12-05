@@ -10,6 +10,7 @@ import type { ChatMessageView } from "@/lib/ai/chat-constants";
 import type { MaterialView } from "@/lib/courses/materials";
 import type { PublicProblem } from "@/lib/problems/public";
 import type { PublishedGradeView } from "@/lib/grading/student";
+import type { ReviewLink } from "@/lib/self-study/reviews";
 import { AssistantPane } from "./assistant-pane";
 import { ClosedNotice } from "./closed-notice";
 import { ExamGuard } from "./exam-guard";
@@ -18,6 +19,7 @@ import { CodeEditor, type BlockedInput } from "./code-editor";
 import { FinishDialog } from "./finish-dialog";
 import { OutputPane } from "./output-pane";
 import { ProblemPane } from "./problem-pane";
+import { ReviewBanner } from "./review-banner";
 import { useAutosave, type SaveStatus } from "./use-autosave";
 import { useChat } from "./use-chat";
 import { useRunner } from "./use-runner";
@@ -43,6 +45,10 @@ interface WorkspaceProps {
   materials?: MaterialView[];
   /** Set when the problem is an exam in this course. */
   exam?: { leaveLimit: number; endsAt: string | null } | null;
+  /** Self-study homework: the review problems given so far; null when self-study is off. */
+  reviews?: ReviewLink[] | null;
+  /** Set on a self-study review problem: what it practises and the original problem to go back to. */
+  reviewOf?: { conceptName: string; href: string; title: string } | null;
 }
 
 function useMediaQuery(query: string): boolean | null {
@@ -64,7 +70,7 @@ const MOBILE_TABS = [
 ] as const;
 type MobileTab = (typeof MOBILE_TABS)[number]["id"];
 
-export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], exam = null }: WorkspaceProps) {
+export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], exam = null, reviews = null, reviewOf = null }: WorkspaceProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const dark = useMediaQuery("(prefers-color-scheme: dark)") ?? false;
   const [mobileTab, setMobileTab] = useState<MobileTab>("code");
@@ -74,7 +80,11 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
   const readOnly = attempt.status !== "IN_PROGRESS" || status === "closed";
   const router = useRouter();
   const [finishOpen, setFinishOpen] = useState(false);
-  const { state: chat, send, append, dismissError } = useChat(attempt.id, { messages: initialChat, stage: attempt.stage });
+  // Reviews given during this visit; what the server sends wins for the same review (it may have ended since).
+  const [addedReviews, setAddedReviews] = useState<ReviewLink[]>([]);
+  const addReview = useCallback((review: ReviewLink) => setAddedReviews((current) => [...current.filter((item) => item.attemptId !== review.attemptId), review]), []);
+  const reviewList = [...(reviews ?? []), ...addedReviews.filter((item) => !(reviews ?? []).some((known) => known.attemptId === item.attemptId))];
+  const { state: chat, send, append, dismissError } = useChat(attempt.id, { messages: initialChat, stage: attempt.stage }, addReview);
   const openReflection = useCallback(
     (message: ChatMessageView) => {
       append(message, 5);
@@ -160,7 +170,8 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       onSend={send}
       onDismissError={dismissError}
       onFinish={readOnly ? undefined : () => setFinishOpen(true)}
-      closedNotice={readOnly ? <ClosedNotice status={attempt.status} grade={grade} /> : undefined}
+      finishLabel={reviewOf ? "完成複習" : undefined}
+      closedNotice={readOnly ? reviewOf ? <ReviewClosedNotice href={reviewOf.href} title={reviewOf.title} /> : <ClosedNotice status={attempt.status} grade={grade} /> : undefined}
     />
   );
 
@@ -171,11 +182,16 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
         passedAll={passedAll}
         attemptId={attempt.id}
         onClose={() => setFinishOpen(false)}
+        review={Boolean(reviewOf)}
         onFinished={() => {
           setFinishOpen(false);
-          router.refresh();
+          if (reviewOf) {
+            router.push(reviewOf.href);
+            router.refresh();
+          } else router.refresh();
         }}
       />
+      <ReviewBanner reviews={readOnly ? [] : reviewList} reviewOf={reviewOf} />
       {exam && !readOnly && <ExamGuard attemptId={attempt.id} leaveLimit={exam.leaveLimit} endsAt={exam.endsAt} initialLeaveCount={attempt.leaveCount} />}
       {toast && (
         <div
@@ -340,6 +356,17 @@ function EditorPane({ fileName, status, savedAt, running, disabled, onRun, onSub
         </div>
       </div>
       <div className="min-h-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+function ReviewClosedNotice({ href, title }: { href: string; title: string }) {
+  return (
+    <div data-testid="closed-notice" className="rounded-lg bg-zinc-50 px-3 py-3 text-sm dark:bg-zinc-900">
+      <p className="font-medium">這題複習已經結束</p>
+      <a href={href} className="mt-1 inline-block text-xs font-medium text-indigo-700 hover:underline dark:text-indigo-300">
+        回到「{title}」
+      </a>
     </div>
   );
 }

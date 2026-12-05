@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const tx = vi.hoisted(() => ({ attempt: { updateMany: vi.fn() }, grade: { create: vi.fn(), findFirst: vi.fn() } }));
 const db = vi.hoisted(() => ({
-  attempt: { findUnique: vi.fn() },
+  attempt: { findUnique: vi.fn(), updateMany: vi.fn() },
   runRecord: { findFirst: vi.fn() },
   $transaction: vi.fn(),
 }));
@@ -33,6 +33,19 @@ describe("finishAttempt", () => {
     expect(await finishAttempt("a1", "u1")).toMatchObject({ status: "INCOMPLETE" });
     db.runRecord.findFirst.mockResolvedValueOnce(null);
     expect(await finishAttempt("a1", "u1")).toMatchObject({ status: "INCOMPLETE" });
+  });
+
+  it("ends a self-study review without a grade, and closes the open reviews of an original", async () => {
+    db.runRecord.findFirst.mockResolvedValue({ passedCount: 4, totalCount: 4 });
+    db.attempt.findUnique.mockResolvedValueOnce({ userId: "u1", status: "IN_PROGRESS", reviewOfId: "a0" });
+    db.attempt.updateMany.mockResolvedValueOnce({ count: 1 });
+    expect(await finishAttempt("r1", "u1")).toEqual({ ok: true, status: "COMPLETED", gradeId: null });
+    expect(tx.grade.create).not.toHaveBeenCalled();
+
+    await finishAttempt("a1", "u1");
+    expect(tx.attempt.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { reviewOfId: "a1", status: "IN_PROGRESS" }, data: expect.objectContaining({ status: "INCOMPLETE" }) }),
+    );
   });
 
   it("refuses other students, finished attempts and a second click", async () => {

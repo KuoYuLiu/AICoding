@@ -8,10 +8,12 @@ interface FinishDialogProps {
   attemptId: string;
   onClose: () => void;
   onFinished: () => void;
+  /** A self-study review problem: not graded on its own, it counts toward the original problem. */
+  review?: boolean;
 }
 
 /** Confirms ending the attempt. Ending locks the editor and sends the work to grading. */
-export function FinishDialog({ open, passedAll, attemptId, onClose, onFinished }: FinishDialogProps) {
+export function FinishDialog({ open, passedAll, attemptId, onClose, onFinished, review = false }: FinishDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,10 +63,16 @@ export function FinishDialog({ open, passedAll, attemptId, onClose, onFinished }
           </span>
           <div>
             <h2 id="finish-title" className="text-base font-semibold">
-              {passedAll ? "結束作答並送交評分？" : "測資還沒全部通過，確定要結束嗎？"}
+              {review ? (passedAll ? "完成複習，回到原來的題目？" : "複習題還沒通過，確定要離開嗎？") : passedAll ? "結束作答並送交評分？" : "測資還沒全部通過，確定要結束嗎？"}
             </h2>
             <div id="finish-body" className="mt-2 space-y-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              {passedAll ? (
+              {review ? (
+                passedAll ? (
+                  <p>複習的過程會一起算進原來那一題的「語法理解」與「學習反饋」。</p>
+                ) : (
+                  <p>沒有完成的複習題，原來那一題的「語法理解」與「學習反饋」最多只能拿到「發展中」。離開後就不能再回來做這一題。</p>
+                )
+              ) : passedAll ? (
                 <p>結束後就不能再修改程式或和 AI 助理對話。AI 會依五個面向評量你的解題過程，老師確認後才會公佈成績。</p>
               ) : (
                 <>
@@ -99,7 +107,7 @@ export function FinishDialog({ open, passedAll, attemptId, onClose, onFinished }
           }`}
         >
           {busy && <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />}
-          {passedAll ? "結束並送交" : "仍要結束"}
+          {review ? (passedAll ? "完成複習" : "仍要離開") : passedAll ? "結束並送交" : "仍要結束"}
         </button>
       </div>
     </dialog>

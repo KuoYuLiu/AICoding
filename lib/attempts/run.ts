@@ -3,7 +3,8 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import { getLanguage } from "@/lib/languages";
 import { createRunner, runTestCases, type CodeRunner, type RunStatus, type TestCaseResult } from "@/lib/runner";
 import { explainRunError, type ErrorExplanation } from "@/lib/runner/explain";
-import { REFLECTION_OPENER, type ChatMessageView } from "@/lib/ai/chat-constants";
+import { REFLECTION_OPENER, reviewOpener, type ChatMessageView } from "@/lib/ai/chat-constants";
+import { conceptMap } from "@/lib/concepts/catalog";
 import { MAX_CODE_CHARS } from "./edit-history";
 
 export type RunKind = "run" | "submit";
@@ -93,7 +94,7 @@ export async function runAttempt(
   const db = getDb();
   const attempt = await db.attempt.findUnique({
     where: { id: attemptId },
-    select: { userId: true, status: true, stage: true, problem: { select: { languageId: true, id: true } } },
+    select: { userId: true, status: true, stage: true, reviewOfId: true, reviewConceptId: true, problem: { select: { languageId: true, id: true } } },
   });
   if (!attempt || attempt.userId !== userId) return { ok: false, reason: "not_found" };
   if (attempt.status !== "IN_PROGRESS") return { ok: false, reason: "closed" };
@@ -145,9 +146,13 @@ export async function runAttempt(
 
   // All hidden tests pass: the assistant opens stage 5 (learning reflection) with its first question.
   if (kind === "submit" && view.total > 0 && view.passed === view.total && attempt.stage < 5) {
+    // A self-study review problem asks one question about its knowledge point instead of the three reflection questions.
+    const opener = attempt.reviewOfId
+      ? reviewOpener(conceptMap(language.id).get(attempt.reviewConceptId ?? "")?.name ?? "這個觀念")
+      : REFLECTION_OPENER;
     const [message] = await db.$transaction([
       db.chatMessage.create({
-        data: { attemptId, role: "ASSISTANT", content: REFLECTION_OPENER, stage: 5 },
+        data: { attemptId, role: "ASSISTANT", content: opener, stage: 5 },
         select: { id: true, createdAt: true },
       }),
       db.attempt.update({ where: { id: attemptId }, data: { stage: 5 } }),
@@ -155,7 +160,7 @@ export async function runAttempt(
     return {
       ok: true,
       view,
-      reflection: { id: message.id, role: "assistant", content: REFLECTION_OPENER, createdAt: message.createdAt.toISOString() },
+      reflection: { id: message.id, role: "assistant", content: opener, createdAt: message.createdAt.toISOString() },
     };
   }
   return { ok: true, view };

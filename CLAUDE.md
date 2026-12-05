@@ -34,6 +34,8 @@ AICoding 是給程式設計初學者的 AI 輔助學習平台。老師建立課�
 
 階段 0 另含帳號與權限（2026-12-03 使用者要求，`lib/accounts`、`lib/auth`、`lib/courses/access.ts`）：角色有系統管理者、教師、助教、學生，存在 `User.role`，每次請求從資料庫讀取。系統管理者在「帳號管理」匯入（每行 Gmail,姓名,角色）或變更角色；`ADMIN_EMAILS` 永遠是系統管理者，舊的 `TEACHER_EMAILS` 在沒有系統管理者時讓列出的帳號成為第一位系統管理者。開課老師在課程頁加助教（`CourseStaff`）；助教只在被加入的課查看資料、審核與確認成績、匯出成績，不能修改課程、公佈成績或解鎖考試（`COURSE_PERMISSIONS`）。系統管理者看得到並能管理所有老師的課（2026-12-03 使用者要求）。系統管理者可切換成教師、助教、學生視角（cookie），頁面與 API 都照切換後的角色檢查。帳號變更寫入只新增的 `AccountLog`。
 
+階段 0 另含自學模式（2026-12-05 使用者要求，`lib/self-study`）：老師在開課表單或課程設定開啟（`Course.selfStudy`，考試不套用）。AI 助理可講解觀念並示範與本題無關的範例（6 行以內，`SELF_STUDY_CODE_LINES`），講完用小問題確認學生懂了才回題目（`prompts/assistant.md` 的「自學模式」段落）；講解後仍卡住時助理在 `review` 欄位要求複習題，系統出一題該知識點、難度低於原題（原題未設當 3 星，最低 1 星）、不在本課且該生沒做過的題庫題目（`lib/self-study/select.ts`），沒有就由 AI（評分模型）出題，參考解答跑過全部測資才存進題庫，作者記為開課老師並標「AI 出題・待審」（`Problem.aiGenerated`／`aiReviewPending`，老師在編輯頁存檔即解除）。複習題是同課程的另一份作答（`Attempt.reviewOfId`、`reviewConceptId`，網址 `/courses/[courseId]/practice/[attemptId]`），一次只有一題進行中、每題作答最多 2 題，自己不評分也不進審核清單；原題結束時仍進行中的複習題記為沒有完成。評分員讀原題時一併讀複習題，計入「語法理解」與「學習反饋」；有複習題沒完成時這兩面向最多 2 級（`applyReviewRule`，使用者選定）。
+
 不在階段 0 範圍：共同授課、名單欄位自訂、講義向量檢索（pgvector）、多校管理。遇到這些需求先記在 `docs/plan.md`，不要提前實作。
 
 ## 技術選型

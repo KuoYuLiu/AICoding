@@ -92,6 +92,7 @@ model Course {
   reportsPublishedAt DateTime? /// 老師公佈學習報告的時間；null 表示學生還看不到
   assistantPrompt    String? /// 老師自訂的 AI 助理主 prompt；null 用 prompts/assistant.md 的預設
   graderPrompt       String? /// 老師自訂的 AI 評分員 prompt；null 用 prompts/grader.md 的預設
+  selfStudy          Boolean          @default(false) /// 自學模式：AI 助理可講解示範，學生卡住時自動出知識點複習題（考試不套用）
   ownerId            String
   owner              User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   createdAt          DateTime         @default(now())
@@ -204,6 +205,8 @@ model Problem {
   concepts          String[]        @default([]) /// 知識點 id（config/concepts）：problem.json 指定，否則由參考解答辨識
   difficulty        Int? /// 難易度 1–5 顆星；null 表示未設定
   authorId          String? /// 在網站上新增題目的老師；null 表示由 problems/ 目錄 seed
+  aiGenerated       Boolean         @default(false) /// 自學模式由 AI 出的複習題（作者記為該課開課老師）
+  aiReviewPending   Boolean         @default(false) /// AI 出題還沒經老師檢查；老師在題庫存檔後清除
   author            User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
@@ -240,6 +243,10 @@ model Attempt {
   updatedAt    DateTime             @default(now()) @updatedAt /// 最後一次自動儲存
   finishedAt   DateTime?
   leaveCount   Int                  @default(0) /// 考試中離開作答畫面的次數
+  reviewOfId      String? /// 自學模式的複習題：所屬的原題作答；null 表示一般作答
+  reviewOf        Attempt?             @relation("ReviewAttempts", fields: [reviewOfId], references: [id], onDelete: Cascade)
+  reviews         Attempt[]            @relation("ReviewAttempts")
+  reviewConceptId String? /// 複習題要補強的知識點（config/concepts 的 id）
   messages     ChatMessage[]
   examEvents   ExamEvent[]
   editEvents   EditEvent[]
@@ -249,6 +256,7 @@ model Attempt {
 
   @@index([userId, problemId])
   @@index([courseId])
+  @@index([reviewOfId])
 }
 
 model ChatMessage {

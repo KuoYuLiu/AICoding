@@ -70,7 +70,7 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
                       title: true,
                       languageId: true,
                       attempts: {
-                        where: { userId },
+                        where: { userId, reviewOfId: null },
                         orderBy: { startedAt: "desc" },
                         select: {
                           courseId: true,

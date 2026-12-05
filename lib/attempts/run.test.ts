@@ -125,6 +125,16 @@ describe("reflection stage", () => {
     expect(db.chatMessage.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ role: "ASSISTANT", stage: 5 }) }));
   });
 
+  it("asks one question about the knowledge point on a self-study review problem", async () => {
+    db.attempt.findUnique.mockResolvedValueOnce({ userId: "u1", status: "IN_PROGRESS", stage: 2, reviewOfId: "a0", reviewConceptId: "for-range", problem: { id: "p1", languageId: "python-3" } });
+    allPass();
+    const outcome = await runAttempt("r1", "u1", "submit", "print(1)", runner, now);
+    if (!outcome.ok) throw new Error("expected ok");
+    expect(outcome.reflection?.content).toContain("「for 迴圈與 range」是做什麼用的");
+    expect(outcome.reflection?.content).toContain("完成複習");
+    expect(outcome.reflection?.content).not.toContain("第一個問題");
+  });
+
   it("does not repeat it, and never opens it from samples or a partial pass", async () => {
     db.attempt.findUnique.mockResolvedValueOnce({ userId: "u1", status: "IN_PROGRESS", stage: 5, problem: { id: "p1", languageId: "python-3" } });
     allPass();

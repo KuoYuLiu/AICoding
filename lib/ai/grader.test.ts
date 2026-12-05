@@ -161,3 +161,55 @@ describe("gradeVersion", () => {
     expect(db.attempt.findUniqueOrThrow).not.toHaveBeenCalled();
   });
 });
+
+describe("self-study review problems", () => {
+  const reviews = [
+    {
+      title: "印出 1 到 n",
+      conceptName: "for 迴圈",
+      completed: false,
+      submit: { passed: 1, total: 4 },
+      finalCode: "for i in range(n):",
+      messages: [
+        { role: "ASSISTANT" as const, content: "range 會從哪裡開始？" },
+        { role: "STUDENT" as const, content: "從 0 開始" },
+      ],
+    },
+  ];
+
+  it("adds the review problems and how they count after the platform rules, and nothing without them", () => {
+    expect(buildGraderPrompt(record)).not.toContain("自學複習題");
+    const prompt = buildGraderPrompt({ ...record, reviews });
+    expect(prompt).toContain("# 自學複習題");
+    expect(prompt).toContain("併入「語法理解」與「學習反饋」");
+    expect(prompt).toContain("## 複習題 1：印出 1 到 n（練習 for 迴圈）");
+    expect(prompt).toContain("沒有完成（隱藏測資 1/4 通過）");
+    expect(prompt).toContain("第 1 輪 學生：從 0 開始");
+    expect(prompt.indexOf("# 平台評分規則")).toBeLessThan(prompt.indexOf("# 自學複習題"));
+  });
+
+  it("caps 語法理解 and 學習反饋 at 2 when a review was not completed", async () => {
+    vi.clearAllMocks();
+    db.grade.findUniqueOrThrow.mockResolvedValue({ attemptId: "a1", status: "PENDING" });
+    const row = (status: string) => ({
+      code: record.finalCode,
+      status: "COMPLETED",
+      startedAt: start,
+      finishedAt: record.finishedAt,
+      problem: { statement: record.statement, languageId: "python-3" },
+      messages: record.messages,
+      editEvents: [],
+      runs: [],
+      reviews: [{ status, code: "", reviewConceptId: "for-range", problem: { title: "印出 1 到 n", languageId: "python-3" }, messages: [], runs: [] }],
+    });
+    db.$transaction.mockImplementation(async (operations: Promise<unknown>[]) => Promise.all(operations));
+    db.attempt.findUniqueOrThrow.mockResolvedValueOnce(row("INCOMPLETE")).mockResolvedValueOnce({ courseId: null });
+    const capped = await gradeVersion("g1", new FakeGraderModel());
+    // All 3 except 語法理解 (20) and 學習反饋 (15) at 2: 65 × 0.75 + 35 × 0.5 = 66.25, shown to one decimal.
+    expect(capped?.total).toBe(66.3);
+    expect(capped?.dimensions.find((dimension) => dimension.name === "語法理解")?.comment).toContain("自學複習題沒有完成");
+
+    db.attempt.findUniqueOrThrow.mockResolvedValueOnce(row("COMPLETED")).mockResolvedValueOnce({ courseId: null });
+    expect((await gradeVersion("g1", new FakeGraderModel()))?.total).toBe(75);
+  });
+});

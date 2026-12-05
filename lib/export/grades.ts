@@ -63,7 +63,7 @@ export async function exportCourseGrades(courseId: string, viewer: { id: string;
 
   const wantChat = request.fields.includes("chat");
   const attempts = await db.attempt.findMany({
-    where: { courseId, problemId: { in: course.problems.map((item) => item.problemId) } },
+    where: { courseId, reviewOfId: null, problemId: { in: course.problems.map((item) => item.problemId) } },
     orderBy: { startedAt: "desc" },
     select: {
       userId: true,

@@ -73,7 +73,7 @@ describe("teacher course routes", () => {
     const created = await createCourse(post({ name: "程式設計", term: "115-1", languageId: "python-3" }));
     expect(created.status).toBe(201);
     expect(await created.json()).toEqual({ id: "c9" });
-    expect(mocks.createCourse).toHaveBeenCalledWith(expect.objectContaining({ id: "t1", email: "t@example.test" }), { name: "程式設計", term: "115-1", languageId: "python-3", assistantPrompt: null, graderPrompt: null });
+    expect(mocks.createCourse).toHaveBeenCalledWith(expect.objectContaining({ id: "t1", email: "t@example.test" }), { name: "程式設計", term: "115-1", languageId: "python-3", assistantPrompt: null, graderPrompt: null, selfStudy: false });
   });
 
   it("lets assistants see the course but not change it, and keeps them from opening courses", async () => {

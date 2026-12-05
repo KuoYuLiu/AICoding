@@ -192,6 +192,47 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
               </Section>
             )}
 
+            {detail.reviews.length > 0 && (
+              <Section title="自學複習題（併入語法理解與學習反饋評分）" aside={<span className="text-xs text-zinc-500">{detail.reviews.length} 題</span>}>
+                <ul className="space-y-3 text-sm" data-testid="self-study-reviews">
+                  {detail.reviews.map((review) => {
+                    const submit = review.runs[0];
+                    return (
+                      <li key={review.id} className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="font-medium">{review.problem.title}</span>
+                          <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">練習 {concepts.get(review.reviewConceptId ?? "")?.name ?? review.reviewConceptId}</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                              review.status === "COMPLETED"
+                                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+                            }`}
+                          >
+                            {review.status === "COMPLETED" ? "已完成" : review.status === "IN_PROGRESS" ? "進行中" : "沒有完成"}
+                          </span>
+                          {review.problem.aiGenerated && <span className="text-xs text-zinc-500">AI 出題</span>}
+                          <span className="text-xs text-zinc-500">{submit ? `隱藏測資 ${submit.passedCount}/${submit.totalCount}` : "沒有提交"}</span>
+                        </p>
+                        <details className="mt-2">
+                          <summary className="cursor-pointer text-xs text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:text-indigo-300">看程式與對話（{review.messages.filter((message) => message.role === "STUDENT").length} 輪）</summary>
+                          <pre className="mt-2 overflow-x-auto rounded-md bg-zinc-50 p-2 text-xs dark:bg-zinc-950">{review.code || "（空白）"}</pre>
+                          <ol className="mt-2 space-y-1.5">
+                            {review.messages.map((message) => (
+                              <li key={message.id} className="whitespace-pre-wrap break-words text-xs">
+                                <span className="font-medium">{message.role === "STUDENT" ? "學生" : "AI 助理"}：</span>
+                                {message.content}
+                              </li>
+                            ))}
+                          </ol>
+                        </details>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Section>
+            )}
+
             <Section title="AI 助理對話全文" aside={<span className="text-xs text-zinc-500">{detail.messages.filter((message) => message.role === "STUDENT").length} 輪</span>}>
               {detail.messages.length === 0 ? (
                 <p className="text-sm text-zinc-500">學生沒有和 AI 助理對話。</p>

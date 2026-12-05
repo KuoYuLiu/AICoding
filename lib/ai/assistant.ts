@@ -4,9 +4,11 @@ import { loadLearnerProfile } from "@/lib/concepts/learner-profile";
 import { loadCourseContext } from "@/lib/courses/materials";
 import { getDb } from "@/lib/db";
 import { getLanguage } from "@/lib/languages";
-import { CORRECTIONS, SAFE_FALLBACK_REPLY, checkReply } from "./guards";
+import { SAFE_FALLBACK_REPLY, checkReply, correctionFor } from "./guards";
 import { createAssistantModel, REFUSAL_REPLY, type AssistantModel, type ChatTurn, type ModelRequest } from "./model";
-import { buildAssistantSystemPrompt } from "./prompts";
+import { buildAssistantSystemPrompt, SELF_STUDY_CODE_LINES } from "./prompts";
+import { conceptMap } from "@/lib/concepts/catalog";
+import { formatReviewStatus, listReviews, startReview, type ReviewLink, type StartReviewDeps } from "@/lib/self-study/reviews";
 import { buildStatusMessage } from "./status";
 import { GREETING, MAX_MESSAGE_CHARS, type ChatMessageView } from "./chat-constants";
 
@@ -31,8 +33,11 @@ export async function listChat(attemptId: string): Promise<ChatMessageView[]> {
   }));
 }
 
+/** Added to the reply when the assistant promised a review problem but none could be given. */
+export const NO_REVIEW_NOTE = "（這次沒有找到合適的練習題，我們就在這一題繼續練習。）";
+
 export type ChatOutcome =
-  | { ok: true; reply: ChatMessageView; stage: number }
+  | { ok: true; reply: ChatMessageView; stage: number; review?: ReviewLink }
   | { ok: false; reason: "not_found" | "closed" | "empty" | "too_long" }
   | { ok: false; reason: "rate_limited"; retryAfterSec: number };
 
@@ -42,6 +47,7 @@ export async function respond(
   rawMessage: string,
   model: AssistantModel = createAssistantModel(),
   now: Date = new Date(),
+  reviewDeps: StartReviewDeps = {},
 ): Promise<ChatOutcome> {
   const message = rawMessage.trim();
   if (!message) return { ok: false, reason: "empty" };
@@ -57,6 +63,8 @@ export async function respond(
       code: true,
       courseId: true,
       problemId: true,
+      reviewOfId: true,
+      reviewConceptId: true,
       problem: {
         select: {
           statement: true,
@@ -112,6 +120,10 @@ export async function respond(
       )?.assignment.mode ?? "HOMEWORK")
     : "HOMEWORK";
   const diagnosing = mode === "HOMEWORK";
+  // Self-study (homework only): the assistant may teach with longer examples and ask for review problems.
+  const isReview = Boolean(attempt.reviewOfId);
+  const selfStudy = diagnosing && course.selfStudy;
+  const reviewConcept = isReview ? (conceptMap(language.id).get(attempt.reviewConceptId ?? "")?.name ?? attempt.reviewConceptId) : null;
   const system = buildAssistantSystemPrompt(
     {
       statement: attempt.problem.statement,
@@ -120,7 +132,7 @@ export async function respond(
       languageId: language.id,
       concepts: attempt.problem.concepts,
     },
-    { ...course, mode, languageId: language.id },
+    { ...course, mode, languageId: language.id, selfStudy, reviewConcept },
   );
   // Homework only: what the student showed in earlier attempts of this course, so the assistant skips what they know.
   const profile = !diagnosing
@@ -136,10 +148,24 @@ export async function respond(
     submit,
     weakConcepts: profile?.weak,
     masteredConcepts: profile?.mastered,
+    reviews: selfStudy && !isReview ? formatReviewStatus(await listReviews(attemptId)) : undefined,
   });
 
-  const draft = await generateCheckedReply(model, { system, history, status }, attempt.problem.referenceSolution, attempt.code);
-  const reply = draft.reply;
+  const draft = await generateCheckedReply(
+    model,
+    { system, history, status },
+    attempt.problem.referenceSolution,
+    attempt.code,
+    selfStudy ? SELF_STUDY_CODE_LINES : undefined,
+  );
+  // The assistant asked for a review problem: give one now (from the bank, or written by AI and verified).
+  let review: ReviewLink | undefined;
+  let reply = draft.reply;
+  if (selfStudy && !isReview && draft.review.trim()) {
+    const started = await startReview(attemptId, draft.review.trim(), reviewDeps);
+    if (started.ok) review = started.review;
+    else if (started.reason === "no_problem") reply = `${reply}\n\n${NO_REVIEW_NOTE}`;
+  }
   const observations = diagnosing
     ? cleanDiagnosis(
         language.id,
@@ -163,7 +189,7 @@ export async function respond(
     }
     return message;
   });
-  return { ok: true, stage, reply: { id: saved.id, role: "assistant", content: reply, createdAt: saved.createdAt.toISOString() } };
+  return { ok: true, stage, reply: { id: saved.id, role: "assistant", content: reply, createdAt: saved.createdAt.toISOString() }, ...(review ? { review } : {}) };
 }
 
 export interface CheckedReply {
@@ -171,6 +197,8 @@ export interface CheckedReply {
   stage: number;
   /** The final draft's knowledge point evidence, still unvalidated. Kept even when the reply falls back. */
   diagnosis: unknown;
+  /** Self-study: the knowledge point id the assistant asked a review problem for, still unvalidated; "" for none. */
+  review: string;
   inputTokens: number;
   outputTokens: number;
   /** The first draft failed the output check, so the model was asked to rewrite it. */
@@ -185,23 +213,26 @@ export async function generateCheckedReply(
   request: Omit<ModelRequest, "correction">,
   referenceSolution: string,
   studentCode: string,
+  maxCodeLines = 3,
 ): Promise<CheckedReply> {
   let draft = await model.generate(request);
   let inputTokens = draft.inputTokens;
   let outputTokens = draft.outputTokens;
-  let problem = checkReply(draft.reply, referenceSolution, studentCode);
+  let problem = checkReply(draft.reply, referenceSolution, studentCode, maxCodeLines);
   const rewritten = problem !== null;
   if (problem) {
-    draft = await model.generate({ ...request, correction: CORRECTIONS[problem] });
+    draft = await model.generate({ ...request, correction: correctionFor(problem, maxCodeLines) });
     inputTokens += draft.inputTokens;
     outputTokens += draft.outputTokens;
-    problem = checkReply(draft.reply, referenceSolution, studentCode);
+    problem = checkReply(draft.reply, referenceSolution, studentCode, maxCodeLines);
   }
   const fellBack = problem !== null;
   return {
     reply: fellBack ? SAFE_FALLBACK_REPLY : draft.reply.trim() || REFUSAL_REPLY,
     stage: draft.stage,
     diagnosis: draft.diagnosis,
+    // A reply that fell back asks for nothing.
+    review: fellBack ? "" : (draft.review ?? ""),
     inputTokens,
     outputTokens,
     rewritten,

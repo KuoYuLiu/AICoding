@@ -154,10 +154,12 @@ function problemData(input: ProblemInput) {
   };
 }
 
-export async function createProblem(input: ProblemInput, authorId: string): Promise<{ id: string; slug: string }> {
+/** `aiGenerated`: a self-study review problem written by AI; it waits in the bank for its author (the course's teacher) to check it. */
+export async function createProblem(input: ProblemInput, authorId: string, options: { aiGenerated?: boolean } = {}): Promise<{ id: string; slug: string }> {
   const slug = newProblemSlug();
+  const ai = options.aiGenerated ? { aiGenerated: true, aiReviewPending: true } : {};
   return getDb().$transaction(async (tx) => {
-    const created = await tx.problem.create({ data: { slug, authorId, ...problemData(input) }, select: { id: true, slug: true } });
+    const created = await tx.problem.create({ data: { slug, authorId, ...ai, ...problemData(input) }, select: { id: true, slug: true } });
     await tx.testCase.createMany({ data: toTestCases(input).map((testCase, order) => ({ problemId: created.id, order, ...testCase })) });
     return created;
   });
@@ -165,10 +167,10 @@ export async function createProblem(input: ProblemInput, authorId: string): Prom
 
 type Change = { ok: true } | { ok: false; reason: "not_found" | "in_use" };
 
-/** Replaces the author's problem and its tests. Earlier attempts keep their recorded results. */
+/** Replaces the author's problem and its tests. Earlier attempts keep their recorded results. Saving an AI problem marks it checked. */
 export async function updateProblem(id: string, input: ProblemInput, authorId: string): Promise<Change> {
   return getDb().$transaction(async (tx) => {
-    const updated = await tx.problem.updateMany({ where: { id, authorId }, data: problemData(input) });
+    const updated = await tx.problem.updateMany({ where: { id, authorId }, data: { ...problemData(input), aiReviewPending: false } });
     if (updated.count === 0) return { ok: false, reason: "not_found" } as const;
     await tx.testCase.deleteMany({ where: { problemId: id } });
     await tx.testCase.createMany({ data: toTestCases(input).map((testCase, order) => ({ problemId: id, order, ...testCase })) });
@@ -199,6 +201,9 @@ export interface BankProblem {
   difficulty: Difficulty | null;
   authorName: string | null;
   mine: boolean;
+  /** Written by AI for a self-study review; `aiReviewPending` until its author saves it from the edit form. */
+  aiGenerated: boolean;
+  aiReviewPending: boolean;
   courses: number;
   attempts: number;
   samples: number;
@@ -258,6 +263,8 @@ export async function listBank(teacherId: string): Promise<BankProblem[]> {
       concepts: true,
       difficulty: true,
       authorId: true,
+      aiGenerated: true,
+      aiReviewPending: true,
       updatedAt: true,
       createdAt: true,
       author: { select: { name: true, email: true } },
@@ -276,6 +283,8 @@ export async function listBank(teacherId: string): Promise<BankProblem[]> {
     difficulty: asDifficulty(problem.difficulty),
     authorName: problem.author ? (problem.author.name ?? problem.author.email) : null,
     mine: problem.authorId === teacherId,
+    aiGenerated: problem.aiGenerated,
+    aiReviewPending: problem.aiReviewPending,
     courses: problem._count.courses,
     attempts: problem._count.attempts,
     samples: problem.testCases.filter((item) => !item.hidden).length,

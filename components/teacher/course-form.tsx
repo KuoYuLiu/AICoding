@@ -14,6 +14,8 @@ export interface CourseFormValues {
   /** null: the default prompt. */
   assistantPrompt: string | null;
   graderPrompt: string | null;
+  /** Self-study: the assistant may teach and gives review problems; exams never use it. */
+  selfStudy: boolean;
 }
 
 export interface DefaultPrompts {
@@ -122,7 +124,7 @@ export function CourseForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const values = { name: form.get("name"), term: form.get("term"), languageId, assistantPrompt, graderPrompt };
+    const values = { name: form.get("name"), term: form.get("term"), languageId, assistantPrompt, graderPrompt, selfStudy: form.get("selfStudy") === "on" };
     setBusy(true);
     setMessage(null);
     try {
@@ -176,6 +178,21 @@ export function CourseForm({
       >
         {busy ? "儲存中…" : courseId ? "儲存" : "開設課程"}
       </button>
+      <label className="flex items-start gap-3 rounded-xl border border-zinc-200 p-4 text-sm sm:col-span-4 dark:border-zinc-800">
+        <input
+          type="checkbox"
+          name="selfStudy"
+          defaultChecked={initial?.selfStudy ?? false}
+          aria-describedby="self-study-help"
+          className="mt-0.5 size-4 shrink-0 rounded border-zinc-300 accent-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        />
+        <span>
+          <span className="font-medium">自學模式</span>
+          <span id="self-study-help" className="mt-1 block text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+            AI 助理可以講解觀念並示範與題目無關的範例（6 行以內），確認學生懂了才回到題目；學生在某個知識點講解後仍卡住，會自動出一題較簡單的複習題（每題作答最多 2 題，題庫沒有合適的由 AI 出題並驗證測資，存進題庫標「AI 出題・待審」）。複習的表現算進原題的「語法理解」與「學習反饋」。考試不套用，可隨時開關。
+          </span>
+        </span>
+      </label>
       <details open={customised} className="rounded-xl border border-zinc-200 p-4 sm:col-span-4 dark:border-zinc-800">
         <summary className="cursor-pointer text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
           AI 助理與 AI 評分的 prompt（選用，預設已填好）

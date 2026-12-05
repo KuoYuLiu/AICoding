@@ -96,7 +96,7 @@ describe("repository", () => {
   });
 
   it("loads the course name and materials for the assistant", async () => {
-    expect(await loadCourseContext(null)).toEqual({ courseName: null, materials: NO_MATERIALS, assistantPrompt: null });
+    expect(await loadCourseContext(null)).toEqual({ courseName: null, materials: NO_MATERIALS, assistantPrompt: null, selfStudy: false });
     db.course.findUnique.mockResolvedValueOnce({ name: "程式設計（一）", assistantPrompt: "自訂 {{題目敘述}}", materials: [{ kind: "TEXT", title: "講義", url: null, content: "迴圈" }] });
     const context = await loadCourseContext("c1");
     expect(context.courseName).toBe("程式設計（一）");

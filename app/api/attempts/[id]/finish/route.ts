@@ -25,6 +25,7 @@ export async function POST(_request: Request, context: RouteContext<"/api/attemp
 
   // Grading takes a while (a batch, usually within an hour); the student does not wait for it.
   // A failure leaves the grade pending for the teacher to retry.
-  after(() => startGrading([outcome.gradeId]));
+  const gradeId = outcome.gradeId;
+  if (gradeId) after(() => startGrading([gradeId]));
   return Response.json({ status: outcome.status });
 }

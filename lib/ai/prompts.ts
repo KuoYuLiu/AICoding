@@ -38,7 +38,8 @@ export function applyLanguageTerms(template: string, languageId: string = DEFAUL
 }
 
 function textBlockUnder(markdown: string, heading: string): string {
-  const match = new RegExp(`## ${heading}\\s+[\\s\\S]*?\`\`\`text\\n([\\s\\S]*?)\`\`\``).exec(markdown);
+  const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp(`## ${escaped}\\s+[\\s\\S]*?\`\`\`text\\n([\\s\\S]*?)\`\`\``).exec(markdown);
   if (!match) throw new Error(`prompts/assistant.md has no text block under "## ${heading}"`);
   return match[1];
 }
@@ -49,6 +50,21 @@ export function loadAssistantTemplate(source?: string): string {
 }
 
 export type AssignmentModeName = "HOMEWORK" | "EXAM";
+
+/** Self-study: added after the homework block when the course turns it on. */
+export function loadSelfStudyTemplate(source?: string): string {
+  return textBlockUnder(assistantMarkdown(source), "自學模式（附加在課程模式之後）");
+}
+
+/** A self-study review problem: replaces the homework block. */
+export function loadReviewTemplate(source?: string): string {
+  return textBlockUnder(assistantMarkdown(source), "複習題模式");
+}
+
+/** Review problems one attempt may get. */
+export const MAX_REVIEWS_PER_ATTEMPT = 2;
+/** Longest code block the assistant may show while teaching in self-study. */
+export const SELF_STUDY_CODE_LINES = 6;
 
 /** The block filled in for {{作答模式}}: knowledge point diagnosis for homework, guidance only for exams. */
 export function loadModeTemplate(mode: AssignmentModeName, source?: string): string {
@@ -69,6 +85,11 @@ const OUTPUT_FORMAT_BASE = `# 輸出格式
 回覆一個 JSON 物件：
 - reply：給學生看的回覆，遵守上面所有規則。
 - stage：你判斷學生「現在」所在的階段，只能是 1 到 4。學生還沒達到下一階段的條件時維持原階段，一次最多前進一個階段。`;
+
+const REVIEW_FORMAT = {
+  on: `- review：要系統出複習題時填知識點代號（依自學模式的規則），其他時候填空字串。`,
+  off: `- review：一律填空字串。`,
+} as const;
 
 const DIAGNOSIS_FORMAT = {
   HOMEWORK: `- diagnosis：這一輪看到的知識點證據，最多 3 筆；沒有明確證據就回傳空陣列。每筆包含 concept（知識點代號，只能用上面列出的代號）、signal（struggling 表示卡住，understood 表示已經理解）與 evidence（一句話說明依據，不超過 60 字，不寫學生姓名）。這個欄位只給老師看，不會顯示給學生。`,
@@ -102,6 +123,10 @@ export interface CourseForPrompt {
   assistantPrompt?: string | null;
   /** The problem's language: picks the wording of the default prompt. */
   languageId?: string;
+  /** The course turned self-study on (homework only): the assistant may teach and ask for a review problem. */
+  selfStudy?: boolean;
+  /** This attempt is a self-study review problem for this knowledge point (its display name). */
+  reviewConcept?: string | null;
 }
 
 /** `source`: another version of prompts/assistant.md (scripts compare it with the current one); the mode block comes from it too. */
@@ -110,10 +135,17 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
   const languageId = course.languageId ?? problem.languageId ?? DEFAULT_LANGUAGE_ID;
   const concepts = formatProblemConcepts(languageId, problem.concepts ?? []);
   const diagnosisFormat = DIAGNOSIS_FORMAT[mode];
-  const modeBlock = loadModeTemplate(mode, source)
+  const review = mode === "HOMEWORK" && course.reviewConcept ? course.reviewConcept : null;
+  const selfStudy = mode === "HOMEWORK" && Boolean(course.selfStudy) && !review;
+  const homework = loadModeTemplate(mode, source)
     .replace("{{本題知識點}}", concepts.listed)
     .replace("{{其他知識點}}", concepts.others)
     .trim();
+  const modeBlock = review
+    ? `${homework}\n\n${loadReviewTemplate(source).replace("{{複習知識點}}", review).trim()}`
+    : selfStudy
+      ? `${homework}\n\n${loadSelfStudyTemplate(source).replace("{{複習題上限}}", String(MAX_REVIEWS_PER_ATTEMPT)).trim()}`
+      : homework;
   const samples = problem.samples
     .map((sample, index) => `範例 ${index + 1}\n輸入：\n${sample.input.trimEnd()}\n輸出：\n${sample.expectedOutput.trimEnd()}`)
     .join("\n\n");
@@ -136,5 +168,5 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
   const main = course.assistantPrompt || template || loadAssistantTemplate(source);
   const withMode = main.includes("{{作答模式}}") ? main : `${main.trim()}\n\n{{作答模式}}`;
   const filled = applyLanguageTerms(withMode, languageId).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
-  return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}`);
+  return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}\n${REVIEW_FORMAT[selfStudy ? "on" : "off"]}`);
 }

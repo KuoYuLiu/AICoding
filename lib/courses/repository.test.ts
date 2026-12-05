@@ -11,7 +11,7 @@ vi.mock("@/lib/db", () => ({ getDb: () => db }));
 import { createCourse, getStaffCourse, listStaffCourses, parseCourseInput, setJoinCode, updateCourse } from "./repository";
 
 const OWNER = { id: "t1", email: "t@example.test" };
-const input = { name: "程式設計", term: "115-1", languageId: "python-3", assistantPrompt: null, graderPrompt: null };
+const input = { name: "程式設計", term: "115-1", languageId: "python-3", assistantPrompt: null, graderPrompt: null, selfStudy: false };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -21,7 +21,9 @@ beforeEach(() => {
 
 describe("parseCourseInput", () => {
   it("cleans the form and rejects bad values", () => {
-    expect(parseCourseInput({ name: "  程式設計　（一） ", term: " ", languageId: "python-3" })).toEqual({ ok: true, value: { name: "程式設計 (一)", term: null, languageId: "python-3", assistantPrompt: null, graderPrompt: null } });
+    expect(parseCourseInput({ name: "  程式設計　（一） ", term: " ", languageId: "python-3" })).toEqual({ ok: true, value: { name: "程式設計 (一)", term: null, languageId: "python-3", assistantPrompt: null, graderPrompt: null, selfStudy: false } });
+    expect(parseCourseInput({ ...input, selfStudy: true })).toMatchObject({ ok: true, value: { selfStudy: true } });
+    expect(parseCourseInput({ ...input, selfStudy: "yes" })).toMatchObject({ ok: true, value: { selfStudy: false } });
     expect(parseCourseInput({ name: "", languageId: "python-3" })).toMatchObject({ ok: false });
     expect(parseCourseInput({ name: "x".repeat(81), languageId: "python-3" })).toMatchObject({ ok: false });
     expect(parseCourseInput({ name: "程式設計", languageId: "cobol" })).toEqual({ ok: false, error: "請選擇程式語言" });
@@ -56,7 +58,7 @@ describe("courses", () => {
   });
 
   it("shows staff the courses they own or assist on, with their access", async () => {
-    const row = (ownerId: string) => ({ id: "c1", name: "程式設計", term: null, languageId: "python-3", joinCode: null, assistantPrompt: null, graderPrompt: null, ownerId, owner: { name: "王老師", email: "t1@example.test" }, _count: { roster: 2 }, roster: [{ id: "r1" }] });
+    const row = (ownerId: string) => ({ id: "c1", name: "程式設計", term: null, languageId: "python-3", joinCode: null, assistantPrompt: null, graderPrompt: null, selfStudy: false, ownerId, owner: { name: "王老師", email: "t1@example.test" }, _count: { roster: 2 }, roster: [{ id: "r1" }] });
     db.course.findMany.mockResolvedValueOnce([row("t1")]);
     expect(await listStaffCourses({ id: "ta", role: "TA" })).toEqual([expect.objectContaining({ id: "c1", access: "TA", ownerName: "王老師", students: 2, bound: 1 })]);
     expect(db.course.findMany.mock.calls[0][0].where).toEqual({ OR: [{ ownerId: "ta" }, { staff: { some: { userId: "ta" } } }] });

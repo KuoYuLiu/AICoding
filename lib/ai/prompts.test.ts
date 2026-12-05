@@ -152,6 +152,32 @@ describe("assignment modes", () => {
     expect(exam.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
   });
 
+  it("adds the self-study block to homework only, with the review field", () => {
+    const plain = buildAssistantSystemPrompt(tagged, { mode: "HOMEWORK" });
+    expect(plain).not.toContain("自學模式：講解與複習題");
+    expect(plain).toContain("- review：一律填空字串。");
+    const selfStudy = buildAssistantSystemPrompt(tagged, { mode: "HOMEWORK", selfStudy: true });
+    expect(selfStudy).toContain("作答模式：課程模式（知識點診斷）");
+    expect(selfStudy).toContain("# 自學模式：講解與複習題");
+    expect(selfStudy).toContain("6 行以內");
+    expect(selfStudy).toContain("達 2 題時");
+    expect(selfStudy).toContain("- review：要系統出複習題時填知識點代號");
+    expect(selfStudy).not.toMatch(/\{\{[^}]+\}\}/);
+    expect(selfStudy.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
+    const exam = buildAssistantSystemPrompt(tagged, { mode: "EXAM", selfStudy: true });
+    expect(exam).not.toContain("自學模式");
+    expect(exam).toContain("- review：一律填空字串。");
+  });
+
+  it("uses the review block on a review problem and asks for no further review", () => {
+    const review = buildAssistantSystemPrompt(tagged, { mode: "HOMEWORK", selfStudy: true, reviewConcept: "for 迴圈與 range" });
+    expect(review).toContain("# 作答模式：複習題");
+    expect(review).toContain("卡在「for 迴圈與 range」");
+    expect(review).not.toContain("# 自學模式：講解與複習題");
+    expect(review).toContain("- review：一律填空字串。");
+    expect(review).not.toMatch(/\{\{[^}]+\}\}/);
+  });
+
   it("defaults to homework and says when a problem has no concepts", () => {
     expect(buildAssistantSystemPrompt(problem)).toContain("（本題沒有標註知識點）");
   });

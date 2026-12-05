@@ -2,8 +2,8 @@ import { auth } from "@/auth";
 import { respond } from "@/lib/ai/assistant";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
-// A turn can include one rewrite of the reply.
-export const maxDuration = 120;
+// A turn can include one rewrite of the reply, and in self-study an AI-written review problem verified on the runner.
+export const maxDuration = 300;
 
 /** Sends one student message to the AI assistant and returns its checked reply. */
 export async function POST(request: Request, context: RouteContext<"/api/attempts/[id]/chat">) {
@@ -32,7 +32,7 @@ export async function POST(request: Request, context: RouteContext<"/api/attempt
     console.error("assistant failed", error instanceof Error ? error.message : error);
     return Response.json({ error: "AI 助理暫時無法回應，請稍後再試一次。" }, { status: 502 });
   }
-  if (outcome.ok) return Response.json({ reply: outcome.reply, stage: outcome.stage });
+  if (outcome.ok) return Response.json({ reply: outcome.reply, stage: outcome.stage, ...(outcome.review ? { review: outcome.review } : {}) });
 
   switch (outcome.reason) {
     case "rate_limited":
