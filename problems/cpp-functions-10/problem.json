@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-functions-10",
+  "title": "陣列當參數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "再寫 maxOf"
+}

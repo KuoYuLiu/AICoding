@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-type-conversion-12",
+  "title": "解析價格字串",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "輸出也加上千分位"
+}

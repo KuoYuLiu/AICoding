@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-conditionals-17",
+  "title": "所得稅",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "conditionals",
+    "arithmetic",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出有效稅率"
+}

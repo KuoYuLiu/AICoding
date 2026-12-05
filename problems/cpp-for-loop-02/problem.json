@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-for-loop-02",
+  "title": "乘法表一列",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "印到 k x n"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-arithmetic-04",
+  "title": "平方與開根號",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再印出立方根"
+}

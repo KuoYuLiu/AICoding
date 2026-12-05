@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-input-06",
+  "title": "讀到結尾",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "input",
+    "while-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "同時印出最大值"
+}

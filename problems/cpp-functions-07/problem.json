@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-functions-07",
+  "title": "傳值不會改到原變數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "改用參考參數（int &x）讓 a 也被改到"
+}

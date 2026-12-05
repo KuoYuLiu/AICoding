@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-for-loop-16",
+  "title": "成長率",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "for-loop",
+    "arrays",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出平均成長率"
+}

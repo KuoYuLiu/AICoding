@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-type-conversion-04",
+  "title": "無條件捨去",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成無條件進位"
+}

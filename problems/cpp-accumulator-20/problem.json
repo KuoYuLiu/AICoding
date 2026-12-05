@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-accumulator-20",
+  "title": "數字出現次數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "accumulator",
+    "arrays",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出出現最多次的數字"
+}

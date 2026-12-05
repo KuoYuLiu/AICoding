@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-strings-01",
+  "title": "字串長度",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出中間的字元"
+}

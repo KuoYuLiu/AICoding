@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-print-11",
+  "title": "印出圖案",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "print",
+    "nested-loops"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成空心正方形"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-classes-18",
+  "title": "大整數類別",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "classes",
+    "arrays",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上比較大小"
+}

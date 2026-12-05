@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-exceptions-05",
+  "title": "重新輸入直到正確",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "exceptions",
+    "while-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "最多只給 3 次機會"
+}

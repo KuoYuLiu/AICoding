@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-inheritance-15",
+  "title": "運算式樹",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上除法（整數除法，除以 0 時印 error）"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-variables-10",
+  "title": "時間換算",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "variables",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "再加上週"
+}

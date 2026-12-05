@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-exceptions-03",
+  "title": "索引範圍檢查",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "exceptions",
+    "arrays"
+  ],
+  "difficulty": 1,
+  "variationHint": "負數索引改成從後面數"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-accumulator-04",
+  "title": "連乘積",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "把 0 跳過不乘"
+}

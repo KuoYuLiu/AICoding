@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-strings-03",
+  "title": "字元之間加橫線",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "strings",
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成每個字元一行"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-nested-loops-01",
+  "title": "印矩形",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成空心矩形"
+}

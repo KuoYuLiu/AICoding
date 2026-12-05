@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-recursion-10",
+  "title": "遞迴陣列最大值",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "recursion",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "遞迴算最小值"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-print-02",
+  "title": "三行自我介紹",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "print",
+    "input"
+  ],
+  "difficulty": 1,
+  "variationHint": "再加一行興趣"
+}

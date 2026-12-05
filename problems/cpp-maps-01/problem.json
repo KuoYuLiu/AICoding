@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-maps-01",
+  "title": "電話簿查詢",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "maps"
+  ],
+  "difficulty": 1,
+  "variationHint": "找不到時印出最接近的名字"
+}

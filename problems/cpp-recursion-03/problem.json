@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-recursion-03",
+  "title": "遞迴倒數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成由 1 數到 n"
+}

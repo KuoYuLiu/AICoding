@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-classes-14",
+  "title": "矩陣類別",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "classes",
+    "arrays-2d"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上矩陣相加"
+}

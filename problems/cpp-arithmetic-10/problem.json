@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-arithmetic-10",
+  "title": "分數約分",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arithmetic",
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "化成帶分數"
+}

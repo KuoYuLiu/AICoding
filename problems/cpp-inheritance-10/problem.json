@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-inheritance-10",
+  "title": "付款介面",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 3,
+  "variationHint": "多一種 Refund，金額是負的"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-input-09",
+  "title": "逗號分隔的輸入",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "input",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成分號分隔"
+}

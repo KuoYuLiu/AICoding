@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-type-conversion-16",
+  "title": "浮點數的誤差",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "type-conversion",
+    "for-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "改用 0.5 累加看看"
+}

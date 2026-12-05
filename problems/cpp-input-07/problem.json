@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-input-07",
+  "title": "數字與整行混合",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "input",
+    "for-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "每次前面加上編號"
+}

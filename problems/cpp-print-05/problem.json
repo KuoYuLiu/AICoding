@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-print-05",
+  "title": "不換行輸出",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "print",
+    "for-loop"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成用逗號隔開"
+}

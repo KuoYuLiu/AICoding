@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-arithmetic-07",
+  "title": "一元二次方程式",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arithmetic",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出虛根"
+}

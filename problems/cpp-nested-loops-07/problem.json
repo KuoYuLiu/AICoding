@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-nested-loops-07",
+  "title": "棋盤",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "每格放大成 2×2"
+}

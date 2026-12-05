@@ -1,0 +1,15 @@
+#include <iostream>
+#include <iomanip>
+#include <string>
+#include <cmath>
+#include <algorithm>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    for (int i = n; i >= 1; i--) cout << i << (i > 1 ? " " : "\n");
+    cout << "Go!\n";
+    return 0;
+}

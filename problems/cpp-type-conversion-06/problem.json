@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-type-conversion-06",
+  "title": "數字的每一位",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "type-conversion",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出最大的那一位"
+}

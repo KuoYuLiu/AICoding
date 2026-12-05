@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-print-16",
+  "title": "月曆",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "print",
+    "for-loop",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "把週末用 * 標出來"
+}

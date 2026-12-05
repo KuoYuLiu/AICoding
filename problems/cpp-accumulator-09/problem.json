@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-accumulator-09",
+  "title": "調和級數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "accumulator",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "正負交錯：1 - 1/2 + 1/3 - …"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-sorting-searching-09",
+  "title": "依兩個條件排序",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "sorting-searching",
+    "arrays-2d"
+  ],
+  "difficulty": 3,
+  "variationHint": "依離原點的距離排序"
+}

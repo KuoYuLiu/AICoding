@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-while-loop-06",
+  "title": "輸入檢查",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "while-loop",
+    "comparison-logic"
+  ],
+  "difficulty": 2,
+  "variationHint": "最多只能錯 3 次"
+}

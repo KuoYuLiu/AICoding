@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-classes-20",
+  "title": "停車場收費",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "classes",
+    "maps"
+  ],
+  "difficulty": 5,
+  "variationHint": "夜間（22:00–06:00）半價"
+}

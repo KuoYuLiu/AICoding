@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-strings-15",
+  "title": "取代單字",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "不分大小寫比對"
+}

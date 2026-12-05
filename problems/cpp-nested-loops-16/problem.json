@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-nested-loops-16",
+  "title": "數字矩陣螺旋層",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成離中心的距離"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-maps-10",
+  "title": "第一個只出現一次的字元",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "maps",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成最後一個只出現一次的字元"
+}

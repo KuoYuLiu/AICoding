@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-functions-19",
+  "title": "羅馬數字互轉",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions",
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "檢查羅馬數字是否合法"
+}

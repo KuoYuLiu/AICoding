@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-file-io-01",
+  "title": "寫入再讀出",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "寫兩次再讀"
+}

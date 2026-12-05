@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-recursion-12",
+  "title": "爬樓梯",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "recursion",
+    "arrays",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "一次可以爬 1、2 或 3 階"
+}

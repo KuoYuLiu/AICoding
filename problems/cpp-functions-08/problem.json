@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-functions-08",
+  "title": "BMI 等級",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出正常體重範圍"
+}

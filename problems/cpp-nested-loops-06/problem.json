@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-nested-loops-06",
+  "title": "金字塔",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 2,
+  "variationHint": "印成菱形"
+}

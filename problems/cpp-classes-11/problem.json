@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-classes-11",
+  "title": "統計物件",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "classes",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上中位數"
+}

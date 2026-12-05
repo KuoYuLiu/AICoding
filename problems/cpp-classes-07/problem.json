@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-classes-07",
+  "title": "時間類別",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "classes",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上秒"
+}

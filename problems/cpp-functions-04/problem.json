@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-functions-04",
+  "title": "攝氏轉華氏",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "再寫 f2c"
+}

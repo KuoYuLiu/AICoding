@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-nested-loops-03",
+  "title": "九九乘法表",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "nested-loops"
+  ],
+  "difficulty": 1,
+  "variationHint": "每格寬度對齊成 3"
+}

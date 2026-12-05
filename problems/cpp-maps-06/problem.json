@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-maps-06",
+  "title": "最高分登記",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "maps",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成記平均分數"
+}

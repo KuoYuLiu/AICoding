@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-exceptions-01",
+  "title": "安全除法",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "exceptions"
+  ],
+  "difficulty": 1,
+  "variationHint": "另外印出成功的次數"
+}

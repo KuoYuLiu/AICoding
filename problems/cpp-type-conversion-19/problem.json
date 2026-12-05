@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-type-conversion-19",
+  "title": "分數轉小數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "type-conversion",
+    "arithmetic",
+    "maps"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援負數"
+}

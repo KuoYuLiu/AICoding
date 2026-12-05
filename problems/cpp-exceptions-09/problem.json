@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-exceptions-09",
+  "title": "多個 catch",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "exceptions",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "新增 sqrt 指令，負數時印 bad input"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-exceptions-06",
+  "title": "略過壞資料",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "exceptions",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出所有被略過的資料"
+}

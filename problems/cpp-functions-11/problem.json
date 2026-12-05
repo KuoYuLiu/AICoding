@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-functions-11",
+  "title": "日期是星期幾",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions",
+    "conditionals",
+    "arrays"
+  ],
+  "difficulty": 3,
+  "variationHint": "算兩個日期相差幾天"
+}

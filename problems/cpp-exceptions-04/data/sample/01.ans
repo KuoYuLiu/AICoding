@@ -1,0 +1,4 @@
+ok 20
+invalid age: -1
+ok 150
+invalid age: 151

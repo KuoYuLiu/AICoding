@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-maps-08",
+  "title": "共同元素",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "maps"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成只在第一組出現的數"
+}

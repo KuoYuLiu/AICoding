@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-comparison-logic-12",
+  "title": "三角形不等式",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "comparison-logic",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "判斷是否為直角三角形"
+}

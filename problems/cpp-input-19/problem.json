@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-input-19",
+  "title": "簡易計算機",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "input",
+    "conditionals",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援次方 ^"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-maps-13",
+  "title": "庫存管理",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "maps",
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "記錄每樣商品的進出次數"
+}

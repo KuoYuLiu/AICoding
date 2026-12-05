@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-maps-03",
+  "title": "單字出現次數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "maps",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成不分大小寫"
+}

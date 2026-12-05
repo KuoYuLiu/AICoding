@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-debugging-02",
+  "title": "= 與 ==",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "debugging",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "再判斷奇偶"
+}

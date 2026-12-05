@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-recursion-01",
+  "title": "遞迴階乘",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "算 n!! 雙階乘"
+}

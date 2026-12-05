@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-for-loop-10",
+  "title": "找第一個",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "for-loop",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "找最後一個"
+}

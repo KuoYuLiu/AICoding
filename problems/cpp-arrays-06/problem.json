@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-arrays-06",
+  "title": "計數陣列",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印出出現最多的點數"
+}

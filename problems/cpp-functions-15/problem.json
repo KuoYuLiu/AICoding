@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-functions-15",
+  "title": "計分板",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "functions",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出最高的 combo 數"
+}

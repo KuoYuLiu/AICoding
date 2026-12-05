@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-maps-14",
+  "title": "變位字分組",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "maps",
+    "strings",
+    "sorting-searching"
+  ],
+  "difficulty": 4,
+  "variationHint": "只印出人數最多的那一組"
+}

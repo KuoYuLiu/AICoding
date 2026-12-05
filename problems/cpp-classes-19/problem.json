@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-classes-19",
+  "title": "多項式類別",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "classes",
+    "arrays",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上微分"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-arrays-14",
+  "title": "移除指定值",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "只移除第一個"
+}

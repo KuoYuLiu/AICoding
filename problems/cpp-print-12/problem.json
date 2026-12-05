@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-print-12",
+  "title": "科學記號與寬度",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "print",
+    "type-conversion"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成科學記號"
+}

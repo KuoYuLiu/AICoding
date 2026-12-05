@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-arrays-15",
+  "title": "最接近的兩個數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays",
+    "nested-loops"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成差最大的兩個數"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-for-loop-04",
+  "title": "逐字印出",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "for-loop",
+    "strings"
+  ],
+  "difficulty": 1,
+  "variationHint": "倒著印"
+}

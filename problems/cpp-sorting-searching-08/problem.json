@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-sorting-searching-08",
+  "title": "計數排序",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "sorting-searching",
+    "arrays"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成由大到小"
+}

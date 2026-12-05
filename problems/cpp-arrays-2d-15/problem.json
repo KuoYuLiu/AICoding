@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-arrays-2d-15",
+  "title": "最大子矩陣和",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "用二維前綴和加速"
+}

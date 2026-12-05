@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-arithmetic-08",
+  "title": "複利還是單利",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 2,
+  "variationHint": "每月複利一次"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-input-10",
+  "title": "多筆測試資料",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "input",
+    "for-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "每組改成算乘積"
+}

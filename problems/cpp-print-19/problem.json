@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-print-19",
+  "title": "九九乘法表格",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "print",
+    "nested-loops"
+  ],
+  "difficulty": 5,
+  "variationHint": "只印出上三角"
+}

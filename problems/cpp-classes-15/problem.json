@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-classes-15",
+  "title": "圖書館系統",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "classes",
+    "maps"
+  ],
+  "difficulty": 4,
+  "variationHint": "限制每人最多借 2 本"
+}

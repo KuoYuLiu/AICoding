@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-sorting-searching-16",
+  "title": "找重複的數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "sorting-searching",
+    "arrays"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出每個重複數的次數"
+}

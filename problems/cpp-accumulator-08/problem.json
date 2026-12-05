@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-accumulator-08",
+  "title": "正負分開加",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "accumulator",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印正數與負數的個數"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-exceptions-16",
+  "title": "矩陣相乘維度檢查",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "exceptions",
+    "arrays-2d",
+    "functions"
+  ],
+  "difficulty": 4,
+  "variationHint": "出錯時也印出是第幾次相乘"
+}

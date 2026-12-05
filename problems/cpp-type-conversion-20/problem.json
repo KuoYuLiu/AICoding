@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-type-conversion-20",
+  "title": "四位數的英文寫法",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "type-conversion",
+    "strings",
+    "arrays"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援到百萬位"
+}

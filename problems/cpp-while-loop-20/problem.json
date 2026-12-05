@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-while-loop-20",
+  "title": "自動售票機找零",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "while-loop",
+    "arrays",
+    "arithmetic"
+  ],
+  "difficulty": 5,
+  "variationHint": "機器零錢有限"
+}

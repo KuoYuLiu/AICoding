@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-print-20",
+  "title": "置中標題",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "print",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成靠右對齊"
+}

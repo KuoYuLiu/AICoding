@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-comparison-logic-08",
+  "title": "身分證字號格式",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "comparison-logic",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "再加上檢查碼驗證"
+}

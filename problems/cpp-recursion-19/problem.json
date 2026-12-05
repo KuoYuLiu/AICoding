@@ -1,0 +1,12 @@
+{
+  "slug": "cpp-recursion-19",
+  "title": "運算式求值",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "recursion",
+    "strings",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "支援負號（-3）"
+}

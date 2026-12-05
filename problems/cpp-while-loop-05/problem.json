@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-while-loop-05",
+  "title": "考拉茲猜想",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "while-loop",
+    "conditionals"
+  ],
+  "difficulty": 2,
+  "variationHint": "印出途中最大值"
+}

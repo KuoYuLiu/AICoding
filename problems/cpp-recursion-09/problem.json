@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-recursion-09",
+  "title": "二進位表示",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成任意進位"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-arrays-2d-02",
+  "title": "每列總和",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays-2d",
+    "accumulator"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成每行（直的）總和"
+}

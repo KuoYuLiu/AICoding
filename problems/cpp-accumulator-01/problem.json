@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-accumulator-01",
+  "title": "1 加到 n",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "accumulator",
+    "for-loop"
+  ],
+  "difficulty": 1,
+  "variationHint": "只加奇數"
+}

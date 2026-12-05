@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-while-loop-16",
+  "title": "整數開根號",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "while-loop",
+    "arithmetic"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成整數立方根"
+}

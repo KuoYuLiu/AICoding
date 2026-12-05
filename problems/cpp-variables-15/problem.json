@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-variables-15",
+  "title": "記錄前一個值",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "variables",
+    "for-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出最大的減少量"
+}

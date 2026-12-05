@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-maps-02",
+  "title": "不重複的數",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "maps"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成由大到小印"
+}

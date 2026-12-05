@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-arrays-2d-11",
+  "title": "順時針旋轉 90 度",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arrays-2d",
+    "nested-loops"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成逆時針"
+}

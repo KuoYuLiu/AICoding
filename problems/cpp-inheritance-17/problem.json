@@ -1,0 +1,10 @@
+{
+  "slug": "cpp-inheritance-17",
+  "title": "點落在哪些圖形裡",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "inheritance"
+  ],
+  "difficulty": 5,
+  "variationHint": "再加一種圖形：凸多邊形"
+}

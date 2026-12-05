@@ -1,0 +1,11 @@
+{
+  "slug": "cpp-arithmetic-20",
+  "title": "分期付款",
+  "languageId": "cpp-gpp",
+  "concepts": [
+    "arithmetic",
+    "type-conversion"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出完整攤還表"
+}
