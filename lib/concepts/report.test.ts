@@ -97,7 +97,7 @@ describe("student progress on the course page", () => {
     expect(progress.concepts).toEqual(report.concepts);
     expect(progress.mastery).toEqual(report.mastery);
     expect(progress.suggestions).toEqual(report.suggestions);
-    expect(Object.keys(progress).sort()).toEqual(["concepts", "depths", "mastery", "suggestions"]);
+    expect(Object.keys(progress).sort()).toEqual(["concepts", "mastery", "suggestions"]);
   });
 
   it("shows covered concepts as unpracticed for a student who has not started", () => {

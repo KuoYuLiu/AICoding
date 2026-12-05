@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-08",
+  "title": "最接近的數",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "functions"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成找出最接近的 k 個數"
+}

@@ -79,7 +79,6 @@ async function LearningMap({ params }: { params: Promise<{ id: string }> }) {
           <ConceptMap
             label={`${data.course.name}的知識點學習地圖`}
             catalog={data.catalog}
-            depths={map.depths}
             covered={new Set(map.concepts)}
             nodes={
               new Map(

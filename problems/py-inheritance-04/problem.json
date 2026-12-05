@@ -1,0 +1,11 @@
+{
+  "slug": "py-inheritance-04",
+  "title": "圖形面積",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上 Circle 類別"
+}

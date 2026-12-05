@@ -1,0 +1,12 @@
+{
+  "slug": "py-tuples-sets-17",
+  "title": "最長不重複片段",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "while-loop",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出那一段字串本身"
+}

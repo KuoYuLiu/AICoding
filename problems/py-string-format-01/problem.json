@@ -1,0 +1,10 @@
+{
+  "slug": "py-string-format-01",
+  "title": "f-string 保留兩位小數",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成保留三位小數"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "py-file-io-01",
+  "title": "寫入再讀出",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io"
+  ],
+  "difficulty": 1,
+  "variationHint": "寫入兩行再讀出"
+}

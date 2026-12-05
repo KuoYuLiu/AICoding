@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-18",
+  "title": "封裝與屬性檢查",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "exceptions"
+  ],
+  "difficulty": 4,
+  "variationHint": "再加上 kelvin 屬性"
+}

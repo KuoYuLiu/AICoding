@@ -1,0 +1,11 @@
+{
+  "slug": "py-recursion-01",
+  "title": "遞迴階乘",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成算 1 + 2 + … + n"
+}

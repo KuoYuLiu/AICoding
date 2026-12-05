@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-08",
+  "title": "秒數轉時鐘",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "反過來把 hh:mm:ss 換成秒數"
+}

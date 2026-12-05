@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-14",
+  "title": "分數運算",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "arithmetic"
+  ],
+  "difficulty": 3,
+  "variationHint": "再印出相除的結果"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "py-tuples-sets-20",
+  "title": "兩人行程空檔",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "functions",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成把連續空檔合併成 a-b 的時段印出"
+}

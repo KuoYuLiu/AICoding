@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-09",
+  "title": "不重複的字母",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印出沒用到的小寫字母"
+}

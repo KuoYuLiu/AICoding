@@ -6,112 +6,341 @@
       "name": "輸出 print",
       "description": "用 print 把結果印出來，知道多個值、換行與 sep／end 的效果。",
       "prerequisites": [],
-      "patterns": ["\\bprint\\s*\\("]
+      "patterns": [
+        "\\bprint\\s*\\("
+      ],
+      "unit": "basics"
     },
     {
       "id": "variables",
       "name": "變數與指定",
       "description": "用變數存放資料，知道 = 是把右邊的值存進左邊的名字。",
-      "prerequisites": ["print"],
-      "patterns": ["^[ \\t]*[A-Za-z_]\\w*(\\s*,\\s*[A-Za-z_]\\w*)*\\s*=[^=]"]
+      "prerequisites": [
+        "print"
+      ],
+      "patterns": [
+        "^[ \\t]*[A-Za-z_]\\w*(\\s*,\\s*[A-Za-z_]\\w*)*\\s*=[^=]"
+      ],
+      "unit": "basics"
     },
     {
       "id": "input",
       "name": "讀取輸入 input",
       "description": "用 input() 讀入一行資料，知道讀到的一定是字串。",
-      "prerequisites": ["variables"],
-      "patterns": ["\\binput\\s*\\(", "\\bsys\\.stdin\\b"]
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\binput\\s*\\(",
+        "\\bsys\\.stdin\\b"
+      ],
+      "unit": "basics"
     },
     {
       "id": "type-conversion",
       "name": "型別與轉型",
       "description": "分辨 int、float、str，會用 int()、float()、str() 在型別之間轉換。",
-      "prerequisites": ["input"],
-      "patterns": ["\\b(int|float|str)\\s*\\("]
+      "prerequisites": [
+        "input"
+      ],
+      "patterns": [
+        "\\b(int|float|str)\\s*\\("
+      ],
+      "unit": "basics"
     },
     {
       "id": "arithmetic",
       "name": "算術運算",
       "description": "會用 + - * / // % **，知道 / 與 // 的差別和運算順序。",
-      "prerequisites": ["variables"],
-      "patterns": ["[\\w)\\]]\\s*(\\*\\*|//|[+\\-*/%])=?\\s*[\\w(]"]
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "[\\w)\\]]\\s*(\\*\\*|//|[+\\-*/%])=?\\s*[\\w(]"
+      ],
+      "unit": "basics"
+    },
+    {
+      "id": "string-format",
+      "name": "格式化輸出",
+      "description": "用 f-string 或 format 控制小數位數、寬度與對齊，例如 f\"{x:.2f}\"、f\"{s:>5}\"。",
+      "prerequisites": [
+        "print",
+        "type-conversion"
+      ],
+      "patterns": [
+        "\\bf[\"'][^\"'\\n]*\\{[^}\\n]*:[^}\\n]*\\}",
+        "\\.format\\s*\\(",
+        "[\"']\\s*%\\s*[\\w(]",
+        "\\bround\\s*\\("
+      ],
+      "unit": "basics"
     },
     {
       "id": "comparison-logic",
       "name": "比較與邏輯運算",
       "description": "會用 == != < > <= >= 比較，並用 and、or、not 組合條件。",
-      "prerequisites": ["arithmetic"],
-      "patterns": ["==|!=|<=|>=|\\w\\s*[<>]\\s*\\w", "\\b(and|or|not)\\b"]
+      "prerequisites": [
+        "arithmetic"
+      ],
+      "patterns": [
+        "==|!=|<=|>=|\\w\\s*[<>]\\s*\\w",
+        "\\b(and|or|not)\\b"
+      ],
+      "unit": "control"
     },
     {
       "id": "conditionals",
       "name": "條件判斷 if",
       "description": "用 if／elif／else 依條件走不同路徑，知道縮排決定哪些程式屬於哪個分支。",
-      "prerequisites": ["comparison-logic"],
-      "patterns": ["^[ \\t]*(if|elif)\\b"]
+      "prerequisites": [
+        "comparison-logic"
+      ],
+      "patterns": [
+        "^[ \\t]*(if|elif)\\b"
+      ],
+      "unit": "control"
     },
     {
       "id": "for-range",
       "name": "for 迴圈與 range",
       "description": "用 for 重複執行，知道 range(a, b) 從 a 開始、不包含 b。",
-      "prerequisites": ["variables"],
-      "patterns": ["^[ \\t]*for\\b"]
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "^[ \\t]*for\\b"
+      ],
+      "unit": "control"
     },
     {
       "id": "while-loop",
       "name": "while 迴圈",
       "description": "用 while 在條件成立時重複執行，知道要讓條件最後變成不成立才不會無限迴圈。",
-      "prerequisites": ["comparison-logic"],
-      "patterns": ["^[ \\t]*while\\b"]
+      "prerequisites": [
+        "comparison-logic"
+      ],
+      "patterns": [
+        "^[ \\t]*while\\b"
+      ],
+      "unit": "control"
     },
     {
       "id": "accumulator",
       "name": "累加與計數",
       "description": "在迴圈外設定初始值，在迴圈內一步步累加或計數。",
-      "prerequisites": ["for-range", "arithmetic"],
-      "patterns": ["\\w\\s*(\\+=|-=|\\*=)", "^[ \\t]*([A-Za-z_]\\w*)\\s*=\\s*\\1\\s*[+\\-*]"]
+      "prerequisites": [
+        "for-range",
+        "arithmetic"
+      ],
+      "patterns": [
+        "\\w\\s*(\\+=|-=|\\*=)",
+        "^[ \\t]*([A-Za-z_]\\w*)\\s*=\\s*\\1\\s*[+\\-*]"
+      ],
+      "unit": "control"
     },
     {
       "id": "nested-loops",
       "name": "巢狀迴圈",
       "description": "在迴圈裡再放一個迴圈，知道內層每一輪都會完整跑完。",
-      "prerequisites": ["for-range"],
-      "patterns": ["^([ \\t]*)(for|while)\\b.*\\n(?:\\1[ \\t]+\\S.*\\n|[ \\t]*\\n)*?\\1[ \\t]+(for|while)\\b"]
+      "prerequisites": [
+        "for-range"
+      ],
+      "patterns": [
+        "^([ \\t]*)(for|while)\\b.*\\n(?:\\1[ \\t]+\\S.*\\n|[ \\t]*\\n)*?\\1[ \\t]+(for|while)\\b"
+      ],
+      "unit": "control"
     },
     {
       "id": "strings",
       "name": "字串處理",
       "description": "會用索引、切片與 split、strip、join 等方法處理字串。",
-      "prerequisites": ["variables"],
-      "patterns": ["\\.(split|strip|join|upper|lower|replace|find|count|startswith|endswith)\\s*\\(", "\\bf[\"']"]
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "\\.(split|strip|join|upper|lower|replace|find|count|startswith|endswith)\\s*\\("
+      ],
+      "unit": "data"
     },
     {
       "id": "lists",
       "name": "串列 list",
       "description": "用 list 存放多個值，會用索引、append、len 與 for 走訪。",
-      "prerequisites": ["for-range"],
-      "patterns": ["=\\s*\\[", "\\.append\\s*\\(", "\\blist\\s*\\(", "\\blen\\s*\\("]
+      "prerequisites": [
+        "for-range"
+      ],
+      "patterns": [
+        "=\\s*\\[",
+        "\\.append\\s*\\(",
+        "\\blist\\s*\\(",
+        "\\blen\\s*\\("
+      ],
+      "unit": "data"
     },
     {
-      "id": "functions",
-      "name": "函式 def",
-      "description": "用 def 定義函式、傳入參數並用 return 回傳結果。",
-      "prerequisites": ["variables"],
-      "patterns": ["^[ \\t]*def\\s+\\w+"]
+      "id": "nested-lists",
+      "name": "二維串列",
+      "description": "用串列裡放串列表示表格或矩陣，會用 grid[i][j] 存取，並用巢狀迴圈走訪每一列每一行。",
+      "prerequisites": [
+        "lists",
+        "nested-loops"
+      ],
+      "patterns": [
+        "\\w\\[[^\\]\\n]+\\]\\[[^\\]\\n]+\\]",
+        "\\[\\s*\\[",
+        "\\[\\s*\\[?[^\\]\\n]*\\bfor\\b[^\\]\\n]*\\]\\s*for\\b"
+      ],
+      "unit": "data"
+    },
+    {
+      "id": "tuples-sets",
+      "name": "元組與集合",
+      "description": "知道 tuple 不能修改、可一次拆開多個值；用 set 去除重複並做交集、聯集等集合運算。",
+      "prerequisites": [
+        "lists"
+      ],
+      "patterns": [
+        "\\bset\\s*\\(",
+        "\\btuple\\s*\\(",
+        "\\.(add|discard|union|intersection|difference)\\s*\\(",
+        "=\\s*\\{\\s*[^:{}\\n]+\\}",
+        "[\\w)]\\s*[&|]\\s*[\\w(]"
+      ],
+      "unit": "data"
     },
     {
       "id": "dicts",
       "name": "字典 dict",
       "description": "用 dict 以鍵查值，會新增、修改與走訪鍵值。",
-      "prerequisites": ["lists"],
-      "patterns": ["=\\s*\\{\\s*\\}", "\\bdict\\s*\\(", "\\.items\\s*\\(", "=\\s*\\{\\s*[\"'\\w]+\\s*:"]
+      "prerequisites": [
+        "lists"
+      ],
+      "patterns": [
+        "=\\s*\\{\\s*\\}",
+        "\\bdict\\s*\\(",
+        "\\.items\\s*\\(",
+        "=\\s*\\{\\s*[\"'\\w]+\\s*:"
+      ],
+      "unit": "data"
+    },
+    {
+      "id": "functions",
+      "name": "函式 def",
+      "description": "用 def 定義函式、傳入參數並用 return 回傳結果。",
+      "prerequisites": [
+        "variables"
+      ],
+      "patterns": [
+        "^[ \\t]*def\\s+\\w+"
+      ],
+      "unit": "functions"
+    },
+    {
+      "id": "modules",
+      "name": "模組與匯入",
+      "description": "用 import 使用標準函式庫（如 math），知道 import math 與 from math import sqrt 的差別。",
+      "prerequisites": [
+        "functions"
+      ],
+      "patterns": [
+        "^[ \\t]*(import|from)[ \\t]+\\w+"
+      ],
+      "unit": "functions"
+    },
+    {
+      "id": "recursion",
+      "name": "遞迴",
+      "description": "函式呼叫自己來解決較小的同類問題，知道一定要有停止條件（base case）。",
+      "prerequisites": [
+        "functions",
+        "conditionals"
+      ],
+      "patterns": [],
+      "unit": "functions",
+      "detectors": [
+        "self-call"
+      ]
+    },
+    {
+      "id": "sorting-searching",
+      "name": "排序與搜尋",
+      "description": "會用 sorted、sort（含 key、reverse）排序，也能自己寫線性搜尋、二分搜尋或簡單排序法。",
+      "prerequisites": [
+        "lists",
+        "functions"
+      ],
+      "patterns": [
+        "\\bsorted\\s*\\(",
+        "\\.sort\\s*\\(",
+        "\\bbisect\\b",
+        "\\b(lo|low|left)\\s*<=?\\s*(hi|high|right)\\b",
+        "(\\w+)\\[(\\w+)\\]\\s*,\\s*\\1\\[(\\w+)\\]\\s*=\\s*\\1\\[\\3\\]\\s*,\\s*\\1\\[\\2\\]"
+      ],
+      "unit": "functions"
     },
     {
       "id": "debugging",
       "name": "除錯與邊界情況",
       "description": "看懂錯誤訊息、用 print 觀察變數，並想到 0、負數、空輸入等特殊情況。",
-      "prerequisites": ["print"],
-      "patterns": []
+      "prerequisites": [
+        "print"
+      ],
+      "patterns": [],
+      "unit": "errors-files"
+    },
+    {
+      "id": "exceptions",
+      "name": "例外處理",
+      "description": "用 try／except 接住 ValueError、ZeroDivisionError 等錯誤，讓程式在輸入不對時也不會當掉。",
+      "prerequisites": [
+        "conditionals",
+        "type-conversion"
+      ],
+      "patterns": [
+        "^[ \\t]*try[ \\t]*:",
+        "^[ \\t]*except\\b",
+        "^[ \\t]*raise\\b"
+      ],
+      "unit": "errors-files"
+    },
+    {
+      "id": "file-io",
+      "name": "檔案讀寫",
+      "description": "用 open 搭配 with 開檔，知道 \"r\"、\"w\"、\"a\" 模式，會逐行讀取與寫入文字檔。",
+      "prerequisites": [
+        "strings",
+        "for-range"
+      ],
+      "patterns": [
+        "\\bopen\\s*\\("
+      ],
+      "unit": "errors-files"
+    },
+    {
+      "id": "classes",
+      "name": "類別與物件",
+      "description": "用 class 定義自己的型別，會寫 __init__ 設定屬性、用 self 撰寫方法，並建立多個物件。",
+      "prerequisites": [
+        "functions"
+      ],
+      "patterns": [
+        "^[ \\t]*class[ \\t]+\\w+"
+      ],
+      "unit": "oop"
+    },
+    {
+      "id": "inheritance",
+      "name": "繼承",
+      "description": "讓子類別繼承父類別的屬性與方法，會覆寫方法並用 super() 呼叫父類別。",
+      "prerequisites": [
+        "classes"
+      ],
+      "patterns": [
+        "^[ \\t]*class[ \\t]+\\w+[ \\t]*\\([ \\t]*(?!object\\b)\\w+",
+        "\\bsuper\\s*\\("
+      ],
+      "unit": "oop"
     }
   ]
 }

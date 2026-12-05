@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-17",
+  "title": "記帳類別與統計",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "dicts"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上 by_date 依日期統計"
+}

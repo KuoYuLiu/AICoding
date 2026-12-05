@@ -1,0 +1,10 @@
+{
+  "slug": "py-string-format-14",
+  "title": "進位制格式碼",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format"
+  ],
+  "difficulty": 3,
+  "variationHint": "二進位補滿 8 位"
+}

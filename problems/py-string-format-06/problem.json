@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-06",
+  "title": "靠右對齊",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成靠左對齊"
+}

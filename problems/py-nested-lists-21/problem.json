@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-lists-21",
+  "title": "迷宮最短步數",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成可以斜著走"
+}

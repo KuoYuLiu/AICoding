@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-lists-22",
+  "title": "數獨檢查",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成檢查還沒填完（0 表示空格）的盤面有沒有衝突"
+}

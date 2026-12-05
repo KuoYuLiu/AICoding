@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-03",
+  "title": "三科平均（一位小數）",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成五科"
+}

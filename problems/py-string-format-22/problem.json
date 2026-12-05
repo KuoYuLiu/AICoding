@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-22",
+  "title": "文字長條圖",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "lists"
+  ],
+  "difficulty": 5,
+  "variationHint": "長條最多畫 20 個，並依比例縮放"
+}

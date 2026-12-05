@@ -1,0 +1,10 @@
+{
+  "slug": "py-tuples-sets-02",
+  "title": "一次交換兩個變數",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成三個變數輪流換位置"
+}

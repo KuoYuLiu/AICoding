@@ -1,0 +1,11 @@
+{
+  "slug": "py-inheritance-12",
+  "title": "多層繼承",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes"
+  ],
+  "difficulty": 3,
+  "variationHint": "加一個 Cat(Mammal)"
+}

@@ -14,6 +14,30 @@ export interface Concept {
   prerequisites: string[];
   /** Regular expressions (multiline) that find the concept in a reference solution. Empty: tag it by hand. */
   patterns: string[];
+  /** Checks a pattern cannot express. "self-call": a function that calls itself (recursion). */
+  detectors?: ConceptDetector[];
+  /** The unit (單元) the concept belongs to; maps and filters group concepts by unit. */
+  unit: UnitId;
+}
+
+export type ConceptDetector = "self-call";
+
+/** Units shared by every language, in teaching order. A language lists only the units it has concepts in. */
+export const UNITS = [
+  { id: "basics", name: "基礎" },
+  { id: "control", name: "流程控制" },
+  { id: "data", name: "資料結構" },
+  { id: "functions", name: "函式與演算法" },
+  { id: "errors-files", name: "除錯、例外與檔案" },
+  { id: "oop", name: "物件導向" },
+] as const;
+
+export type UnitId = (typeof UNITS)[number]["id"];
+
+export interface ConceptUnit {
+  id: UnitId;
+  name: string;
+  concepts: Concept[];
 }
 
 /** How comments and literals are written, so tagging can ignore them. Default: python. */
@@ -43,6 +67,22 @@ export function orderConceptIds(languageId: string, ids: Iterable<string>): stri
   return getConceptCatalog(languageId)
     .map((concept) => concept.id)
     .filter((id) => wanted.has(id));
+}
+
+/** The language's units in teaching order, each with its concepts in catalog order. Units without concepts are left out. */
+export function getConceptUnits(languageId: string): ConceptUnit[] {
+  return groupByUnit(getConceptCatalog(languageId));
+}
+
+/** Groups concepts by unit, in unit order; keeps the given order within a unit. */
+export function groupByUnit(concepts: Concept[]): ConceptUnit[] {
+  return UNITS.map((unit) => ({ id: unit.id, name: unit.name, concepts: concepts.filter((concept) => concept.unit === unit.id) })).filter(
+    (unit) => unit.concepts.length > 0,
+  );
+}
+
+export function unitName(id: string): string | undefined {
+  return UNITS.find((unit) => unit.id === id)?.name;
 }
 
 /** Known knowledge points with their names, in catalog order. */
@@ -82,9 +122,63 @@ function stripComments(languageId: string, code: string): string {
 /** The catalog concepts a program uses, found by the catalog's patterns. Used to tag problems by their reference solution. */
 export function detectConcepts(languageId: string, code: string): string[] {
   const source = `${stripComments(languageId, code)}\n`;
+  const syntax = catalogs.get(languageId)?.syntax ?? "python";
   return getConceptCatalog(languageId)
-    .filter((concept) => concept.patterns.some((pattern) => new RegExp(pattern, "m").test(source)))
+    .filter(
+      (concept) =>
+        concept.patterns.some((pattern) => new RegExp(pattern, "m").test(source)) ||
+        (concept.detectors ?? []).some((detector) => detector === "self-call" && hasSelfCall(source, syntax)),
+    )
     .map((concept) => concept.id);
+}
+
+const NOT_FUNCTIONS = new Set(["if", "for", "while", "switch", "catch", "return", "sizeof", "else", "do", "using", "lock", "foreach"]);
+
+/** Whether some function calls itself inside its own body (comments and literals already removed). */
+export function hasSelfCall(source: string, syntax: Syntax): boolean {
+  return syntax === "c-family" ? cFamilySelfCall(source) : pythonSelfCall(source);
+}
+
+function pythonSelfCall(source: string): boolean {
+  const lines = source.split("\n");
+  for (let i = 0; i < lines.length; i += 1) {
+    const match = /^([ \t]*)def[ \t]+(\w+)[ \t]*\(/.exec(lines[i]);
+    if (!match) continue;
+    const [, indent, name] = match;
+    const call = new RegExp(`(?<![\\w.])${name}[ \\t]*\\(`);
+    for (let j = i + 1; j < lines.length; j += 1) {
+      const line = lines[j];
+      if (line.trim() === "") continue;
+      const lineIndent = /^[ \t]*/.exec(line)?.[0] ?? "";
+      if (lineIndent.length <= indent.length) break;
+      if (call.test(line)) return true;
+    }
+  }
+  return false;
+}
+
+function cFamilySelfCall(source: string): boolean {
+  // A definition: a name, a parameter list and an opening brace (not a call ending in `;`).
+  const definition = /\b([A-Za-z_]\w*)[ \t]*\([^;{}()]*(?:\([^;{}()]*\)[^;{}()]*)*\)[ \t\w]*\{/g;
+  for (const match of source.matchAll(definition)) {
+    const name = match[1];
+    if (NOT_FUNCTIONS.has(name)) continue;
+    let depth = 0;
+    let end = source.length;
+    for (let i = (match.index ?? 0) + match[0].length - 1; i < source.length; i += 1) {
+      if (source[i] === "{") depth += 1;
+      else if (source[i] === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          end = i;
+          break;
+        }
+      }
+    }
+    const body = source.slice((match.index ?? 0) + match[0].length, end);
+    if (new RegExp(`(?<![\\w.])${name}[ \\t]*\\(`).test(body)) return true;
+  }
+  return false;
 }
 
 /**

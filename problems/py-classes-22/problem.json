@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-22",
+  "title": "向量類別",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "exceptions"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 __abs__ 計算長度"
+}

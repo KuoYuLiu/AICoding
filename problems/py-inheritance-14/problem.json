@@ -1,0 +1,12 @@
+{
+  "slug": "py-inheritance-14",
+  "title": "自訂例外的繼承",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "exceptions"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上 MissingError：空白行"
+}

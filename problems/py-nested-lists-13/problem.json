@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-lists-13",
+  "title": "九宮格成績",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "再印出每次小考的全班平均"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-lists-19",
+  "title": "連通的島嶼數",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "nested-loops",
+    "while-loop"
+  ],
+  "difficulty": 5,
+  "variationHint": "再印出最大島嶼的面積"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "py-classes-20",
+  "title": "多項式類別",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "lists",
+    "for-range"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 derivative 方法"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-lists-11",
+  "title": "井字遊戲判勝負",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成 4 × 4 盤面、連成 4 格才贏"
+}

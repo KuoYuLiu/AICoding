@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-lists-15",
+  "title": "踩地雷提示數字",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "nested-loops",
+    "conditionals"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成只看上下左右 4 格"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-18",
+  "title": "會議室排程",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "tuples-sets"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出被選中的會議編號"
+}

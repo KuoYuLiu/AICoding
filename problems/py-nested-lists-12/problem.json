@@ -1,0 +1,10 @@
+{
+  "slug": "py-nested-lists-12",
+  "title": "上下翻轉與左右翻轉",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上指令 R：順時針旋轉 90 度"
+}

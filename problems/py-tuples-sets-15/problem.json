@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-15",
+  "title": "多次出現的數",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "sorting-searching"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成印出只出現一次的數"
+}

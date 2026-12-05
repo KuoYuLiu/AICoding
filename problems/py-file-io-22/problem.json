@@ -1,0 +1,11 @@
+{
+  "slug": "py-file-io-22",
+  "title": "二進位檔與編碼",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "把檔案改用 big5 編碼寫入，看位元組數有什麼不同"
+}

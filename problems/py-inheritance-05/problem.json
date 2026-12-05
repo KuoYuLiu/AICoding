@@ -1,0 +1,11 @@
+{
+  "slug": "py-inheritance-05",
+  "title": "isinstance 與型別判斷",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes"
+  ],
+  "difficulty": 1,
+  "variationHint": "想想 type(x) == Vehicle 和 isinstance 的差別"
+}

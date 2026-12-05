@@ -1,0 +1,11 @@
+{
+  "slug": "py-exceptions-11",
+  "title": "自己丟出例外",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "functions"
+  ],
+  "difficulty": 3,
+  "variationHint": "年齡不是整數時也丟出例外"
+}

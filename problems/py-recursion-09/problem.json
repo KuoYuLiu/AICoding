@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-09",
+  "title": "串列總和",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成用遞迴找最大值"
+}

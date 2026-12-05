@@ -1,0 +1,10 @@
+{
+  "slug": "py-file-io-04",
+  "title": "附加模式",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io"
+  ],
+  "difficulty": 1,
+  "variationHint": "如果第二次也用 \"w\"，結果會怎樣？"
+}

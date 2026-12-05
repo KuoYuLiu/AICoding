@@ -1,0 +1,6 @@
+5
+08:00 INFO start
+08:05 ERROR disk full
+08:06 WARN slow
+08:07 ERROR timeout again
+broken

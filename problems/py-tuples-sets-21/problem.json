@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-21",
+  "title": "共同的課與獨修的課",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "dicts"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出至少一半同學修的課"
+}

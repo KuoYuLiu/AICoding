@@ -1,0 +1,12 @@
+{
+  "slug": "py-inheritance-11",
+  "title": "遊戲角色",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上 Healer：每回合補自己 3 hp"
+}

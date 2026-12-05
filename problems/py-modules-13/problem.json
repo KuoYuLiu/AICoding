@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-13",
+  "title": "選出組合",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出每一組"
+}

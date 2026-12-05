@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-12",
+  "title": "二分搜尋",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "while-loop"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成找第一個大於等於 t 的位置"
+}

@@ -63,7 +63,6 @@ export function LearningReport({ report, catalog, audience }: { report: StudentR
         <ConceptMap
           label={`${report.student.name}的知識點學習地圖`}
           catalog={catalog}
-          depths={report.depths}
           covered={new Set(report.concepts)}
           nodes={
             new Map(

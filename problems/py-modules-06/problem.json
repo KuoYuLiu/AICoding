@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-06",
+  "title": "取別名匯入",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "string-format"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印出標準差"
+}

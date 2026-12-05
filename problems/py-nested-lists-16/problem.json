@@ -1,0 +1,12 @@
+{
+  "slug": "py-nested-lists-16",
+  "title": "矩陣乘法",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "nested-loops",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "計算 A 的平方"
+}

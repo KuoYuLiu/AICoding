@@ -1,0 +1,10 @@
+{
+  "slug": "py-file-io-08",
+  "title": "加上行號另存",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io"
+  ],
+  "difficulty": 2,
+  "variationHint": "行號改成寬度 3 靠右對齊"
+}

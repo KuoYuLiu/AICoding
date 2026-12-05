@@ -1,0 +1,11 @@
+{
+  "slug": "py-inheritance-07",
+  "title": "覆寫 __str__",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes"
+  ],
+  "difficulty": 2,
+  "variationHint": "讓 SaleItem 也印出原價"
+}

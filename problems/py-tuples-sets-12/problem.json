@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-12",
+  "title": "兩數和在不在",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "for-range"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出是哪兩個數"
+}

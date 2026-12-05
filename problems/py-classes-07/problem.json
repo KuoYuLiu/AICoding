@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-07",
+  "title": "學生成績物件",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "lists"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上 best() 回傳最高分"
+}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { DifficultyStars } from "@/components/difficulty-stars";
-import { getConceptCatalog } from "@/lib/concepts/catalog";
+import { getConceptCatalog, getConceptUnits } from "@/lib/concepts/catalog";
 import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from "@/lib/problems/difficulty";
 import type { BankChoice, TeacherAssignment } from "@/lib/courses/assignments";
 import { formatAssignmentWindow } from "@/lib/format/time";
@@ -276,14 +276,19 @@ function AssignmentForm({
   // Narrows the list while picking; problems already picked stay picked when hidden.
   const [conceptFilter, setConceptFilter] = useState<string[]>([]);
   const usedConcepts = new Set(bank.flatMap((problem) => problem.concepts.map((concept) => concept.id)));
-  const conceptChoices = getConceptCatalog(languageId).filter((concept) => usedConcepts.has(concept.id));
+  const units = getConceptUnits(languageId).filter((unit) => unit.concepts.some((concept) => usedConcepts.has(concept.id)));
+  const [unitFilter, setUnitFilter] = useState("");
+  const unitOf = new Map(getConceptCatalog(languageId).map((concept) => [concept.id, concept.unit as string]));
+  const conceptChoices = getConceptCatalog(languageId).filter((concept) => usedConcepts.has(concept.id) && (unitFilter === "" || concept.unit === unitFilter));
   const [difficultyFilter, setDifficultyFilter] = useState("");
   const visible = bank.filter(
     (problem) =>
+      // A unit keeps problems whose main knowledge point is in it.
+      (unitFilter === "" || unitOf.get(problem.primaryConceptId ?? "") === unitFilter) &&
       conceptFilter.every((id) => problem.concepts.some((concept) => concept.id === id)) &&
       (difficultyFilter === "" || (difficultyFilter === "unset" ? problem.difficulty === null : problem.difficulty === Number(difficultyFilter))),
   );
-  const narrowed = conceptFilter.length > 0 || difficultyFilter !== "";
+  const narrowed = unitFilter !== "" || conceptFilter.length > 0 || difficultyFilter !== "";
 
   function toggle(problemId: string) {
     set("problemIds", draft.problemIds.includes(problemId) ? draft.problemIds.filter((id) => id !== problemId) : [...draft.problemIds, problemId]);
@@ -401,6 +406,28 @@ function AssignmentForm({
         ) : (
           <>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
+              {units.length > 1 && (
+                <label className="flex items-center gap-2">
+                  單元
+                  <select
+                    value={unitFilter}
+                    onChange={(event) => {
+                      const unit = event.target.value;
+                      setUnitFilter(unit);
+                      if (unit) setConceptFilter(conceptFilter.filter((id) => unitOf.get(id) === unit));
+                    }}
+                    className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+                    data-testid="picker-unit"
+                  >
+                    <option value="">全部</option>
+                    {units.map((unit) => (
+                      <option key={unit.id} value={unit.id}>
+                        {unit.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label className="flex items-center gap-2">
                 難易度
                 <select
@@ -422,7 +449,7 @@ function AssignmentForm({
             {conceptChoices.length > 0 && (
               <div className="mt-2">
                 <p id={`${ids}-concepts`} className="text-xs text-zinc-500">
-                  依知識點篩選（列出包含所有勾選知識點的題目）
+                  依知識點篩選（列出包含所有勾選知識點的題目{unitFilter === "" && units.length > 1 ? "；先選單元可以只看該單元的知識點" : ""}）
                 </p>
                 <ul aria-labelledby={`${ids}-concepts`} className="mt-1.5 flex flex-wrap gap-1.5">
                   {conceptChoices.map((concept) => {

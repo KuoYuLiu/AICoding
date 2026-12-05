@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-18",
+  "title": "加權平均與四捨五入",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "比較用 round 的結果有什麼不同"
+}

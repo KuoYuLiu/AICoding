@@ -1,0 +1,10 @@
+{
+  "slug": "py-string-format-11",
+  "title": "成績表格",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format"
+  ],
+  "difficulty": 3,
+  "variationHint": "再印一行平均分數，保留一位小數"
+}

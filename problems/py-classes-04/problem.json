@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-04",
+  "title": "計數器物件",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "conditionals"
+  ],
+  "difficulty": 1,
+  "variationHint": "記錄 click 的總次數（reset 不影響）"
+}

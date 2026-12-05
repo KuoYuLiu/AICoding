@@ -1,0 +1,12 @@
+{
+  "slug": "py-file-io-07",
+  "title": "統計字數",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "strings",
+    "accumulator"
+  ],
+  "difficulty": 2,
+  "variationHint": "再印出出現最多次的單字"
+}

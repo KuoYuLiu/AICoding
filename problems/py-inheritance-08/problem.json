@@ -1,0 +1,11 @@
+{
+  "slug": "py-inheritance-08",
+  "title": "帳戶與存款帳戶",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes"
+  ],
+  "difficulty": 2,
+  "variationHint": "加上 CheckingAccount：可以透支到 -1000"
+}

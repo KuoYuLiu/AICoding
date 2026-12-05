@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-03",
+  "title": "長方形面積",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "variationHint": "加上 is_square 方法"
+}

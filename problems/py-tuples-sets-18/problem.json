@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-18",
+  "title": "唯一的座標",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "dicts"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出第一次走回已經走過的格子的位置"
+}

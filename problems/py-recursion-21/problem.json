@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-21",
+  "title": "運算式求值",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "strings"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上減號與除號"
+}

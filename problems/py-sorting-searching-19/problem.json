@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-19",
+  "title": "答案在哪一區（bisect）",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "modules"
+  ],
+  "difficulty": 4,
+  "variationHint": "不用 bisect 自己寫二分搜尋"
+}

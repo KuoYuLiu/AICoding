@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-10",
+  "title": "元組不能改",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成往前 n 天"
+}

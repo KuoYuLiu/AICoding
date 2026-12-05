@@ -1,0 +1,11 @@
+{
+  "slug": "py-exceptions-12",
+  "title": "平均分數與無效資料",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "另外印出最高分的人"
+}

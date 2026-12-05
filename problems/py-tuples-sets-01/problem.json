@@ -1,0 +1,10 @@
+{
+  "slug": "py-tuples-sets-01",
+  "title": "用集合數種類",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成印出重複出現過的數有幾種"
+}

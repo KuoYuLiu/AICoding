@@ -1,0 +1,12 @@
+{
+  "slug": "py-exceptions-22",
+  "title": "重試與退避",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "functions",
+    "for-range"
+  ],
+  "difficulty": 5,
+  "variationHint": "等待時間最多 8 秒"
+}

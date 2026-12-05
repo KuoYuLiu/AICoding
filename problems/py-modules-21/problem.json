@@ -1,0 +1,12 @@
+{
+  "slug": "py-modules-21",
+  "title": "最常見的相鄰字母組",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "strings",
+    "sorting-searching"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成統計三字母組"
+}

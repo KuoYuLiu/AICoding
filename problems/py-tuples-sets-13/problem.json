@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-13",
+  "title": "排序多欄資料",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "sorting-searching"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成分數由低到高"
+}

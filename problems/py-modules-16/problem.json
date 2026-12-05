@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-16",
+  "title": "星期幾",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "tuples-sets"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出那個月 1 號是星期幾"
+}

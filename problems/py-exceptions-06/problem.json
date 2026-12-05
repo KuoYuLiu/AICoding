@@ -1,0 +1,12 @@
+{
+  "slug": "py-exceptions-06",
+  "title": "略過壞資料求和",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "accumulator",
+    "for-range"
+  ],
+  "difficulty": 2,
+  "variationHint": "另外印出被略過的資料"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-15",
+  "title": "圖書館借書",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "dicts"
+  ],
+  "difficulty": 3,
+  "variationHint": "記錄每本書被借過幾次"
+}

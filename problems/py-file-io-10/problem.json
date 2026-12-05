@@ -1,0 +1,12 @@
+{
+  "slug": "py-file-io-10",
+  "title": "讀 CSV 找最高分",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 3,
+  "variationHint": "再印出全班平均"
+}

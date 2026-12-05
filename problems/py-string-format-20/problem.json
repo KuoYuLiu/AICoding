@@ -1,0 +1,12 @@
+{
+  "slug": "py-string-format-20",
+  "title": "分攤帳單",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "arithmetic",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成每人金額四捨五入到十位"
+}

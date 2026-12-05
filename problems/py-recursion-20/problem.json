@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-20",
+  "title": "合併排序",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "sorting-searching"
+  ],
+  "difficulty": 5,
+  "variationHint": "一邊合併一邊數出逆序對的個數"
+}

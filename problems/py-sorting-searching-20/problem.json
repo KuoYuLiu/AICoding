@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-20",
+  "title": "逆序對",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "recursion"
+  ],
+  "difficulty": 5,
+  "variationHint": "印出每個數右邊有幾個比它小"
+}

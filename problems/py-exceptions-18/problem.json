@@ -1,0 +1,12 @@
+{
+  "slug": "py-exceptions-18",
+  "title": "設定檔讀取",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "strings",
+    "dicts"
+  ],
+  "difficulty": 4,
+  "variationHint": "讓預設值寫在另一個字典裡，缺少時用預設值"
+}

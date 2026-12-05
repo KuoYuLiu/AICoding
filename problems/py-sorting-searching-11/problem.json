@@ -1,0 +1,12 @@
+{
+  "slug": "py-sorting-searching-11",
+  "title": "插入排序",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "while-loop",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "數出總共移動了幾次"
+}

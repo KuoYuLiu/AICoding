@@ -1,0 +1,11 @@
+{
+  "slug": "py-file-io-05",
+  "title": "找不到檔案",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "exceptions"
+  ],
+  "difficulty": 1,
+  "variationHint": "找不到時改成建立一個空檔"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "py-sorting-searching-03",
+  "title": "線性搜尋",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "for-range",
+    "lists"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成印出所有出現的位置"
+}

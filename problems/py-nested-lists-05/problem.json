@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-lists-05",
+  "title": "每一行的總和",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "nested-loops"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印出每一行的最小值"
+}

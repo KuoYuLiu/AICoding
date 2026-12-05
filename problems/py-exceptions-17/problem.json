@@ -1,0 +1,12 @@
+{
+  "slug": "py-exceptions-17",
+  "title": "重新丟出更清楚的錯誤",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "functions",
+    "strings"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成讀三維座標 x,y,z"
+}

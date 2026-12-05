@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-12",
+  "title": "迴文判斷",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "strings"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成忽略大小寫與空白"
+}

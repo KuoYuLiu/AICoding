@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-07",
+  "title": "依分數排名",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "tuples-sets"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成同分時名次也要往下排（1、2、3、4）"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-lists-17",
+  "title": "矩陣螺旋走訪",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成逆時針螺旋"
+}

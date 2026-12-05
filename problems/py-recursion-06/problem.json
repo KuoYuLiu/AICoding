@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-06",
+  "title": "數位和",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成計算 n 有幾位數"
+}

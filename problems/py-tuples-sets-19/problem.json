@@ -1,0 +1,11 @@
+{
+  "slug": "py-tuples-sets-19",
+  "title": "集合運算計算機",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "dicts"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上指令 show xor"
+}

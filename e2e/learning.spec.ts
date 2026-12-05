@@ -93,6 +93,14 @@ test("the teacher sees the course's learning map and a student's report", async 
   await expect(map.getByTestId("map-node-accumulator")).toHaveAttribute("data-level", /NEEDS_WORK|DEVELOPING|MASTERED/);
   await expect(map.getByTestId("map-node-dicts")).toHaveAttribute("data-level", "NOT_COVERED");
   await expect(map.getByTestId("map-node-type-conversion")).toContainText("平均 50% · 1 人需加強");
+  // Units the course covers start open; a unit it does not touch starts closed and opens on click.
+  await expect(map.getByTestId("map-unit-control")).toHaveAttribute("open", "");
+  const oop = map.getByTestId("map-unit-oop");
+  await expect(oop).not.toHaveAttribute("open", "");
+  await expect(oop).toContainText("本課程尚未涵蓋");
+  await expect(oop.getByTestId("map-node-classes")).toBeHidden();
+  await oop.getByText("物件導向").click();
+  await expect(oop.getByTestId("map-node-classes")).toBeVisible();
   await expect(teacher.getByTestId("coverage")).toContainText("累加與計數");
   const rows = teacher.getByTestId("heatmap-row");
   await expect(rows.filter({ hasText: "王小明" })).toContainText("掌握");

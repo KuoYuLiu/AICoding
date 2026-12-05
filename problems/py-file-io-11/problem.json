@@ -1,0 +1,11 @@
+{
+  "slug": "py-file-io-11",
+  "title": "csv 模組",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "modules"
+  ],
+  "difficulty": 3,
+  "variationHint": "把結果另存成 summary.csv"
+}

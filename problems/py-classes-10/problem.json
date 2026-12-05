@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-10",
+  "title": "分數類別",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "modules"
+  ],
+  "difficulty": 3,
+  "variationHint": "加上 mul 方法"
+}

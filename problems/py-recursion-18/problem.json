@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-18",
+  "title": "整數分拆",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "dicts"
+  ],
+  "difficulty": 4,
+  "variationHint": "列出每一種拆法"
+}

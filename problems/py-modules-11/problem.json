@@ -1,0 +1,10 @@
+{
+  "slug": "py-modules-11",
+  "title": "計數器 Counter",
+  "languageId": "python-3",
+  "concepts": [
+    "modules"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成統計字母"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-file-io-09",
+  "title": "寫入 CSV",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "string-format"
+  ],
+  "difficulty": 2,
+  "variationHint": "用 csv 模組的 writer 寫"
+}

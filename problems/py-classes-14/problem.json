@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-14",
+  "title": "堆疊類別",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "lists"
+  ],
+  "difficulty": 3,
+  "variationHint": "印出第一個出錯的位置"
+}

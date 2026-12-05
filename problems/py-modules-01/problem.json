@@ -1,0 +1,11 @@
+{
+  "slug": "py-modules-01",
+  "title": "平方根",
+  "languageId": "python-3",
+  "concepts": [
+    "modules",
+    "string-format"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成算立方根"
+}

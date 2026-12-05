@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-lists-14",
+  "title": "數字是否在每一列",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "accumulator"
+  ],
+  "difficulty": 3,
+  "variationHint": "改成印出 k 總共出現幾次"
+}

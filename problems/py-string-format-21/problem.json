@@ -1,0 +1,12 @@
+{
+  "slug": "py-string-format-21",
+  "title": "月曆",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "for-range",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成星期一排在第一格"
+}

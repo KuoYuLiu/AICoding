@@ -1,0 +1,12 @@
+{
+  "slug": "py-sorting-searching-16",
+  "title": "雙指標合併排序串列",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "while-loop",
+    "lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "合併時去掉重複的數"
+}

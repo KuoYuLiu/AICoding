@@ -1,0 +1,9 @@
+4
+director dd 100000
+manager mm 60000
+employee e1 40000
+employee e2 45000
+3
+dd mm
+mm e1
+mm e2

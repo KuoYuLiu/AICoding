@@ -1,0 +1,12 @@
+{
+  "slug": "py-inheritance-16",
+  "title": "員工階層與排序",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "sorting-searching"
+  ],
+  "difficulty": 4,
+  "variationHint": "印出每位主管底下的總人數（含間接）"
+}

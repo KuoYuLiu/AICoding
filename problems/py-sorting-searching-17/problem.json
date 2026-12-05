@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-17",
+  "title": "找開根號（二分法）",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "while-loop"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成找 ⌊n 的立方根⌋"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-nested-lists-08",
+  "title": "座位表查詢",
+  "languageId": "python-3",
+  "concepts": [
+    "nested-lists",
+    "nested-loops"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成印出他左右兩邊的同學"
+}

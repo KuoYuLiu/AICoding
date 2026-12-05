@@ -1,0 +1,11 @@
+{
+  "slug": "py-exceptions-05",
+  "title": "else 與 finally",
+  "languageId": "python-3",
+  "concepts": [
+    "exceptions",
+    "type-conversion"
+  ],
+  "difficulty": 1,
+  "variationHint": "把轉換成功的次數記下來"
+}

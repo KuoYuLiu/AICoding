@@ -1,0 +1,12 @@
+{
+  "slug": "py-recursion-16",
+  "title": "全排列",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions",
+    "for-range"
+  ],
+  "difficulty": 4,
+  "variationHint": "改成字母可以重複時，不印出重複的排列"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-classes-16",
+  "title": "矩陣類別",
+  "languageId": "python-3",
+  "concepts": [
+    "classes",
+    "nested-lists"
+  ],
+  "difficulty": 4,
+  "variationHint": "加上 transpose 方法"
+}

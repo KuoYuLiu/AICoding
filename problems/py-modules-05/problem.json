@@ -1,0 +1,10 @@
+{
+  "slug": "py-modules-05",
+  "title": "階乘函式庫",
+  "languageId": "python-3",
+  "concepts": [
+    "modules"
+  ],
+  "difficulty": 1,
+  "variationHint": "印出 n! 有幾位數"
+}

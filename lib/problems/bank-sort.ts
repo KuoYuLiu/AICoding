@@ -1,4 +1,4 @@
-import { getConceptCatalog } from "@/lib/concepts/catalog";
+import { getConceptCatalog, unitName } from "@/lib/concepts/catalog";
 import { listLanguages } from "@/lib/languages";
 import { DIFFICULTY_LABELS, type Difficulty } from "./difficulty";
 
@@ -88,7 +88,8 @@ function conceptGroup(problem: SortableProblem, languageChosen: boolean): { key:
   const language = listLanguages().find((item) => item.id === problem.languageId)?.name ?? problem.languageId;
   const concept = problem.primaryConceptId ? getConceptCatalog(problem.languageId).find((item) => item.id === problem.primaryConceptId) : undefined;
   const name = concept?.name ?? "未設定知識點";
-  return { key: `${problem.languageId}:${concept?.id ?? "-"}`, label: languageChosen ? name : `${language} · ${name}` };
+  const unit = concept ? unitName(concept.unit) : undefined;
+  return { key: `${problem.languageId}:${concept?.id ?? "-"}`, label: languageChosen ? (unit ? `${unit} › ${name}` : name) : `${language} · ${name}` };
 }
 
 function difficultyGroup(problem: SortableProblem): { key: string; label: string } {

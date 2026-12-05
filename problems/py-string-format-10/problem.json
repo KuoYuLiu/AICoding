@@ -1,0 +1,10 @@
+{
+  "slug": "py-string-format-10",
+  "title": "科學記號格式碼",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format"
+  ],
+  "difficulty": 2,
+  "variationHint": "改成保留一位小數"
+}

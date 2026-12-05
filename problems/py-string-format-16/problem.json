@@ -1,0 +1,11 @@
+{
+  "slug": "py-string-format-16",
+  "title": "成績單與平均",
+  "languageId": "python-3",
+  "concepts": [
+    "string-format",
+    "accumulator"
+  ],
+  "difficulty": 4,
+  "variationHint": "另外印出每科的平均"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "py-inheritance-19",
+  "title": "檔案系統樹",
+  "languageId": "python-3",
+  "concepts": [
+    "inheritance",
+    "classes",
+    "recursion"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 find 指令：印出某個檔案的完整路徑"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "py-recursion-04",
+  "title": "遞迴次方",
+  "languageId": "python-3",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "difficulty": 1,
+  "variationHint": "改成快速冪：n 是偶數時算 power(a, n // 2) 再平方"
+}

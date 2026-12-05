@@ -1,0 +1,12 @@
+{
+  "slug": "py-file-io-19",
+  "title": "用檔案當資料庫",
+  "languageId": "python-3",
+  "concepts": [
+    "file-io",
+    "dicts",
+    "functions"
+  ],
+  "difficulty": 5,
+  "variationHint": "加上 update id name 指令"
+}

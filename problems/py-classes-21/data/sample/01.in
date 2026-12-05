@@ -1,0 +1,9 @@
+8
+new P1 pen 15
+new P2 cup 80
+in P1 10
+sell P1 3
+sell P2 1
+new P1 x 1
+low 5
+report

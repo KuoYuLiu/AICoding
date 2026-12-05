@@ -56,7 +56,7 @@ test("a teacher picks a problem's knowledge points, then filters the bank and th
   const row = teacher.getByTestId("bank-problem").filter({ hasText: TITLE });
   const seeded = teacher.getByTestId("bank-problem").filter({ hasText: "從 1 加到 n" });
   await expect(row.getByRole("list", { name: "知識點" })).toHaveText(/讀取輸入 input.*除錯與邊界情況/);
-  await expect(teacher.getByText("先選程式語言，就能再依知識點篩選。")).toBeVisible();
+  await expect(teacher.getByText("先選程式語言，就能再依單元與知識點篩選。")).toBeVisible();
   await teacher.getByRole("combobox", { name: "程式語言" }).selectOption("python-3");
   await expect(teacher).toHaveURL(/language=python-3/);
   await expect(seeded).toBeVisible();

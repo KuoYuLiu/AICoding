@@ -1,0 +1,11 @@
+{
+  "slug": "py-sorting-searching-06",
+  "title": "依長度排序",
+  "languageId": "python-3",
+  "concepts": [
+    "sorting-searching",
+    "strings"
+  ],
+  "difficulty": 2,
+  "variationHint": "長度相同時改依字母順序"
+}

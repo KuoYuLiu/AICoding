@@ -1,0 +1,12 @@
+{
+  "slug": "py-tuples-sets-22",
+  "title": "字詞接龍不重複",
+  "languageId": "python-3",
+  "concepts": [
+    "tuples-sets",
+    "strings",
+    "conditionals"
+  ],
+  "difficulty": 5,
+  "variationHint": "改成找出能接最長的接龍長度"
+}
