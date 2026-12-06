@@ -68,6 +68,23 @@ describe("buildLearnerProfile", () => {
   it("caps the mastered list and returns nothing for a language without a catalog", () => {
     const all = ["print", "variables", "input", "type-conversion", "arithmetic", "comparison-logic", "conditionals", "for-range", "while-loop", "accumulator", "nested-loops", "strings", "lists", "functions"];
     expect(buildLearnerProfile("python-3", [attempt({ concepts: all })], []).mastered).toHaveLength(MAX_MASTERED_CONCEPTS);
-    expect(buildLearnerProfile("unknown", [attempt({ concepts: ["for-range"] })], [])).toEqual({ weak: [], mastered: [] });
+    expect(buildLearnerProfile("unknown", [attempt({ concepts: ["for-range"] })], [])).toEqual({ weak: [], mastered: [], placement: null });
+  });
+});
+
+describe("buildLearnerProfile with a placement test", () => {
+  it("counts what the placement test showed as mastered and passes the record on", () => {
+    const placement = {
+      status: "COMPLETED" as const,
+      level: "ADVANCED" as const,
+      finishedAt: new Date(2026, 10, 1),
+      selfAssessed: [],
+      summary: { level: "ADVANCED" as const, correct: 10, asked: 12, maxQuestions: 12, units: [], conceptScores: { "for-range": 0.85, lists: 0.3 } },
+    };
+    const profile = buildLearnerProfile("python-3", [], [], placement);
+    expect(profile.mastered).toEqual(["for 迴圈與 range（for-range）"]);
+    // A wrong placement answer is not a struggle the assistant saw, so it is not listed as weak.
+    expect(profile.weak).toEqual([]);
+    expect(profile.placement).toBe(placement);
   });
 });

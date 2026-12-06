@@ -11,6 +11,10 @@ import { requireStaff } from "@/lib/auth/teacher";
 import { getStaffCourse } from "@/lib/courses/repository";
 import { MASTERY_LABELS } from "@/lib/concepts/mastery";
 import { buildClassMap, loadCourseLearning } from "@/lib/concepts/report";
+import { PlacementBadge } from "@/components/placement/placement-result";
+import { ClassPlacementView } from "@/components/placement/class-placement";
+import { hasPlacementTest } from "@/lib/placement/bank";
+import { summarizeClassPlacement } from "@/lib/placement/class-summary";
 
 export default function LearningMapPage({ params }: PageProps<"/teacher/courses/[id]/learning">) {
   return (
@@ -62,6 +66,7 @@ async function LearningMap({ params }: { params: Promise<{ id: string }> }) {
               <li>一般作業完成：沒有卡住 100%；卡住後經 AI 補強而理解 75%；卡住且沒有解開 50%。</li>
               <li>一般作業未完成：依最後一次隱藏測資的通過比例；AI 記下卡住的知識點記 0%。作答中（還沒交卷）的題目只計入 AI 記下卡住的知識點（25%），AI 判斷理解的要等交卷或截止後才算分。</li>
               <li>考試只看測資：完成 100%，未完成依通過比例；因離開畫面而鎖定的考試不計入。</li>
+              <li>起點檢測答對的題目，它檢查的知識點起始 85%，答錯 30%；當作最早的一筆紀錄，之後每次作答比重都比它高。略過檢測不計。</li>
               <li>80% 以上為「已掌握」，50–80% 為「發展中」，未滿 50% 為「需要加強」。</li>
             </ul>
             <p>AI 的診斷可能有誤，請搭配審核頁的對話全文判斷。</p>
@@ -74,6 +79,16 @@ async function LearningMap({ params }: { params: Promise<{ id: string }> }) {
           <StatTile label="全班已掌握" value={map.summaries.filter((item) => item.level === "MASTERED").length} hint="個知識點（全班平均）" />
           <StatTile label="最多人需要加強" value={weakest ? (name.get(weakest.conceptId) ?? weakest.conceptId) : "—"} hint={weakest ? `${weakest.counts.NEEDS_WORK} 人` : "目前沒有"} />
         </div>
+
+        {hasPlacementTest(data.course.languageId) && (
+          <ReportSection
+            title="起點檢測"
+            description="學生加入課程時做的程度檢測（不用寫程式）。結果是學習地圖的起始熟練度，也讓 AI 助理調整引導的詳略；之後的作答比重更高。"
+            testId="class-placement"
+          >
+            <ClassPlacementView summary={summarizeClassPlacement(data.course.languageId, data.students.filter((student) => student.bound).map((student) => student.placement))} />
+          </ReportSection>
+        )}
 
         <ReportSection title="知識點地圖（全班平均）" description="顏色越深代表全班平均掌握得越好；虛線框是本課程作業還沒涵蓋的知識點。" testId="class-map">
           <ConceptMap
@@ -156,6 +171,11 @@ async function LearningMap({ params }: { params: Promise<{ id: string }> }) {
                           {student.studentNumber} {student.name}
                         </Link>
                         {!student.bound && <span className="ml-1.5 text-xs font-normal text-zinc-500">未綁定</span>}
+                        {student.bound && (
+                          <span className="ml-1.5 align-middle" title="起點檢測">
+                            <PlacementBadge level={student.placement?.status === "COMPLETED" ? student.placement.level : null} skipped={student.placement?.status === "SKIPPED"} />
+                          </span>
+                        )}
                       </th>
                       {map.concepts.map((conceptId) => {
                         const item = mastery.get(conceptId);

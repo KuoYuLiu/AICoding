@@ -56,6 +56,7 @@ model User {
   ownedCourses Course[]
   problems     Problem[]
   staffOf      CourseStaff[]
+  placements   PlacementTest[]
 }
 
 /// 課程助教：開課老師指派，可在這門課查看資料、審核與確認成績，不能公佈成績或修改課程
@@ -359,4 +360,37 @@ model ConceptObservation {
   createdAt DateTime      @default(now())
 
   @@index([attemptId, createdAt])
+}
+
+enum PlacementStatus {
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED /// 學生略過；AI 助理先當初學者
+}
+
+enum PlacementLevel {
+  BEGINNER /// 初學
+  INTERMEDIATE /// 有基礎
+  ADVANCED /// 熟練
+}
+
+/// 起點檢測：學生第一次加入某種語言的課程時做一次（不用寫程式），結果是學習地圖的起始熟練度與 AI 助理引導的詳略。
+/// 每位學生每種語言一筆；重做時覆寫。
+model PlacementTest {
+  id           String           @id @default(cuid())
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId   String /// config/languages 的 id
+  status       PlacementStatus  @default(IN_PROGRESS)
+  level        PlacementLevel? /// 完成或略過後才有
+  selfAssessed String[]         @default([]) /// 學生自評學過的單元（只當參考，不影響程度）
+  planIds      String[]         @default([]) /// 這次要問的題目（config/placement 的 id），依序
+  answersJson  Json             @default("[]") /// 已作答：[{ questionId, correct, dontKnow }]
+  resultJson   Json? /// 完成時的摘要：答對題數、各單元、各知識點起始熟練度
+  previousIds  String[]         @default([]) /// 上一次檢測問過的題目，重做時盡量避開
+  startedAt    DateTime         @default(now())
+  finishedAt   DateTime?
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([userId, languageId])
 }

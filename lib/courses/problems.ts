@@ -32,6 +32,8 @@ export interface StudentCourse {
   courseId: string;
   courseName: string;
   term: string | null;
+  /** The course language (config/languages id). */
+  languageId: string;
   /** The teacher has published learning reports. */
   reportsPublished: boolean;
   /** Reference materials the teacher has added. */
@@ -54,6 +56,7 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
           id: true,
           name: true,
           term: true,
+          languageId: true,
           reportsPublishedAt: true,
           _count: { select: { materials: true } },
           assignments: {
@@ -95,6 +98,7 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
     courseId: course.id,
     courseName: course.name,
     term: course.term,
+    languageId: course.languageId,
     reportsPublished: Boolean(course.reportsPublishedAt),
     materialCount: course._count.materials,
     studentNumber,

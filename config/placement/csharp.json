@@ -1,0 +1,355 @@
+{
+  "languageId": "csharp",
+  "questions": [
+    {
+      "id": "cs-basics-output",
+      "unit": "basics",
+      "concepts": [
+        "arithmetic",
+        "print",
+        "type-conversion"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "using System;\nclass Program\n{\n    static void Main()\n    {\n        int a = 7, b = 2;\n        Console.WriteLine(a / b + \" \" + a % b + \" \" + a / 2.0);\n    }\n}",
+      "choices": [
+        "3 1 3.5",
+        "3.5 1 3.5",
+        "3 1 3",
+        "3 2 3.5"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-basics-bug",
+      "unit": "basics",
+      "concepts": [
+        "input",
+        "type-conversion"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想讀入兩個整數（各一行）並印出總和。輸入 3 和 4，卻印出 34。問題出在哪裡？",
+      "code": "using System;\nclass Program\n{\n    static void Main()\n    {\n        string a = Console.ReadLine();\n        string b = Console.ReadLine();\n        Console.WriteLine(a + b);\n    }\n}",
+      "choices": [
+        "第 8 行：ReadLine() 讀到的是字串，相加會接在一起，要先用 int.Parse() 轉成整數",
+        "第 6 行：ReadLine() 一次只能讀一個字元",
+        "第 8 行：WriteLine 不能印出算式的結果",
+        "第 7 行：同一個程式不能呼叫兩次 ReadLine()"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-basics-order",
+      "unit": "basics",
+      "concepts": [
+        "input",
+        "type-conversion",
+        "arithmetic",
+        "print"
+      ],
+      "type": "order",
+      "prompt": "把 Main 裡的程式排成正確順序：先讀入長、再讀入寬（各一行），印出面積。",
+      "before": "using System;\nclass Program\n{\n    static void Main()\n    {",
+      "lines": [
+        "        int w = int.Parse(Console.ReadLine());",
+        "        int h = int.Parse(Console.ReadLine());",
+        "        int area = w * h;",
+        "        Console.WriteLine(area);"
+      ],
+      "after": "    }\n}"
+    },
+    {
+      "id": "cs-control-output",
+      "unit": "control",
+      "concepts": [
+        "for-loop",
+        "accumulator"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "using System;\nclass Program\n{\n    static void Main()\n    {\n        int total = 0;\n        for (int i = 1; i < 10; i += 3)\n        {\n            total += i;\n        }\n        Console.WriteLine(total);\n    }\n}",
+      "choices": [
+        "12",
+        "22",
+        "45",
+        "1 4 7"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-control-bug",
+      "unit": "control",
+      "concepts": [
+        "while-loop",
+        "comparison-logic"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出 1 到 5（每行一個），結果只印到 4。問題出在哪裡？",
+      "code": "using System;\nclass Program\n{\n    static void Main()\n    {\n        int i = 1;\n        while (i < 5)\n        {\n            Console.WriteLine(i);\n            i++;\n        }\n    }\n}",
+      "choices": [
+        "第 7 行：條件要寫成 i <= 5，現在 i 等於 5 時就停了",
+        "第 10 行：i++ 要放在 WriteLine 之前",
+        "第 6 行：i 要從 0 開始",
+        "第 9 行：while 迴圈裡不能用 WriteLine"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-control-order",
+      "unit": "control",
+      "concepts": [
+        "conditionals",
+        "comparison-logic"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：分數 90 以上印 A，60 到 89 印 B，其餘印 C。",
+      "before": "using System;\nclass Program\n{\n    static void Main()\n    {\n        int score = int.Parse(Console.ReadLine());",
+      "lines": [
+        "        if (score >= 90)",
+        "            Console.WriteLine(\"A\");",
+        "        else if (score >= 60)",
+        "            Console.WriteLine(\"B\");",
+        "        else",
+        "            Console.WriteLine(\"C\");"
+      ],
+      "after": "    }\n}"
+    },
+    {
+      "id": "cs-data-output",
+      "unit": "data",
+      "concepts": [
+        "arrays",
+        "for-loop"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "using System;\nclass Program\n{\n    static void Main()\n    {\n        int[] a = { 3, 8, 1, 6, 5 };\n        int s = 0;\n        for (int i = 1; i < a.Length; i += 2)\n        {\n            s += a[i];\n        }\n        Console.WriteLine(s);\n    }\n}",
+      "choices": [
+        "14",
+        "9",
+        "23",
+        "4"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-data-bug",
+      "unit": "data",
+      "concepts": [
+        "collections"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想統計每個單字出現幾次，執行時卻出現 KeyNotFoundException。問題出在哪裡？",
+      "code": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        string[] words = { \"cat\", \"dog\", \"cat\" };\n        var count = new Dictionary<string, int>();\n        foreach (string w in words)\n        {\n            count[w] += 1;\n        }\n        Console.WriteLine(count[\"cat\"]);\n    }\n}",
+      "choices": [
+        "第 11 行：字典裡還沒有這個鍵就直接 += 1，要先用 ContainsKey 判斷，沒有就先設成 0",
+        "第 8 行：Dictionary 一定要先指定容量",
+        "第 10 行：foreach 不能走訪字串陣列",
+        "第 13 行：WriteLine 不能印出字典的值"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-data-order",
+      "unit": "data",
+      "concepts": [
+        "strings",
+        "for-loop",
+        "conditionals"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：數出字串 banana 裡有幾個 a。",
+      "before": "using System;\nclass Program\n{\n    static void Main()\n    {\n        string s = \"banana\";",
+      "lines": [
+        "        int count = 0;",
+        "        foreach (char c in s)",
+        "        {",
+        "            if (c == 'a')",
+        "                count++;",
+        "        }",
+        "        Console.WriteLine(count);"
+      ],
+      "after": "    }\n}"
+    },
+    {
+      "id": "cs-functions-output",
+      "unit": "functions",
+      "concepts": [
+        "functions"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "using System;\nclass Program\n{\n    static void AddOne(int x)\n    {\n        x = x + 1;\n    }\n\n    static void AddOneRef(ref int x)\n    {\n        x = x + 1;\n    }\n\n    static void Main()\n    {\n        int a = 5;\n        AddOne(a);\n        AddOneRef(ref a);\n        Console.WriteLine(a);\n    }\n}",
+      "choices": [
+        "6",
+        "5",
+        "7",
+        "8"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-functions-bug",
+      "unit": "functions",
+      "concepts": [
+        "recursion",
+        "functions"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想算 5 的階乘（120），執行時卻出現 StackOverflowException。問題出在哪裡？",
+      "code": "using System;\nclass Program\n{\n    static int Fact(int n)\n    {\n        return n * Fact(n - 1);\n    }\n\n    static void Main()\n    {\n        Console.WriteLine(Fact(5));\n    }\n}",
+      "choices": [
+        "第 6 行：少了停止條件（例如 n <= 1 時回傳 1），方法會一直呼叫自己",
+        "第 4 行：static 方法不能有參數",
+        "第 11 行：WriteLine 裡不能呼叫方法",
+        "第 6 行：return 後面不能寫算式"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-functions-order",
+      "unit": "functions",
+      "concepts": [
+        "functions",
+        "sorting-searching",
+        "arrays"
+      ],
+      "type": "order",
+      "prompt": "把方法排成正確順序：找出陣列裡最大的數並回傳。",
+      "before": "using System;\nclass Program\n{",
+      "lines": [
+        "    static int Biggest(int[] nums)",
+        "    {",
+        "        int best = nums[0];",
+        "        foreach (int x in nums)",
+        "            if (x > best)",
+        "                best = x;",
+        "        return best;",
+        "    }"
+      ],
+      "after": "    static void Main()\n    {\n        Console.WriteLine(Biggest(new int[] { 4, 9, 2, 7 }));\n    }\n}"
+    },
+    {
+      "id": "cs-errors-output",
+      "unit": "errors-files",
+      "concepts": [
+        "exceptions",
+        "type-conversion"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "using System;\nclass Program\n{\n    static void Main()\n    {\n        try\n        {\n            int n = int.Parse(\"3a\");\n            Console.WriteLine(\"ok\");\n        }\n        catch (FormatException)\n        {\n            Console.WriteLine(\"bad\");\n        }\n        Console.WriteLine(\"end\");\n    }\n}",
+      "choices": [
+        "bad\nend",
+        "ok\nend",
+        "bad",
+        "程式當掉，出現 FormatException"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-errors-bug",
+      "unit": "errors-files",
+      "concepts": [
+        "debugging",
+        "arrays",
+        "for-loop"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出陣列的每個數，印完最後一個後卻出現 IndexOutOfRangeException。問題出在哪裡？",
+      "code": "using System;\nclass Program\n{\n    static void Main()\n    {\n        int[] a = { 4, 9, 2 };\n        for (int i = 0; i <= a.Length; i++)\n        {\n            Console.WriteLine(a[i]);\n        }\n    }\n}",
+      "choices": [
+        "第 7 行：i <= a.Length 會讀到 a[3]，超出範圍，要寫成 i < a.Length",
+        "第 6 行：陣列初始值要用小括號",
+        "第 9 行：WriteLine 不能印陣列元素",
+        "第 7 行：for 迴圈的 i 不能從 0 開始"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-errors-order",
+      "unit": "errors-files",
+      "concepts": [
+        "file-io"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：先把 42 寫進檔案 data.txt，再讀回來，印出它加 1。",
+      "before": "using System;\nusing System.IO;\nclass Program\n{\n    static void Main()\n    {",
+      "lines": [
+        "        File.WriteAllText(\"data.txt\", \"42\");",
+        "        string text = File.ReadAllText(\"data.txt\");",
+        "        int n = int.Parse(text);",
+        "        Console.WriteLine(n + 1);"
+      ],
+      "after": "    }\n}"
+    },
+    {
+      "id": "cs-oop-output",
+      "unit": "oop",
+      "concepts": [
+        "classes"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "using System;\nclass Counter\n{\n    public int N = 0;\n    public void Add()\n    {\n        N++;\n    }\n}\n\nclass Program\n{\n    static void Main()\n    {\n        Counter a = new Counter();\n        Counter b = new Counter();\n        a.Add();\n        a.Add();\n        b.Add();\n        Console.WriteLine(a.N + \" \" + b.N);\n    }\n}",
+      "choices": [
+        "2 1",
+        "3 3",
+        "1 1",
+        "2 2"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-oop-bug",
+      "unit": "oop",
+      "concepts": [
+        "classes"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出 Lucky，卻印出空白的一行。問題出在哪裡？",
+      "code": "using System;\nclass Dog\n{\n    public string Name;\n    public Dog(string name)\n    {\n        name = Name;\n    }\n}\n\nclass Program\n{\n    static void Main()\n    {\n        Dog d = new Dog(\"Lucky\");\n        Console.WriteLine(d.Name);\n    }\n}",
+      "choices": [
+        "第 7 行：方向寫反了，這行把屬性指定給參數，要寫成 Name = name 才會存進物件",
+        "第 4 行：屬性要宣告成 private",
+        "第 5 行：建構子要寫回傳型別 void",
+        "第 15 行：建立物件不用 new"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cs-oop-order",
+      "unit": "oop",
+      "concepts": [
+        "inheritance",
+        "classes"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：Dog 繼承 Animal，並覆寫 Speak()，最後印出 Woof。",
+      "before": "using System;",
+      "lines": [
+        "class Animal",
+        "{",
+        "    public virtual string Speak() { return \"...\"; }",
+        "}",
+        "class Dog : Animal",
+        "{",
+        "    public override string Speak() { return \"Woof\"; }",
+        "}"
+      ],
+      "alternatives": [
+        [
+          "class Dog : Animal",
+          "{",
+          "    public override string Speak() { return \"Woof\"; }",
+          "}",
+          "class Animal",
+          "{",
+          "    public virtual string Speak() { return \"...\"; }",
+          "}"
+        ]
+      ],
+      "after": "class Program\n{\n    static void Main()\n    {\n        Animal a = new Dog();\n        Console.WriteLine(a.Speak());\n    }\n}"
+    }
+  ]
+}

@@ -2,6 +2,8 @@ import type { Concept } from "@/lib/concepts/catalog";
 import { MASTERY_LABELS } from "@/lib/concepts/mastery";
 import type { ReportAudience, ReportTimelineItem, StudentReport } from "@/lib/concepts/report";
 import { DIMENSION_NAMES, LEVEL_LABELS } from "@/lib/grading/rubric";
+import { PlacementCard } from "@/components/placement/placement-result";
+import { UNITS } from "@/lib/concepts/catalog";
 import { ConceptMap, LevelBadge } from "./concept-map";
 import { percent, RUBRIC_CELL } from "./levels";
 
@@ -58,6 +60,8 @@ export function LearningReport({ report, catalog, audience }: { report: StudentR
         <StatTile label="與 AI 對話" value={report.timeline.reduce((sum, item) => sum + item.turns, 0)} hint="輪" />
         <StatTile label="補強後理解" value={report.mastery.reduce((sum, item) => sum + item.reinforced, 0)} hint="次" />
       </div>
+
+      <PlacementCard record={report.placement} audience={audience} unitNames={new Map(UNITS.map((unit) => [unit.id, unit.name]))} />
 
       <ReportSection title="知識點學習地圖" description={`依先備關係由左到右排列；顏色越深代表${you}掌握得越好，百分比是掌握度。`} testId="report-map">
         <ConceptMap

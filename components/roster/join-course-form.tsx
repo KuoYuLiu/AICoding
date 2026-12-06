@@ -28,7 +28,10 @@ export function JoinCourseForm({ email, first }: { email: string; first: boolean
         setError(data.error ?? "加入失敗，請稍後再試。");
         return;
       }
-      router.refresh();
+      // A new student takes the placement test of the course language first (the page skips it when already done).
+      const membership = (await response.json().catch(() => ({}))) as { courseId?: string };
+      if (membership.courseId) router.push(`/courses/${membership.courseId}/placement?from=join`);
+      else router.refresh();
     } catch {
       setError("連線中斷，請檢查網路後再試一次。");
     } finally {

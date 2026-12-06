@@ -1,6 +1,7 @@
 import { latestRunViews } from "@/lib/attempts/run";
 import { cleanDiagnosis, latestSignals } from "@/lib/concepts/diagnosis";
 import { loadLearnerProfile } from "@/lib/concepts/learner-profile";
+import { placementStatusLine } from "@/lib/placement/record";
 import { loadCourseContext } from "@/lib/courses/materials";
 import { getDb } from "@/lib/db";
 import { getLanguage } from "@/lib/languages";
@@ -139,7 +140,7 @@ export async function respond(
     ? undefined
     : attempt.courseId
       ? await loadLearnerProfile({ userId, courseId: attempt.courseId, attemptId, languageId: language.id })
-      : { weak: [], mastered: [] };
+      : { weak: [], mastered: [], placement: null };
   const status = buildStatusMessage({
     stage: attempt.stage,
     code: attempt.code,
@@ -148,6 +149,8 @@ export async function respond(
     submit,
     weakConcepts: profile?.weak,
     masteredConcepts: profile?.mastered,
+    // A teacher's preview (no course) has no student level to adapt to.
+    startingLevel: profile && attempt.courseId ? placementStatusLine(profile.placement) : undefined,
     reviews: selfStudy && !isReview ? formatReviewStatus(await listReviews(attemptId)) : undefined,
   });
 
