@@ -27,6 +27,13 @@ export default async function globalSetup() {
     // Courses the e2e teacher opened in earlier runs go away with their rosters; then one course
     // where the e2e student is already bound.
     await db.query(`DELETE FROM "RosterEntry" WHERE "userId" IN ($1, $2)`, [E2E_STUDENT.id, E2E_NEW_STUDENT.id]);
+    // The new student has not taken the placement test (roster.spec.ts meets it after joining); the known
+    // student skipped it, so other tests see the home page without the invitation.
+    await db.query(`DELETE FROM "PlacementTest" WHERE "userId" IN ($1, $2)`, [E2E_STUDENT.id, E2E_NEW_STUDENT.id]);
+    await db.query(
+      `INSERT INTO "PlacementTest" (id, "userId", "languageId", status, level, "finishedAt", "updatedAt") VALUES ('e2e-student-placement', $1, 'python-3', 'SKIPPED', 'BEGINNER', now(), now())`,
+      [E2E_STUDENT.id],
+    );
     // Attempts keep a course from being deleted, so clear the ones in these courses first.
     await db.query(`DELETE FROM "Attempt" WHERE "courseId" IN (SELECT id FROM "Course" WHERE "ownerId" IN ($1, $2))`, [E2E_TEACHER.id, E2E_NEW_STUDENT.id]);
     await db.query(`DELETE FROM "Course" WHERE "ownerId" IN ($1, $2)`, [E2E_TEACHER.id, E2E_NEW_STUDENT.id]);

@@ -1,0 +1,345 @@
+{
+  "languageId": "cpp-gpp",
+  "questions": [
+    {
+      "id": "cpp-basics-output",
+      "unit": "basics",
+      "concepts": [
+        "arithmetic",
+        "print",
+        "type-conversion"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int a = 7, b = 2;\n    cout << a / b << \" \" << a % b << \" \" << a / 2.0 << endl;\n    return 0;\n}",
+      "choices": [
+        "3 1 3.5",
+        "3.5 1 3.5",
+        "3 1 3",
+        "3 2 3.5"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-basics-bug",
+      "unit": "basics",
+      "concepts": [
+        "variables",
+        "input"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想讀入一個整數 n，印出 1 加到 n 的總和，結果卻是一個奇怪的大數字。問題出在哪裡？",
+      "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int n, total;\n    cin >> n;\n    for (int i = 1; i <= n; i++) {\n        total += i;\n    }\n    cout << total << endl;\n    return 0;\n}",
+      "choices": [
+        "第 4 行：total 沒有給初始值，要寫成 int total = 0",
+        "第 5 行：cin 要寫成 cin << n",
+        "第 6 行：for 迴圈的 i 要從 0 開始",
+        "第 8 行：cout 不能印出 int"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-basics-order",
+      "unit": "basics",
+      "concepts": [
+        "input",
+        "arithmetic",
+        "variables",
+        "print"
+      ],
+      "type": "order",
+      "prompt": "把 main 裡的程式排成正確順序：讀入長和寬，印出面積。",
+      "before": "#include <iostream>\nusing namespace std;\nint main() {",
+      "lines": [
+        "    int w, h;",
+        "    cin >> w >> h;",
+        "    int area = w * h;",
+        "    cout << area << endl;"
+      ],
+      "after": "    return 0;\n}"
+    },
+    {
+      "id": "cpp-control-output",
+      "unit": "control",
+      "concepts": [
+        "for-loop",
+        "accumulator"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int total = 0;\n    for (int i = 1; i < 10; i += 3) {\n        total += i;\n    }\n    cout << total << endl;\n    return 0;\n}",
+      "choices": [
+        "12",
+        "22",
+        "45",
+        "1 4 7"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-control-bug",
+      "unit": "control",
+      "concepts": [
+        "while-loop",
+        "comparison-logic"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出 1 到 5（每行一個），結果只印到 4。問題出在哪裡？",
+      "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int i = 1;\n    while (i < 5) {\n        cout << i << endl;\n        i++;\n    }\n    return 0;\n}",
+      "choices": [
+        "第 5 行：條件要寫成 i <= 5，現在 i 等於 5 時就停了",
+        "第 7 行：i++ 要放在 cout 之前",
+        "第 4 行：i 要從 0 開始",
+        "第 6 行：while 迴圈裡不能用 cout"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-control-order",
+      "unit": "control",
+      "concepts": [
+        "conditionals",
+        "comparison-logic"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：分數 90 以上印 A，60 到 89 印 B，其餘印 C。",
+      "before": "#include <iostream>\nusing namespace std;\nint main() {\n    int score;\n    cin >> score;",
+      "lines": [
+        "    if (score >= 90) {",
+        "        cout << \"A\" << endl;",
+        "    } else if (score >= 60) {",
+        "        cout << \"B\" << endl;",
+        "    } else {",
+        "        cout << \"C\" << endl;",
+        "    }"
+      ],
+      "after": "    return 0;\n}"
+    },
+    {
+      "id": "cpp-data-output",
+      "unit": "data",
+      "concepts": [
+        "arrays",
+        "for-loop"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    vector<int> v = {3, 8, 1, 6};\n    v.push_back(5);\n    cout << v[1] << \" \" << v.back() << \" \" << v.size() << endl;\n    return 0;\n}",
+      "choices": [
+        "8 5 5",
+        "3 5 5",
+        "8 6 4",
+        "3 6 5"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-data-bug",
+      "unit": "data",
+      "concepts": [
+        "maps"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想查詢 dog 是否在字典裡，沒有就印 none。結果卻印出 0，而且 dog 被加進了 map。問題出在哪裡？",
+      "code": "#include <iostream>\n#include <map>\n#include <string>\nusing namespace std;\nint main() {\n    map<string, int> age = {{\"cat\", 3}};\n    if (age[\"dog\"] >= 0) {\n        cout << age[\"dog\"] << endl;\n    } else {\n        cout << \"none\" << endl;\n    }\n    return 0;\n}",
+      "choices": [
+        "第 7 行：用 [] 讀不存在的鍵會自動新增一筆（值為 0），要先用 age.count(\"dog\") 或 find 判斷",
+        "第 6 行：map 的初始值不能用大括號",
+        "第 8 行：cout 不能印出 map 的值",
+        "第 7 行：字串的鍵要用單引號"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-data-order",
+      "unit": "data",
+      "concepts": [
+        "strings",
+        "for-loop",
+        "conditionals"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：數出字串 banana 裡有幾個 a。",
+      "before": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string s = \"banana\";",
+      "lines": [
+        "    int count = 0;",
+        "    for (char c : s) {",
+        "        if (c == 'a') {",
+        "            count++;",
+        "        }",
+        "    }",
+        "    cout << count << endl;"
+      ],
+      "after": "    return 0;\n}"
+    },
+    {
+      "id": "cpp-functions-output",
+      "unit": "functions",
+      "concepts": [
+        "functions"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "#include <iostream>\nusing namespace std;\nvoid addOne(int x) {\n    x = x + 1;\n}\n\nvoid addOneRef(int &x) {\n    x = x + 1;\n}\n\nint main() {\n    int a = 5;\n    addOne(a);\n    addOneRef(a);\n    cout << a << endl;\n    return 0;\n}",
+      "choices": [
+        "6",
+        "5",
+        "7",
+        "8"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-functions-bug",
+      "unit": "functions",
+      "concepts": [
+        "recursion",
+        "functions"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想算 5 的階乘（120），執行後卻當掉（堆疊溢位）。問題出在哪裡？",
+      "code": "#include <iostream>\nusing namespace std;\nint fact(int n) {\n    return n * fact(n - 1);\n}\n\nint main() {\n    cout << fact(5) << endl;\n    return 0;\n}",
+      "choices": [
+        "第 4 行：少了停止條件（例如 n <= 1 時回傳 1），函式會一直呼叫自己",
+        "第 3 行：函式的參數不能叫 n",
+        "第 8 行：cout 裡不能呼叫函式",
+        "第 4 行：return 後面不能寫算式"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-functions-order",
+      "unit": "functions",
+      "concepts": [
+        "functions",
+        "sorting-searching",
+        "arrays"
+      ],
+      "type": "order",
+      "prompt": "把函式排成正確順序：找出 vector 裡最大的數並回傳（不使用 max_element）。",
+      "before": "#include <iostream>\n#include <vector>\nusing namespace std;",
+      "lines": [
+        "int biggest(const vector<int> &v) {",
+        "    int best = v[0];",
+        "    for (int x : v) {",
+        "        if (x > best) {",
+        "            best = x;",
+        "        }",
+        "    }",
+        "    return best;",
+        "}"
+      ],
+      "after": "int main() {\n    cout << biggest({4, 9, 2, 7}) << endl;\n    return 0;\n}"
+    },
+    {
+      "id": "cpp-errors-output",
+      "unit": "errors-files",
+      "concepts": [
+        "exceptions"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "#include <iostream>\n#include <stdexcept>\nusing namespace std;\nint divide(int a, int b) {\n    if (b == 0) {\n        throw runtime_error(\"zero\");\n    }\n    return a / b;\n}\n\nint main() {\n    try {\n        cout << divide(6, 3) << endl;\n        cout << divide(1, 0) << endl;\n        cout << \"after\" << endl;\n    } catch (const runtime_error &e) {\n        cout << \"error \" << e.what() << endl;\n    }\n    return 0;\n}",
+      "choices": [
+        "2\nerror zero",
+        "2\nerror zero\nafter",
+        "error zero",
+        "2\n0\nafter"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-errors-bug",
+      "unit": "errors-files",
+      "concepts": [
+        "debugging",
+        "type-conversion"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出平均 3.5，卻印出 3。問題出在哪裡？",
+      "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int sum = 7, n = 2;\n    double avg = sum / n;\n    cout << avg << endl;\n    return 0;\n}",
+      "choices": [
+        "第 5 行：兩個 int 相除會先捨去小數，再存進 double，要先轉型，例如 (double)sum / n",
+        "第 4 行：sum 和 n 要宣告成 string",
+        "第 6 行：cout 不能印出 double",
+        "第 5 行：double 變數不能用來存除法的結果"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-errors-order",
+      "unit": "errors-files",
+      "concepts": [
+        "file-io"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：先把 42 寫進檔案 data.txt，再讀回來，印出它加 1。",
+      "before": "#include <fstream>\n#include <iostream>\nusing namespace std;\nint main() {\n    int n;",
+      "lines": [
+        "    ofstream out(\"data.txt\");",
+        "    out << 42 << endl;",
+        "    out.close();",
+        "    ifstream in(\"data.txt\");",
+        "    in >> n;",
+        "    cout << n + 1 << endl;"
+      ],
+      "after": "    return 0;\n}"
+    },
+    {
+      "id": "cpp-oop-output",
+      "unit": "oop",
+      "concepts": [
+        "classes"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "#include <iostream>\nusing namespace std;\nclass Counter {\npublic:\n    int n = 0;\n    void add() {\n        n++;\n    }\n};\n\nint main() {\n    Counter a, b;\n    a.add();\n    a.add();\n    b.add();\n    cout << a.n << \" \" << b.n << endl;\n    return 0;\n}",
+      "choices": [
+        "2 1",
+        "3 3",
+        "1 1",
+        "2 2"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-oop-bug",
+      "unit": "oop",
+      "concepts": [
+        "classes"
+      ],
+      "type": "bug",
+      "prompt": "這段程式編譯時出現錯誤：'int Account::balance' is private。問題出在哪裡？",
+      "code": "#include <iostream>\nusing namespace std;\nclass Account {\n    int balance = 0;\npublic:\n    void deposit(int x) {\n        balance += x;\n    }\n};\n\nint main() {\n    Account a;\n    a.deposit(100);\n    cout << a.balance << endl;\n    return 0;\n}",
+      "choices": [
+        "第 14 行：balance 是 private 成員，類別外面不能直接讀，要加一個 public 的方法（例如 getBalance()）回傳它",
+        "第 6 行：deposit 要宣告成 private",
+        "第 12 行：建立物件時一定要用 new",
+        "第 3 行：class 的名稱要全部小寫"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "cpp-oop-order",
+      "unit": "oop",
+      "concepts": [
+        "inheritance",
+        "classes"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：Dog 繼承 Animal，並改寫 speak()，最後印出「汪」。",
+      "before": "#include <iostream>\nusing namespace std;\n#include <string>",
+      "lines": [
+        "class Animal {",
+        "public:",
+        "    virtual string speak() { return \"...\"; }",
+        "};",
+        "class Dog : public Animal {",
+        "public:",
+        "    string speak() override { return \"汪\"; }",
+        "};"
+      ],
+      "after": "int main() {\n    Dog d;\n    Animal &a = d;\n    cout << a.speak() << endl;\n    return 0;\n}"
+    }
+  ]
+}

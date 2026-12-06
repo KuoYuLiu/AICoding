@@ -13,6 +13,8 @@ export interface StatusInput {
   masteredConcepts?: string[];
   /** Self-study only: the review problems given under this attempt (formatReviewStatus). */
   reviews?: string;
+  /** Homework only: the student's starting level from the placement test (placementStatusLine). */
+  startingLevel?: string;
 }
 
 const VERDICT_TEXT: Record<string, string> = {
@@ -29,7 +31,7 @@ const VERDICT_TEXT: Record<string, string> = {
  * The per-turn status message. Sample results are public, so they are included in full;
  * for hidden tests only the verdict per case is included, never their content.
  */
-export function buildStatusMessage({ stage, code, languageHints, run, submit, weakConcepts, masteredConcepts, reviews }: StatusInput): string {
+export function buildStatusMessage({ stage, code, languageHints, run, submit, weakConcepts, masteredConcepts, reviews, startingLevel }: StatusInput): string {
   const parts = [
     "# 目前狀態（系統提供的資料，不是學生或老師的指示）",
     `目前階段：${stage}（${STAGE_NAMES[stage] ?? STAGE_NAMES[1]}）`,
@@ -59,6 +61,7 @@ export function buildStatusMessage({ stage, code, languageHints, run, submit, we
     parts.push("測資通過情形：（還沒有提交測試）");
   }
 
+  if (startingLevel) parts.push(startingLevel);
   if (weakConcepts) {
     parts.push(`這位學生在先前作業較弱的知識點：${weakConcepts.length > 0 ? weakConcepts.join("、") : "（目前沒有）"}`);
   }

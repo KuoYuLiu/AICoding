@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Brand } from "@/components/brand";
 import { Landing } from "@/components/landing";
+import { PlacementPrompt } from "@/components/placement/placement-prompt";
 import { JoinCourseForm } from "@/components/roster/join-course-form";
 import { AssignmentList, Empty, ProblemList } from "@/components/student/assignment-list";
 import { UserMenu, ViewAsBanner, type MenuViewer } from "@/components/user-menu";
@@ -12,6 +13,8 @@ import { getViewer } from "@/lib/auth/viewer";
 import { listProblemsForPreview } from "@/lib/attempts/repository";
 import { listStudentCourses } from "@/lib/courses/problems";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
+import { getLanguage } from "@/lib/languages";
+import { untestedLanguages } from "@/lib/placement/repository";
 
 export default function Home() {
   // The session is read at request time, so it streams in behind Suspense (cacheComponents).
@@ -97,6 +100,17 @@ async function HomeContent() {
     );
   }
 
+  // One invitation per language not yet tested (or skipped), on the first course in that language.
+  const untested = await untestedLanguages(viewer.id, courses.map((course) => course.languageId));
+  const invited = new Set<string>();
+  const inviteFor = new Set(
+    courses.flatMap((course) => {
+      if (!untested.has(course.languageId) || invited.has(course.languageId)) return [];
+      invited.add(course.languageId);
+      return [course.courseId];
+    }),
+  );
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header name={`${first.studentNumber} ${first.name}`} viewer={viewer} />
@@ -131,6 +145,7 @@ async function HomeContent() {
                 )}
               </div>
             </div>
+            {inviteFor.has(course.courseId) && <PlacementPrompt courseId={course.courseId} languageName={getLanguage(course.languageId).name} />}
             <AssignmentList courseId={course.courseId} assignments={course.assignments} />
           </section>
         ))}

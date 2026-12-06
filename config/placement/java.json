@@ -1,0 +1,360 @@
+{
+  "languageId": "java",
+  "questions": [
+    {
+      "id": "java-basics-output",
+      "unit": "basics",
+      "concepts": [
+        "arithmetic",
+        "print",
+        "type-conversion"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        int a = 7, b = 2;\n        System.out.println(a / b + \" \" + a % b + \" \" + a / 2.0);\n    }\n}",
+      "choices": [
+        "3 1 3.5",
+        "3.5 1 3.5",
+        "3 1 3",
+        "3 2 3.5"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-basics-bug",
+      "unit": "basics",
+      "concepts": [
+        "print",
+        "arithmetic"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出「總和：7」，卻印出「總和：34」。問題出在哪裡？",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        int a = 3, b = 4;\n        System.out.println(\"總和：\" + a + b);\n    }\n}",
+      "choices": [
+        "第 4 行：字串先和 a 接起來，再接上 b，要寫成 \"總和：\" + (a + b)",
+        "第 3 行：一行不能宣告兩個變數",
+        "第 4 行：println 只能印字串，不能印整數",
+        "第 2 行：main 的參數要拿掉"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-basics-order",
+      "unit": "basics",
+      "concepts": [
+        "input",
+        "arithmetic",
+        "variables",
+        "print"
+      ],
+      "type": "order",
+      "prompt": "把 main 裡的程式排成正確順序：讀入長和寬，印出面積。",
+      "before": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {",
+      "lines": [
+        "        Scanner sc = new Scanner(System.in);",
+        "        int w = sc.nextInt();",
+        "        int h = sc.nextInt();",
+        "        int area = w * h;",
+        "        System.out.println(area);"
+      ],
+      "after": "    }\n}"
+    },
+    {
+      "id": "java-control-output",
+      "unit": "control",
+      "concepts": [
+        "for-loop",
+        "accumulator"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        int total = 0;\n        for (int i = 1; i < 10; i += 3) {\n            total += i;\n        }\n        System.out.println(total);\n    }\n}",
+      "choices": [
+        "12",
+        "22",
+        "45",
+        "1 4 7"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-control-bug",
+      "unit": "control",
+      "concepts": [
+        "while-loop",
+        "comparison-logic"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出 1 到 5（每行一個），結果只印到 4。問題出在哪裡？",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        int i = 1;\n        while (i < 5) {\n            System.out.println(i);\n            i++;\n        }\n    }\n}",
+      "choices": [
+        "第 4 行：條件要寫成 i <= 5，現在 i 等於 5 時就停了",
+        "第 6 行：i++ 要放在 println 之前",
+        "第 3 行：i 要從 0 開始",
+        "第 5 行：while 迴圈裡不能用 println"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-control-order",
+      "unit": "control",
+      "concepts": [
+        "conditionals",
+        "comparison-logic"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：分數 90 以上印 A，60 到 89 印 B，其餘印 C。",
+      "before": "public class Main {\n    public static void main(String[] args) {\n        int score = Integer.parseInt(args.length > 0 ? args[0] : \"75\");",
+      "lines": [
+        "        if (score >= 90) {",
+        "            System.out.println(\"A\");",
+        "        } else if (score >= 60) {",
+        "            System.out.println(\"B\");",
+        "        } else {",
+        "            System.out.println(\"C\");",
+        "        }"
+      ],
+      "after": "    }\n}"
+    },
+    {
+      "id": "java-data-output",
+      "unit": "data",
+      "concepts": [
+        "arrays",
+        "for-loop"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        int[] a = {3, 8, 1, 6, 5};\n        int s = 0;\n        for (int i = 1; i < a.length; i += 2) {\n            s += a[i];\n        }\n        System.out.println(s);\n    }\n}",
+      "choices": [
+        "14",
+        "9",
+        "23",
+        "4"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-data-bug",
+      "unit": "data",
+      "concepts": [
+        "strings",
+        "comparison-logic"
+      ],
+      "type": "bug",
+      "prompt": "使用者輸入 yes，這段程式卻印出 no。問題出在哪裡？",
+      "code": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String answer = sc.next();\n        if (answer == \"yes\") {\n            System.out.println(\"ok\");\n        } else {\n            System.out.println(\"no\");\n        }\n    }\n}",
+      "choices": [
+        "第 6 行：== 比的是是不是同一個字串物件，比較內容要用 answer.equals(\"yes\")",
+        "第 5 行：sc.next() 讀不到英文字",
+        "第 4 行：Scanner 要在 main 外面建立",
+        "第 9 行：else 裡不能再呼叫 println"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-data-order",
+      "unit": "data",
+      "concepts": [
+        "collections",
+        "for-loop"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：依序把 3、8、5 放進 ArrayList，再算出總和印出。",
+      "before": "import java.util.ArrayList;\npublic class Main {\n    public static void main(String[] args) {",
+      "lines": [
+        "        ArrayList<Integer> list = new ArrayList<>();",
+        "        list.add(3);",
+        "        list.add(8);",
+        "        list.add(5);",
+        "        int sum = 0;",
+        "        for (int x : list) {",
+        "            sum += x;",
+        "        }",
+        "        System.out.println(sum);"
+      ],
+      "after": "    }\n}"
+    },
+    {
+      "id": "java-functions-output",
+      "unit": "functions",
+      "concepts": [
+        "functions"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "public class Main {\n    static void addOne(int x) {\n        x = x + 1;\n    }\n\n    static int twice(int x) {\n        return x * 2;\n    }\n\n    public static void main(String[] args) {\n        int a = 5;\n        addOne(a);\n        System.out.println(a + \" \" + twice(a));\n    }\n}",
+      "choices": [
+        "5 10",
+        "6 12",
+        "6 10",
+        "5 12"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-functions-bug",
+      "unit": "functions",
+      "concepts": [
+        "recursion",
+        "functions"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想算 5 的階乘（120），執行時卻出現 StackOverflowError。問題出在哪裡？",
+      "code": "public class Main {\n    static int fact(int n) {\n        return n * fact(n - 1);\n    }\n\n    public static void main(String[] args) {\n        System.out.println(fact(5));\n    }\n}",
+      "choices": [
+        "第 3 行：少了停止條件（例如 n <= 1 時回傳 1），方法會一直呼叫自己",
+        "第 2 行：static 方法不能有參數",
+        "第 7 行：println 裡不能呼叫方法",
+        "第 3 行：return 後面不能寫算式"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-functions-order",
+      "unit": "functions",
+      "concepts": [
+        "functions",
+        "sorting-searching",
+        "arrays"
+      ],
+      "type": "order",
+      "prompt": "把方法排成正確順序：找出陣列裡最大的數並回傳。",
+      "before": "public class Main {",
+      "lines": [
+        "    static int biggest(int[] nums) {",
+        "        int best = nums[0];",
+        "        for (int x : nums) {",
+        "            if (x > best) {",
+        "                best = x;",
+        "            }",
+        "        }",
+        "        return best;",
+        "    }"
+      ],
+      "after": "    public static void main(String[] args) {\n        System.out.println(biggest(new int[] {4, 9, 2, 7}));\n    }\n}"
+    },
+    {
+      "id": "java-errors-output",
+      "unit": "errors-files",
+      "concepts": [
+        "exceptions",
+        "type-conversion"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        try {\n            int n = Integer.parseInt(\"3a\");\n            System.out.println(\"ok\");\n        } catch (NumberFormatException e) {\n            System.out.println(\"bad\");\n        }\n        System.out.println(\"end\");\n    }\n}",
+      "choices": [
+        "bad\nend",
+        "ok\nend",
+        "bad",
+        "程式當掉，出現 NumberFormatException"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-errors-bug",
+      "unit": "errors-files",
+      "concepts": [
+        "debugging",
+        "arrays",
+        "for-loop"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出陣列的每個數，印完最後一個後卻出現 ArrayIndexOutOfBoundsException。問題出在哪裡？",
+      "code": "public class Main {\n    public static void main(String[] args) {\n        int[] a = {4, 9, 2};\n        for (int i = 0; i <= a.length; i++) {\n            System.out.println(a[i]);\n        }\n    }\n}",
+      "choices": [
+        "第 4 行：i <= a.length 會讀到 a[3]，超出範圍，要寫成 i < a.length",
+        "第 3 行：陣列初始值要用小括號",
+        "第 5 行：println 不能印陣列元素",
+        "第 4 行：for 迴圈的 i 不能從 0 開始"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-errors-order",
+      "unit": "errors-files",
+      "concepts": [
+        "file-io",
+        "exceptions"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：先把 42 寫進檔案 data.txt，再讀回來，印出它加 1。",
+      "before": "import java.io.*;\nimport java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) throws IOException {",
+      "lines": [
+        "        PrintWriter out = new PrintWriter(\"data.txt\");",
+        "        out.println(42);",
+        "        out.close();",
+        "        Scanner in = new Scanner(new File(\"data.txt\"));",
+        "        int n = in.nextInt();",
+        "        System.out.println(n + 1);"
+      ],
+      "after": "    }\n}"
+    },
+    {
+      "id": "java-oop-output",
+      "unit": "oop",
+      "concepts": [
+        "classes"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "class Counter {\n    int n = 0;\n    void add() {\n        n++;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Counter a = new Counter();\n        Counter b = new Counter();\n        a.add();\n        a.add();\n        b.add();\n        System.out.println(a.n + \" \" + b.n);\n    }\n}",
+      "choices": [
+        "2 1",
+        "3 3",
+        "1 1",
+        "2 2"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-oop-bug",
+      "unit": "oop",
+      "concepts": [
+        "classes"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出 小白，卻印出 null。問題出在哪裡？",
+      "code": "class Dog {\n    String name;\n    Dog(String name) {\n        name = name;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Dog d = new Dog(\"小白\");\n        System.out.println(d.name);\n    }\n}",
+      "choices": [
+        "第 4 行：這行把參數指定給參數自己，要寫成 this.name = name 才會存進物件",
+        "第 2 行：屬性一定要宣告成 public",
+        "第 3 行：建構子要寫回傳型別 void",
+        "第 10 行：建立物件不用 new"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "java-oop-order",
+      "unit": "oop",
+      "concepts": [
+        "inheritance",
+        "classes"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：Dog 繼承 Animal，並改寫 speak()，最後印出「汪」。",
+      "lines": [
+        "class Animal {",
+        "    String speak() { return \"...\"; }",
+        "}",
+        "class Dog extends Animal {",
+        "    @Override",
+        "    String speak() { return \"汪\"; }",
+        "}"
+      ],
+      "alternatives": [
+        [
+          "class Dog extends Animal {",
+          "    @Override",
+          "    String speak() { return \"汪\"; }",
+          "}",
+          "class Animal {",
+          "    String speak() { return \"...\"; }",
+          "}"
+        ]
+      ],
+      "after": "public class Main {\n    public static void main(String[] args) {\n        Animal a = new Dog();\n        System.out.println(a.speak());\n    }\n}"
+    }
+  ]
+}

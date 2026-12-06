@@ -96,3 +96,29 @@ describe("suggestReview", () => {
     expect(suggestReview(mastery.slice(2), prerequisites)).toEqual([]);
   });
 });
+
+describe("placement test as starting evidence", () => {
+  const start = (scores: Record<string, number>): AttemptEvidence => ({
+    attemptId: "placement",
+    startedAt: new Date(0),
+    mode: "HOMEWORK",
+    status: "COMPLETED",
+    concepts: [],
+    observations: [],
+    submitShare: null,
+    conceptScores: scores,
+  });
+
+  it("sets the starting mastery of the concepts it checked, without counting as an attempt", () => {
+    const [forRange, lists] = computeMastery(["for-range", "lists"], [start({ "for-range": 0.85 })]);
+    expect(forRange).toMatchObject({ score: 0.85, level: "MASTERED", attempts: 0 });
+    expect(lists).toMatchObject({ score: null, level: "UNPRACTICED" });
+  });
+
+  it("is outweighed by later work", () => {
+    const failed = attempt({ status: "INCOMPLETE", observations: [{ conceptId: "for-range", signal: S }] });
+    const [item] = computeMastery(["for-range"], [start({ "for-range": 0.85 }), failed]);
+    // (0.85 × 1 + 0 × 2) / 3
+    expect(item).toMatchObject({ score: 0.28, level: "NEEDS_WORK", attempts: 1 });
+  });
+});

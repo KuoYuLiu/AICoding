@@ -4,6 +4,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Brand } from "@/components/brand";
 import { StudentProgressView } from "@/components/learning/student-progress";
+import { PlacementCard } from "@/components/placement/placement-result";
+import { UNITS } from "@/lib/concepts/catalog";
+import { hasPlacementTest } from "@/lib/placement/bank";
 import { AssignmentList } from "@/components/student/assignment-list";
 import { MaterialItems } from "@/components/student/material-items";
 import { CourseTabs, type CourseTab } from "@/components/teacher/course-tabs";
@@ -61,6 +64,21 @@ async function CoursePage({ params }: { params: Promise<{ courseId: string }> })
               </Link>
             )}
           </div>
+          {student && hasPlacementTest(course.languageId) && (
+            <PlacementCard
+              record={student.placement}
+              audience="student"
+              unitNames={new Map(UNITS.map((unit) => [unit.id, unit.name]))}
+              action={
+                <Link
+                  href={`/courses/${course.courseId}/placement?from=course`}
+                  className="rounded-lg border border-indigo-300 px-3 py-1.5 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:border-indigo-500/50 dark:text-indigo-300 dark:hover:bg-indigo-500/10"
+                >
+                  {student.placement?.status === "COMPLETED" ? "重新檢測" : "開始檢測"}
+                </Link>
+              }
+            />
+          )}
           {learning && student ? (
             <StudentProgressView progress={buildStudentProgress(learning, student)} catalog={learning.catalog} name={course.name} />
           ) : null}

@@ -1,0 +1,327 @@
+{
+  "languageId": "python-3",
+  "questions": [
+    {
+      "id": "py-basics-output",
+      "unit": "basics",
+      "concepts": [
+        "arithmetic",
+        "print",
+        "variables"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "a = 7\nb = 2\nprint(a // b, a % b, a / b)",
+      "choices": [
+        "3 1 3.5",
+        "3.5 1 3.5",
+        "3 1 3",
+        "3 2 3.5"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-basics-bug",
+      "unit": "basics",
+      "concepts": [
+        "input",
+        "type-conversion"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想讀入兩個整數（各一行）並印出總和。輸入 3 和 4，卻印出 34。問題出在哪裡？",
+      "code": "a = input()\nb = input()\nprint(a + b)",
+      "choices": [
+        "第 3 行：input() 讀到的是字串，相加會接在一起，要先用 int() 轉成整數",
+        "第 1 行：input() 一次只能讀一個字元",
+        "第 3 行：print 不能印出算式的結果",
+        "第 2 行：同一個程式不能呼叫兩次 input()"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-basics-order",
+      "unit": "basics",
+      "concepts": [
+        "input",
+        "type-conversion",
+        "variables",
+        "string-format"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：先輸入名字，再輸入年齡，印出「名字 明年 幾 歲」。",
+      "lines": [
+        "name = input()",
+        "age = int(input())",
+        "next_age = age + 1",
+        "print(f\"{name} 明年 {next_age} 歲\")"
+      ]
+    },
+    {
+      "id": "py-control-output",
+      "unit": "control",
+      "concepts": [
+        "for-range",
+        "accumulator"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "total = 0\nfor i in range(1, 10, 3):\n    total += i\nprint(total)",
+      "choices": [
+        "12",
+        "22",
+        "45",
+        "1 4 7"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-control-bug",
+      "unit": "control",
+      "concepts": [
+        "while-loop",
+        "comparison-logic"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出 1 到 5（每行一個），結果只印到 4。問題出在哪裡？",
+      "code": "i = 1\nwhile i < 5:\n    print(i)\n    i += 1",
+      "choices": [
+        "第 2 行：條件要寫成 i <= 5，現在 i 等於 5 時就停了",
+        "第 4 行：i += 1 要放在 print 之前",
+        "第 1 行：i 要從 0 開始",
+        "第 3 行：while 迴圈裡不能用 print"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-control-order",
+      "unit": "control",
+      "concepts": [
+        "conditionals",
+        "comparison-logic"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：分數 90 以上印 A，60 到 89 印 B，其餘印 C。",
+      "before": "score = int(input())",
+      "lines": [
+        "if score >= 90:",
+        "    print(\"A\")",
+        "elif score >= 60:",
+        "    print(\"B\")",
+        "else:",
+        "    print(\"C\")"
+      ]
+    },
+    {
+      "id": "py-data-output",
+      "unit": "data",
+      "concepts": [
+        "lists"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "nums = [3, 8, 1, 6]\nnums.append(5)\nprint(nums[1], nums[-1], len(nums))",
+      "choices": [
+        "8 5 5",
+        "3 5 5",
+        "8 6 4",
+        "3 6 5"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-data-bug",
+      "unit": "data",
+      "concepts": [
+        "dicts"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想統計每個單字出現幾次，執行時卻出現 KeyError。問題出在哪裡？",
+      "code": "words = [\"cat\", \"dog\", \"cat\"]\ncount = {}\nfor w in words:\n    count[w] += 1\nprint(count)",
+      "choices": [
+        "第 4 行：字典裡還沒有這個鍵就直接 += 1，要先給初始值，例如 count[w] = count.get(w, 0) + 1",
+        "第 2 行：空字典要寫成 []",
+        "第 3 行：for 不能走訪串列裡的字串",
+        "第 5 行：字典不能用 print 印出"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-data-order",
+      "unit": "data",
+      "concepts": [
+        "strings",
+        "conditionals"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：讀入一個字，正著讀和倒著讀一樣就印 yes，否則印 no。",
+      "lines": [
+        "s = input()",
+        "r = s[::-1]",
+        "if s == r:",
+        "    print(\"yes\")",
+        "else:",
+        "    print(\"no\")"
+      ]
+    },
+    {
+      "id": "py-functions-output",
+      "unit": "functions",
+      "concepts": [
+        "functions"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "def area(w, h=2):\n    return w * h\n\nprint(area(3), area(3, 4))",
+      "choices": [
+        "6 12",
+        "3 12",
+        "6 7",
+        "None 12"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-functions-bug",
+      "unit": "functions",
+      "concepts": [
+        "recursion",
+        "functions"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想算 5 的階乘（120），執行時卻出現 RecursionError。問題出在哪裡？",
+      "code": "def fact(n):\n    return n * fact(n - 1)\n\nprint(fact(5))",
+      "choices": [
+        "第 2 行：少了停止條件（例如 n <= 1 時回傳 1），函式會一直呼叫自己",
+        "第 1 行：函式的參數不能叫 n",
+        "第 4 行：fact(5) 要寫成 fact[5]",
+        "第 2 行：return 後面不能呼叫函式"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-functions-order",
+      "unit": "functions",
+      "concepts": [
+        "functions",
+        "sorting-searching",
+        "lists"
+      ],
+      "type": "order",
+      "prompt": "把函式排成正確順序：找出串列裡最大的數並回傳（不使用 max）。",
+      "lines": [
+        "def biggest(nums):",
+        "    best = nums[0]",
+        "    for x in nums:",
+        "        if x > best:",
+        "            best = x",
+        "    return best"
+      ],
+      "after": "print(biggest([4, 9, 2, 7]))"
+    },
+    {
+      "id": "py-errors-output",
+      "unit": "errors-files",
+      "concepts": [
+        "exceptions",
+        "type-conversion"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "try:\n    n = int(\"3a\")\n    print(\"ok\")\nexcept ValueError:\n    print(\"bad\")\nprint(\"end\")",
+      "choices": [
+        "bad\nend",
+        "ok\nend",
+        "bad",
+        "程式當掉，出現 ValueError"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-errors-bug",
+      "unit": "errors-files",
+      "concepts": [
+        "debugging",
+        "lists",
+        "for-range"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出串列裡的每個數，印完最後一個後卻出現 IndexError。問題出在哪裡？",
+      "code": "nums = [4, 9, 2]\nfor i in range(len(nums) + 1):\n    print(nums[i])",
+      "choices": [
+        "第 2 行：range(len(nums) + 1) 會多跑一次，nums[3] 超出範圍",
+        "第 1 行：串列裡不能放大小不同的數",
+        "第 3 行：取串列元素要寫成 nums(i)",
+        "第 2 行：len 只能用在字串"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-errors-order",
+      "unit": "errors-files",
+      "concepts": [
+        "file-io"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：先把 hello 寫進檔案 out.txt，再讀回來印出。",
+      "lines": [
+        "with open(\"out.txt\", \"w\") as f:",
+        "    f.write(\"hello\\n\")",
+        "with open(\"out.txt\") as f:",
+        "    text = f.read()",
+        "print(text.strip())"
+      ]
+    },
+    {
+      "id": "py-oop-output",
+      "unit": "oop",
+      "concepts": [
+        "classes"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n\n    def add(self):\n        self.n += 1\n\nc = Counter()\nc.add()\nc.add()\nprint(c.n)",
+      "choices": [
+        "2",
+        "0",
+        "1",
+        "出現錯誤"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-oop-bug",
+      "unit": "oop",
+      "concepts": [
+        "inheritance",
+        "classes"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出「小白 汪」，執行時卻出現 NameError。問題出在哪裡？",
+      "code": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\nclass Dog(Animal):\n    def speak(self):\n        return name + \" 汪\"\n\nprint(Dog(\"小白\").speak())",
+      "choices": [
+        "第 7 行：要用 self.name 取得物件自己的屬性",
+        "第 5 行：Dog 不能繼承 Animal",
+        "第 9 行：建立物件時不能傳參數",
+        "第 6 行：方法不能叫 speak"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-oop-order",
+      "unit": "oop",
+      "concepts": [
+        "classes"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：定義長方形類別，用 area() 算面積並印出 2×3 的面積。",
+      "lines": [
+        "class Rect:",
+        "    def __init__(self, w, h):",
+        "        self.w, self.h = w, h",
+        "    def area(self):",
+        "        return self.w * self.h",
+        "print(Rect(2, 3).area())"
+      ]
+    }
+  ]
+}

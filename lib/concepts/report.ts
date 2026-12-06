@@ -1,4 +1,6 @@
 import { getDb } from "@/lib/db";
+import { placementEvidence } from "@/lib/placement/evidence";
+import { loadPlacements, type PlacementRecord } from "@/lib/placement/repository";
 import type { StoredGrade } from "@/lib/grading/rubric";
 import { getConceptCatalog, orderConceptIds, type Concept } from "./catalog";
 import type { ConceptSignalName } from "./diagnosis";
@@ -39,6 +41,8 @@ export interface StudentRecord {
   name: string;
   bound: boolean;
   attempts: AttemptRecord[];
+  /** The student's placement test in the course language (finished or skipped); null when not taken. */
+  placement?: PlacementRecord | null;
 }
 
 export interface CourseLearningData {
@@ -98,6 +102,7 @@ export async function loadCourseLearning(courseId: string, scope: { userId?: str
       })
     : [];
 
+  const placements = await loadPlacements(userIds, course.languageId);
   const modes = new Map(course.problems.map((item) => [item.problem.id, item.assignment.mode]));
   const problems: CourseProblemInfo[] = course.problems.map((item) => ({ ...item.problem, mode: item.assignment.mode, concepts: orderConceptIds(course.languageId, item.problem.concepts) }));
   const records = new Map<string, AttemptRecord[]>();
@@ -136,6 +141,7 @@ export async function loadCourseLearning(courseId: string, scope: { userId?: str
       name: entry.name,
       bound: entry.userId !== null,
       attempts: entry.userId ? (records.get(entry.userId) ?? []) : [],
+      placement: entry.userId ? (placements.get(entry.userId) ?? null) : null,
     })),
   };
 }
@@ -166,10 +172,8 @@ export function toEvidence(data: Pick<CourseLearningData, "problems">, attempt: 
 }
 
 export function studentMastery(data: CourseLearningData, student: StudentRecord, conceptIds = coveredConcepts(data)): ConceptMastery[] {
-  return computeMastery(
-    conceptIds,
-    student.attempts.map((attempt) => toEvidence(data, attempt)),
-  );
+  const start = placementEvidence(student.placement);
+  return computeMastery(conceptIds, [...(start ? [start] : []), ...student.attempts.map((attempt) => toEvidence(data, attempt))]);
 }
 
 export interface ClassConceptSummary {
@@ -239,6 +243,8 @@ export interface StudentReport {
   /** The assistant's latest notes per concept, newest first (at most 3 each). */
   notes: Map<string, { signal: ConceptSignalName; evidence: string; title: string; at: Date }[]>;
   timeline: ReportTimelineItem[];
+  /** The placement test in the course language, if taken or skipped. */
+  placement: PlacementRecord | null;
 }
 
 export interface StudentProgress {
@@ -301,5 +307,6 @@ export function buildStudentReport(data: CourseLearningData, student: StudentRec
     suggestions,
     notes,
     timeline,
+    placement: student.placement ?? null,
   };
 }

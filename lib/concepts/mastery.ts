@@ -27,6 +27,11 @@ export interface AttemptEvidence {
   observations: { conceptId: string; signal: ConceptSignalName }[];
   /** Exams: share of hidden tests passed in the last submit (0–1), or null if never submitted. */
   submitShare: number | null;
+  /**
+   * The placement test (起點檢測): a starting score per knowledge point it checked. Given as the oldest
+   * evidence, so it only sets the start and every later attempt outweighs it. Not counted as an attempt.
+   */
+  conceptScores?: Record<string, number>;
 }
 
 export type ConceptTrace = "none" | "struggled" | "reinforced" | "understood";
@@ -51,6 +56,7 @@ const HOMEWORK_SCORES: Record<ConceptTrace, Record<Exclude<AttemptOutcome, "LOCK
 
 /** One attempt's score for a concept, or null when it says nothing about the concept yet. */
 export function attemptConceptScore(attempt: AttemptEvidence, conceptId: string): number | null {
+  if (attempt.conceptScores) return attempt.conceptScores[conceptId] ?? null;
   if (attempt.status === "LOCKED") return null; // a locked exam is about conduct, not understanding
   if (attempt.mode === "EXAM") {
     if (!attempt.concepts.includes(conceptId)) return null;
@@ -79,7 +85,7 @@ export interface ConceptMastery {
   /** 0–1, or null when unpracticed. */
   score: number | null;
   level: MasteryLevel;
-  /** Attempts that say something about the concept. */
+  /** Attempts that say something about the concept (the placement test not counted). */
   attempts: number;
   /** Attempts where the assistant noted the student stuck (whether or not it was resolved). */
   struggled: number;
@@ -93,15 +99,18 @@ export function computeMastery(conceptIds: string[], attempts: AttemptEvidence[]
   return conceptIds.map((conceptId) => {
     let weighted = 0;
     let weights = 0;
+    let position = 0;
     let count = 0;
     let struggled = 0;
     let reinforced = 0;
     for (const attempt of ordered) {
       const score = attemptConceptScore(attempt, conceptId);
       if (score === null) continue;
+      position += 1;
+      weighted += score * position;
+      weights += position;
+      if (attempt.conceptScores) continue;
       count += 1;
-      weighted += score * count;
-      weights += count;
       const trace = attempt.mode === "HOMEWORK" ? traceOf(attempt.observations.filter((item) => item.conceptId === conceptId)) : "none";
       if (trace === "struggled" || trace === "reinforced") struggled += 1;
       if (trace === "reinforced") reinforced += 1;

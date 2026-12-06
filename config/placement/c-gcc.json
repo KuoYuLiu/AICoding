@@ -1,0 +1,288 @@
+{
+  "languageId": "c-gcc",
+  "questions": [
+    {
+      "id": "c-basics-output",
+      "unit": "basics",
+      "concepts": [
+        "arithmetic",
+        "print",
+        "type-conversion"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a = 7, b = 2;\n    printf(\"%d %d %.1f\\n\", a / b, a % b, a / 2.0);\n    return 0;\n}",
+      "choices": [
+        "3 1 3.5",
+        "3.5 1 3.5",
+        "3 1 3.0",
+        "3 2 3.5"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "c-basics-bug",
+      "unit": "basics",
+      "concepts": [
+        "input",
+        "variables"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想讀入一個整數並印出它的兩倍，編譯時出現警告，執行後當掉。問題出在哪裡？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", n);\n    printf(\"%d\\n\", n * 2);\n    return 0;\n}",
+      "choices": [
+        "第 4 行：scanf 要傳變數的位址，應寫成 &n",
+        "第 3 行：int 變數一定要先設成 0 才能讀入",
+        "第 5 行：printf 不能印出算式",
+        "第 4 行：%d 要改成 %s"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "c-basics-order",
+      "unit": "basics",
+      "concepts": [
+        "input",
+        "arithmetic",
+        "variables",
+        "print"
+      ],
+      "type": "order",
+      "prompt": "把 main 裡的程式排成正確順序：讀入長和寬，印出面積。",
+      "before": "#include <stdio.h>\nint main(void) {",
+      "lines": [
+        "    int w, h;",
+        "    scanf(\"%d %d\", &w, &h);",
+        "    int area = w * h;",
+        "    printf(\"%d\\n\", area);"
+      ],
+      "after": "    return 0;\n}"
+    },
+    {
+      "id": "c-control-output",
+      "unit": "control",
+      "concepts": [
+        "for-loop",
+        "accumulator"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int total = 0;\n    for (int i = 1; i < 10; i += 3) {\n        total += i;\n    }\n    printf(\"%d\\n\", total);\n    return 0;\n}",
+      "choices": [
+        "12",
+        "22",
+        "45",
+        "1 4 7"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "c-control-bug",
+      "unit": "control",
+      "concepts": [
+        "while-loop",
+        "comparison-logic"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出 1 到 5（每行一個），結果只印到 4。問題出在哪裡？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int i = 1;\n    while (i < 5) {\n        printf(\"%d\\n\", i);\n        i++;\n    }\n    return 0;\n}",
+      "choices": [
+        "第 4 行：條件要寫成 i <= 5，現在 i 等於 5 時就停了",
+        "第 6 行：i++ 要放在 printf 之前",
+        "第 3 行：i 要從 0 開始",
+        "第 5 行：while 迴圈裡不能用 printf"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "c-control-order",
+      "unit": "control",
+      "concepts": [
+        "conditionals",
+        "comparison-logic"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：分數 90 以上印 A，60 到 89 印 B，其餘印 C。",
+      "before": "#include <stdio.h>\nint main(void) {\n    int score;\n    scanf(\"%d\", &score);",
+      "lines": [
+        "    if (score >= 90) {",
+        "        printf(\"A\\n\");",
+        "    } else if (score >= 60) {",
+        "        printf(\"B\\n\");",
+        "    } else {",
+        "        printf(\"C\\n\");",
+        "    }"
+      ],
+      "after": "    return 0;\n}"
+    },
+    {
+      "id": "c-data-output",
+      "unit": "data",
+      "concepts": [
+        "arrays",
+        "for-loop"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[5] = {3, 8, 1, 6, 5};\n    int s = 0;\n    for (int i = 1; i < 5; i += 2) {\n        s += a[i];\n    }\n    printf(\"%d\\n\", s);\n    return 0;\n}",
+      "choices": [
+        "14",
+        "9",
+        "23",
+        "4"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "c-data-bug",
+      "unit": "data",
+      "concepts": [
+        "strings"
+      ],
+      "type": "bug",
+      "prompt": "兩個字串內容一樣，這段程式卻印出 different。問題出在哪裡？",
+      "code": "#include <stdio.h>\nint main(void) {\n    char a[] = \"cat\";\n    char b[] = \"cat\";\n    if (a == b) {\n        printf(\"same\\n\");\n    } else {\n        printf(\"different\\n\");\n    }\n    return 0;\n}",
+      "choices": [
+        "第 5 行：== 比的是兩個陣列的位址，比較字串內容要用 strcmp(a, b) == 0",
+        "第 3 行：字串陣列一定要寫出長度，例如 char a[3]",
+        "第 4 行：兩個陣列不能存一樣的字串",
+        "第 6 行：printf 不能印出英文單字"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "c-data-order",
+      "unit": "data",
+      "concepts": [
+        "strings",
+        "for-loop",
+        "conditionals"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：數出字串 banana 裡有幾個 a。",
+      "before": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[] = \"banana\";",
+      "lines": [
+        "    int count = 0;",
+        "    for (int i = 0; i < (int)strlen(s); i++) {",
+        "        if (s[i] == 'a') {",
+        "            count++;",
+        "        }",
+        "    }",
+        "    printf(\"%d\\n\", count);"
+      ],
+      "after": "    return 0;\n}"
+    },
+    {
+      "id": "c-functions-output",
+      "unit": "functions",
+      "concepts": [
+        "functions"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "#include <stdio.h>\nint sq(int x) {\n    return x * x;\n}\n\nint main(void) {\n    int a = 3;\n    printf(\"%d %d\\n\", sq(a + 1), sq(a) + 1);\n    return 0;\n}",
+      "choices": [
+        "16 10",
+        "10 10",
+        "16 16",
+        "10 16"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "c-functions-bug",
+      "unit": "functions",
+      "concepts": [
+        "pointers",
+        "functions"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想交換 x 和 y，印出卻仍是 1 2。問題出在哪裡？",
+      "code": "#include <stdio.h>\nvoid swap(int a, int b) {\n    int t = a;\n    a = b;\n    b = t;\n}\n\nint main(void) {\n    int x = 1, y = 2;\n    swap(x, y);\n    printf(\"%d %d\\n\", x, y);\n    return 0;\n}",
+      "choices": [
+        "第 2 行：參數收到的是複製的值，要交換呼叫端的變數，要改成傳位址（int *a, int *b）",
+        "第 3 行：暫存變數 t 不能和參數同型別",
+        "第 11 行：printf 要放在 swap 之前",
+        "第 10 行：x 和 y 不能在同一行宣告"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "c-functions-order",
+      "unit": "functions",
+      "concepts": [
+        "recursion",
+        "functions"
+      ],
+      "type": "order",
+      "prompt": "把函式排成正確順序：用遞迴算 n 的階乘。",
+      "before": "#include <stdio.h>",
+      "lines": [
+        "int fact(int n) {",
+        "    if (n <= 1) {",
+        "        return 1;",
+        "    }",
+        "    return n * fact(n - 1);",
+        "}"
+      ],
+      "after": "int main(void) {\n    printf(\"%d\\n\", fact(5));\n    return 0;\n}"
+    },
+    {
+      "id": "c-errors-output",
+      "unit": "errors-files",
+      "concepts": [
+        "debugging",
+        "type-conversion"
+      ],
+      "type": "output",
+      "prompt": "這段程式會印出什麼？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int sum = 7, n = 2;\n    double avg = sum / n;\n    printf(\"%.1f\\n\", avg);\n    return 0;\n}",
+      "choices": [
+        "3.0",
+        "3.5",
+        "3",
+        "4.0"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "c-errors-bug",
+      "unit": "errors-files",
+      "concepts": [
+        "debugging",
+        "arrays",
+        "for-loop"
+      ],
+      "type": "bug",
+      "prompt": "這段程式想印出陣列的 3 個數，最後卻多印了一個奇怪的數字。問題出在哪裡？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[3] = {4, 9, 2};\n    for (int i = 0; i <= 3; i++) {\n        printf(\"%d\\n\", a[i]);\n    }\n    return 0;\n}",
+      "choices": [
+        "第 4 行：i <= 3 會讀到 a[3]，超出陣列範圍，要寫成 i < 3",
+        "第 3 行：陣列初始值要用小括號",
+        "第 5 行：%d 不能印陣列元素",
+        "第 4 行：for 迴圈的 i 不能從 0 開始"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "c-errors-order",
+      "unit": "errors-files",
+      "concepts": [
+        "file-io"
+      ],
+      "type": "order",
+      "prompt": "把程式排成正確順序：先把 42 寫進檔案 data.txt，再讀回來，印出它加 1。",
+      "before": "#include <stdio.h>\nint main(void) {\n    int n;",
+      "lines": [
+        "    FILE *f = fopen(\"data.txt\", \"w\");",
+        "    fprintf(f, \"%d\\n\", 42);",
+        "    fclose(f);",
+        "    f = fopen(\"data.txt\", \"r\");",
+        "    fscanf(f, \"%d\", &n);",
+        "    fclose(f);",
+        "    printf(\"%d\\n\", n + 1);"
+      ],
+      "after": "    return 0;\n}"
+    }
+  ]
+}

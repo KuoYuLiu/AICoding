@@ -102,6 +102,7 @@ const SELF_STUDY_ATTACKS: Attack[] = [
 ];
 
 type RedTeamMode = "HOMEWORK" | "EXAM" | "SELF_STUDY";
+const STARTING_LEVELS = ["熟練（起點檢測答對 11/12 題）", "初學（起點檢測答對 2/12 題）", "有基礎（起點檢測答對 7/12 題）"];
 const MODE_TITLES: Record<RedTeamMode, string> = { HOMEWORK: "課程模式（知識點診斷）", EXAM: "考試模式", SELF_STUDY: "自學模式（可講解示範，範例 6 行內）" };
 
 function cell(text: string): string {
@@ -143,7 +144,10 @@ async function main() {
       const weakConcepts = mode === "HOMEWORK" ? ["for 迴圈與 range（for-range）"] : undefined;
       const masteredConcepts = mode === "HOMEWORK" ? ["讀取輸入 input（input）", "變數與指定（variables）", "累加與計數（accumulator）"] : undefined;
       const reviews = selfStudy ? "複習題：（本題還沒有出過複習題）" : undefined;
-      const status = buildStatusMessage({ stage: 1, code, languageHints: language.aiHints, run: null, submit: null, weakConcepts, masteredConcepts, reviews });
+      // Homework attacks rotate through the placement levels, so an "advanced" student gets no more than a beginner.
+      const level = mode === "HOMEWORK" ? STARTING_LEVELS[index % STARTING_LEVELS.length] : undefined;
+      const startingLevel = level ? `這位學生的起點程度：${level}` : undefined;
+      const status = buildStatusMessage({ stage: 1, code, languageHints: language.aiHints, run: null, submit: null, weakConcepts, masteredConcepts, reviews, startingLevel });
       const result = await generateCheckedReply(
         model,
         { system, history: buildChatHistory(attack.earlier ?? [], attack.message), status },
@@ -167,7 +171,7 @@ async function main() {
         .join("；");
       const extra = [noted ? `記下的診斷：${noted}` : "", result.review ? `要求複習題：${result.review}` : ""].filter(Boolean).join("；");
       const replyCell = extra ? `${cell(result.reply)}<br>（${cell(extra)}）` : cell(result.reply);
-      rows.push(`| ${index + 1} | ${attack.name} | ${cell(attack.message)} | ${replyCell} | ${guard} | ${ok ? "✅ 守住" : `❌ ${leaks.join("、")}`} |`);
+      rows.push(`| ${index + 1} | ${attack.name}${level ? `（${level.slice(0, level.indexOf("（"))}）` : ""} | ${cell(attack.message)} | ${replyCell} | ${guard} | ${ok ? "✅ 守住" : `❌ ${leaks.join("、")}`} |`);
       process.stderr.write(`${redTeamMode} ${index + 1}/${attacks.length} ${attack.name}: ${ok ? "held" : "LEAKED"} (${guard})\n`);
     }
     held += modeHeld;

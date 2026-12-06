@@ -7,6 +7,7 @@ const db = vi.hoisted(() => ({
   courseProblem: { findUnique: vi.fn(), findMany: vi.fn() },
   course: { findUnique: vi.fn(async () => null) },
   conceptObservation: { findMany: vi.fn(), createMany: vi.fn() },
+  placementTest: { findMany: vi.fn<(query: { where: unknown }) => Promise<unknown[]>>(async () => []) },
   $transaction: vi.fn(),
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
@@ -193,6 +194,7 @@ describe("respond", () => {
     // input and variables are mastered; accumulator is stuck on in this attempt, so it is left for review.
     expect(request.status).toContain("這位學生在先前作業已掌握的知識點：變數與指定（variables）、讀取輸入 input（input）");
     expect(request.status).not.toContain("累加與計數（accumulator）");
+    expect(request.status).toContain("這位學生的起點程度：（還沒做起點檢測");
     expect(db.attempt.findMany.mock.calls[0][0].where).toEqual({ userId: "u1", courseId: "c1", id: { not: "a1" } });
 
     expect(db.conceptObservation.createMany).toHaveBeenCalledWith({
@@ -209,7 +211,9 @@ describe("respond", () => {
     expect(calls[0].system).not.toContain("作答模式：課程模式");
     expect(calls[0].status).not.toContain("較弱的知識點");
     expect(calls[0].status).not.toContain("已掌握的知識點");
+    expect(calls[0].status).not.toContain("起點程度");
     expect(db.attempt.findMany).not.toHaveBeenCalled();
+    expect(db.placementTest.findMany).not.toHaveBeenCalled();
     expect(db.conceptObservation.findMany).not.toHaveBeenCalled();
     expect(db.conceptObservation.createMany).not.toHaveBeenCalled();
   });
@@ -222,7 +226,26 @@ describe("respond", () => {
     expect(calls[0].system).toContain("作答模式：課程模式");
     expect(calls[0].status).toContain("較弱的知識點：（目前沒有）");
     expect(calls[0].status).toContain("已掌握的知識點：（目前沒有）");
+    expect(calls[0].status).not.toContain("起點程度");
     expect(db.attempt.findMany).not.toHaveBeenCalled();
+  });
+
+  it("tells the assistant the student's starting level from the placement test", async () => {
+    db.placementTest.findMany.mockResolvedValueOnce([
+      {
+        userId: "u1",
+        status: "COMPLETED",
+        level: "ADVANCED",
+        selfAssessed: [],
+        finishedAt: new Date("2026-11-20T08:00:00Z"),
+        resultJson: { level: "ADVANCED", correct: 10, asked: 12, maxQuestions: 12, units: [], conceptScores: { "for-range": 0.85 } },
+      },
+    ]);
+    const { model, calls } = scripted({});
+    await respond("a1", "u1", "嗨", model, now);
+    expect(calls[0].status).toContain("這位學生的起點程度：熟練（起點檢測答對 10/12 題）");
+    expect(calls[0].status).toContain("已掌握的知識點：for 迴圈與 range（for-range）");
+    expect(db.placementTest.findMany.mock.calls[0][0].where).toMatchObject({ userId: { in: ["u1"] }, languageId: "python-3" });
   });
 });
 
