@@ -16,6 +16,13 @@ test("the course page groups its sections in tabs that keep their place on reloa
   await expect(teacher.getByRole("textbox", { name: "名單內容" })).toBeVisible();
   await expect(teacher.getByRole("region", { name: "作業" })).toBeHidden();
 
+  // A panel already shown keeps what was typed in it while another tab loads and back.
+  await teacher.getByRole("textbox", { name: "名單內容" }).fill("B0001,未送出");
+  await openCourseTab(teacher, "作業");
+  await expect(teacher.getByRole("region", { name: "作業" })).toBeVisible();
+  await openCourseTab(teacher, "名單");
+  await expect(teacher.getByRole("textbox", { name: "名單內容" })).toHaveValue("B0001,未送出");
+
   // Arrow keys move between tabs.
   await teacher.getByRole("tab", { name: /^名單/ }).press("ArrowRight");
   await expect(teacher.getByRole("tab", { name: /^參考資料/ })).toHaveAttribute("aria-selected", "true");

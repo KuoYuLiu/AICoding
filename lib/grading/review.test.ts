@@ -128,7 +128,9 @@ function queueItem(id: string, assignment: QueueItem["assignment"], gradeStatus:
     studentName: id,
     studentEmail: `${id}@example.test`,
     studentNumber: null,
+    problemId: "p1",
     problemTitle: "題目",
+    problemOrder: 0,
     assignment,
     attemptStatus: "COMPLETED",
     finishedAt: null,
@@ -155,7 +157,7 @@ describe("listReviewQueue", () => {
         status: "COMPLETED",
         finishedAt: new Date("2026-12-01T00:00:00Z"),
         user: { name: "Google 名", email: "s@example.test", roster: [{ courseId: "c2", studentNumber: "X", name: "別課" }, { courseId: "c1", studentNumber: "B1", name: "王小明" }] },
-        problem: { title: "加總", courses: [{ assignment: { id: "as1", title: "第一週", mode: "EXAM", endsAt: new Date("2026-12-02T00:00:00Z") } }] },
+        problem: { id: "p1", title: "加總", courses: [{ order: 2, assignment: { id: "as1", title: "第一週", mode: "EXAM", endsAt: new Date("2026-12-02T00:00:00Z") } }] },
         grades: [{ status: "AI_GRADED", version: 1, total: 15 }],
         _count: { editEvents: 0 },
       },
@@ -163,7 +165,7 @@ describe("listReviewQueue", () => {
     const items = await listReviewQueue({ id: "u1", role: "TEACHER" }, "c1");
     expect(db.attempt.findMany.mock.calls[0][0].where).toEqual({ courseId: "c1", status: { not: "IN_PROGRESS" }, reviewOfId: null });
     expect(items).toEqual([
-      expect.objectContaining({ studentName: "王小明", studentNumber: "B1", assignment: { id: "as1", title: "第一週", mode: "EXAM", endsAt: "2026-12-02T00:00:00.000Z" } }),
+      expect.objectContaining({ studentName: "王小明", studentNumber: "B1", problemId: "p1", problemOrder: 2, assignment: { id: "as1", title: "第一週", mode: "EXAM", endsAt: "2026-12-02T00:00:00.000Z" } }),
     ]);
   });
 });

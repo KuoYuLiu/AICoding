@@ -141,6 +141,7 @@ test("an assistant reviews and confirms, but only the teacher publishes", async 
   await ta.goto(`/teacher/courses/${COURSE}`);
   // Assistants open a course at its review list.
   await expect(ta.getByRole("tab", { name: /^審核作答/ })).toHaveAttribute("aria-selected", "true");
+  await ta.getByTestId("review-problem").first().getByRole("button").click();
   await ta.getByTestId("queue-row").filter({ hasText: STUDENT.name }).getByRole("link", { name: "審核" }).click();
   await ta.getByRole("button", { name: "確認評分" }).click();
   await expect(ta.getByTestId("grade-status").first()).toHaveText("教師已確認");
@@ -166,6 +167,7 @@ test("an administrator sees and manages every teacher's courses", async ({ brows
   await expect(admin.getByRole("tab", { name: /^課程設定/ })).toBeVisible();
   await expect(admin.getByTestId("readonly-note")).toHaveCount(0);
   await openCourseTab(admin, "審核作答");
+  await admin.getByTestId("review-problem").first().getByRole("button").click();
   await expect(admin.getByTestId("queue-row").filter({ hasText: STUDENT.name })).toBeVisible();
   await admin.context().close();
 });

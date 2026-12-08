@@ -17,7 +17,10 @@ export interface QueueItem {
   studentEmail: string;
   /** Null until the student binds a roster entry. */
   studentNumber: string | null;
+  problemId: string;
   problemTitle: string;
+  /** The problem's place within its assignment, for listing problems in the order the teacher set; 0 once taken out of the course. */
+  problemOrder: number;
   /** The assignment the problem sits in within the course; null once the problem was taken out of the course. */
   assignment: { id: string; title: string; mode: AssignmentMode; endsAt: string | null } | null;
   attemptStatus: AttemptStatus;
@@ -70,8 +73,9 @@ export async function listReviewQueue(viewer: StaffViewer, courseId: string): Pr
       user: { select: { name: true, email: true, roster: { select: { courseId: true, studentNumber: true, name: true } } } },
       problem: {
         select: {
+          id: true,
           title: true,
-          courses: { where: { courseId: course.id }, select: { assignment: { select: { id: true, title: true, mode: true, endsAt: true } } } },
+          courses: { where: { courseId: course.id }, select: { order: true, assignment: { select: { id: true, title: true, mode: true, endsAt: true } } } },
         },
       },
       grades: { orderBy: { version: "desc" }, take: 1, select: { status: true, version: true, total: true } },
@@ -81,14 +85,17 @@ export async function listReviewQueue(viewer: StaffViewer, courseId: string): Pr
   const items = attempts.map((attempt): QueueItem => {
     const grade = attempt.grades[0];
     const entry = rosterIn(attempt.user.roster, course.id);
-    const assignment = attempt.problem.courses[0]?.assignment ?? null;
+    const placement = attempt.problem.courses[0];
+    const assignment = placement?.assignment ?? null;
     return {
       attemptId: attempt.id,
       courseId: course.id,
       studentName: entry?.name ?? attempt.user.name ?? attempt.user.email,
       studentEmail: attempt.user.email,
       studentNumber: entry?.studentNumber ?? null,
+      problemId: attempt.problem.id,
       problemTitle: attempt.problem.title,
+      problemOrder: placement?.order ?? 0,
       assignment: assignment && { id: assignment.id, title: assignment.title, mode: assignment.mode, endsAt: assignment.endsAt?.toISOString() ?? null },
       attemptStatus: attempt.status,
       finishedAt: attempt.finishedAt?.toISOString() ?? null,

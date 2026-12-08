@@ -28,7 +28,7 @@ async function Placement({ params, searchParams }: { params: Promise<{ courseId:
   if (!viewer) redirect("/");
   if (viewer.role !== "STUDENT") redirect(homeFor(viewer.role));
   const [{ courseId }, query] = await Promise.all([params, searchParams]);
-  const course = (await listStudentCourses(viewer.id)).find((item) => item.courseId === courseId);
+  const [course] = await listStudentCourses(viewer.id, new Date(), courseId);
   if (!course) notFound();
   if (!hasPlacementTest(course.languageId)) {
     if (query.from === "join") redirect("/");
