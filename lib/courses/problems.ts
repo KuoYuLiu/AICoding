@@ -43,10 +43,13 @@ export interface StudentCourse {
   assignments: StudentAssignment[];
 }
 
-/** The student's courses (oldest joined first), each with its assignments (newest first) and this student's attempt on each problem. */
-export async function listStudentCourses(userId: string, now: Date = new Date()): Promise<StudentCourse[]> {
+/**
+ * The student's courses (oldest joined first), each with its assignments (newest first) and this student's attempt on each problem.
+ * With `courseId`, only that course is read (a course page does not need the others).
+ */
+export async function listStudentCourses(userId: string, now: Date = new Date(), courseId?: string): Promise<StudentCourse[]> {
   const entries = await getDb().rosterEntry.findMany({
-    where: { userId },
+    where: { userId, ...(courseId ? { courseId } : {}) },
     orderBy: { boundAt: "asc" },
     select: {
       studentNumber: true,
@@ -76,7 +79,7 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
                       title: true,
                       languageId: true,
                       attempts: {
-                        where: { userId, reviewOfId: null },
+                        where: { userId, reviewOfId: null, ...(courseId ? { courseId } : {}) },
                         orderBy: { startedAt: "desc" },
                         select: {
                           courseId: true,

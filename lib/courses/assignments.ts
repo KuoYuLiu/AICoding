@@ -108,41 +108,43 @@ export interface BankChoice {
   assignmentId: string | null;
 }
 
-/** The course's assignments (by start time, then creation) and the bank problems in its language. */
-export async function listCourseAssignments(courseId: string, languageId: string, now: Date = new Date()): Promise<{ assignments: TeacherAssignment[]; bank: BankChoice[] }> {
-  const db = getDb();
-  const [assignments, bank] = await Promise.all([
-    db.assignment.findMany({
-      where: { courseId },
-      orderBy: [{ startsAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
-      select: {
-        id: true,
-        title: true,
-        mode: true,
-        startsAt: true,
-        endsAt: true,
-        leaveLimit: true,
-        testWeight: true,
-        codeHints: true,
-        problems: { orderBy: { order: "asc" }, select: { problem: { select: { id: true, slug: true, title: true } } } },
-      },
-    }),
-    db.problem.findMany({
-      where: { languageId },
-      orderBy: { createdAt: "asc" },
-      select: { id: true, slug: true, title: true, concepts: true, difficulty: true, courses: { where: { courseId }, select: { assignmentId: true } } },
-    }),
-  ]);
-  return {
-    assignments: assignments.map((assignment) => ({
-      ...assignment,
-      startsAt: assignment.startsAt?.toISOString() ?? null,
-      endsAt: assignment.endsAt?.toISOString() ?? null,
-      state: assignmentState(assignment, now),
-      problems: assignment.problems.map((item) => item.problem),
-    })),
-    bank: bank.map(({ courses, concepts, ...problem }) => ({ ...problem, concepts: conceptNames(languageId, concepts), primaryConceptId: primaryConcept(languageId, concepts), assignmentId: courses[0]?.assignmentId ?? null })),
-  };
+/** The course's assignments, by start time, then creation. */
+export async function listAssignments(courseId: string, now: Date = new Date()): Promise<TeacherAssignment[]> {
+  const assignments = await getDb().assignment.findMany({
+    where: { courseId },
+    orderBy: [{ startsAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
+    select: {
+      id: true,
+      title: true,
+      mode: true,
+      startsAt: true,
+      endsAt: true,
+      leaveLimit: true,
+      testWeight: true,
+      codeHints: true,
+      problems: { orderBy: { order: "asc" }, select: { problem: { select: { id: true, slug: true, title: true } } } },
+    },
+  });
+  return assignments.map((assignment) => ({
+    ...assignment,
+    startsAt: assignment.startsAt?.toISOString() ?? null,
+    endsAt: assignment.endsAt?.toISOString() ?? null,
+    state: assignmentState(assignment, now),
+    problems: assignment.problems.map((item) => item.problem),
+  }));
+}
+
+/**
+ * The bank problems in the course's language, for picking problems into an assignment. Read only when
+ * the assignment form opens, since a language can have hundreds of problems.
+ */
+export async function listBankChoices(courseId: string, languageId: string): Promise<BankChoice[]> {
+  const bank = await getDb().problem.findMany({
+    where: { languageId },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, slug: true, title: true, concepts: true, difficulty: true, courses: { where: { courseId }, select: { assignmentId: true } } },
+  });
+  return bank.map(({ courses, concepts, ...problem }) => ({ ...problem, concepts: conceptNames(languageId, concepts), primaryConceptId: primaryConcept(languageId, concepts), assignmentId: courses[0]?.assignmentId ?? null }));
 }
 
 export type SaveOutcome = { ok: true; id: string } | { ok: false; reason: "not_found" } | { ok: false; reason: "invalid"; error: string };
