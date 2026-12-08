@@ -54,7 +54,8 @@ export interface GradingRecord {
   latestSubmit: RunView | null;
   runCount: number;
   submitCount: number;
-  edits: { insertedChars: number; deletedChars: number; kind: string; flagged: boolean; createdAt: Date }[];
+  /** `source`: editor (default) or chat (likely-pasted text in the assistant's message box). Snippets never reach the grader. */
+  edits: { insertedChars: number; deletedChars: number; kind: string; flagged: boolean; source?: string; snippet?: string | null; createdAt: Date }[];
   startedAt: Date;
   finishedAt: Date;
   incomplete: boolean;
@@ -103,10 +104,11 @@ function minutesBetween(from: Date, to: Date): number {
 }
 
 export function formatEditSummary(record: Pick<GradingRecord, "edits" | "startedAt" | "finishedAt">): string {
-  const edits = record.edits.filter((edit) => edit.kind === "edit");
+  const editor = record.edits.filter((edit) => (edit.source ?? "editor") === "editor");
+  const edits = editor.filter((edit) => edit.kind === "edit");
   const inserted = edits.reduce((sum, edit) => sum + edit.insertedChars, 0);
   const deleted = edits.reduce((sum, edit) => sum + edit.deletedChars, 0);
-  const undo = record.edits.filter((edit) => edit.kind !== "edit").length;
+  const undo = editor.filter((edit) => edit.kind !== "edit").length;
   const flagged = record.edits.filter((edit) => edit.flagged);
   const lines = [
     `作答時間約 ${minutesBetween(record.startedAt, record.finishedAt)} 分鐘，共 ${edits.length} 次編輯（輸入 ${inserted} 字元、刪除 ${deleted} 字元），復原／重做 ${undo} 次。`,
@@ -114,9 +116,12 @@ export function formatEditSummary(record: Pick<GradingRecord, "edits" | "started
   if (flagged.length === 0) {
     lines.push("沒有偵測到大段程式碼瞬間出現。");
   } else {
-    lines.push(`偵測到 ${flagged.length} 次大段程式碼瞬間出現（編輯器已禁止貼上，可能是其他輸入方式）：`);
+    lines.push(`偵測到 ${flagged.length} 次疑似貼上（編輯器與對話框已禁止貼上，仍有大段文字瞬間出現或輸入速度不像手打，可能是其他輸入方式）：`);
     for (const edit of flagged) {
-      lines.push(`- 開始作答後第 ${minutesBetween(record.startedAt, edit.createdAt)} 分鐘，一次出現 ${edit.insertedChars} 字元`);
+      const where = edit.source === "chat" ? "AI 助理對話框" : "程式編輯器";
+      // Typed too fast: the snippet holds the whole burst, the event only its last keystroke.
+      const chars = Math.max(edit.insertedChars, edit.snippet?.length ?? 0);
+      lines.push(`- 開始作答後第 ${minutesBetween(record.startedAt, edit.createdAt)} 分鐘，${where}${chars > 0 ? `出現約 ${chars} 字元` : "出現貼上的文字"}`);
     }
   }
   return lines.join("\n");
@@ -336,7 +341,7 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
       course: { select: { name: true, graderPrompt: true } },
       problem: { select: { statement: true, languageId: true } },
       messages: { orderBy: { createdAt: "asc" }, select: { role: true, content: true } },
-      editEvents: { orderBy: { createdAt: "asc" }, select: { insertedChars: true, deletedChars: true, kind: true, flagged: true, createdAt: true } },
+      editEvents: { orderBy: { createdAt: "asc" }, select: { insertedChars: true, deletedChars: true, kind: true, flagged: true, source: true, snippet: true, createdAt: true } },
       runs: { orderBy: { createdAt: "asc" }, select: { kind: true, resultJson: true, createdAt: true } },
       reviews: {
         orderBy: { startedAt: "asc" },

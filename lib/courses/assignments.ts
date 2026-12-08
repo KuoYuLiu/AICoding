@@ -21,6 +21,8 @@ export interface AssignmentInput {
   startsAt: Date | null;
   /** null: no deadline. */
   endsAt: Date | null;
+  /** Homework only: limit leaving the solving screen as in an exam (exams always do). */
+  leaveGuard: boolean;
   leaveLimit: number;
   /** Exam points for hidden tests (0–100); the rubric gets the rest. */
   testWeight: number;
@@ -52,12 +54,15 @@ export function parseAssignmentInput(body: unknown): Parsed {
 
   const leaveLimit = Number(data.leaveLimit ?? 3);
   if (!Number.isInteger(leaveLimit) || leaveLimit < ASSIGNMENT_LIMITS.leaveLimit.min || leaveLimit > ASSIGNMENT_LIMITS.leaveLimit.max) {
-    return { ok: false, error: `可離開次數要是 ${ASSIGNMENT_LIMITS.leaveLimit.min} 到 ${ASSIGNMENT_LIMITS.leaveLimit.max} 的整數` };
+    return { ok: false, error: `可違規次數要是 ${ASSIGNMENT_LIMITS.leaveLimit.min} 到 ${ASSIGNMENT_LIMITS.leaveLimit.max} 的整數` };
   }
   const testWeight = Number(data.testWeight ?? 30);
   if (!Number.isInteger(testWeight) || testWeight < 0 || testWeight > 100) return { ok: false, error: "測資比例要是 0 到 100 的整數" };
 
   if (data.codeHints !== undefined && typeof data.codeHints !== "boolean") return { ok: false, error: "資料格式錯誤" };
+  if (data.leaveGuard !== undefined && typeof data.leaveGuard !== "boolean") return { ok: false, error: "資料格式錯誤" };
+  // An exam always limits leaving; homework only when the teacher turns it on.
+  const leaveGuard = data.mode === "EXAM" || data.leaveGuard === true;
   // Missing: on for homework, off for an exam.
   const codeHints = typeof data.codeHints === "boolean" ? data.codeHints : data.mode !== "EXAM";
 
@@ -67,7 +72,7 @@ export function parseAssignmentInput(body: unknown): Parsed {
   if (problemIds.length < ASSIGNMENT_LIMITS.problems.min) return { ok: false, error: "請至少選一題" };
   if (problemIds.length > ASSIGNMENT_LIMITS.problems.max) return { ok: false, error: `一份作業最多 ${ASSIGNMENT_LIMITS.problems.max} 題` };
 
-  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveLimit, testWeight, codeHints, problemIds } };
+  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, problemIds } };
 }
 
 export type AssignmentState = "upcoming" | "open" | "closed";
@@ -87,6 +92,7 @@ export interface TeacherAssignment {
   mode: AssignmentMode;
   startsAt: string | null;
   endsAt: string | null;
+  leaveGuard: boolean;
   leaveLimit: number;
   testWeight: number;
   codeHints: boolean;
@@ -119,6 +125,7 @@ export async function listAssignments(courseId: string, now: Date = new Date()):
       mode: true,
       startsAt: true,
       endsAt: true,
+      leaveGuard: true,
       leaveLimit: true,
       testWeight: true,
       codeHints: true,
@@ -150,7 +157,7 @@ export async function listBankChoices(courseId: string, languageId: string): Pro
 export type SaveOutcome = { ok: true; id: string } | { ok: false; reason: "not_found" } | { ok: false; reason: "invalid"; error: string };
 
 function settings(input: AssignmentInput) {
-  return { title: input.title, mode: input.mode, startsAt: input.startsAt, endsAt: input.endsAt, leaveLimit: input.leaveLimit, testWeight: input.testWeight, codeHints: input.codeHints };
+  return { title: input.title, mode: input.mode, startsAt: input.startsAt, endsAt: input.endsAt, leaveGuard: input.leaveGuard, leaveLimit: input.leaveLimit, testWeight: input.testWeight, codeHints: input.codeHints };
 }
 
 /**
@@ -213,4 +220,13 @@ export async function codeHintsFor(courseId: string | null, problemId: string): 
     select: { assignment: { select: { codeHints: true } } },
   });
   return row?.assignment.codeHints ?? true;
+}
+
+/** When the assignment holding this problem ends; null when it has no end time or the problem is not in the course. */
+export async function assignmentEndsAt(courseId: string, problemId: string): Promise<Date | null> {
+  const row = await getDb().courseProblem.findUnique({
+    where: { courseId_problemId: { courseId, problemId } },
+    select: { assignment: { select: { endsAt: true } } },
+  });
+  return row?.assignment.endsAt ?? null;
 }

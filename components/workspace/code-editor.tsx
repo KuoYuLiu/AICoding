@@ -5,6 +5,7 @@ import type * as MonacoApi from "monaco-editor";
 import type { editor } from "monaco-editor";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { EditSample } from "@/lib/attempts/edit-history";
+import { TypingMonitor } from "@/lib/attempts/paste-detect";
 import { suggestionsAt } from "@/lib/editor/completions";
 import type { CompletionEntry } from "@/lib/languages";
 
@@ -142,8 +143,15 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
 
   instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => callbacks.current.onRunShortcut?.());
 
-  // Last line of defence: if a paste slips through anyway, undo it.
-  const pasteGuard = instance.onDidPaste(() => {
+  // Text that likely was not typed (an extension lifting the paste block, or typing the clipboard) is
+  // flagged in the edit history with what appeared, for the teacher.
+  const monitor = new TypingMonitor();
+
+  // Last line of defence: if a paste slips through anyway, record it and undo it.
+  const pasteGuard = instance.onDidPaste((event) => {
+    const text = instance.getModel()?.getValueInRange(event.range) ?? "";
+    const suspect = monitor.push({ at: Date.now(), text, fromClipboard: true });
+    if (suspect) callbacks.current.onChange(instance.getValue(), [{ at: Date.now(), inserted: 0, deleted: 0, kind: "edit", suspect: suspect.kind, text: suspect.text }]);
     instance.trigger("paste-guard", "undo", null);
     callbacks.current.onBlockedInput("paste");
   });
@@ -153,7 +161,12 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
   const changes = instance.onDidChangeModelContent((event) => {
     const kind = event.isUndoing ? "undo" : event.isRedoing ? "redo" : "edit";
     const at = Date.now();
-    const edits = event.changes.map((change) => ({ at, inserted: change.text.length, deleted: change.rangeLength, kind }) as const);
+    const edits = event.changes.map((change): EditSample => {
+      const sample: EditSample = { at, inserted: change.text.length, deleted: change.rangeLength, kind };
+      // Undo and redo bring back what was there before; only new text is checked.
+      const suspect = kind === "edit" ? monitor.push({ at, text: change.text }) : null;
+      return suspect ? { ...sample, suspect: suspect.kind, text: suspect.text } : sample;
+    });
     callbacks.current.onChange(instance.getValue(), edits);
   });
 

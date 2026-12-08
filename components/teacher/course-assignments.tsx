@@ -16,13 +16,14 @@ interface Draft {
   mode: Mode;
   startsAt: string;
   endsAt: string;
+  leaveGuard: boolean;
   leaveLimit: string;
   testWeight: string;
   codeHints: boolean;
   problemIds: string[];
 }
 
-const EMPTY: Draft = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveLimit: "3", testWeight: "30", codeHints: true, problemIds: [] };
+const EMPTY: Draft = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, problemIds: [] };
 
 const field =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
@@ -83,6 +84,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
         mode: assignment.mode,
         startsAt: toLocalInput(assignment.startsAt),
         endsAt: toLocalInput(assignment.endsAt),
+        leaveGuard: assignment.leaveGuard,
         leaveLimit: String(assignment.leaveLimit),
         testWeight: String(assignment.testWeight),
         codeHints: assignment.codeHints,
@@ -241,7 +243,12 @@ function AssignmentCard({
           </p>
           {assignment.mode === "EXAM" && (
             <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
-              容忍離開 {assignment.leaveLimit} 次 · 測資 {assignment.testWeight}% · 思路 {100 - assignment.testWeight}%
+              容忍違規 {assignment.leaveLimit} 次 · 測資 {assignment.testWeight}% · 思路 {100 - assignment.testWeight}%
+            </p>
+          )}
+          {assignment.mode === "HOMEWORK" && assignment.leaveGuard && (
+            <p data-testid="assignment-guard" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+              限制離開作答畫面：容忍違規 {assignment.leaveLimit} 次
             </p>
           )}
         </div>
@@ -358,6 +365,7 @@ function AssignmentForm({
           mode: draft.mode,
           startsAt: draft.startsAt ? new Date(draft.startsAt).toISOString() : null,
           endsAt: draft.endsAt ? new Date(draft.endsAt).toISOString() : null,
+          leaveGuard: draft.mode === "EXAM" || draft.leaveGuard,
           leaveLimit: Number(draft.leaveLimit),
           testWeight: Number(draft.testWeight),
           codeHints: draft.codeHints,
@@ -423,11 +431,28 @@ function AssignmentForm({
           <span className="block text-xs text-zinc-500">學生打字時列出關鍵字、常用函式和自己用過的名稱，按 Tab 套用。考試預設關閉。</span>
         </span>
       </label>
+      {draft.mode === "HOMEWORK" && (
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" checked={draft.leaveGuard} onChange={(event) => set("leaveGuard", event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" />
+          <span>
+            限制離開作答畫面
+            <span className="block text-xs text-zinc-500">和考試一樣全螢幕作答：切換分頁或視窗、被其他視窗蓋住、離開全螢幕、疑似貼上都算違規一次，達到次數本題以 0 分鎖定（老師可解鎖）。</span>
+          </span>
+        </label>
+      )}
+      {draft.mode === "HOMEWORK" && draft.leaveGuard && (
+        <label className="block text-sm sm:w-1/2">
+          可違規次數
+          <input type="number" min={1} max={20} value={draft.leaveLimit} onChange={(event) => set("leaveLimit", event.target.value)} required className={field} />
+          <span className="mt-1 block text-xs text-zinc-500">設 1 表示第一次違規就以 0 分鎖定。</span>
+        </label>
+      )}
       {draft.mode === "EXAM" && (
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm">
-            可離開作答畫面的次數
+            可違規次數
             <input type="number" min={1} max={20} value={draft.leaveLimit} onChange={(event) => set("leaveLimit", event.target.value)} required className={field} />
+            <span className="mt-1 block text-xs text-zinc-500">切換視窗、被蓋住、離開全螢幕、疑似貼上各算一次；設 1 表示第一次就以 0 分鎖定。</span>
           </label>
           <label className="text-sm">
             測資占幾分（%）

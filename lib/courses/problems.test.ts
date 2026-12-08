@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
+  attempt: { findFirst: vi.fn() },
   courseProblem: { findFirst: vi.fn() },
   rosterEntry: { findMany: vi.fn(), findUnique: vi.fn() },
 }));
@@ -80,5 +81,21 @@ describe("findStudentCourseProblem", () => {
     expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: false, reason: "not_found" });
     db.courseProblem.findFirst.mockResolvedValueOnce(null);
     expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: false, reason: "not_found" });
+  });
+
+  it("after the end time, lets only a student who already started look at their attempt", async () => {
+    const EARLIER = new Date("2026-12-04T00:00:00Z");
+    db.rosterEntry.findUnique.mockResolvedValue({ course: { name: "程設一" } });
+    db.courseProblem.findFirst.mockResolvedValue({ problemId: "p1", assignment: { title: "第一週", startsAt: null, endsAt: EARLIER } });
+    db.attempt.findFirst.mockResolvedValueOnce(null);
+    expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: false, reason: "ended", assignmentTitle: "第一週", endsAt: EARLIER });
+    expect(db.attempt.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: "u1", courseId: "c1", problemId: "p1", reviewOfId: null } }));
+    db.attempt.findFirst.mockResolvedValueOnce({ id: "a1" });
+    expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: true, problemId: "p1", courseName: "程設一" });
+    // Before the end time nothing needs looking up.
+    db.attempt.findFirst.mockClear();
+    db.courseProblem.findFirst.mockResolvedValueOnce({ problemId: "p1", assignment: { title: "第一週", startsAt: null, endsAt: LATER } });
+    expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: true, problemId: "p1", courseName: "程設一" });
+    expect(db.attempt.findFirst).not.toHaveBeenCalled();
   });
 });

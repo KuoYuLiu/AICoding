@@ -1,16 +1,32 @@
 import { getDb } from "@/lib/db";
 
-export const LEAVE_KINDS = ["hidden", "blur", "fullscreen_exit"] as const;
+/** What counts against an exam's limit: leaving the exam screen, or text that was likely pasted (lib/attempts/paste-detect.ts). */
+export const LEAVE_KINDS = ["hidden", "blur", "fullscreen_exit", "paste"] as const;
 export type LeaveKind = (typeof LEAVE_KINDS)[number];
 
 /** Leaves closer together than this are one leave (switching windows fires blur and hidden together). */
 export const LEAVE_DEBOUNCE_MS = 2_000;
 
-export const LOCKED_FEEDBACK = "考試期間離開作答畫面的次數達到上限，本題以 0 分計。";
+export const LOCKED_FEEDBACK = "作答期間違規（離開作答畫面或疑似貼上）的次數達到上限，本題以 0 分計。";
 
 export interface ExamSettings {
   leaveLimit: number;
   leaveCount: number;
+}
+
+/**
+ * The limit on leaving the solving screen for the problem in the course: always for an exam, for homework
+ * when the teacher turned it on. Null when there is none (or in a teacher's preview).
+ */
+export async function getGuardSettings(courseId: string | null, problemId: string): Promise<{ leaveLimit: number; endsAt: Date | null; exam: boolean } | null> {
+  if (!courseId) return null;
+  const row = await getDb().courseProblem.findUnique({
+    where: { courseId_problemId: { courseId, problemId } },
+    select: { assignment: { select: { mode: true, leaveGuard: true, leaveLimit: true, endsAt: true } } },
+  });
+  const assignment = row?.assignment;
+  if (!assignment || (assignment.mode !== "EXAM" && !assignment.leaveGuard)) return null;
+  return { leaveLimit: assignment.leaveLimit, endsAt: assignment.endsAt, exam: assignment.mode === "EXAM" };
 }
 
 /** The exam settings of the problem in the course, or null when it is homework (or a teacher's preview). */
@@ -40,7 +56,7 @@ export async function recordLeave(attemptId: string, userId: string, kind: Leave
   });
   if (!attempt || attempt.userId !== userId) return { ok: false, reason: "not_found" };
   if (attempt.status !== "IN_PROGRESS") return { ok: false, reason: "closed" };
-  const exam = await getExamSettings(attempt.courseId, attempt.problemId);
+  const exam = await getGuardSettings(attempt.courseId, attempt.problemId);
   if (!exam) return { ok: false, reason: "not_exam" };
 
   // One switch of window fires several events; count them once.
@@ -93,6 +109,7 @@ export const EXAM_EVENT_LABELS: Record<string, string> = {
   time_up: "考試時間到，自動送出",
   blur: "切換到其他視窗",
   fullscreen_exit: "離開全螢幕",
+  paste: "疑似貼上（大段文字瞬間出現或輸入速度不像手打）",
   locked: "達到上限，已鎖定",
   unlocked: "老師解鎖",
 };

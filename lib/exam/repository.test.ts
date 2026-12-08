@@ -38,6 +38,12 @@ describe("recordLeave", () => {
     expect(db.attempt.updateMany).not.toHaveBeenCalled();
   });
 
+  it("counts in homework too when the teacher limited leaving", async () => {
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "HOMEWORK", leaveGuard: true, leaveLimit: 1, endsAt: null } });
+    db.attempt.findUniqueOrThrow.mockResolvedValueOnce({ leaveCount: 1 });
+    expect(await recordLeave("a1", "u1", "paste", NOW)).toMatchObject({ ok: true, leaveCount: 1, leaveLimit: 1, locked: true });
+  });
+
   it("counts a leave and records the event", async () => {
     db.attempt.findUniqueOrThrow.mockResolvedValueOnce({ leaveCount: 1 });
     expect(await recordLeave("a1", "u1", "blur", NOW)).toEqual({ ok: true, leaveCount: 1, leaveLimit: 3, locked: false, counted: true });

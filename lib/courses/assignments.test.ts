@@ -14,7 +14,7 @@ import { assignmentState, deleteAssignment, listAssignments, listBankChoices, pa
 const COURSE = { id: "c1", languageId: "python-3" };
 const START = "2026-12-03T01:00:00.000Z";
 const END = "2026-12-10T15:59:00.000Z";
-const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveLimit: 3, testWeight: 30, codeHints: true, problemIds: ["p1", "p2"] };
+const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, problemIds: ["p1", "p2"] };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -39,6 +39,13 @@ describe("parseAssignmentInput", () => {
     expect(parseAssignmentInput({ ...body, mode: "EXAM", codeHints: true })).toMatchObject({ ok: true, value: { codeHints: true } });
     expect(parseAssignmentInput({ ...body, codeHints: false })).toMatchObject({ ok: true, value: { codeHints: false } });
     expect(parseAssignmentInput({ ...body, codeHints: "yes" })).toEqual({ ok: false, error: "資料格式錯誤" });
+  });
+
+  it("limits leaving the screen in every exam, and in homework only when asked", () => {
+    expect(parseAssignmentInput(body)).toMatchObject({ ok: true, value: { leaveGuard: false } });
+    expect(parseAssignmentInput({ ...body, leaveGuard: true, leaveLimit: 1 })).toMatchObject({ ok: true, value: { leaveGuard: true, leaveLimit: 1 } });
+    expect(parseAssignmentInput({ ...body, mode: "EXAM", leaveGuard: false })).toMatchObject({ ok: true, value: { leaveGuard: true } });
+    expect(parseAssignmentInput({ ...body, leaveGuard: "yes" })).toEqual({ ok: false, error: "資料格式錯誤" });
   });
 
   it("explains what is wrong", () => {

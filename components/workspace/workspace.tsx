@@ -6,6 +6,7 @@ import { Group, Panel, Separator } from "react-resizable-panels";
 import type { AttemptView } from "@/lib/attempts/repository";
 import type { RunKind, RunView } from "@/lib/attempts/run";
 import type { EditSample } from "@/lib/attempts/edit-history";
+import type { Suspect } from "@/lib/attempts/paste-detect";
 import type { ChatMessageView } from "@/lib/ai/chat-constants";
 import type { MaterialView } from "@/lib/courses/materials";
 import type { PublicProblem } from "@/lib/problems/public";
@@ -43,8 +44,12 @@ interface WorkspaceProps {
   grade: PublishedGradeView | null;
   /** The course's reference materials; empty in a teacher's preview. */
   materials?: MaterialView[];
-  /** Set when the problem is an exam in this course. */
-  exam?: { leaveLimit: number; endsAt: string | null } | null;
+  /** Set when leaving the screen is limited: always in an exam, in homework when the teacher turned it on. */
+  exam?: { leaveLimit: number; endsAt: string | null; isExam: boolean } | null;
+  /** A student's attempt: copying (and cutting) out of the page is refused, like pasting in. */
+  noCopy?: boolean;
+  /** When the assignment ends (ISO time); at that moment the page locks and reloads. Null: no end time. */
+  deadline?: string | null;
   /** Self-study homework: the review problems given so far; null when self-study is off. */
   reviews?: ReviewLink[] | null;
   /** Set on a self-study review problem: what it practises and the original problem to go back to. */
@@ -70,15 +75,46 @@ const MOBILE_TABS = [
 ] as const;
 type MobileTab = (typeof MOBILE_TABS)[number]["id"];
 
-export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], exam = null, reviews = null, reviewOf = null }: WorkspaceProps) {
+/**
+ * True once the deadline has passed by this browser's clock. The server decides for real (it refuses
+ * running, submitting and chatting after the end time); this only stops the student typing on.
+ */
+function useTimeUp(deadline: string | null): boolean {
+  const [timeUp, setTimeUp] = useState(false);
+  useEffect(() => {
+    if (!deadline) return;
+    const end = new Date(deadline).getTime();
+    let timer: ReturnType<typeof setTimeout>;
+    const check = () => {
+      const left = end - Date.now();
+      if (left <= 0) setTimeUp(true);
+      // Re-check at least every minute: long timeouts drift while a laptop sleeps.
+      else timer = setTimeout(check, Math.min(left, 60_000));
+    };
+    timer = setTimeout(check, 0);
+    return () => clearTimeout(timer);
+  }, [deadline]);
+  return timeUp;
+}
+
+export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], exam = null, deadline = null, noCopy = false, reviews = null, reviewOf = null }: WorkspaceProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const dark = useMediaQuery("(prefers-color-scheme: dark)") ?? false;
   const [mobileTab, setMobileTab] = useState<MobileTab>("code");
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const latestCode = useRef(attempt.code);
-  const { status, savedAt, record } = useAutosave(attempt.id, attempt.updatedAt);
-  const readOnly = attempt.status !== "IN_PROGRESS" || status === "closed";
   const router = useRouter();
+  const refresh = useCallback(() => router.refresh(), [router]);
+  const { status, savedAt, record } = useAutosave(attempt.id, attempt.updatedAt, refresh);
+  const timeUp = useTimeUp(attempt.status === "IN_PROGRESS" ? deadline : null);
+  const readOnly = attempt.status !== "IN_PROGRESS" || status === "closed" || timeUp;
+  // Time is up: reload until the server has finished the attempt (its clock decides).
+  useEffect(() => {
+    if (!timeUp || attempt.status !== "IN_PROGRESS") return;
+    router.refresh();
+    const interval = setInterval(() => router.refresh(), 5_000);
+    return () => clearInterval(interval);
+  }, [timeUp, attempt.status, router]);
   const [finishOpen, setFinishOpen] = useState(false);
   // Reviews given during this visit; what the server sends wins for the same review (it may have ended since).
   const [addedReviews, setAddedReviews] = useState<ReviewLink[]>([]);
@@ -134,6 +170,52 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       text: kind === "paste" ? "這裡不能貼上程式碼，請自己動手輸入。" : "這裡不能拖放文字，請自己動手輸入。",
     });
   }, []);
+  // Text that got into the message box despite the block: saved for the teacher (and counted in exams).
+  const reportChatSuspect = useCallback(
+    async (suspect: Suspect) => {
+      try {
+        const response = await fetch(`/api/attempts/${attempt.id}/paste`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ suspect: suspect.kind, chars: suspect.chars, text: suspect.text }),
+        });
+        const data = (await response.json().catch(() => ({}))) as { locked?: boolean };
+        if (data.locked) router.refresh();
+      } catch {
+        // Offline: nothing to do; the message itself still goes through the usual checks.
+      }
+      setToast({ id: Date.now(), text: "偵測到疑似貼上的文字，已記錄給老師。請用自己的話打出想法。" });
+    },
+    [attempt.id, router],
+  );
+  const handleChatBlocked = useCallback((kind: BlockedInput) => {
+    setToast({
+      id: Date.now(),
+      text: kind === "paste" ? "對話框不能貼上，請用自己的話打出想法。" : "對話框不能拖放文字，請用自己的話打出想法。",
+    });
+  }, []);
+
+  // No copying out either (problem, code, chat): nothing goes to another AI. Capture phase, before Monaco.
+  useEffect(() => {
+    if (!noCopy) return;
+    const refuse = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setToast({ id: Date.now(), text: "作答畫面不能複製，請自己動手寫。" });
+    };
+    const refuseDrag = (event: DragEvent) => {
+      // Dragging selected text out of the page is copying too.
+      if (event.target instanceof Text || window.getSelection()?.toString()) refuse(event);
+    };
+    document.addEventListener("copy", refuse, true);
+    document.addEventListener("cut", refuse, true);
+    document.addEventListener("dragstart", refuseDrag, true);
+    return () => {
+      document.removeEventListener("copy", refuse, true);
+      document.removeEventListener("cut", refuse, true);
+      document.removeEventListener("dragstart", refuseDrag, true);
+    };
+  }, [noCopy]);
 
   if (isDesktop === null) {
     return <div className="flex-1" aria-busy="true" />;
@@ -169,9 +251,11 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       disabled={readOnly}
       onSend={send}
       onDismissError={dismissError}
+      onBlockedInput={handleChatBlocked}
+      onSuspectInput={reportChatSuspect}
       onFinish={readOnly ? undefined : () => setFinishOpen(true)}
       finishLabel={reviewOf ? "完成複習" : undefined}
-      closedNotice={readOnly ? reviewOf ? <ReviewClosedNotice href={reviewOf.href} title={reviewOf.title} /> : <ClosedNotice status={attempt.status} grade={grade} /> : undefined}
+      closedNotice={readOnly ? reviewOf ? <ReviewClosedNotice href={reviewOf.href} title={reviewOf.title} /> : <ClosedNotice status={attempt.status} grade={grade} timeUp={timeUp} /> : undefined}
     />
   );
 
@@ -192,7 +276,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
         }}
       />
       <ReviewBanner reviews={readOnly ? [] : reviewList} reviewOf={reviewOf} />
-      {exam && !readOnly && <ExamGuard attemptId={attempt.id} leaveLimit={exam.leaveLimit} endsAt={exam.endsAt} initialLeaveCount={attempt.leaveCount} />}
+      {exam && !readOnly && <ExamGuard attemptId={attempt.id} leaveLimit={exam.leaveLimit} endsAt={exam.isExam ? exam.endsAt : null} initialLeaveCount={attempt.leaveCount} isExam={exam.isExam} />}
       {toast && (
         <div
           key={toast.id}

@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { GREETING, MAX_MESSAGE_CHARS as MAX_CHARS, type ChatMessageView } from "@/lib/ai/chat-constants";
 import { STAGES } from "./stages";
 import type { ChatState } from "./use-chat";
+import type { BlockedInput } from "./code-editor";
+import { insertedText, TypingMonitor, type Suspect } from "@/lib/attempts/paste-detect";
 
 const STARTERS = ["我不太懂這題要做什麼", "我不知道要用什麼語法", "我的程式跑出錯誤了"];
 
@@ -14,6 +16,10 @@ interface AssistantPaneProps {
   disabled: boolean;
   onSend: (message: string) => Promise<boolean>;
   onDismissError: () => void;
+  /** Called when the student tries to paste or drop text into the message box (refused). */
+  onBlockedInput?: (kind: BlockedInput) => void;
+  /** Called when text got in that likely was not typed (an extension lifted the paste block or typed it). */
+  onSuspectInput?: (suspect: Suspect) => void;
   /** Opens the finish dialog. Left out once the attempt has ended. */
   onFinish?: () => void;
   /** The finish button's words: 「完成複習」 on a self-study review problem. */
@@ -22,7 +28,7 @@ interface AssistantPaneProps {
   closedNotice?: ReactNode;
 }
 
-export function AssistantPane({ chat, disabled, onSend, onDismissError, onFinish, finishLabel = "結束作答", closedNotice }: AssistantPaneProps) {
+export function AssistantPane({ chat, disabled, onSend, onDismissError, onBlockedInput, onSuspectInput, onFinish, finishLabel = "結束作答", closedNotice }: AssistantPaneProps) {
   const current = STAGES.find((item) => item.id === chat.stage) ?? STAGES[0];
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
@@ -59,10 +65,58 @@ export function AssistantPane({ chat, disabled, onSend, onDismissError, onFinish
     if (input.scrollHeight > 0) input.style.height = `${Math.min(input.scrollHeight, 144)}px`;
   }, [draft]);
 
+  // Native listeners: React's beforeinput carries no inputType. Paste that still gets in (a browser
+  // extension can remove the block) is reported with what appeared.
+  const open = !closedNotice;
+  const callbacks = useRef({ onBlockedInput, onSuspectInput });
+  useEffect(() => {
+    callbacks.current = { onBlockedInput, onSuspectInput };
+  });
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!open || !input) return;
+    const monitor = new TypingMonitor();
+    let before = input.value;
+    const refuseInsertFrom = (event: InputEvent) => {
+      before = input.value;
+      if (event.inputType === "insertFromPaste" || event.inputType === "insertFromPasteAsQuotation" || event.inputType === "insertFromDrop") {
+        event.preventDefault();
+        callbacks.current.onBlockedInput?.(event.inputType === "insertFromDrop" ? "drop" : "paste");
+      }
+    };
+    const watch = (event: Event) => {
+      const inputType = (event as InputEvent).inputType ?? "";
+      const text = insertedText(before, input.value);
+      before = input.value;
+      const fromClipboard = inputType.startsWith("insertFrom") && inputType !== "insertFromComposition";
+      const suspect = monitor.push({ at: Date.now(), text, fromClipboard });
+      if (suspect) callbacks.current.onSuspectInput?.(suspect);
+    };
+    input.addEventListener("beforeinput", refuseInsertFrom, true);
+    input.addEventListener("input", watch, true);
+    return () => {
+      input.removeEventListener("beforeinput", refuseInsertFrom, true);
+      input.removeEventListener("input", watch, true);
+    };
+  }, [open]);
+
   const submit = async (text: string) => {
     if (disabled || chat.sending || !text.trim() || text.length > MAX_CHARS) return;
     const accepted = await onSend(text);
     if (accepted) setDraft((value) => (value === text ? "" : value));
+  };
+
+  // No pasting or dropping text in, as in the editor: students put questions in their own words,
+  // not answers copied from another AI.
+  const refuse = (kind: BlockedInput) => (event: SyntheticEvent) => {
+    event.preventDefault();
+    onBlockedInput?.(kind);
+  };
+  const refusePaste = refuse("paste");
+  const refuseDrop = refuse("drop");
+  const refuseDrag = (event: DragEvent<HTMLTextAreaElement>) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "none";
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -203,6 +257,9 @@ export function AssistantPane({ chat, disabled, onSend, onDismissError, onFinish
             disabled={disabled}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={handleKeyDown}
+            onPaste={refusePaste}
+            onDrop={refuseDrop}
+            onDragOver={refuseDrag}
             placeholder={disabled ? "作答已結束" : "說說你的想法或卡住的地方…"}
             aria-describedby="assistant-input-help"
             className="max-h-36 min-w-0 flex-1 resize-none bg-transparent py-1 text-sm leading-6 outline-none placeholder:text-zinc-400 disabled:cursor-not-allowed"
@@ -219,7 +276,7 @@ export function AssistantPane({ chat, disabled, onSend, onDismissError, onFinish
           </button>
         </div>
         <p id="assistant-input-help" className="mt-1.5 flex justify-between text-[11px] text-zinc-400">
-          <span>Enter 送出，Shift + Enter 換行</span>
+          <span>Enter 送出，Shift + Enter 換行，不能貼上</span>
           {draft.length > MAX_CHARS * 0.8 && (
             <span className={tooLong ? "font-medium text-rose-500" : ""}>
               {draft.length} / {MAX_CHARS}

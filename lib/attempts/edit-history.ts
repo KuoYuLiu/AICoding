@@ -1,5 +1,6 @@
-/** A single insertion longer than this (outside undo/redo) is flagged for the teacher. */
-export const LARGE_INSERT_CHARS = 30;
+import { LARGE_INSERT_CHARS, SNIPPET_CHARS, type SuspectKind } from "./paste-detect";
+
+export { LARGE_INSERT_CHARS };
 export const MAX_CODE_CHARS = 50_000;
 export const MAX_EDITS_PER_SAVE = 1_000;
 
@@ -11,6 +12,10 @@ export interface EditSample {
   inserted: number;
   deleted: number;
   kind: EditKind;
+  /** Set by the browser's paste detector (lib/attempts/paste-detect.ts) when this text was likely not typed. */
+  suspect?: SuspectKind;
+  /** The flagged text (at most SNIPPET_CHARS), only with `suspect`. */
+  text?: string;
 }
 
 export interface AutosavePayload {
@@ -18,19 +23,24 @@ export interface AutosavePayload {
   edits: EditSample[];
 }
 
-export function isFlaggedEdit(edit: Pick<EditSample, "inserted" | "kind">): boolean {
-  return edit.kind === "edit" && edit.inserted > LARGE_INSERT_CHARS;
+export function isFlaggedEdit(edit: Pick<EditSample, "inserted" | "kind" | "suspect">): boolean {
+  return edit.kind === "edit" && (edit.inserted > LARGE_INSERT_CHARS || edit.suspect !== undefined);
 }
+
+const SUSPECT_KINDS: readonly string[] = ["paste", "large", "burst"];
 
 const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 
 function parseEdit(value: unknown): EditSample | null {
   if (typeof value !== "object" || value === null) return null;
-  const { at, inserted, deleted, kind } = value as Record<string, unknown>;
+  const { at, inserted, deleted, kind, suspect, text } = value as Record<string, unknown>;
   if (typeof at !== "number" || !Number.isFinite(at)) return null;
   if (!isCount(inserted) || !isCount(deleted)) return null;
   if (kind !== "edit" && kind !== "undo" && kind !== "redo") return null;
-  return { at, inserted, deleted, kind };
+  if (suspect === undefined) return { at, inserted, deleted, kind };
+  if (typeof suspect !== "string" || !SUSPECT_KINDS.includes(suspect)) return null;
+  if (text !== undefined && typeof text !== "string") return null;
+  return { at, inserted, deleted, kind, suspect: suspect as SuspectKind, ...(typeof text === "string" ? { text: text.slice(0, SNIPPET_CHARS) } : {}) };
 }
 
 /** Validates an untrusted autosave request body. Returns null when it is malformed or too large. */

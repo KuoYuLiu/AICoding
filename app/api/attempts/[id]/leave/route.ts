@@ -18,7 +18,7 @@ export async function POST(request: Request, context: RouteContext<"/api/attempt
   if (!outcome.ok) {
     if (outcome.reason === "not_found") return Response.json({ error: "找不到這份作答" }, { status: 404 });
     if (outcome.reason === "closed") return Response.json({ error: "這份作答已經結束", locked: true }, { status: 409 });
-    return Response.json({ error: "這一題不是考試" }, { status: 400 });
+    return Response.json({ error: "這一題沒有限制離開作答畫面" }, { status: 400 });
   }
   return Response.json({ leaveCount: outcome.leaveCount, leaveLimit: outcome.leaveLimit, locked: outcome.locked });
 }

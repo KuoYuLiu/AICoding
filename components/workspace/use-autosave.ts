@@ -12,7 +12,8 @@ const RETRY_MS = 5000;
  * Saves code plus the edit history since the last save, debounced.
  * Edits are only dropped once the server has accepted them.
  */
-export function useAutosave(attemptId: string, initialSavedAt: string) {
+/** `onLocked`: an exam locked the attempt (likely-pasted text reached the limit). */
+export function useAutosave(attemptId: string, initialSavedAt: string, onLocked?: () => void) {
   const [status, setStatus] = useState<SaveStatus>("saved");
   const [savedAt, setSavedAt] = useState(initialSavedAt);
   const code = useRef<string | null>(null);
@@ -22,6 +23,10 @@ export function useAutosave(attemptId: string, initialSavedAt: string) {
   const closed = useRef(false);
   const flushRef = useRef<(keepalive?: boolean) => Promise<void>>(async () => {});
   const url = `/api/attempts/${attemptId}/autosave`;
+  const lockedRef = useRef(onLocked);
+  useEffect(() => {
+    lockedRef.current = onLocked;
+  });
 
   const schedule = useCallback((delay: number, run: () => void) => {
     if (timer.current) clearTimeout(timer.current);
@@ -49,8 +54,14 @@ export function useAutosave(attemptId: string, initialSavedAt: string) {
         return;
       }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = (await response.json()) as { savedAt: string };
+      const data = (await response.json()) as { savedAt: string; locked?: boolean };
       setSavedAt(data.savedAt);
+      if (data.locked) {
+        closed.current = true;
+        setStatus("closed");
+        lockedRef.current?.();
+        return;
+      }
       if (code.current === sentCode && edits.current.length === 0) {
         code.current = null;
         setStatus("saved");
