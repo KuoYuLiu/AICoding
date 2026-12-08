@@ -6,6 +6,8 @@ import { readTextFile } from "@/lib/text-file";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import {
   applyIncompleteRule,
+  applyLowEngagementRule,
+  isLowEngagement,
   applyReviewRule,
   CONFIDENCE_VALUES,
   DIMENSION_NAMES,
@@ -141,7 +143,7 @@ export const CALIBRATION_RULES = `1. 學生是程式設計初學者。等級依�
 2. 「沒有問到」不等於「不會」：AI 助理在學生已展現理解時會直接往下走，不會每個面向都問。某個面向在對話裡沒有直接證據時，改看最終程式碼、測資結果與編輯歷程：程式是學生一步步寫出來的（編輯歷程沒有大段程式瞬間出現），而且正確用上該面向的內容，就以「3 良好」為起點，引用程式碼作為證據。
 3. 只有看得到困難的證據才給 2 以下，例如：誤解題意、同一個錯誤反覆出現、需要直接點名語法或接近答案的提示才寫得出來、說明與程式矛盾。
 4. 接受引導是平台設計的學習方式：學生聽了提示後自己想通、自己寫出來，照尺規通常是「3 良好」，不因為問過助理就降級。
-5. 學生幾乎沒有參與時（對話敷衍或與題目無關、程式空白或幾乎沒寫），不套用第 2、4 條，照尺規給 1 或 2。
+5. 學生幾乎沒有參與時（幾乎沒和助理對話、對話敷衍或與題目無關、程式空白或幾乎沒寫），不套用第 2、4 條：程式正確不能代替說明，「題目理解」與「語法理解」最多給 2。
 6. 給 4 不需要每一句都完美：看得到該面向「優秀」欄的主要表現就給 4。`;
 
 export function buildGraderPrompt(record: GradingRecord, loaded = loadGraderTemplate()): string {
@@ -424,6 +426,14 @@ export async function gradeVersion(gradeId: string, model: GraderModel = createG
   });
 }
 
+/** The platform's caps on an AI grade: unfinished review problems, almost no conversation, and incomplete attempts. */
+export function applyPlatformRules(record: Pick<GradingRecord, "incomplete" | "reviews" | "messages">, result: GradeResult): GradeResult {
+  let ruled = result;
+  if ((record.reviews ?? []).some((review) => !review.completed)) ruled = applyReviewRule(ruled);
+  if (isLowEngagement(record.messages)) ruled = applyLowEngagementRule(ruled);
+  return record.incomplete ? applyIncompleteRule(ruled) : ruled;
+}
+
 /**
  * Stores a validated AI grade: the incomplete rule, the exam score, status AI_GRADED and an audit entry
  * whose detail carries the token counts (and, for the usage page, the model and whether it was a batch).
@@ -431,14 +441,12 @@ export async function gradeVersion(gradeId: string, model: GraderModel = createG
 export async function saveGrade(
   gradeId: string,
   attemptId: string,
-  record: Pick<GradingRecord, "incomplete" | "graderPrompt" | "reviews">,
+  record: Pick<GradingRecord, "incomplete" | "graderPrompt" | "reviews" | "messages">,
   result: GradeResult,
   detail: Record<string, string | number | boolean>,
 ): Promise<StoredGrade> {
   const db = getDb();
-  const unfinishedReview = (record.reviews ?? []).some((review) => !review.completed);
-  const ruled = unfinishedReview ? applyReviewRule(result) : result;
-  const stored = toStoredGrade(record.incomplete ? applyIncompleteRule(ruled) : ruled, await loadExamScoreInput(attemptId));
+  const stored = toStoredGrade(applyPlatformRules(record, result), await loadExamScoreInput(attemptId));
   await db.$transaction([
     db.grade.update({
       where: { id: gradeId },

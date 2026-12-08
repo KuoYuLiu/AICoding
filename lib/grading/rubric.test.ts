@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyIncompleteRule, computeExamScore, computeTotal, DIMENSION_NAMES, DIMENSIONS, toStoredGrade, validateGradeResult } from "./rubric";
+import { applyIncompleteRule, applyLowEngagementRule, computeExamScore, computeTotal, DIMENSION_NAMES, DIMENSIONS, isLowEngagement, toStoredGrade, validateGradeResult, type GradeResult } from "./rubric";
 
 const valid = (level = 3) => ({
   dimensions: DIMENSION_NAMES.map((name) => ({ name, level, evidence: ["第 1 輪：「輸入是 n」"], comment: "不錯" })),
@@ -88,5 +88,29 @@ describe("exam scores", () => {
     const stored = toStoredGrade(result, { testWeight: 30, passed: 6, totalTests: 6 });
     expect(stored.total).toBe(82.5);
     expect(stored.exam).toEqual({ testWeight: 30, passed: 6, totalTests: 6, testScore: 30, thinkingScore: 52.5, rubricTotal: 75 });
+  });
+});
+
+describe("low engagement", () => {
+  const student = (content: string) => ({ role: "STUDENT", content });
+  const levels3: GradeResult = {
+    dimensions: DIMENSION_NAMES.map((name) => ({ name, level: 3, evidence: ["x"], comment: "好" })),
+    feedback_to_student: "好",
+    confidence: "中",
+    flags: [],
+  };
+
+  it("counts at most one student message, or under 20 characters in all, as almost no conversation", () => {
+    expect(isLowEngagement([])).toBe(true);
+    expect(isLowEngagement([{ role: "ASSISTANT", content: "很長的助理訊息".repeat(10) }, student("輸入是一個正整數 n，要輸出 1 到 n 的總和")])).toBe(true);
+    expect(isLowEngagement([student("不懂"), student("還是不懂")])).toBe(true);
+    expect(isLowEngagement([student("輸入是一個整數 n"), student("用迴圈從 1 加到 n")])).toBe(false);
+  });
+
+  it("caps 題目理解 and 語法理解 at 2 and leaves the rest", () => {
+    const capped = applyLowEngagementRule(levels3);
+    expect(capped.dimensions.map((dimension) => dimension.level)).toEqual([2, 3, 3, 2, 3]);
+    expect(capped.dimensions[0].comment).toContain("幾乎沒有和 AI 助理對話");
+    expect(computeTotal(capped.dimensions)).toBe(65);
   });
 });

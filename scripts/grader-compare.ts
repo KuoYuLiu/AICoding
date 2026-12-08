@@ -9,9 +9,9 @@
  * names, IDs or emails: attempts are shown by a short id only.
  */
 import { config } from "dotenv";
-import { buildGraderPrompt, ClaudeGraderModel, loadGradingRecord, runGrader } from "@/lib/ai/grader";
+import { applyPlatformRules, buildGraderPrompt, ClaudeGraderModel, loadGradingRecord, runGrader } from "@/lib/ai/grader";
 import { getDb } from "@/lib/db";
-import { applyIncompleteRule, applyReviewRule, computeTotal, DIMENSION_NAMES, type StoredGrade } from "@/lib/grading/rubric";
+import { computeTotal, DIMENSION_NAMES, isLowEngagement, type StoredGrade } from "@/lib/grading/rubric";
 import { aiLevelsOf } from "@/lib/grading/usage";
 
 config({ path: ".env.local", quiet: true });
@@ -28,7 +28,7 @@ const courseId = arg("course");
 function engagementOf(messages: { role: string; content: string }[]) {
   const student = messages.filter((message) => message.role === "STUDENT");
   const chars = student.reduce((sum, message) => sum + message.content.trim().length, 0);
-  return { turns: student.length, chars, low: student.length <= 1 || chars < 20 };
+  return { turns: student.length, chars, low: isLowEngagement(messages) };
 }
 
 interface Row {
@@ -74,9 +74,7 @@ async function main() {
       console.error(`${grade.attemptId.slice(-6)}: grader failed ${outcome.errors.join("; ")}`);
       continue;
     }
-    const unfinishedReview = (record.reviews ?? []).some((review) => !review.completed);
-    const ruled = unfinishedReview ? applyReviewRule(outcome.result) : outcome.result;
-    const fresh = record.incomplete ? applyIncompleteRule(ruled) : ruled;
+    const fresh = applyPlatformRules(record, outcome.result);
     const engagement = engagementOf(record.messages);
     const submit = record.latestSubmit ? `${record.latestSubmit.passed}/${record.latestSubmit.total}` : "—";
     rows.push({

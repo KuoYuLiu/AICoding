@@ -129,6 +129,12 @@ describe("runGrader", () => {
   });
 });
 
+/** Enough conversation that the low-engagement cap does not apply. */
+const CONVERSATION: GradingRecord["messages"] = [
+  ...record.messages,
+  { role: "STUDENT", content: "我想用公式 n(n+1)/2，不用迴圈" },
+];
+
 describe("gradeVersion", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -139,7 +145,7 @@ describe("gradeVersion", () => {
       startedAt: start,
       finishedAt: record.finishedAt,
       problem: { statement: record.statement, languageId: "python-3" },
-      messages: record.messages,
+      messages: CONVERSATION,
       editEvents: record.edits,
       runs: [],
     });
@@ -154,6 +160,23 @@ describe("gradeVersion", () => {
     expect(db.gradeAuditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ gradeId: "g1", actorEmail: "ai-grader", action: "ai_graded" }),
     });
+  });
+
+  it("caps 題目理解 and 語法理解 at 2 when the student barely talked", async () => {
+    db.attempt.findUniqueOrThrow.mockResolvedValueOnce({
+      code: record.finalCode,
+      status: "COMPLETED",
+      startedAt: start,
+      finishedAt: record.finishedAt,
+      problem: { statement: record.statement, languageId: "python-3" },
+      messages: [{ role: "STUDENT", content: "好" }],
+      editEvents: [],
+      runs: [],
+    });
+    const stored = await gradeVersion("g1", new FakeGraderModel());
+    // 題目理解 (20) and 語法理解 (20) at 2, the rest at 3: 60 × 0.75 + 40 × 0.5.
+    expect(stored?.total).toBe(65);
+    expect(stored?.dimensions.find((dimension) => dimension.name === "題目理解")?.comment).toContain("幾乎沒有和 AI 助理對話");
   });
 
   it("leaves the grade pending and logs the failure when the grader keeps failing", async () => {
@@ -205,7 +228,7 @@ describe("self-study review problems", () => {
       startedAt: start,
       finishedAt: record.finishedAt,
       problem: { statement: record.statement, languageId: "python-3" },
-      messages: record.messages,
+      messages: CONVERSATION,
       editEvents: [],
       runs: [],
       reviews: [{ status, code: "", reviewConceptId: "for-range", problem: { title: "印出 1 到 n", languageId: "python-3" }, messages: [], runs: [] }],
