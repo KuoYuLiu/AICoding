@@ -261,6 +261,11 @@ export function ReviewGroup({ courseId, group }: { courseId: string; group: Queu
                                         ⚑ {item.flaggedEdits}
                                       </span>
                                     )}
+                                    {item.integrityFlags > 0 && (
+                                      <span data-testid="integrity-flag" title="防弊偵測：禁止複製貼上被關閉，或偵測到自動化瀏覽器／代理 AI 操作" className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-800 dark:bg-rose-500/25 dark:text-rose-200">
+                                        ⚠ 防弊 {item.integrityFlags}
+                                      </span>
+                                    )}
                                   </div>
                                 </td>
                                 <td className="px-4 py-3 tabular-nums text-zinc-600 dark:text-zinc-400">{formatTime(item.finishedAt)}</td>

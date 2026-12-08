@@ -139,6 +139,7 @@ function queueItem(id: string, assignment: QueueItem["assignment"], gradeStatus:
     gradeVersion: 1,
     total: null,
     flaggedEdits: 0,
+    integrityFlags: 0,
   };
 }
 
@@ -160,7 +161,7 @@ describe("listReviewQueue", () => {
         user: { name: "Google 名", email: "s@example.test", roster: [{ courseId: "c2", studentNumber: "X", name: "別課" }, { courseId: "c1", studentNumber: "B1", name: "王小明" }] },
         problem: { id: "p1", title: "加總", courses: [{ order: 2, assignment: { id: "as1", title: "第一週", mode: "EXAM", endsAt: new Date("2026-12-02T00:00:00Z") } }] },
         grades: [{ status: "AI_GRADED", version: 1, total: 15 }],
-        _count: { editEvents: 0 },
+        _count: { editEvents: 0, examEvents: 0 },
       },
     ]);
     const items = await listReviewQueue({ id: "u1", role: "TEACHER" }, "c1");

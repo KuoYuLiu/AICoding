@@ -7,6 +7,7 @@ import type { AttemptView } from "@/lib/attempts/repository";
 import type { RunKind, RunView } from "@/lib/attempts/run";
 import type { EditSample } from "@/lib/attempts/edit-history";
 import type { Suspect } from "@/lib/attempts/paste-detect";
+import { isProbe } from "@/lib/attempts/integrity-probe";
 import type { ChatMessageView } from "@/lib/ai/chat-constants";
 import type { MaterialView } from "@/lib/courses/materials";
 import type { PublicProblem } from "@/lib/problems/public";
@@ -24,6 +25,8 @@ import { ReviewBanner } from "./review-banner";
 import { useAutosave, type SaveStatus } from "./use-autosave";
 import { useChat } from "./use-chat";
 import { useRunner } from "./use-runner";
+import { useIntegrity } from "./use-integrity";
+import type { IntegrityKind } from "@/lib/attempts/integrity";
 
 export interface WorkspaceLanguage {
   name: string;
@@ -46,8 +49,12 @@ interface WorkspaceProps {
   materials?: MaterialView[];
   /** Set when leaving the screen is limited: always in an exam, in homework when the teacher turned it on. */
   exam?: { leaveLimit: number; endsAt: string | null; isExam: boolean } | null;
-  /** A student's attempt: copying (and cutting) out of the page is refused, like pasting in. */
+  /** A student's attempt: copying (and cutting) out of the page is refused, like pasting in; the integrity checks run. */
   noCopy?: boolean;
+  /** Set when the page passed the Safe Exam Browser check: kept in a cookie for the attempt's API calls. */
+  sebToken?: string | null;
+  /** Look for automated browsers and scripted input (off only in the end-to-end tests). */
+  automationCheck?: boolean;
   /** When the assignment ends (ISO time); at that moment the page locks and reloads. Null: no end time. */
   deadline?: string | null;
   /** Self-study homework: the review problems given so far; null when self-study is off. */
@@ -97,7 +104,7 @@ function useTimeUp(deadline: string | null): boolean {
   return timeUp;
 }
 
-export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], exam = null, deadline = null, noCopy = false, reviews = null, reviewOf = null }: WorkspaceProps) {
+export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], exam = null, deadline = null, noCopy = false, automationCheck = true, sebToken = null, reviews = null, reviewOf = null }: WorkspaceProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const dark = useMediaQuery("(prefers-color-scheme: dark)") ?? false;
   const [mobileTab, setMobileTab] = useState<MobileTab>("code");
@@ -196,13 +203,49 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     });
   }, []);
 
+  // Safe Exam Browser on macOS may leave its header off fetch requests; this cookie says the page passed.
+  useEffect(() => {
+    if (!sebToken) return;
+    const secure = location.protocol === "https:" ? "; secure" : "";
+    document.cookie = `seb_${attempt.id}=${encodeURIComponent(sebToken)}; path=/api/attempts/${attempt.id}; max-age=${12 * 60 * 60}; samesite=strict${secure}`;
+  }, [sebToken, attempt.id]);
+
+  // The blocks above still working, and no robot at the keyboard: findings go to the teacher.
+  const reportIntegrity = useCallback(
+    async (kind: IntegrityKind, detail: string) => {
+      let counted = "";
+      try {
+        const response = await fetch(`/api/attempts/${attempt.id}/integrity`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind, detail }),
+        });
+        const data = (await response.json().catch(() => ({}))) as { leaveCount?: number; leaveLimit?: number; locked?: boolean };
+        if (typeof data.leaveCount === "number") counted = `已記違規 ${data.leaveCount} / ${data.leaveLimit} 次。`;
+        if (typeof data.leaveCount === "number" || data.locked) router.refresh();
+      } catch {
+        // Offline: the next check finds it again after a reload.
+      }
+      setToast({
+        id: Date.now(),
+        text:
+          kind === "tamper"
+            ? `偵測到禁止複製貼上的功能被關閉（可能是瀏覽器外掛），已記錄給老師。${counted}請停用外掛後重新整理。`
+            : `偵測到自動化程式在操作這個頁面，已記錄給老師。${counted}`,
+      });
+    },
+    [attempt.id, router],
+  );
+  useIntegrity({ active: noCopy && !readOnly, noCopy, automationCheck, onFound: reportIntegrity });
+
   // No copying out either (problem, code, chat): nothing goes to another AI. Capture phase, before Monaco.
   useEffect(() => {
     if (!noCopy) return;
     const refuse = (event: Event) => {
       event.preventDefault();
       event.stopImmediatePropagation();
-      setToast({ id: Date.now(), text: "作答畫面不能複製，請自己動手寫。" });
+      // The integrity check's test copy: refused as usual, without telling the student.
+      if (!isProbe(event)) setToast({ id: Date.now(), text: "作答畫面不能複製，請自己動手寫。" });
     };
     const refuseDrag = (event: DragEvent) => {
       // Dragging selected text out of the page is copying too.

@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { primaryConcept } from "@/lib/problems/bank-sort";
 import type { AssignmentMode } from "@/lib/generated/prisma/enums";
 import { logRoster } from "@/lib/roster/repository";
+import { parseSebConfigKey } from "@/lib/exam/seb";
 
 /**
  * Assignments: a teacher groups problems of the bank into homework or an exam, with a start and an
@@ -28,6 +29,10 @@ export interface AssignmentInput {
   testWeight: number;
   /** Editor suggestions for students. */
   codeHints: boolean;
+  /** Exam only: students must answer in Safe Exam Browser (lib/exam/seb.ts). */
+  sebOnly: boolean;
+  /** The exam's SEB Config Key (64 hex); null: only SEB's browser name is checked. */
+  sebConfigKey: string | null;
   problemIds: string[];
 }
 
@@ -66,13 +71,19 @@ export function parseAssignmentInput(body: unknown): Parsed {
   // Missing: on for homework, off for an exam.
   const codeHints = typeof data.codeHints === "boolean" ? data.codeHints : data.mode !== "EXAM";
 
+  if (data.sebOnly !== undefined && typeof data.sebOnly !== "boolean") return { ok: false, error: "資料格式錯誤" };
+  const sebOnly = data.mode === "EXAM" && data.sebOnly === true;
+  const configKey = parseSebConfigKey(data.sebConfigKey);
+  if (!configKey.ok) return { ok: false, error: "Safe Exam Browser 的 Config Key 要是 64 個英數字（0–9、a–f），可留空" };
+  const sebConfigKey = sebOnly ? configKey.value : null;
+
   const ids = data.problemIds;
   if (!Array.isArray(ids) || !ids.every((item) => typeof item === "string")) return { ok: false, error: "資料格式錯誤" };
   const problemIds = [...new Set(ids as string[])];
   if (problemIds.length < ASSIGNMENT_LIMITS.problems.min) return { ok: false, error: "請至少選一題" };
   if (problemIds.length > ASSIGNMENT_LIMITS.problems.max) return { ok: false, error: `一份作業最多 ${ASSIGNMENT_LIMITS.problems.max} 題` };
 
-  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, problemIds } };
+  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, sebOnly, sebConfigKey, problemIds } };
 }
 
 export type AssignmentState = "upcoming" | "open" | "closed";
@@ -96,6 +107,8 @@ export interface TeacherAssignment {
   leaveLimit: number;
   testWeight: number;
   codeHints: boolean;
+  sebOnly: boolean;
+  sebConfigKey: string | null;
   state: AssignmentState;
   problems: { id: string; slug: string; title: string }[];
 }
@@ -129,6 +142,8 @@ export async function listAssignments(courseId: string, now: Date = new Date()):
       leaveLimit: true,
       testWeight: true,
       codeHints: true,
+      sebOnly: true,
+      sebConfigKey: true,
       problems: { orderBy: { order: "asc" }, select: { problem: { select: { id: true, slug: true, title: true } } } },
     },
   });
@@ -157,7 +172,7 @@ export async function listBankChoices(courseId: string, languageId: string): Pro
 export type SaveOutcome = { ok: true; id: string } | { ok: false; reason: "not_found" } | { ok: false; reason: "invalid"; error: string };
 
 function settings(input: AssignmentInput) {
-  return { title: input.title, mode: input.mode, startsAt: input.startsAt, endsAt: input.endsAt, leaveGuard: input.leaveGuard, leaveLimit: input.leaveLimit, testWeight: input.testWeight, codeHints: input.codeHints };
+  return { title: input.title, mode: input.mode, startsAt: input.startsAt, endsAt: input.endsAt, leaveGuard: input.leaveGuard, leaveLimit: input.leaveLimit, testWeight: input.testWeight, codeHints: input.codeHints, sebOnly: input.sebOnly, sebConfigKey: input.sebConfigKey };
 }
 
 /**

@@ -86,6 +86,8 @@ export function AssignmentList({
                     href: `/courses/${courseId}/problems/${problem.slug}`,
                     // Never opened before the end time: it can no longer be started.
                     missed: assignment.state === "closed" && problem.attemptStatus === null,
+                    // Past the end time: opened only to look at (read-only).
+                    ended: assignment.state === "closed",
                   }))}
                 />
               )}
@@ -117,6 +119,8 @@ export interface ProblemItem {
   href: string;
   /** The assignment has ended and the student never opened this problem: shown, but not a link. */
   missed?: boolean;
+  /** The assignment has ended: the problem opens read-only ("檢視"). */
+  ended?: boolean;
 }
 
 export function ProblemList({
@@ -175,15 +179,15 @@ export function ProblemList({
               className="group flex items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white px-5 py-4 shadow-sm transition hover:border-indigo-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-indigo-500/50"
             >
               {details}
-              <span className="shrink-0 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition group-hover:bg-indigo-500">
-                {preview
-                  ? "預覽"
-                  : problem.attemptStatus === null
-                    ? "開始作答"
-                    : problem.attemptStatus === "IN_PROGRESS"
-                      ? "繼續作答"
-                      : "查看"}
-              </span>
+              {!preview && (problem.ended || (problem.attemptStatus !== null && problem.attemptStatus !== "IN_PROGRESS")) ? (
+                <span data-testid="view-problem" className="shrink-0 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 shadow-sm transition group-hover:border-indigo-300 group-hover:text-indigo-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+                  檢視
+                </span>
+              ) : (
+                <span className="shrink-0 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition group-hover:bg-indigo-500">
+                  {preview ? "預覽" : problem.attemptStatus === null ? "開始作答" : "繼續作答"}
+                </span>
+              )}
             </Link>
           </li>
         );

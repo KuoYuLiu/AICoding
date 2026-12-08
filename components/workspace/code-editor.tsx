@@ -5,6 +5,7 @@ import type * as MonacoApi from "monaco-editor";
 import type { editor } from "monaco-editor";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { EditSample } from "@/lib/attempts/edit-history";
+import { isProbe } from "@/lib/attempts/integrity-probe";
 import { TypingMonitor } from "@/lib/attempts/paste-detect";
 import { suggestionsAt } from "@/lib/editor/completions";
 import type { CompletionEntry } from "@/lib/languages";
@@ -112,7 +113,8 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
   const block = (kind: BlockedInput) => (event: Event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
-    callbacks.current.onBlockedInput(kind);
+    // The integrity check's test paste: refused as usual, without telling the student.
+    if (!isProbe(event)) callbacks.current.onBlockedInput(kind);
   };
   const blockPaste = block("paste");
   const blockDrop = block("drop");
@@ -161,8 +163,10 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
   const changes = instance.onDidChangeModelContent((event) => {
     const kind = event.isUndoing ? "undo" : event.isRedoing ? "redo" : "edit";
     const at = Date.now();
-    const edits = event.changes.map((change): EditSample => {
-      const sample: EditSample = { at, inserted: change.text.length, deleted: change.rangeLength, kind };
+    // Monaco lists the changes from the end of the code backwards, so they replay in this order.
+    // Each a millisecond apart, so the saved order (by time) is the replay order.
+    const edits = event.changes.map((change, index): EditSample => {
+      const sample: EditSample = { at: at + index, inserted: change.text.length, deleted: change.rangeLength, kind, offset: change.rangeOffset, insert: change.text };
       // Undo and redo bring back what was there before; only new text is checked.
       const suspect = kind === "edit" ? monitor.push({ at, text: change.text }) : null;
       return suspect ? { ...sample, suspect: suspect.kind, text: suspect.text } : sample;
@@ -258,7 +262,7 @@ export function CodeEditor({ initialValue, language, dark, readOnly = false, onC
   return (
     <div className="relative h-full w-full">
       {!ready && <div className="absolute inset-0 grid place-items-center text-sm text-zinc-500">編輯器載入中…</div>}
-      <div ref={container} className="h-full w-full" />
+      <div ref={container} data-integrity="editor" className="h-full w-full" />
     </div>
   );
 }

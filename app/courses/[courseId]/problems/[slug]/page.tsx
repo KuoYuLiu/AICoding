@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { connection } from "next/server";
+import { SebRequired } from "@/components/workspace/seb-required";
+import { isSebUserAgent, REQUEST_URL_HEADER, SEB_HASH_HEADER, verifySebRequest } from "@/lib/exam/seb";
+import { sebRequirement } from "@/lib/exam/seb-request";
 import { Suspense } from "react";
 import { isStaff } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/auth/viewer";
@@ -31,7 +35,20 @@ async function CourseProblem({ params }: { params: Promise<{ courseId: string; s
   if (!found.ok && found.reason === "not_started") return <NotStarted title={found.assignmentTitle} startsAt={found.startsAt} />;
   if (!found.ok && found.reason === "ended") return <Ended title={found.assignmentTitle} endsAt={found.endsAt} />;
   if (!found.ok) notFound();
-  return <ProblemScreen user={{ ...viewer, displayName: viewer.name ?? viewer.email }} slug={slug} course={{ id: courseId, name: found.courseName }} />;
+
+  // An exam that allows only Safe Exam Browser: other browsers see why and how instead of the problem.
+  // After the end only looking is left, which needs no exam browser.
+  const seb = found.ended ? null : await sebRequirement(courseId, found.problemId);
+  let sebChecked = false;
+  if (seb) {
+    const list = await headers();
+    const userAgent = list.get("user-agent");
+    if (!verifySebRequest({ url: list.get(REQUEST_URL_HEADER), hash: list.get(SEB_HASH_HEADER), userAgent, configKey: seb.configKey })) {
+      return <SebRequired inSeb={isSebUserAgent(userAgent)} title={found.assignmentTitle} />;
+    }
+    sebChecked = seb.configKey !== null;
+  }
+  return <ProblemScreen user={{ ...viewer, displayName: viewer.name ?? viewer.email }} slug={slug} course={{ id: courseId, name: found.courseName }} sebChecked={sebChecked} />;
 }
 
 function NotStarted({ title, startsAt }: { title: string; startsAt: Date }) {

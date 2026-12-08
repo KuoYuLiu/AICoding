@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { checkSebRequest } from "@/lib/exam/seb-request";
 import { LEAVE_KINDS, recordLeave, type LeaveKind } from "@/lib/exam/repository";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
@@ -12,6 +13,9 @@ export async function POST(request: Request, context: RouteContext<"/api/attempt
   const body = (await request.json().catch(() => null)) as { kind?: unknown } | null;
   if (!LEAVE_KINDS.includes(body?.kind as LeaveKind)) return Response.json({ error: "資料格式錯誤" }, { status: 400 });
   const { id } = await context.params;
+  // An exam that allows only Safe Exam Browser refuses other browsers.
+  const seb = await checkSebRequest(request, id);
+  if (seb) return seb;
   // An exam whose time is up is finished before anything else happens.
   await closeEndedAssignmentsAndGrade({ attemptId: id });
   const outcome = await recordLeave(id, session.user.id, body?.kind as LeaveKind);

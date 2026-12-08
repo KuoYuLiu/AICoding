@@ -74,7 +74,7 @@ describe("findStudentCourseProblem", () => {
   it("opens a problem only for a member, where it is assigned, once its assignment has started", async () => {
     db.rosterEntry.findUnique.mockResolvedValue({ course: { name: "程設一" } });
     db.courseProblem.findFirst.mockResolvedValue({ problemId: "p1", assignment: { title: "第一週", startsAt: null } });
-    expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: true, problemId: "p1", courseName: "程設一" });
+    expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: true, problemId: "p1", courseName: "程設一", assignmentTitle: "第一週", ended: false });
     db.courseProblem.findFirst.mockResolvedValueOnce({ problemId: "p1", assignment: { title: "第二週", startsAt: LATER } });
     expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: false, reason: "not_started", assignmentTitle: "第二週", startsAt: LATER });
     db.rosterEntry.findUnique.mockResolvedValueOnce(null);
@@ -91,11 +91,11 @@ describe("findStudentCourseProblem", () => {
     expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: false, reason: "ended", assignmentTitle: "第一週", endsAt: EARLIER });
     expect(db.attempt.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: "u1", courseId: "c1", problemId: "p1", reviewOfId: null } }));
     db.attempt.findFirst.mockResolvedValueOnce({ id: "a1" });
-    expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: true, problemId: "p1", courseName: "程設一" });
+    expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: true, problemId: "p1", courseName: "程設一", assignmentTitle: "第一週", ended: true });
     // Before the end time nothing needs looking up.
     db.attempt.findFirst.mockClear();
     db.courseProblem.findFirst.mockResolvedValueOnce({ problemId: "p1", assignment: { title: "第一週", startsAt: null, endsAt: LATER } });
-    expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: true, problemId: "p1", courseName: "程設一" });
+    expect(await findStudentCourseProblem("u1", "c1", "sum-to-n", NOW)).toEqual({ ok: true, problemId: "p1", courseName: "程設一", assignmentTitle: "第一週", ended: false });
     expect(db.attempt.findFirst).not.toHaveBeenCalled();
   });
 });
