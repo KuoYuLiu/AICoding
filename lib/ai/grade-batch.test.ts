@@ -51,7 +51,10 @@ beforeEach(() => {
     courseId: null,
     course: null,
     problem: { statement: "讀入 n", languageId: "python-3" },
-    messages: [],
+    messages: [
+      { role: "STUDENT", content: "輸入是一個整數 n" },
+      { role: "STUDENT", content: "用迴圈從 1 加到 n" },
+    ],
     editEvents: [],
     runs: [],
   });

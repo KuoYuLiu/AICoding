@@ -124,6 +124,33 @@ export function validateGradeResult(value: unknown): { ok: true; result: GradeRe
   };
 }
 
+/**
+ * Almost no conversation: at most one student message, or under 20 characters in all.
+ * The rubric grades thinking; without any talk a correct program alone does not show it, so every
+ * dimension but reflection (already 1 when the student skipped it) is capped.
+ */
+export const LOW_ENGAGEMENT_MAX_TURNS = 1;
+export const LOW_ENGAGEMENT_MIN_CHARS = 20;
+export const LOW_ENGAGEMENT_DIMENSIONS: DimensionName[] = ["題目理解", "找尋解答語法", "組合解題邏輯", "語法理解"];
+export const LOW_ENGAGEMENT_MAX_LEVEL = 2;
+
+export function isLowEngagement(messages: { role: string; content: string }[]): boolean {
+  const student = messages.filter((message) => message.role === "STUDENT");
+  const chars = student.reduce((sum, message) => sum + message.content.trim().length, 0);
+  return student.length <= LOW_ENGAGEMENT_MAX_TURNS || chars < LOW_ENGAGEMENT_MIN_CHARS;
+}
+
+export function applyLowEngagementRule(result: GradeResult): GradeResult {
+  return {
+    ...result,
+    dimensions: result.dimensions.map((dimension) =>
+      LOW_ENGAGEMENT_DIMENSIONS.includes(dimension.name) && dimension.level > LOW_ENGAGEMENT_MAX_LEVEL
+        ? { ...dimension, level: LOW_ENGAGEMENT_MAX_LEVEL, comment: `${dimension.comment}（幾乎沒有和 AI 助理對話，依規則最多 ${LOW_ENGAGEMENT_MAX_LEVEL} 級。）`.trim() }
+        : dimension,
+    ),
+  };
+}
+
 /** Incomplete attempts (tests not all passed) score 1 on reflection; the rest is graded as usual. */
 /** The dimensions a self-study review problem counts toward. */
 export const REVIEW_DIMENSIONS: DimensionName[] = ["語法理解", "學習反饋"];

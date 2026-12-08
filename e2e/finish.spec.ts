@@ -63,6 +63,6 @@ test("finishing early warns first and ends as incomplete", async ({ signedIn: pa
   await dialog.getByRole("button", { name: "仍要結束" }).click();
   await expect(page.getByTestId("closed-notice")).toContainText("未完成");
 
-  // Incomplete: reflection is forced to 1 → 85 × 0.75 + 15 × 0.25 with the fake grader's level 3.
-  await expect.poll(async () => (await latestGrade())?.total, { timeout: 15_000 }).toBe(67.5);
+  // Incomplete: reflection is forced to 1; no conversation caps the other four at 2: 85 × 0.5 + 15 × 0.25 = 46.25.
+  await expect.poll(async () => (await latestGrade())?.total, { timeout: 15_000 }).toBe(46.3);
 });
