@@ -9,7 +9,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { assignmentState, deleteAssignment, listCourseAssignments, parseAssignmentInput, saveAssignment, type AssignmentInput } from "./assignments";
+import { assignmentState, deleteAssignment, listAssignments, listBankChoices, parseAssignmentInput, saveAssignment, type AssignmentInput } from "./assignments";
 
 const COURSE = { id: "c1", languageId: "python-3" };
 const START = "2026-12-03T01:00:00.000Z";
@@ -92,7 +92,7 @@ describe("saveAssignment", () => {
   });
 });
 
-describe("deleteAssignment and listCourseAssignments", () => {
+describe("deleteAssignment, listAssignments and listBankChoices", () => {
   it("deletes only an assignment of the course", async () => {
     db.assignment.deleteMany.mockResolvedValueOnce({ count: 0 });
     expect(await deleteAssignment("c1", "a9", "t@example.test")).toBe(false);
@@ -109,7 +109,7 @@ describe("deleteAssignment and listCourseAssignments", () => {
       { id: "p1", slug: "s1", title: "加總", concepts: ["accumulator", "for-range", "retired-id"], difficulty: 2, courses: [{ assignmentId: "a1" }] },
       { id: "p2", slug: "s2", title: "乘積", concepts: [], difficulty: null, courses: [] },
     ]);
-    const result = await listCourseAssignments("c1", "python-3", new Date("2026-12-05T00:00:00Z"));
+    const result = { assignments: await listAssignments("c1", new Date("2026-12-05T00:00:00Z")), bank: await listBankChoices("c1", "python-3") };
     expect(result.assignments[0]).toMatchObject({ id: "a1", state: "open", startsAt: START, problems: [{ id: "p1", slug: "s1", title: "加總" }] });
     expect(result.bank.map((problem) => problem.assignmentId)).toEqual(["a1", null]);
     // Knowledge points come with their names in catalog order; ids no longer in the catalog are dropped.

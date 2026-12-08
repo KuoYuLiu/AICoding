@@ -15,6 +15,14 @@ const LATER = new Date("2026-12-06T00:00:00Z");
 beforeEach(() => vi.clearAllMocks());
 
 describe("listStudentCourses", () => {
+  it("reads only the given course and its attempts when a course page asks", async () => {
+    db.rosterEntry.findMany.mockResolvedValue([]);
+    await listStudentCourses("u1", NOW, "c1");
+    const query = db.rosterEntry.findMany.mock.calls[0][0];
+    expect(query.where).toEqual({ userId: "u1", courseId: "c1" });
+    expect(query.select.course.select.assignments.select.problems.select.problem.select.attempts.where).toEqual({ userId: "u1", reviewOfId: null, courseId: "c1" });
+  });
+
   it("groups problems by assignment, with the attempt from that course only, and hides problems before the start", async () => {
     const problem = (attempts: unknown[]) => ({ problem: { slug: "sum-to-n", title: "從 1 加到 n", languageId: "python-3", attempts } });
     const attempts = [

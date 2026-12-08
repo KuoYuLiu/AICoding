@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { DifficultyStars } from "@/components/difficulty-stars";
 import { getConceptCatalog, getConceptUnits } from "@/lib/concepts/catalog";
 import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from "@/lib/problems/difficulty";
@@ -48,9 +48,31 @@ function toLocalInput(iso: string | null): string {
 }
 
 /** The teacher groups problems of the bank into homework or exams, each with a start and an end time. */
-export function CourseAssignments({ courseId, languageId, assignments, bank }: { courseId: string; languageId: string; assignments: TeacherAssignment[]; bank: BankChoice[] }) {
+export function CourseAssignments({ courseId, languageId, assignments }: { courseId: string; languageId: string; assignments: TeacherAssignment[] }) {
   const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // The bank is read when the form opens, not with the page: a language can have hundreds of problems.
+  const [bank, setBank] = useState<BankChoice[] | null>(null);
+  const [bankError, setBankError] = useState(false);
+  const [bankTry, setBankTry] = useState(0);
+  const needBank = editing !== null && bank === null;
+
+  useEffect(() => {
+    if (!needBank) return;
+    let cancelled = false;
+    fetch(`/api/teacher/courses/${courseId}/assignments`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        const data = (await response.json()) as { bank: BankChoice[] };
+        if (!cancelled) setBank(data.bank);
+      })
+      .catch(() => {
+        if (!cancelled) setBankError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [needBank, courseId, bankTry]);
 
   function startEdit(assignment: TeacherAssignment) {
     setNotice(null);
@@ -98,7 +120,30 @@ export function CourseAssignments({ courseId, languageId, assignments, bank }: {
         )}
       </section>
 
-      {editing && (
+      {editing && bank === null && (
+        <section className={card} aria-busy={!bankError}>
+          {bankError ? (
+            <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
+              題庫載入失敗。
+              <button type="button" onClick={() => {
+                  setBankError(false);
+                  setBankTry((value) => value + 1);
+                }} className={secondary}>
+                再試一次
+              </button>
+              <button type="button" onClick={() => setEditing(null)} className={secondary}>
+                取消
+              </button>
+            </p>
+          ) : (
+            <p role="status" className="text-sm text-zinc-500">
+              載入題庫中…
+            </p>
+          )}
+        </section>
+      )}
+
+      {editing && bank !== null && (
         <AssignmentForm
           key={editing.id ?? "new"}
           courseId={courseId}
@@ -109,6 +154,8 @@ export function CourseAssignments({ courseId, languageId, assignments, bank }: {
           assignments={assignments}
           onDone={(text) => {
             setEditing(null);
+            // Which assignment holds each problem may have changed; read the bank again next time.
+            setBank(null);
             if (text) setNotice(text);
           }}
         />
