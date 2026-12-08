@@ -281,7 +281,9 @@ model EditEvent {
   insertedChars Int
   deletedChars  Int
   kind          String   @default("edit") /// edit、undo、redo
-  flagged       Boolean  @default(false) /// 單次插入過多字元（undo/redo 不標記）
+  flagged       Boolean  @default(false) /// 單次插入過多字元（undo/redo 不標記）或疑似貼上
+  source        String   @default("editor") /// editor（程式編輯器）、chat（AI 助理對話框）
+  snippet       String? /// 被標記時插入內容的開頭（最多 200 字），給老師判斷
   createdAt     DateTime @default(now())
 
   @@index([attemptId, createdAt])

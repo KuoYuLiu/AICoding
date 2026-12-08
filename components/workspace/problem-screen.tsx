@@ -10,7 +10,7 @@ import { listMaterials } from "@/lib/courses/materials";
 import { getExamSettings } from "@/lib/exam/repository";
 import { latestRunViews } from "@/lib/attempts/run";
 import { getPublishedGrade } from "@/lib/grading/student";
-import { codeHintsFor } from "@/lib/courses/assignments";
+import { assignmentEndsAt, codeHintsFor } from "@/lib/courses/assignments";
 import { getLanguage } from "@/lib/languages";
 import { findProblemId, getPublicProblem } from "@/lib/problems/repository";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
@@ -33,12 +33,15 @@ export async function ProblemScreen({
   const [problem, problemId] = await Promise.all([getPublicProblem(slug), findProblemId(slug)]);
   if (!problem || !problemId) notFound();
 
+  // A review problem ends with the assigned problem it belongs to; close both first if its time is up.
+  if (review) await closeEndedAssignmentsAndGrade({ attemptId: review.attemptId });
   let attempt = review ? await getAttemptView(review.attemptId) : await getOrCreateAttempt(user.id, problemId, course?.id ?? null);
   if (!attempt) notFound();
   // An exam whose time is up is finished (and graded) before it is shown.
   if (course && !review && (await closeEndedAssignmentsAndGrade({ attemptId: attempt.id })) > 0) attempt = await getOrCreateAttempt(user.id, problemId, course.id);
   const language = getLanguage(problem.languageId);
-  const [initialResults, initialChat, grade, materials, exam, hints, selfStudy] = await Promise.all([
+  const deadlineProblemId = review ? await findProblemId(review.parent.slug) : problemId;
+  const [initialResults, initialChat, grade, materials, exam, hints, selfStudy, endsAt] = await Promise.all([
     latestRunViews(attempt.id, language.id),
     listChat(attempt.id),
     // A review problem has no grade of its own.
@@ -47,6 +50,7 @@ export async function ProblemScreen({
     review ? null : getExamSettings(course?.id ?? null, problemId),
     review ? true : codeHintsFor(course?.id ?? null, problemId),
     review ? false : courseSelfStudy(course?.id ?? null),
+    course && deadlineProblemId ? assignmentEndsAt(course.id, deadlineProblemId) : null,
   ]);
   // Self-study homework: the review problems given so far, so the student can go back to an open one.
   const reviews = selfStudy && !exam ? await listReviews(attempt.id) : null;
@@ -90,6 +94,7 @@ export async function ProblemScreen({
         grade={grade}
         materials={materials}
         exam={exam ? { leaveLimit: exam.leaveLimit, endsAt: exam.endsAt?.toISOString() ?? null } : null}
+        deadline={endsAt?.toISOString() ?? null}
         reviews={reviews}
         reviewOf={review ? { conceptName: review.conceptName, href: review.parent.href, title: review.parent.title } : null}
       />

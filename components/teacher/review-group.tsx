@@ -143,7 +143,7 @@ export function ReviewGroup({ group }: { group: QueueGroup }) {
                       <div className="flex flex-wrap items-center gap-1.5">
                         <StatusBadge status={item.attemptStatus} />
                         {item.flaggedEdits > 0 && (
-                          <span title="編輯歷程中有大段程式碼瞬間出現" className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                          <span title="疑似貼上：程式或對話中有大段文字瞬間出現，或輸入速度不像手打" className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
                             ⚑ {item.flaggedEdits}
                           </span>
                         )}

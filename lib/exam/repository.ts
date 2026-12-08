@@ -1,6 +1,7 @@
 import { getDb } from "@/lib/db";
 
-export const LEAVE_KINDS = ["hidden", "blur", "fullscreen_exit"] as const;
+/** What counts against an exam's limit: leaving the exam screen, or text that was likely pasted (lib/attempts/paste-detect.ts). */
+export const LEAVE_KINDS = ["hidden", "blur", "fullscreen_exit", "paste"] as const;
 export type LeaveKind = (typeof LEAVE_KINDS)[number];
 
 /** Leaves closer together than this are one leave (switching windows fires blur and hidden together). */
@@ -93,6 +94,7 @@ export const EXAM_EVENT_LABELS: Record<string, string> = {
   time_up: "考試時間到，自動送出",
   blur: "切換到其他視窗",
   fullscreen_exit: "離開全螢幕",
+  paste: "疑似貼上（大段文字瞬間出現或輸入速度不像手打）",
   locked: "達到上限，已鎖定",
   unlocked: "老師解鎖",
 };

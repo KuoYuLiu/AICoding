@@ -327,7 +327,7 @@ export async function getReviewDetail(attemptId: string, viewer: StaffViewer) {
       user: { select: { name: true, email: true, roster: { select: { courseId: true, studentNumber: true, name: true } } } },
       problem: { select: { title: true, slug: true, languageId: true } },
       messages: { orderBy: { createdAt: "asc" }, select: { id: true, role: true, content: true, createdAt: true } },
-      editEvents: { orderBy: { createdAt: "asc" }, select: { insertedChars: true, deletedChars: true, kind: true, flagged: true, createdAt: true } },
+      editEvents: { orderBy: { createdAt: "asc" }, select: { insertedChars: true, deletedChars: true, kind: true, flagged: true, source: true, snippet: true, createdAt: true } },
       runs: { orderBy: { createdAt: "asc" }, select: { kind: true, passedCount: true, totalCount: true, resultJson: true, createdAt: true } },
       grades: {
         orderBy: { version: "desc" },

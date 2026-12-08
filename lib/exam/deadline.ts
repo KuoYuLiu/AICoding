@@ -18,6 +18,11 @@ export interface EndedAttemptFilter {
  */
 export async function closeEndedAssignments(filter: EndedAttemptFilter, now: Date = new Date()): Promise<{ closed: number; pending: string[] }> {
   const db = getDb();
+  if (filter.attemptId) {
+    // A self-study review problem ends with the assigned problem it belongs to.
+    const target = await db.attempt.findUnique({ where: { id: filter.attemptId }, select: { reviewOfId: true } });
+    if (target?.reviewOfId) filter = { ...filter, attemptId: target.reviewOfId };
+  }
   const rows = await db.courseProblem.findMany({
     where: { assignment: { endsAt: { lte: now } }, ...(filter.courseIds ? { courseId: { in: filter.courseIds } } : {}) },
     select: { courseId: true, problemId: true, assignment: { select: { endsAt: true } } },

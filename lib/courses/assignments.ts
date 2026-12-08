@@ -212,3 +212,12 @@ export async function codeHintsFor(courseId: string | null, problemId: string): 
   });
   return row?.assignment.codeHints ?? true;
 }
+
+/** When the assignment holding this problem ends; null when it has no end time or the problem is not in the course. */
+export async function assignmentEndsAt(courseId: string, problemId: string): Promise<Date | null> {
+  const row = await getDb().courseProblem.findUnique({
+    where: { courseId_problemId: { courseId, problemId } },
+    select: { assignment: { select: { endsAt: true } } },
+  });
+  return row?.assignment.endsAt ?? null;
+}

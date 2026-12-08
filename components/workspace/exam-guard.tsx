@@ -127,7 +127,7 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount }: 
           <h2 id="exam-start-title" className="mt-1 text-lg font-semibold">開始前請先閱讀</h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
             <li>作答會以全螢幕進行，只能使用這個畫面的編輯器與 AI 助理。</li>
-            <li>切換分頁、切到其他視窗或離開全螢幕，都會記錄一次離開。</li>
+            <li>切換分頁、切到其他視窗或離開全螢幕，都會記錄一次離開；用外掛等方式貼上文字也算一次。</li>
             <li>
               最多可離開 <strong>{leaveLimit}</strong> 次；達到上限時，本題以 0 分計並鎖定，不能再作答。
             </li>

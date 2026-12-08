@@ -84,6 +84,8 @@ export function AssignmentList({
                   items={assignment.problems.map((problem) => ({
                     ...problem,
                     href: `/courses/${courseId}/problems/${problem.slug}`,
+                    // Never opened before the end time: it can no longer be started.
+                    missed: assignment.state === "closed" && problem.attemptStatus === null,
                   }))}
                 />
               )}
@@ -113,6 +115,8 @@ export interface ProblemItem {
   /** Students' list only: exams get a badge. */
   mode?: "HOMEWORK" | "EXAM";
   href: string;
+  /** The assignment has ended and the student never opened this problem: shown, but not a link. */
+  missed?: boolean;
 }
 
 export function ProblemList({
@@ -124,46 +128,66 @@ export function ProblemList({
 }) {
   return (
     <ul className="grid gap-3">
-      {items.map((problem) => (
-        <li key={problem.href}>
-          <Link
-            href={problem.href}
-            className="group flex items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white px-5 py-4 shadow-sm transition hover:border-indigo-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-indigo-500/50"
-          >
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="truncate font-medium">{problem.title}</h3>
-                {problem.mode === "EXAM" && (
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
-                    考試
-                  </span>
-                )}
-                <StatusBadge status={problem.attemptStatus} />
-                {problem.publishedTotal !== null && (
-                  <span
-                    data-testid="published-total"
-                    className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
-                  >
-                    成績 {problem.publishedTotal} 分
-                  </span>
-                )}
-              </div>
-              <p className="mt-1 text-sm text-zinc-500">
-                {getLanguage(problem.languageId).name}
-              </p>
+      {items.map((problem) => {
+        const details = (
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="truncate font-medium">{problem.title}</h3>
+              {problem.mode === "EXAM" && (
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                  考試
+                </span>
+              )}
+              <StatusBadge status={problem.attemptStatus} />
+              {problem.publishedTotal !== null && (
+                <span
+                  data-testid="published-total"
+                  className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
+                >
+                  成績 {problem.publishedTotal} 分
+                </span>
+              )}
             </div>
-            <span className="shrink-0 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition group-hover:bg-indigo-500">
-              {preview
-                ? "預覽"
-                : problem.attemptStatus === null
-                  ? "開始作答"
-                  : problem.attemptStatus === "IN_PROGRESS"
-                    ? "繼續作答"
-                    : "查看"}
-            </span>
-          </Link>
-        </li>
-      ))}
+            <p className="mt-1 text-sm text-zinc-500">
+              {getLanguage(problem.languageId).name}
+            </p>
+          </div>
+        );
+        if (problem.missed) {
+          return (
+            <li key={problem.href}>
+              <div
+                data-testid="missed-problem"
+                className="flex items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-zinc-50 px-5 py-4 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/50"
+              >
+                {details}
+                <span className="shrink-0 rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium dark:border-zinc-700">
+                  已截止，未作答
+                </span>
+              </div>
+            </li>
+          );
+        }
+        return (
+          <li key={problem.href}>
+            <Link
+              href={problem.href}
+              className="group flex items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white px-5 py-4 shadow-sm transition hover:border-indigo-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-indigo-500/50"
+            >
+              {details}
+              <span className="shrink-0 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition group-hover:bg-indigo-500">
+                {preview
+                  ? "預覽"
+                  : problem.attemptStatus === null
+                    ? "開始作答"
+                    : problem.attemptStatus === "IN_PROGRESS"
+                      ? "繼續作答"
+                      : "查看"}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

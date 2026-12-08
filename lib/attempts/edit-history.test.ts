@@ -8,6 +8,12 @@ describe("isFlaggedEdit", () => {
     expect(isFlaggedEdit({ inserted: 500, kind: "undo" })).toBe(false);
     expect(isFlaggedEdit({ inserted: 500, kind: "redo" })).toBe(false);
   });
+
+  it("flags what the browser's paste detector marked, whatever its size", () => {
+    expect(isFlaggedEdit({ inserted: 1, kind: "edit", suspect: "burst" })).toBe(true);
+    expect(isFlaggedEdit({ inserted: 0, kind: "edit", suspect: "paste" })).toBe(true);
+    expect(isFlaggedEdit({ inserted: 1, kind: "undo", suspect: "burst" })).toBe(false);
+  });
 });
 
 describe("parseAutosavePayload", () => {
@@ -16,6 +22,13 @@ describe("parseAutosavePayload", () => {
   it("accepts a well-formed body", () => {
     expect(parseAutosavePayload({ code: "n = 1", edits: [edit] })).toEqual({ code: "n = 1", edits: [edit] });
     expect(parseAutosavePayload({ code: "", edits: [] })).toEqual({ code: "", edits: [] });
+  });
+
+  it("keeps the detector's mark and at most 200 characters of the flagged text", () => {
+    const flagged = { ...edit, suspect: "large", text: "x".repeat(500) };
+    expect(parseAutosavePayload({ code: "", edits: [flagged] })?.edits[0]).toEqual({ ...edit, suspect: "large", text: "x".repeat(200) });
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, suspect: "typed" }] })).toBeNull();
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, suspect: "paste", text: 3 }] })).toBeNull();
   });
 
   it("rejects malformed bodies", () => {

@@ -6,11 +6,22 @@ import type { PublishedGradeView } from "@/lib/grading/student";
 export function ClosedNotice({
   status,
   grade,
+  timeUp = false,
 }: {
   status: AttemptStatus;
   grade: PublishedGradeView | null;
+  /** The deadline passed while the page was open; the server is about to finish the attempt. */
+  timeUp?: boolean;
 }) {
   if (grade) return <GradeCard grade={grade} />;
+  if (status === "IN_PROGRESS" && timeUp) {
+    return (
+      <div data-testid="closed-notice" role="status" className="rounded-lg bg-zinc-50 px-3 py-3 text-sm dark:bg-zinc-900">
+        <p className="font-medium">截止時間到了</p>
+        <p className="mt-1 text-xs leading-relaxed text-zinc-500">不能再修改程式或和 AI 助理對話，系統正在依你目前的作答自動送出。</p>
+      </div>
+    );
+  }
   if (status === "LOCKED") {
     return (
       <div

@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { parseAutosavePayload } from "@/lib/attempts/edit-history";
 import { saveAutosave } from "@/lib/attempts/repository";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
+import { recordLeave } from "@/lib/exam/repository";
 
 
 // An exam whose time is up is graded by AI after the response.
@@ -32,6 +33,11 @@ export async function POST(request: Request, context: RouteContext<"/api/attempt
     return result.reason === "closed"
       ? Response.json({ error: "這份作答已經結束，無法再修改" }, { status: 409 })
       : Response.json({ error: "找不到這份作答" }, { status: 404 });
+  }
+  // In an exam, text that likely did not come from typing counts against the limit like leaving the screen.
+  if (result.flagged > 0) {
+    const leave = await recordLeave(id, session.user.id, "paste");
+    if (leave.ok) return Response.json({ savedAt: result.savedAt, leaveCount: leave.leaveCount, leaveLimit: leave.leaveLimit, locked: leave.locked });
   }
   return Response.json({ savedAt: result.savedAt });
 }

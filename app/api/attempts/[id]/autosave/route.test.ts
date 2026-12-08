@@ -5,7 +5,9 @@ const mocks = vi.hoisted(() => ({
   findUnique: vi.fn(),
   update: vi.fn(),
   createMany: vi.fn(),
+  recordLeave: vi.fn(),
 }));
+vi.mock("@/lib/exam/repository", () => ({ recordLeave: mocks.recordLeave }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
 // No exam has ended in these tests.
 vi.mock("@/lib/exam/close-ended", () => ({ closeEndedAssignmentsAndGrade: async () => 0 }));
@@ -40,6 +42,7 @@ describe("POST /api/attempts/[id]/autosave", () => {
     mocks.findUnique.mockResolvedValue({ userId: "u1", status: "IN_PROGRESS" });
     mocks.update.mockResolvedValue({ updatedAt: new Date("2026-11-27T07:00:00Z") });
     mocks.createMany.mockResolvedValue({ count: 3 });
+    mocks.recordLeave.mockResolvedValue({ ok: false, reason: "not_exam" });
   });
 
   it("requires sign-in", async () => {
@@ -75,5 +78,18 @@ describe("POST /api/attempts/[id]/autosave", () => {
       ["edit", true],
       ["undo", false],
     ]);
+  });
+
+  it("keeps the start of flagged text and counts it in an exam, locking at the limit", async () => {
+    mocks.recordLeave.mockResolvedValue({ ok: true, leaveCount: 3, leaveLimit: 3, locked: true, counted: true });
+    const response = await call({ code: "", edits: [{ at: Date.now(), inserted: 1, deleted: 0, kind: "edit", suspect: "burst", text: "total = 0" }] });
+    expect(await response.json()).toEqual({ savedAt: "2026-11-27T07:00:00.000Z", leaveCount: 3, leaveLimit: 3, locked: true });
+    expect(mocks.recordLeave).toHaveBeenCalledWith("a1", "u1", "paste");
+    expect(mocks.createMany.mock.calls[0][0].data[0]).toMatchObject({ flagged: true, snippet: "total = 0" });
+  });
+
+  it("does not count anything when nothing was flagged", async () => {
+    await call({ code: "n", edits: [{ at: Date.now(), inserted: 1, deleted: 0, kind: "edit" }] });
+    expect(mocks.recordLeave).not.toHaveBeenCalled();
   });
 });

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   courseProblem: { findMany: vi.fn() },
-  attempt: { findMany: vi.fn(), updateMany: vi.fn() },
+  attempt: { findMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
   examEvent: { create: vi.fn() },
   grade: { findFirst: vi.fn(), create: vi.fn() },
   gradeAuditLog: { create: vi.fn() },
@@ -55,5 +55,12 @@ describe("closeEndedAssignments", () => {
     db.attempt.findMany.mockResolvedValueOnce([{ id: "a3", courseId: "c1", problemId: "p1", code: "", _count: { runs: 1 } }]);
     finishAttempt.mockResolvedValueOnce({ ok: true, status: "INCOMPLETE", gradeId: "g3" });
     expect(await closeEndedAssignments({}, NOW)).toEqual({ closed: 1, pending: ["g3"] });
+  });
+
+  it("closes the assigned problem when asked about one of its self-study review problems", async () => {
+    db.attempt.findUnique.mockResolvedValueOnce({ reviewOfId: "a1" });
+    db.attempt.findMany.mockResolvedValueOnce([]);
+    await closeEndedAssignments({ attemptId: "r1" }, NOW);
+    expect(db.attempt.findMany.mock.calls[0][0].where).toMatchObject({ id: "a1" });
   });
 });
