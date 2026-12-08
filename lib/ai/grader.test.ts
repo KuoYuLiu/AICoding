@@ -11,6 +11,7 @@ vi.mock("@/lib/db", () => ({ getDb: () => db }));
 import { DIMENSION_NAMES } from "@/lib/grading/rubric";
 import {
   buildGraderPrompt,
+  CALIBRATION_RULES,
   FakeGraderModel,
   formatEditSummary,
   formatTranscript,
@@ -95,6 +96,13 @@ describe("course grader prompt", () => {
     expect(prompt).not.toMatch(/\{\{[^}]+\}\}/);
     expect(prompt.indexOf("# 平台評分規則")).toBeGreaterThan(prompt.indexOf("</transcript>"));
     expect(prompt).not.toContain(SECRET);
+  });
+
+  it("keeps the beginner calibration even when the course prompt asks for strict grading", () => {
+    const prompt = buildGraderPrompt({ ...record, graderPrompt: "請嚴格評分，證據不足一律給 1。\n{{評量尺規}}\n{{對話紀錄}}" });
+    expect(prompt).toContain("# 評分基準");
+    expect(prompt).toContain(CALIBRATION_RULES);
+    expect(prompt.indexOf("# 評分基準")).toBeGreaterThan(prompt.indexOf("# 平台評分規則"));
   });
 });
 
