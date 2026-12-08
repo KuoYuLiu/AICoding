@@ -42,3 +42,38 @@ export function reviewStatusCounts(items: { gradeStatus: GradeStatus | null }[],
     (tab) => tab.id !== "ungraded" || tab.count > 0 || active === "ungraded",
   );
 }
+
+export interface ProblemGroup<T> {
+  problemId: string;
+  title: string;
+  /** Attempts still waiting for the teacher on this problem. */
+  waiting: number;
+  items: T[];
+}
+
+/**
+ * Splits one assignment's attempts by problem, in the order the problems sit in the assignment
+ * (then by title), keeping the given order of attempts inside each problem.
+ */
+export function groupByProblem<T extends { problemId: string; problemTitle: string; problemOrder: number; gradeStatus: GradeStatus | null }>(
+  items: T[],
+): ProblemGroup<T>[] {
+  const groups = new Map<string, ProblemGroup<T>>();
+  const order = new Map<string, number>();
+  for (const item of items) {
+    let group = groups.get(item.problemId);
+    if (!group) {
+      group = { problemId: item.problemId, title: item.problemTitle, waiting: 0, items: [] };
+      groups.set(item.problemId, group);
+      order.set(item.problemId, item.problemOrder);
+    }
+    group.items.push(item);
+    if (isWaitingStatus(item.gradeStatus)) group.waiting += 1;
+  }
+  return [...groups.values()].sort((a, b) => (order.get(a.problemId) ?? 0) - (order.get(b.problemId) ?? 0) || a.title.localeCompare(b.title, "zh-TW"));
+}
+
+/** The problems a teacher has opened in one assignment, read from the URL (comma separated ids). */
+export function parseOpenProblems(value: string | null): Set<string> {
+  return new Set((value ?? "").split(",").filter(Boolean));
+}

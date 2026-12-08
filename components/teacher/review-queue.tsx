@@ -1,7 +1,7 @@
 import { ReviewGroup } from "@/components/teacher/review-group";
 import { groupQueueByAssignment, type QueueItem } from "@/lib/grading/review";
 
-/** A course's finished attempts, one table per assignment or exam, each with its own grade status tabs. */
+/** A course's finished attempts, one card per assignment or exam with its own grade status tabs, split by problem inside. */
 export function ReviewQueue({ items, canPublish }: { items: QueueItem[]; canPublish: boolean }) {
   const groups = groupQueueByAssignment(items);
   const waiting = groups.reduce((sum, group) => sum + group.waiting, 0);
