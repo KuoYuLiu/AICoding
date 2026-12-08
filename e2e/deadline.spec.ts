@@ -125,6 +125,70 @@ test("text that gets past the block (as a browser extension would) is recorded f
   await context.close();
 });
 
+test("nothing can be copied out of the solving screen", async ({ page, context, browserName }) => {
+  await withDb((db) => db.query(`DELETE FROM "Attempt" WHERE "courseId" = $1`, [COURSE]));
+  await setEnd("NULL");
+  await page.goto(URL);
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+  // The problem statement, selected and copied with the keyboard.
+  if (browserName === "chromium") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.evaluate(() => navigator.clipboard.writeText("（剪貼簿原本的內容）"));
+    await page.getByText("輸入一個整數 n").first().selectText();
+    await page.keyboard.press("ControlOrMeta+C");
+    await expect(page.getByTestId("blocked-toast")).toContainText("作答畫面不能複製");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("（剪貼簿原本的內容）");
+    if (SHOTS) {
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${SHOTS}/copy-blocked.png` });
+    }
+  }
+  // Copy and cut events from anywhere (editor, chat, menus) are refused.
+  const refused = await page.evaluate(() =>
+    ["copy", "cut"].map((type) => {
+      const event = new ClipboardEvent(type, { clipboardData: new DataTransfer(), bubbles: true, cancelable: true });
+      (document.querySelector(".monaco-editor textarea") ?? document.body).dispatchEvent(event);
+      return event.defaultPrevented;
+    }),
+  );
+  expect(refused).toEqual([true, true]);
+});
+
+test("homework can limit leaving the screen: past the limit it is locked with 0 points", async ({ page, browser, baseURL }) => {
+  await withDb((db) => db.query(`DELETE FROM "Attempt" WHERE "courseId" = $1`, [COURSE]));
+  await setEnd("NULL");
+  // The teacher turns it on for this homework, allowing one violation.
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const teacher = await context.newPage();
+  await signIn(teacher, baseURL ?? "http://localhost:3100", E2E_TEACHER, "TEACHER");
+  await teacher.goto(`/teacher/courses/${COURSE}`);
+  const card = teacher.getByTestId("assignment-card").filter({ hasText: "第三週 迴圈" });
+  await expect(async () => {
+    await card.getByRole("button", { name: "編輯「第三週 迴圈」" }).click();
+    await expect(teacher.getByRole("heading", { name: "編輯作業" })).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await teacher.getByRole("checkbox", { name: /^限制離開作答畫面/ }).check();
+  await teacher.getByRole("spinbutton", { name: /^可違規次數/ }).fill("1");
+  if (SHOTS) await teacher.getByRole("form", { name: "編輯作業" }).screenshot({ path: `${SHOTS}/homework-guard-form.png` });
+  await teacher.getByRole("button", { name: "儲存作業" }).click();
+  await expect(card.getByTestId("assignment-guard")).toHaveText("限制離開作答畫面：容忍違規 1 次");
+  await context.close();
+
+  await page.goto(URL);
+  const rules = page.getByRole("dialog", { name: "開始前請先閱讀" });
+  await expect(rules).toContainText("作答畫面要一直保持在最前面");
+  await expect(rules).toContainText("最多可違規 1 次");
+  await rules.getByRole("button", { name: "開始作答" }).click();
+  await expect(page.getByTestId("exam-badge")).toHaveText("作答限制 · 違規 0 / 1 次");
+
+  // Switching to another window once is enough.
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await expect(page.getByTestId("closed-notice")).toContainText("本題已鎖定", { timeout: 10_000 });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/homework-guard-locked.png` });
+  expect(await attempts()).toEqual([{ status: "LOCKED" }]);
+  await withDb((db) => db.query(`UPDATE "Assignment" SET "leaveGuard" = false WHERE "courseId" = $1`, [COURSE]));
+});
+
 test("an open page locks when the deadline passes, and the server hands the attempt in", async ({ page }) => {
   await withDb((db) => db.query(`DELETE FROM "Attempt" WHERE "courseId" = $1`, [COURSE]));
   await setEnd("now() + interval '12 seconds'");

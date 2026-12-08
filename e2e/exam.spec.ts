@@ -45,10 +45,10 @@ test("an exam locks with 0 points after too many leaves, and the teacher can unl
     await expect(teacher.getByRole("heading", { name: "編輯作業" })).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 20_000 });
   await teacher.getByRole("combobox", { name: "類型" }).selectOption("EXAM");
-  await teacher.getByRole("spinbutton", { name: "可離開作答畫面的次數" }).fill("2");
+  await teacher.getByRole("spinbutton", { name: /^可違規次數/ }).fill("2");
   await teacher.getByRole("button", { name: "儲存作業" }).click();
   await expect(teacher.getByRole("status").filter({ hasText: "已更新「期中考」" })).toBeVisible();
-  await expect(card).toContainText("容忍離開 2 次 · 測資 30% · 思路 70%");
+  await expect(card).toContainText("容忍違規 2 次 · 測資 30% · 思路 70%");
 
   // The student sees it as an exam and reads the rules before starting.
   const context = await browser.newContext();

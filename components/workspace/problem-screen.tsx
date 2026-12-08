@@ -7,7 +7,7 @@ import { Workspace } from "@/components/workspace/workspace";
 import { getAttemptView, getOrCreateAttempt } from "@/lib/attempts/repository";
 import { courseSelfStudy, listReviews, type ReviewAttemptContext } from "@/lib/self-study/reviews";
 import { listMaterials } from "@/lib/courses/materials";
-import { getExamSettings } from "@/lib/exam/repository";
+import { getGuardSettings } from "@/lib/exam/repository";
 import { latestRunViews } from "@/lib/attempts/run";
 import { getPublishedGrade } from "@/lib/grading/student";
 import { assignmentEndsAt, codeHintsFor } from "@/lib/courses/assignments";
@@ -47,13 +47,13 @@ export async function ProblemScreen({
     // A review problem has no grade of its own.
     review || attempt.status === "IN_PROGRESS" ? null : getPublishedGrade(attempt.id),
     course ? listMaterials(course.id) : [],
-    review ? null : getExamSettings(course?.id ?? null, problemId),
+    review ? null : getGuardSettings(course?.id ?? null, problemId),
     review ? true : codeHintsFor(course?.id ?? null, problemId),
     review ? false : courseSelfStudy(course?.id ?? null),
     course && deadlineProblemId ? assignmentEndsAt(course.id, deadlineProblemId) : null,
   ]);
   // Self-study homework: the review problems given so far, so the student can go back to an open one.
-  const reviews = selfStudy && !exam ? await listReviews(attempt.id) : null;
+  const reviews = selfStudy && !exam?.exam ? await listReviews(attempt.id) : null;
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
@@ -93,7 +93,8 @@ export async function ProblemScreen({
         initialChat={initialChat}
         grade={grade}
         materials={materials}
-        exam={exam ? { leaveLimit: exam.leaveLimit, endsAt: exam.endsAt?.toISOString() ?? null } : null}
+        exam={exam ? { leaveLimit: exam.leaveLimit, endsAt: exam.endsAt?.toISOString() ?? null, isExam: exam.exam } : null}
+        noCopy={course !== null}
         deadline={endsAt?.toISOString() ?? null}
         reviews={reviews}
         reviewOf={review ? { conceptName: review.conceptName, href: review.parent.href, title: review.parent.title } : null}

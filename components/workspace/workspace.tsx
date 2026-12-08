@@ -44,8 +44,10 @@ interface WorkspaceProps {
   grade: PublishedGradeView | null;
   /** The course's reference materials; empty in a teacher's preview. */
   materials?: MaterialView[];
-  /** Set when the problem is an exam in this course. */
-  exam?: { leaveLimit: number; endsAt: string | null } | null;
+  /** Set when leaving the screen is limited: always in an exam, in homework when the teacher turned it on. */
+  exam?: { leaveLimit: number; endsAt: string | null; isExam: boolean } | null;
+  /** A student's attempt: copying (and cutting) out of the page is refused, like pasting in. */
+  noCopy?: boolean;
   /** When the assignment ends (ISO time); at that moment the page locks and reloads. Null: no end time. */
   deadline?: string | null;
   /** Self-study homework: the review problems given so far; null when self-study is off. */
@@ -95,7 +97,7 @@ function useTimeUp(deadline: string | null): boolean {
   return timeUp;
 }
 
-export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], exam = null, deadline = null, reviews = null, reviewOf = null }: WorkspaceProps) {
+export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], exam = null, deadline = null, noCopy = false, reviews = null, reviewOf = null }: WorkspaceProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const dark = useMediaQuery("(prefers-color-scheme: dark)") ?? false;
   const [mobileTab, setMobileTab] = useState<MobileTab>("code");
@@ -193,6 +195,28 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     });
   }, []);
 
+  // No copying out either (problem, code, chat): nothing goes to another AI. Capture phase, before Monaco.
+  useEffect(() => {
+    if (!noCopy) return;
+    const refuse = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setToast({ id: Date.now(), text: "作答畫面不能複製，請自己動手寫。" });
+    };
+    const refuseDrag = (event: DragEvent) => {
+      // Dragging selected text out of the page is copying too.
+      if (event.target instanceof Text || window.getSelection()?.toString()) refuse(event);
+    };
+    document.addEventListener("copy", refuse, true);
+    document.addEventListener("cut", refuse, true);
+    document.addEventListener("dragstart", refuseDrag, true);
+    return () => {
+      document.removeEventListener("copy", refuse, true);
+      document.removeEventListener("cut", refuse, true);
+      document.removeEventListener("dragstart", refuseDrag, true);
+    };
+  }, [noCopy]);
+
   if (isDesktop === null) {
     return <div className="flex-1" aria-busy="true" />;
   }
@@ -252,7 +276,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
         }}
       />
       <ReviewBanner reviews={readOnly ? [] : reviewList} reviewOf={reviewOf} />
-      {exam && !readOnly && <ExamGuard attemptId={attempt.id} leaveLimit={exam.leaveLimit} endsAt={exam.endsAt} initialLeaveCount={attempt.leaveCount} />}
+      {exam && !readOnly && <ExamGuard attemptId={attempt.id} leaveLimit={exam.leaveLimit} endsAt={exam.isExam ? exam.endsAt : null} initialLeaveCount={attempt.leaveCount} isExam={exam.isExam} />}
       {toast && (
         <div
           key={toast.id}
