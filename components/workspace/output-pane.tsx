@@ -19,8 +19,14 @@ const VERDICT: Record<Verdict, { label: string; tone: "ok" | "bad" | "warn" }> =
   internal_error: { label: "系統錯誤", tone: "warn" },
 };
 
+const OUTDATED_NOTE: Record<RunKind, string> = {
+  run: "你在這次執行之後改過程式，下面是修改前的結果。按「執行」看目前程式的結果。",
+  submit: "你在這次提交之後改過程式，下面是修改前的結果，不代表目前的程式。按「提交測試」重新檢查。",
+};
+
 const TONE = {
   ok: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+  stale: "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400",
   bad: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
   warn: "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
 };
@@ -61,7 +67,11 @@ export function OutputPane({ state, tab, onTabChange, onAskAboutError }: OutputP
               {item.label}
               {tabView && (
                 <span
-                  className={`rounded px-1 py-px text-[10px] tabular-nums ${tabView.passed === tabView.total ? TONE.ok : TONE.bad}`}
+                  title={state.outdated[item.id] ? "程式已修改，這是修改前的結果" : undefined}
+                  data-testid={`output-tab-${item.id}-count`}
+                  className={`rounded px-1 py-px text-[10px] tabular-nums ${
+                    state.outdated[item.id] ? TONE.stale : tabView.passed === tabView.total ? TONE.ok : TONE.bad
+                  }`}
                 >
                   {tabView.passed}/{tabView.total}
                 </span>
@@ -85,10 +95,23 @@ export function OutputPane({ state, tab, onTabChange, onAskAboutError }: OutputP
           <div className="grid h-full place-items-center p-4">
             <p className="max-w-72 text-center text-xs leading-relaxed text-zinc-500">{active.empty}</p>
           </div>
-        ) : view.kind === "run" ? (
-          <RunResult cases={view.cases} passed={view.passed} total={view.total} onAsk={onAskAboutError} />
         ) : (
-          <SubmitResult cases={view.cases} passed={view.passed} total={view.total} />
+          <>
+            {state.outdated[tab] && (
+              <p
+                role="status"
+                data-testid="result-outdated"
+                className="mx-3 mt-3 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs leading-relaxed text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+              >
+                {OUTDATED_NOTE[tab]}
+              </p>
+            )}
+            {view.kind === "run" ? (
+              <RunResult cases={view.cases} passed={view.passed} total={view.total} onAsk={onAskAboutError} />
+            ) : (
+              <SubmitResult cases={view.cases} passed={view.passed} total={view.total} />
+            )}
+          </>
         )}
       </div>
     </div>

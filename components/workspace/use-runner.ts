@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatMessageView } from "@/lib/ai/chat-constants";
 import type { RunKind, RunView } from "@/lib/attempts/run";
 
@@ -9,16 +9,46 @@ export interface RunnerState {
   submit: RunView | null;
   running: RunKind | null;
   error: { kind: RunKind; message: string } | null;
+  /** The code was edited after this result: it is for an older version of the program. */
+  outdated: { run: boolean; submit: boolean };
 }
+
+/** Same program apart from trailing spaces and line endings. */
+function sameCode(a: string, b: string): boolean {
+  const normalize = (text: string) => text.replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trimEnd();
+  return normalize(a) === normalize(b);
+}
+
+const isOutdated = (view: RunView | null, code: string) => Boolean(view && view.code !== undefined && !sameCode(view.code, code));
 
 export function useRunner(
   attemptId: string,
   initial: { run: RunView | null; submit: RunView | null },
+  /** The code in the editor when the page opened. */
+  initialCode: string,
   /** Called when a submission passes everything and the assistant opens the reflection stage. */
   onReflection?: (message: ChatMessageView) => void,
 ) {
-  const [state, setState] = useState<RunnerState>({ ...initial, running: null, error: null });
+  const [state, setState] = useState<RunnerState>(() => ({
+    ...initial,
+    running: null,
+    error: null,
+    outdated: { run: isOutdated(initial.run, initialCode), submit: isOutdated(initial.submit, initialCode) },
+  }));
   const busy = useRef(false);
+  const views = useRef({ run: initial.run, submit: initial.submit });
+  useEffect(() => {
+    views.current = { run: state.run, submit: state.submit };
+  }, [state.run, state.submit]);
+
+  /** Call on every edit: marks results that no longer match the code (no re-render when nothing changes). */
+  const codeChanged = useCallback((code: string) => {
+    const run = isOutdated(views.current.run, code);
+    const submit = isOutdated(views.current.submit, code);
+    setState((current) =>
+      current.outdated.run === run && current.outdated.submit === submit ? current : { ...current, outdated: { run, submit } },
+    );
+  }, []);
 
   const execute = useCallback(
     async (kind: RunKind, code: string) => {
@@ -40,7 +70,10 @@ export function useRunner(
           return;
         }
         const { reflection, ...view } = data;
-        setState((current) => ({ ...current, [kind]: view as RunView, running: null, error: null }));
+        // The result is for the code that was sent; edits made while it ran show up on the next keystroke.
+        const result = { ...(view as RunView), code };
+        views.current = { ...views.current, [kind]: result };
+        setState((current) => ({ ...current, [kind]: result, running: null, error: null, outdated: { ...current.outdated, [kind]: false } }));
         if (reflection) onReflection?.(reflection);
       } catch {
         setState((current) => ({ ...current, running: null, error: { kind, message: "連線中斷，請檢查網路後再試一次。" } }));
@@ -51,5 +84,5 @@ export function useRunner(
     [attemptId, onReflection],
   );
 
-  return { state, execute };
+  return { state, execute, codeChanged };
 }

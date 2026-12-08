@@ -59,9 +59,10 @@ export function hiddenCaseView(item: StoredCase, index: number, languageId: stri
   return view;
 }
 
+/** `code`: the code this result is for (the student's own), so the page can tell when it is out of date. */
 export type RunView =
-  | { kind: "run"; passed: number; total: number; createdAt: string; cases: SampleCaseView[] }
-  | { kind: "submit"; passed: number; total: number; createdAt: string; cases: HiddenCaseView[] };
+  | { kind: "run"; passed: number; total: number; createdAt: string; code?: string; cases: SampleCaseView[] }
+  | { kind: "submit"; passed: number; total: number; createdAt: string; code?: string; cases: HiddenCaseView[] };
 
 export interface StoredCase {
   name: string;
@@ -73,10 +74,10 @@ export interface StoredCase {
 }
 
 /** Builds what the student's browser may see from a stored run. */
-export function toRunView(kind: RunKind, stored: StoredCase[], languageId: string, createdAt: Date): RunView {
+export function toRunView(kind: RunKind, stored: StoredCase[], languageId: string, createdAt: Date, code?: string): RunView {
   const language = getLanguage(languageId);
   const passed = stored.filter((item) => item.passed).length;
-  const base = { passed, total: stored.length, createdAt: createdAt.toISOString() };
+  const base = { passed, total: stored.length, createdAt: createdAt.toISOString(), ...(code === undefined ? {} : { code }) };
   if (kind === "submit") {
     return { kind, ...base, cases: stored.map((item, index) => hiddenCaseView(item, index, language.id)) };
   }
@@ -164,7 +165,7 @@ export async function runAttempt(
     },
     select: { createdAt: true },
   });
-  const view = toRunView(kind, stored, language.id, record.createdAt);
+  const view = toRunView(kind, stored, language.id, record.createdAt, code);
 
   // All hidden tests pass: the assistant opens stage 5 (learning reflection) with its first question.
   if (kind === "submit" && view.total > 0 && view.passed === view.total && attempt.stage < 5) {
@@ -195,9 +196,9 @@ export async function latestRunViews(attemptId: string, languageId: string): Pro
     const record = await db.runRecord.findFirst({
       where: { attemptId, kind },
       orderBy: { createdAt: "desc" },
-      select: { resultJson: true, createdAt: true },
+      select: { resultJson: true, createdAt: true, code: true },
     });
-    return record ? toRunView(kind, record.resultJson as unknown as StoredCase[], languageId, record.createdAt) : null;
+    return record ? toRunView(kind, record.resultJson as unknown as StoredCase[], languageId, record.createdAt, record.code) : null;
   };
   const [run, submit] = await Promise.all([load("run"), load("submit")]);
   return { run, submit };

@@ -123,6 +123,15 @@ describe("buildStatusMessage", () => {
     expect(status).toContain("不要說出或猜測隱藏測資");
   });
 
+  it("marks results that came from an older version of the code", () => {
+    const older = { ...submit, code: "c = int(input())\nprint(c)" };
+    const stale = buildStatusMessage({ stage: 3, code: "c = float(input())\nprint(c)", languageHints: "", run: null, submit: older });
+    expect(stale).toContain("測資通過情形（注意：這是學生修改程式之前的結果");
+    // Trailing spaces and line endings are not a change.
+    const same = buildStatusMessage({ stage: 3, code: "c = int(input())  \r\nprint(c)\n", languageHints: "", run: null, submit: older });
+    expect(same).not.toContain("修改程式之前");
+  });
+
   it("says when nothing has run yet", () => {
     const status = buildStatusMessage({ stage: 1, code: "", languageHints: "", run: null, submit: null });
     expect(status).toContain("還沒有寫程式");

@@ -71,7 +71,7 @@ describe("runAttempt", () => {
   it("submits against hidden cases and never returns their content", async () => {
     const outcome = await runAttempt("a1", "u1", "submit", "print(1)", runner, now);
     if (!outcome.ok) throw new Error("expected success");
-    expect(outcome.view).toMatchObject({ kind: "submit", passed: 1, total: 2 });
+    expect(outcome.view).toMatchObject({ kind: "submit", passed: 1, total: 2, code: "print(1)" });
     expect(outcome.view.cases).toEqual([
       { index: 1, verdict: "accepted" },
       { index: 2, verdict: "runtime_error", error: { title: "數值錯誤", line: null } },

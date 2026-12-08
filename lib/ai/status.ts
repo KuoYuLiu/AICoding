@@ -18,6 +18,14 @@ export interface StatusInput {
   startingLevel?: string;
 }
 
+/** True when this result was produced by code other than what is in the editor now. */
+function isOlder(view: RunView, code: string): boolean {
+  const normalize = (text: string) => text.replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trimEnd();
+  return view.code !== undefined && normalize(view.code) !== normalize(code);
+}
+
+const OLDER_NOTE = "（注意：這是學生修改程式之前的結果，不代表目前的程式）";
+
 const VERDICT_TEXT: Record<string, string> = {
   accepted: "通過",
   wrong_answer: "答案錯誤",
@@ -50,7 +58,7 @@ export function buildStatusMessage({ stage, code, languageHints, run, submit, we
         return lines.join("\n");
       })
       .join("\n");
-    parts.push(`最近一次執行（範例測資 ${run.passed}/${run.total} 通過）：\n${cases}`);
+    parts.push(`最近一次執行（範例測資 ${run.passed}/${run.total} 通過）${isOlder(run, code) ? OLDER_NOTE : ""}：\n${cases}`);
   } else {
     parts.push("最近一次執行：（還沒有執行過）");
   }
@@ -69,7 +77,9 @@ export function buildStatusMessage({ stage, code, languageHints, run, submit, we
         return null;
       })
       .filter(Boolean);
-    const lines = [`測資通過情形：隱藏測資 ${submit.passed}/${submit.total} 通過（${verdicts}）。隱藏測資內容不公開，不要猜測或透露。`];
+    const lines = [
+      `測資通過情形${isOlder(submit, code) ? OLDER_NOTE : ""}：隱藏測資 ${submit.passed}/${submit.total} 通過（${verdicts}）。隱藏測資內容不公開，不要猜測或透露。`,
+    ];
     if (reasons.length > 0) {
       lines.push(
         "沒通過的原因（系統比對輸出後歸納，學生在結果面板也看得到）：",
