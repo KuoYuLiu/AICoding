@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { checkSebRequest } from "@/lib/exam/seb-request";
 import { parseChatSuspect, recordChatSuspect } from "@/lib/attempts/repository";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 import { recordLeave } from "@/lib/exam/repository";
@@ -16,6 +17,9 @@ export async function POST(request: Request, context: RouteContext<"/api/attempt
   const input = parseChatSuspect(await request.json().catch(() => null));
   if (!input) return Response.json({ error: "資料格式錯誤" }, { status: 400 });
   const { id } = await context.params;
+  // An exam that allows only Safe Exam Browser refuses other browsers.
+  const seb = await checkSebRequest(request, id);
+  if (seb) return seb;
   await closeEndedAssignmentsAndGrade({ attemptId: id });
   const outcome = await recordChatSuspect(id, session.user.id, input);
   if (outcome === "not_found") return Response.json({ error: "找不到這份作答" }, { status: 404 });

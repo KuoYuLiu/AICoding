@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { checkSebRequest } from "@/lib/exam/seb-request";
 import { auth } from "@/auth";
 import { startGrading } from "@/lib/ai/grade-batch";
 import { finishAttempt } from "@/lib/attempts/finish";
@@ -8,12 +9,15 @@ import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 export const maxDuration = 120;
 
 /** Ends the attempt and starts AI grading in the background. */
-export async function POST(_request: Request, context: RouteContext<"/api/attempts/[id]/finish">) {
+export async function POST(request: Request, context: RouteContext<"/api/attempts/[id]/finish">) {
   const session = await auth();
   if (!session?.user?.id) {
     return Response.json({ error: "請先登入" }, { status: 401 });
   }
   const { id } = await context.params;
+  // An exam that allows only Safe Exam Browser refuses other browsers.
+  const seb = await checkSebRequest(request, id);
+  if (seb) return seb;
   // An exam whose time is up is finished before anything else happens.
   await closeEndedAssignmentsAndGrade({ attemptId: id });
   const outcome = await finishAttempt(id, session.user.id);

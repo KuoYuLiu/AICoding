@@ -35,7 +35,7 @@ export function ClosedNotice({
           </span>
         </p>
         <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-          違規（離開作答畫面或疑似貼上）的次數達到上限，不能再作答。如有特殊狀況請找老師。
+          違規（離開作答畫面、疑似貼上或防弊偵測）的次數達到上限，不能再作答。如有特殊狀況請找老師。
         </p>
       </div>
     );

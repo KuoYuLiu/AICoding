@@ -1,4 +1,5 @@
 import { LARGE_INSERT_CHARS, SNIPPET_CHARS, type SuspectKind } from "./paste-detect";
+import { MAX_REPLAY_TEXT } from "./replay";
 
 export { LARGE_INSERT_CHARS };
 export const MAX_CODE_CHARS = 50_000;
@@ -16,6 +17,10 @@ export interface EditSample {
   suspect?: SuspectKind;
   /** The flagged text (at most SNIPPET_CHARS), only with `suspect`. */
   text?: string;
+  /** For replaying the typing (lib/attempts/replay.ts): where in the code the change happened… */
+  offset?: number;
+  /** …and the text it put there (at most MAX_REPLAY_TEXT). */
+  insert?: string;
 }
 
 export interface AutosavePayload {
@@ -33,14 +38,18 @@ const isCount = (value: unknown): value is number => Number.isInteger(value) && 
 
 function parseEdit(value: unknown): EditSample | null {
   if (typeof value !== "object" || value === null) return null;
-  const { at, inserted, deleted, kind, suspect, text } = value as Record<string, unknown>;
+  const { at, inserted, deleted, kind, suspect, text, offset, insert } = value as Record<string, unknown>;
   if (typeof at !== "number" || !Number.isFinite(at)) return null;
   if (!isCount(inserted) || !isCount(deleted)) return null;
   if (kind !== "edit" && kind !== "undo" && kind !== "redo") return null;
-  if (suspect === undefined) return { at, inserted, deleted, kind };
+  if (offset !== undefined && !isCount(offset)) return null;
+  if (insert !== undefined && typeof insert !== "string") return null;
+  // Both or neither: a position without its text cannot be replayed.
+  const replay = isCount(offset) && typeof insert === "string" ? { offset, insert: insert.slice(0, MAX_REPLAY_TEXT) } : {};
+  if (suspect === undefined) return { at, inserted, deleted, kind, ...replay };
   if (typeof suspect !== "string" || !SUSPECT_KINDS.includes(suspect)) return null;
   if (text !== undefined && typeof text !== "string") return null;
-  return { at, inserted, deleted, kind, suspect: suspect as SuspectKind, ...(typeof text === "string" ? { text: text.slice(0, SNIPPET_CHARS) } : {}) };
+  return { at, inserted, deleted, kind, suspect: suspect as SuspectKind, ...(typeof text === "string" ? { text: text.slice(0, SNIPPET_CHARS) } : {}), ...replay };
 }
 
 /** Validates an untrusted autosave request body. Returns null when it is malformed or too large. */

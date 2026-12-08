@@ -61,6 +61,8 @@ export async function saveAutosave(attemptId: string, userId: string, payload: A
     kind: edit.kind,
     flagged: isFlaggedEdit(edit),
     snippet: isFlaggedEdit(edit) ? (edit.text ?? null) : null,
+    offset: edit.offset ?? null,
+    text: edit.insert ?? null,
     createdAt: clampEditTime(edit.at, now),
   }));
 

@@ -9,6 +9,8 @@ import { EXAM_EVENT_LABELS } from "@/lib/exam/repository";
 import { TeacherHeader } from "@/components/teacher-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatEditSummary } from "@/lib/ai/grader";
+import { TypingReplay } from "@/components/teacher/typing-replay";
+import { buildReplay, typingStats } from "@/lib/attempts/replay";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { verdictOf, type StoredCase } from "@/lib/attempts/run";
 import { requireStaff } from "@/lib/auth/teacher";
@@ -36,6 +38,11 @@ const VERDICT_TEXT: Record<string, string> = {
 
 function time(date: Date): string {
   return date.toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
+function formatPause(ms: number): string {
+  if (ms < 60_000) return `${Math.round(ms / 1000)} 秒`;
+  return `${Math.round(ms / 60_000)} 分鐘`;
 }
 
 function Section({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) {
@@ -67,6 +74,8 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
   const current = detail.grades[0];
   const student = detail.student;
   const concepts = conceptMap(detail.problem.languageId);
+  const replay = buildReplay(detail.editEvents, detail.code);
+  const stats = typingStats(detail.editEvents);
   const turnOfMessage = new Map(detail.messages.map((message, index) => [message.id, turns[index]]));
 
   return (
@@ -99,18 +108,22 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
           <div className="min-w-0 space-y-5">
             {(detail.examEvents.length > 0 || detail.status === "LOCKED") && (
-              <Section title="考試紀錄" aside={<span className="text-xs tabular-nums text-zinc-500">離開 {detail.leaveCount} 次</span>}>
+              <Section title="違規與防弊紀錄" aside={<span className="text-xs tabular-nums text-zinc-500">計入違規 {detail.leaveCount} 次</span>}>
                 <ol className="space-y-1 text-sm" data-testid="exam-events">
                   {detail.examEvents.map((event, index) => (
                     <li key={index} className="flex gap-3">
                       <span className="w-24 shrink-0 tabular-nums text-zinc-500">{time(event.createdAt)}</span>
-                      <span className={event.kind === "locked" ? "font-medium text-rose-700 dark:text-rose-300" : ""}>
+                      <span className={event.kind === "locked" || event.kind === "tamper" || event.kind === "automation" ? "font-medium text-rose-700 dark:text-rose-300" : ""}>
                         {EXAM_EVENT_LABELS[event.kind] ?? event.kind}
                         {event.actor ? `（${event.actor}）` : ""}
+                        {event.detail && <span className="block text-xs font-normal text-zinc-600 dark:text-zinc-400">{event.detail}</span>}
                       </span>
                     </li>
                   ))}
                 </ol>
+                {detail.examEvents.some((event) => event.kind === "tamper" || event.kind === "automation") && (
+                  <p className="mt-2 text-xs text-zinc-500">防弊偵測在學生的瀏覽器執行，只能作為參考：可能是外掛或自動化工具，也可能是其他擴充功能造成的誤判，請對照打字回放與對話判斷。</p>
+                )}
                 {detail.status === "LOCKED" && current?.status !== "PUBLISHED" && permissions.unlock && <UnlockExamButton attemptId={detail.id} courseId={detail.course.id} />}
               </Section>
             )}
@@ -188,6 +201,35 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
                   </ol>
                 </div>
               )}
+            </Section>
+
+            <Section title="打字過程" aside={stats.charsPerMinute !== null && <span className="text-xs tabular-nums text-zinc-500">平均每分鐘 {stats.charsPerMinute} 字</span>}>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-4" data-testid="typing-stats">
+                {[
+                  ["輸入", `${stats.typingEdits} 次（${stats.typedChars} 字）`],
+                  ["刪除", `${stats.deletions} 次（${stats.deletedChars} 字）`],
+                  ["復原", `${stats.undos} 次`],
+                  ["打字時間", `約 ${stats.activeMinutes} 分鐘`],
+                  ["最長停頓", formatPause(stats.longestPauseMs)],
+                  ["停頓 3 分鐘以上", `${stats.longPauses.length} 次`],
+                  ["疑似貼上", `${stats.flagged} 次`],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-xs text-zinc-500">{label}</dt>
+                    <dd className="tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-xs text-zinc-500">自己打的程式通常有思考停頓、刪改與復原；長時間沒有輸入後一口氣打出整段、幾乎沒有刪改，可能是照著別處的答案打。這只是參考，請對照回放判斷。</p>
+              <div className="mt-3">
+                {replay.status === "ok" ? (
+                  <TypingReplay steps={replay.steps} matches={replay.matches} />
+                ) : (
+                  <p className="text-sm text-zinc-500" data-testid="replay-unavailable">
+                    {replay.status === "none" ? "學生沒有在編輯器輸入。" : "這份作答在打字回放功能上線前就開始，沒有逐字紀錄，無法回放。"}
+                  </p>
+                )}
+              </div>
             </Section>
 
             {detail.observations.length > 0 && (

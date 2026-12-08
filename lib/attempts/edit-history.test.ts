@@ -19,6 +19,16 @@ describe("isFlaggedEdit", () => {
 describe("parseAutosavePayload", () => {
   const edit = { at: 1_700_000_000_000, inserted: 1, deleted: 0, kind: "edit" };
 
+  it("keeps where a change happened and what it put there, for the replay", () => {
+    const typed = { ...edit, offset: 4, insert: "x" };
+    expect(parseAutosavePayload({ code: "n = x", edits: [typed] })?.edits[0]).toEqual(typed);
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, offset: 0, insert: "y".repeat(20_000) }] })?.edits[0].insert).toHaveLength(10_000);
+    // One without the other is dropped; a bad one refuses the body.
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, offset: 3 }] })?.edits[0]).toEqual(edit);
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, offset: -1, insert: "x" }] })).toBeNull();
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, offset: 1, insert: 5 }] })).toBeNull();
+  });
+
   it("accepts a well-formed body", () => {
     expect(parseAutosavePayload({ code: "n = 1", edits: [edit] })).toEqual({ code: "n = 1", edits: [edit] });
     expect(parseAutosavePayload({ code: "", edits: [] })).toEqual({ code: "", edits: [] });

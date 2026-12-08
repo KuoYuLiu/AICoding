@@ -8,6 +8,9 @@ import { getAttemptView, getOrCreateAttempt } from "@/lib/attempts/repository";
 import { courseSelfStudy, listReviews, type ReviewAttemptContext } from "@/lib/self-study/reviews";
 import { listMaterials } from "@/lib/courses/materials";
 import { getGuardSettings } from "@/lib/exam/repository";
+import { automationCheckEnabled } from "@/lib/attempts/integrity";
+import { createSebToken } from "@/lib/exam/seb";
+import { sebSecret } from "@/lib/exam/seb-request";
 import { latestRunViews } from "@/lib/attempts/run";
 import { getPublishedGrade } from "@/lib/grading/student";
 import { assignmentEndsAt, codeHintsFor } from "@/lib/courses/assignments";
@@ -24,11 +27,14 @@ export async function ProblemScreen({
   slug,
   course,
   review = null,
+  sebChecked = false,
 }: {
   user: MenuViewer & { id: string; displayName: string };
   slug: string;
   course: { id: string; name: string } | null;
   review?: ReviewAttemptContext | null;
+  /** The page passed the Safe Exam Browser Config Key check: the attempt's API calls get a cookie that says so. */
+  sebChecked?: boolean;
 }) {
   const [problem, problemId] = await Promise.all([getPublicProblem(slug), findProblemId(slug)]);
   if (!problem || !problemId) notFound();
@@ -95,6 +101,8 @@ export async function ProblemScreen({
         materials={materials}
         exam={exam ? { leaveLimit: exam.leaveLimit, endsAt: exam.endsAt?.toISOString() ?? null, isExam: exam.exam } : null}
         noCopy={course !== null}
+        sebToken={sebChecked && attempt.status === "IN_PROGRESS" ? createSebToken(sebSecret(), attempt.id) : null}
+        automationCheck={automationCheckEnabled(process.env)}
         deadline={endsAt?.toISOString() ?? null}
         reviews={reviews}
         reviewOf={review ? { conceptName: review.conceptName, href: review.parent.href, title: review.parent.title } : null}

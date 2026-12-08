@@ -20,10 +20,12 @@ interface Draft {
   leaveLimit: string;
   testWeight: string;
   codeHints: boolean;
+  sebOnly: boolean;
+  sebConfigKey: string;
   problemIds: string[];
 }
 
-const EMPTY: Draft = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, problemIds: [] };
+const EMPTY: Draft = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, sebOnly: false, sebConfigKey: "", problemIds: [] };
 
 const field =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
@@ -88,6 +90,8 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
         leaveLimit: String(assignment.leaveLimit),
         testWeight: String(assignment.testWeight),
         codeHints: assignment.codeHints,
+        sebOnly: assignment.sebOnly,
+        sebConfigKey: assignment.sebConfigKey ?? "",
         problemIds: assignment.problems.map((problem) => problem.id),
       },
     });
@@ -246,6 +250,11 @@ function AssignmentCard({
               容忍違規 {assignment.leaveLimit} 次 · 測資 {assignment.testWeight}% · 思路 {100 - assignment.testWeight}%
             </p>
           )}
+          {assignment.mode === "EXAM" && assignment.sebOnly && (
+            <p data-testid="assignment-seb" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+              只能用 Safe Exam Browser 作答{assignment.sebConfigKey ? "（驗證 Config Key）" : "（只檢查瀏覽器名稱）"}
+            </p>
+          )}
           {assignment.mode === "HOMEWORK" && assignment.leaveGuard && (
             <p data-testid="assignment-guard" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
               限制離開作答畫面：容忍違規 {assignment.leaveLimit} 次
@@ -369,6 +378,8 @@ function AssignmentForm({
           leaveLimit: Number(draft.leaveLimit),
           testWeight: Number(draft.testWeight),
           codeHints: draft.codeHints,
+          sebOnly: draft.mode === "EXAM" && draft.sebOnly,
+          sebConfigKey: draft.mode === "EXAM" && draft.sebOnly ? draft.sebConfigKey : "",
           problemIds: draft.problemIds,
         }),
       });
@@ -459,6 +470,43 @@ function AssignmentForm({
             <input type="number" min={0} max={100} value={draft.testWeight} onChange={(event) => set("testWeight", event.target.value)} required className={field} />
             <span className="mt-1 block text-xs text-zinc-500">思路尺規占 {100 - (Number(draft.testWeight) || 0)}%。</span>
           </label>
+        </div>
+      )}
+      {draft.mode === "EXAM" && (
+        <div className="space-y-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" checked={draft.sebOnly} onChange={(event) => set("sebOnly", event.target.checked)} data-testid="seb-only" className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" />
+            <span>
+              只能用 Safe Exam Browser 作答
+              <span className="block text-xs text-zinc-500">學生要在電腦安裝 Safe Exam Browser（免費，Windows／macOS），打開老師提供的考試設定檔進入；一般瀏覽器只會看到「只能用 Safe Exam Browser 作答」。考試前請自己先完整試一次。</span>
+            </span>
+          </label>
+          {draft.sebOnly && (
+            <>
+              <label className="block text-sm">
+                Config Key（建議填）
+                <input
+                  value={draft.sebConfigKey}
+                  onChange={(event) => set("sebConfigKey", event.target.value)}
+                  placeholder="64 個英數字，在 SEB 設定工具的 Exam 頁籤複製"
+                  spellCheck={false}
+                  autoComplete="off"
+                  className={`${field} font-mono`}
+                />
+                <span className="mt-1 block text-xs text-zinc-500">填了才能確認學生用的是你這份設定；留空只檢查瀏覽器名稱，懂技術的學生可以偽裝。</span>
+              </label>
+              <details className="text-xs text-zinc-600 dark:text-zinc-400">
+                <summary className="cursor-pointer font-medium text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:text-indigo-300">怎麼設定 Safe Exam Browser</summary>
+                <ol className="mt-2 list-decimal space-y-1 pl-5 leading-relaxed">
+                  <li>到 safeexambrowser.org 下載安裝 Safe Exam Browser，打開 SEB Config Tool（設定工具）。</li>
+                  <li>General 頁籤的 Start URL 填這門課的學生課程頁：網站網址後面加上 <code className="font-mono">/courses/{courseId}</code>，學生登入後點考試題目作答。</li>
+                  <li>Exam 頁籤勾選「Use Browser Exam Key and Configuration Key (send in HTTP header)」，複製下方顯示的 Configuration Key 貼到上面欄位。</li>
+                  <li>存成 .seb 設定檔（Use for: starting an exam）發給學生，學生雙擊開啟就會進入考試。之後改了任何設定，Config Key 會變，要重新複製。</li>
+                  <li>學生要在 SEB 裡用 Google 登入；請先自己試一次，若 Google 擋登入，在 Network 頁籤或 Browser 頁籤調整（例如允許彈出視窗）後再試。</li>
+                </ol>
+              </details>
+            </>
+          )}
         </div>
       )}
 

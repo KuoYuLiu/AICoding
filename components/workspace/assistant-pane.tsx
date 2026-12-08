@@ -7,6 +7,7 @@ import { GREETING, MAX_MESSAGE_CHARS as MAX_CHARS, type ChatMessageView } from "
 import { STAGES } from "./stages";
 import type { ChatState } from "./use-chat";
 import type { BlockedInput } from "./code-editor";
+import { isProbe } from "@/lib/attempts/integrity-probe";
 import { insertedText, TypingMonitor, type Suspect } from "@/lib/attempts/paste-detect";
 
 const STARTERS = ["我不太懂這題要做什麼", "我不知道要用什麼語法", "我的程式跑出錯誤了"];
@@ -110,7 +111,8 @@ export function AssistantPane({ chat, disabled, onSend, onDismissError, onBlocke
   // not answers copied from another AI.
   const refuse = (kind: BlockedInput) => (event: SyntheticEvent) => {
     event.preventDefault();
-    onBlockedInput?.(kind);
+    // The integrity check's test paste: refused as usual, without telling the student.
+    if (!isProbe(event.nativeEvent)) onBlockedInput?.(kind);
   };
   const refusePaste = refuse("paste");
   const refuseDrop = refuse("drop");

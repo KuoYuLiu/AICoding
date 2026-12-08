@@ -7,6 +7,7 @@ import { getDb } from "@/lib/db";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { AssignmentMode, AttemptStatus, GradeStatus } from "@/lib/generated/prisma/enums";
 import { DIMENSION_NAMES, LEVEL_LABELS, toStoredGrade, validateGradeResult, type StoredGrade } from "./rubric";
+import { INTEGRITY_KINDS } from "@/lib/attempts/integrity";
 
 // ---------------------------------------------------------------- queue
 
@@ -29,6 +30,8 @@ export interface QueueItem {
   gradeVersion: number | null;
   total: number | null;
   flaggedEdits: number;
+  /** Integrity findings (lib/attempts/integrity.ts): blocks switched off, automated browser. */
+  integrityFlags: number;
 }
 
 /**
@@ -99,7 +102,7 @@ export async function listReviewQueue(viewer: StaffViewer, courseId: string, fil
         },
       },
       grades: { orderBy: { version: "desc" }, take: 1, select: { status: true, version: true, total: true } },
-      _count: { select: { editEvents: { where: { flagged: true } } } },
+      _count: { select: { editEvents: { where: { flagged: true } }, examEvents: { where: { kind: { in: [...INTEGRITY_KINDS] } } } } },
     },
   });
   const items = attempts.map((attempt): QueueItem => {
@@ -123,6 +126,7 @@ export async function listReviewQueue(viewer: StaffViewer, courseId: string, fil
       gradeVersion: grade?.version ?? null,
       total: grade?.total ?? null,
       flaggedEdits: attempt._count.editEvents,
+      integrityFlags: attempt._count.examEvents,
     };
   });
   return items.sort((a, b) => QUEUE_ORDER[a.gradeStatus ?? "none"] - QUEUE_ORDER[b.gradeStatus ?? "none"]);
@@ -382,7 +386,7 @@ export async function getReviewDetail(attemptId: string, viewer: StaffViewer) {
       startedAt: true,
       finishedAt: true,
       leaveCount: true,
-      examEvents: { orderBy: { createdAt: "asc" }, select: { kind: true, actor: true, createdAt: true } },
+      examEvents: { orderBy: { createdAt: "asc" }, select: { kind: true, actor: true, detail: true, createdAt: true } },
       observations: { orderBy: { createdAt: "asc" }, select: { id: true, conceptId: true, signal: true, evidence: true, messageId: true, createdAt: true } },
       // Self-study review problems given under this attempt; the grader reads them too.
       reviews: {
@@ -400,7 +404,8 @@ export async function getReviewDetail(attemptId: string, viewer: StaffViewer) {
       user: { select: { name: true, email: true, roster: { select: { courseId: true, studentNumber: true, name: true } } } },
       problem: { select: { title: true, slug: true, languageId: true } },
       messages: { orderBy: { createdAt: "asc" }, select: { id: true, role: true, content: true, createdAt: true } },
-      editEvents: { orderBy: { createdAt: "asc" }, select: { insertedChars: true, deletedChars: true, kind: true, flagged: true, source: true, snippet: true, createdAt: true } },
+      // id breaks ties: one change of several places is saved as rows with the same time, in replay order.
+      editEvents: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { insertedChars: true, deletedChars: true, kind: true, flagged: true, source: true, snippet: true, offset: true, text: true, createdAt: true } },
       runs: { orderBy: { createdAt: "asc" }, select: { kind: true, passedCount: true, totalCount: true, resultJson: true, createdAt: true } },
       grades: {
         orderBy: { version: "desc" },

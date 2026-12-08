@@ -153,7 +153,7 @@ export function markExpanded<T extends { state: AssignmentState; expanded: boole
 }
 
 export type StudentProblemAccess =
-  | { ok: true; problemId: string; courseName: string }
+  | { ok: true; problemId: string; courseName: string; assignmentTitle: string }
   | { ok: false; reason: "not_found" }
   | { ok: false; reason: "not_started"; assignmentTitle: string; startsAt: Date }
   | { ok: false; reason: "ended"; assignmentTitle: string; endsAt: Date };
@@ -176,5 +176,5 @@ export async function findStudentCourseProblem(userId: string, courseId: string,
     const attempt = await db.attempt.findFirst({ where: { userId, courseId, problemId: assignment.problemId, reviewOfId: null }, select: { id: true } });
     if (!attempt) return { ok: false, reason: "ended", assignmentTitle: title, endsAt };
   }
-  return { ok: true, problemId: assignment.problemId, courseName: membership.course.name };
+  return { ok: true, problemId: assignment.problemId, courseName: membership.course.name, assignmentTitle: title };
 }

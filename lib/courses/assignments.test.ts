@@ -14,7 +14,7 @@ import { assignmentState, deleteAssignment, listAssignments, listBankChoices, pa
 const COURSE = { id: "c1", languageId: "python-3" };
 const START = "2026-12-03T01:00:00.000Z";
 const END = "2026-12-10T15:59:00.000Z";
-const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, problemIds: ["p1", "p2"] };
+const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"] };
 
 beforeEach(() => {
   vi.resetAllMocks();
