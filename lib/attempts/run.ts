@@ -3,6 +3,7 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import { getLanguage } from "@/lib/languages";
 import { createRunner, runTestCases, type CodeRunner, type RunStatus, type TestCaseResult } from "@/lib/runner";
 import { explainRunError, type ErrorExplanation } from "@/lib/runner/explain";
+import { diagnoseMismatch, type MismatchKind } from "@/lib/runner/diagnose";
 import { REFLECTION_OPENER, reviewOpener, type ChatMessageView } from "@/lib/ai/chat-constants";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { MAX_CODE_CHARS } from "./edit-history";
@@ -31,15 +32,37 @@ export interface SampleCaseView {
   timeSec: number | null;
 }
 
-/** Hidden-case view: verdict only. No input, output or error text, which could reveal the data. */
+/**
+ * Hidden-case view: verdict plus a kind of mistake worked out on the server.
+ * No input, output or error text, which could reveal the data.
+ */
 export interface HiddenCaseView {
   index: number;
   verdict: Verdict;
+  /** Wrong answers only: what kind of difference it is, and the first line that differs. */
+  mismatch?: { kind: MismatchKind; firstDiffLine: number | null };
+  /** Errors only: the fixed beginner title and the line in the student's own code. Never the error text. */
+  error?: { title: string; line: number | null };
 }
 
+/** Builds one hidden case's view: never copies the case's input, expected output, stdout or stderr. */
+export function hiddenCaseView(item: StoredCase, index: number, languageId: string): HiddenCaseView {
+  const verdict = verdictOf(item);
+  const view: HiddenCaseView = { index: index + 1, verdict };
+  if (verdict === "wrong_answer") {
+    const { kind, firstDiffLine } = diagnoseMismatch(item.run.stdout, item.expectedOutput);
+    view.mismatch = { kind, firstDiffLine };
+  } else if (verdict !== "accepted") {
+    const explanation = explainRunError(getLanguage(languageId), item.run.status, item.run.stderr);
+    if (explanation) view.error = { title: explanation.title, line: explanation.line };
+  }
+  return view;
+}
+
+/** `code`: the code this result is for (the student's own), so the page can tell when it is out of date. */
 export type RunView =
-  | { kind: "run"; passed: number; total: number; createdAt: string; cases: SampleCaseView[] }
-  | { kind: "submit"; passed: number; total: number; createdAt: string; cases: HiddenCaseView[] };
+  | { kind: "run"; passed: number; total: number; createdAt: string; code?: string; cases: SampleCaseView[] }
+  | { kind: "submit"; passed: number; total: number; createdAt: string; code?: string; cases: HiddenCaseView[] };
 
 export interface StoredCase {
   name: string;
@@ -51,12 +74,12 @@ export interface StoredCase {
 }
 
 /** Builds what the student's browser may see from a stored run. */
-export function toRunView(kind: RunKind, stored: StoredCase[], languageId: string, createdAt: Date): RunView {
+export function toRunView(kind: RunKind, stored: StoredCase[], languageId: string, createdAt: Date, code?: string): RunView {
   const language = getLanguage(languageId);
   const passed = stored.filter((item) => item.passed).length;
-  const base = { passed, total: stored.length, createdAt: createdAt.toISOString() };
+  const base = { passed, total: stored.length, createdAt: createdAt.toISOString(), ...(code === undefined ? {} : { code }) };
   if (kind === "submit") {
-    return { kind, ...base, cases: stored.map((item, index) => ({ index: index + 1, verdict: verdictOf(item) })) };
+    return { kind, ...base, cases: stored.map((item, index) => hiddenCaseView(item, index, language.id)) };
   }
   return {
     kind,
@@ -142,7 +165,7 @@ export async function runAttempt(
     },
     select: { createdAt: true },
   });
-  const view = toRunView(kind, stored, language.id, record.createdAt);
+  const view = toRunView(kind, stored, language.id, record.createdAt, code);
 
   // All hidden tests pass: the assistant opens stage 5 (learning reflection) with its first question.
   if (kind === "submit" && view.total > 0 && view.passed === view.total && attempt.stage < 5) {
@@ -173,9 +196,9 @@ export async function latestRunViews(attemptId: string, languageId: string): Pro
     const record = await db.runRecord.findFirst({
       where: { attemptId, kind },
       orderBy: { createdAt: "desc" },
-      select: { resultJson: true, createdAt: true },
+      select: { resultJson: true, createdAt: true, code: true },
     });
-    return record ? toRunView(kind, record.resultJson as unknown as StoredCase[], languageId, record.createdAt) : null;
+    return record ? toRunView(kind, record.resultJson as unknown as StoredCase[], languageId, record.createdAt, record.code) : null;
   };
   const [run, submit] = await Promise.all([load("run"), load("submit")]);
   return { run, submit };

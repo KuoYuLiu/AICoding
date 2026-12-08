@@ -128,7 +128,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     },
     [append],
   );
-  const { state: runner, execute } = useRunner(attempt.id, initialResults, openReflection);
+  const { state: runner, execute, codeChanged } = useRunner(attempt.id, initialResults, attempt.code, openReflection);
   const [outputTab, setOutputTab] = useState<RunKind>(initialResults.submit && !initialResults.run ? "submit" : "run");
 
   const startRun = useCallback(
@@ -158,8 +158,9 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     (code: string, edits: EditSample[]) => {
       latestCode.current = code;
       record(code, edits);
+      codeChanged(code);
     },
-    [record],
+    [record, codeChanged],
   );
 
   const getLatestCode = useCallback(() => latestCode.current, []);
