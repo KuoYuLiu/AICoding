@@ -68,6 +68,13 @@ describe("groupByProblem", () => {
     expect(groupByProblem([row("a", "pB", 0, null), row("b", "pA", 0, null)]).map((group) => group.problemId)).toEqual(["pA", "pB"]);
     expect(groupByProblem([])).toEqual([]);
   });
+
+  it("counts summary rows by the attempts they stand for", () => {
+    const row = (problemId: string, gradeStatus: "AI_GRADED" | "PUBLISHED", count: number) => ({ problemId, problemTitle: problemId, problemOrder: 0, gradeStatus, count });
+    const [group] = groupByProblem([row("p1", "AI_GRADED", 3), row("p1", "PUBLISHED", 4)]);
+    expect([group.waiting, group.total]).toEqual([3, 7]);
+    expect(reviewStatusCounts([row("p1", "AI_GRADED", 3), row("p1", "PUBLISHED", 4)], "all").slice(0, 3).map((tab) => tab.count)).toEqual([7, 0, 3]);
+  });
 });
 
 describe("parseOpenProblems", () => {

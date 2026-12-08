@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { GradeStatusBadge } from "@/components/ui/grade-status-badge";
 import { StatusBadge } from "@/components/ui/status-badge";
-import type { QueueGroup } from "@/lib/grading/review";
+import type { QueueCount, QueueGroup, QueueItem } from "@/lib/grading/review";
 import { filterByReviewStatus, groupByProblem, isWaitingStatus, parseOpenProblems, parseReviewStatus, REVIEW_STATUS_TABS, reviewStatusCounts, type ReviewStatusTab } from "@/lib/grading/review-status";
 
 function formatTime(iso: string | null): string {
@@ -23,12 +23,15 @@ function openParam(groupId: string | null): string {
   return `open-${groupId ?? "removed"}`;
 }
 
+type Rows = QueueItem[] | "error";
+
 /**
  * One assignment or exam on a course's review list, with its own grade status tabs above the table.
  * It opens on「AI 已評」so the teacher goes straight to grades waiting for review. Attempts are split by problem,
- * each folded until the teacher opens it, so a large assignment stays a short list of problems.
+ * each folded until the teacher opens it, so a large assignment stays a short list of problems. The page sends
+ * only counts; a problem's attempts are read from the server when it is opened.
  */
-export function ReviewGroup({ group }: { group: QueueGroup }) {
+export function ReviewGroup({ courseId, group }: { courseId: string; group: QueueGroup<QueueCount> }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const param = statusParam(group.id);
@@ -43,6 +46,36 @@ export function ReviewGroup({ group }: { group: QueueGroup }) {
   // Every problem starts folded; the ones the teacher opens stay open in the URL, so coming back from an attempt keeps them.
   const [open, setOpen] = useState<Set<string>>(() => parseOpenProblems(params.get(openParam(group.id))));
   const allOpen = problems.length > 0 && problems.every((problem) => open.has(problem.problemId));
+  const [rows, setRows] = useState<Record<string, Rows>>({});
+  const requested = useRef(new Set<string>());
+
+  // Reads each opened problem's attempts once; they stay while the page is open.
+  useEffect(() => {
+    for (const problemId of open) {
+      if (requested.current.has(problemId)) continue;
+      requested.current.add(problemId);
+      fetch(`/api/teacher/courses/${courseId}/review?problemId=${encodeURIComponent(problemId)}`)
+        .then(async (response) => {
+          if (!response.ok) throw new Error(String(response.status));
+          const data = (await response.json()) as { items: QueueItem[] };
+          setRows((current) => ({ ...current, [problemId]: data.items }));
+        })
+        .catch(() => {
+          requested.current.delete(problemId);
+          setRows((current) => ({ ...current, [problemId]: "error" }));
+        });
+    }
+  }, [open, courseId]);
+
+  function retry(problemId: string) {
+    setRows((current) => {
+      const next = { ...current };
+      delete next[problemId];
+      return next;
+    });
+    // A new set object runs the effect again for the problem that failed.
+    setOpen((current) => new Set(current));
+  }
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const key = group.id ?? "removed";
   const headingId = `review-group-${key}`;
@@ -95,7 +128,7 @@ export function ReviewGroup({ group }: { group: QueueGroup }) {
           {group.endsAt && <span className="text-xs text-zinc-500">截止 {formatTime(group.endsAt)}</span>}
         </div>
         <span className="text-xs text-zinc-600 dark:text-zinc-400">
-          {group.waiting > 0 ? <span className="font-medium text-indigo-700 dark:text-indigo-300">待處理 {group.waiting} 份</span> : "都已處理"} · 共 {group.items.length} 份
+          {group.waiting > 0 ? <span className="font-medium text-indigo-700 dark:text-indigo-300">待處理 {group.waiting} 份</span> : "都已處理"} · 共 {group.total} 份
         </span>
       </div>
 
@@ -180,10 +213,26 @@ export function ReviewGroup({ group }: { group: QueueGroup }) {
                             待處理 {problem.waiting}
                           </span>
                         )}
-                        <span data-testid="review-problem-count" className="shrink-0 text-xs tabular-nums text-zinc-500">{problem.items.length} 份</span>
+                        <span data-testid="review-problem-count" className="shrink-0 text-xs tabular-nums text-zinc-500">{problem.total} 份</span>
                       </button>
                     </h4>
-                    {expanded && (
+                    {expanded && !Array.isArray(rows[problem.problemId]) && (
+                      <div id={bodyId} className="border-t border-zinc-100 px-11 py-4 text-sm dark:border-zinc-800">
+                        {rows[problem.problemId] === "error" ? (
+                          <p role="alert" className="text-rose-700 dark:text-rose-300">
+                            作答載入失敗。
+                            <button type="button" onClick={() => retry(problem.problemId)} className="ml-2 font-medium text-indigo-700 underline dark:text-indigo-300">
+                              再試一次
+                            </button>
+                          </p>
+                        ) : (
+                          <p role="status" aria-busy="true" className="text-zinc-500">
+                            載入中…
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    {expanded && Array.isArray(rows[problem.problemId]) && (
                       <div id={bodyId} className="relative overflow-x-auto border-t border-zinc-100 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-950/20">
                         <table className="w-full min-w-[40rem] text-left text-sm">
                           <caption className="sr-only">{problem.title}的作答</caption>
@@ -198,7 +247,7 @@ export function ReviewGroup({ group }: { group: QueueGroup }) {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-zinc-100 bg-white dark:divide-zinc-800 dark:bg-zinc-900">
-                            {problem.items.map((item) => (
+                            {filterByReviewStatus(rows[problem.problemId] as QueueItem[], status).map((item) => (
                               <tr key={item.attemptId} data-testid="queue-row" className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
                                 <td className="py-3 pr-4 pl-11">
                                   <p className="font-medium">{item.studentName}</p>

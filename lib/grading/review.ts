@@ -31,7 +31,20 @@ export interface QueueItem {
   flaggedEdits: number;
 }
 
-export interface QueueGroup {
+/**
+ * How many finished attempts on one problem have their latest grade in one status: what the review tab
+ * shows before the teacher opens a problem, so a large course does not send every attempt up front.
+ */
+export interface QueueCount {
+  problemId: string;
+  problemTitle: string;
+  problemOrder: number;
+  assignment: QueueItem["assignment"];
+  gradeStatus: GradeStatus | null;
+  count: number;
+}
+
+export interface QueueGroup<T extends QueueItem | QueueCount = QueueItem> {
   /** The assignment id, or null for attempts on problems no longer in the course. */
   id: string | null;
   title: string;
@@ -39,7 +52,14 @@ export interface QueueGroup {
   endsAt: string | null;
   /** Attempts still waiting for the teacher (pending AI grading or AI graded). */
   waiting: number;
-  items: QueueItem[];
+  /** All finished attempts in the group. */
+  total: number;
+  items: T[];
+}
+
+/** How many attempts an entry stands for: one for an attempt, its count for a summary row. */
+function weight(item: QueueItem | QueueCount): number {
+  return "count" in item ? item.count : 1;
 }
 
 const QUEUE_ORDER: Record<string, number> = { AI_GRADED: 0, PENDING: 1, TEACHER_CONFIRMED: 2, PUBLISHED: 3, none: 4 };
@@ -58,13 +78,13 @@ function rosterIn<T extends { courseId: string }>(entries: T[], courseId: string
  * Finished attempts in one course with their latest grade version, the ones needing the teacher first.
  * Returns null when the viewer neither teaches nor assists on the course (an administrator sees every course).
  */
-export async function listReviewQueue(viewer: StaffViewer, courseId: string): Promise<QueueItem[] | null> {
+export async function listReviewQueue(viewer: StaffViewer, courseId: string, filter: { problemId?: string } = {}): Promise<QueueItem[] | null> {
   const db = getDb();
   const course = await db.course.findFirst({ where: { id: courseId, ...courseScope(viewer) }, select: { id: true } });
   if (!course) return null;
   const attempts = await db.attempt.findMany({
     // Self-study review problems are not graded on their own; they appear under their original attempt.
-    where: { courseId: course.id, status: { not: "IN_PROGRESS" }, reviewOfId: null },
+    where: { courseId: course.id, status: { not: "IN_PROGRESS" }, reviewOfId: null, ...(filter.problemId ? { problemId: filter.problemId } : {}) },
     orderBy: { finishedAt: "desc" },
     select: {
       id: true,
@@ -109,22 +129,68 @@ export async function listReviewQueue(viewer: StaffViewer, courseId: string): Pr
 }
 
 /**
- * Splits a course's queue by assignment, keeping the queue order inside each group. Groups with work
- * waiting come first, then the most recently ending; attempts on problems taken out of the course go last.
+ * The review tab's summary of one course: finished attempts counted by problem and latest grade status.
+ * The attempts themselves are read per problem when the teacher opens it (`listReviewQueue` with a problem).
+ * Returns null when the viewer neither teaches nor assists on the course.
  */
-export function groupQueueByAssignment(items: QueueItem[]): QueueGroup[] {
-  const groups = new Map<string | null, QueueGroup>();
+export async function listReviewCounts(viewer: StaffViewer, courseId: string): Promise<QueueCount[] | null> {
+  const db = getDb();
+  const course = await db.course.findFirst({
+    where: { id: courseId, ...courseScope(viewer) },
+    select: { id: true, problems: { select: { problemId: true, order: true, assignment: { select: { id: true, title: true, mode: true, endsAt: true } } } } },
+  });
+  if (!course) return null;
+  const attempts = await db.attempt.findMany({
+    where: { courseId: course.id, status: { not: "IN_PROGRESS" }, reviewOfId: null },
+    select: { problemId: true, grades: { orderBy: { version: "desc" }, take: 1, select: { status: true } } },
+  });
+  const placements = new Map(course.problems.map((item) => [item.problemId, item]));
+  const counts = new Map<string, QueueCount>();
+  for (const attempt of attempts) {
+    const status = attempt.grades[0]?.status ?? null;
+    const key = `${attempt.problemId}:${status}`;
+    const row = counts.get(key);
+    if (row) {
+      row.count += 1;
+      continue;
+    }
+    const placement = placements.get(attempt.problemId);
+    const assignment = placement?.assignment;
+    counts.set(key, {
+      problemId: attempt.problemId,
+      problemTitle: "",
+      problemOrder: placement?.order ?? 0,
+      assignment: assignment ? { id: assignment.id, title: assignment.title, mode: assignment.mode, endsAt: assignment.endsAt?.toISOString() ?? null } : null,
+      gradeStatus: status,
+      count: 1,
+    });
+  }
+  const rows = [...counts.values()];
+  const titles = new Map(
+    (await db.problem.findMany({ where: { id: { in: [...new Set(rows.map((row) => row.problemId))] } }, select: { id: true, title: true } })).map((problem) => [problem.id, problem.title]),
+  );
+  return rows.map((row) => ({ ...row, problemTitle: titles.get(row.problemId) ?? "" }));
+}
+
+/**
+ * Splits a course's queue (attempts, or counts by problem and status) by assignment, keeping the order
+ * inside each group. Groups with work waiting come first, then the most recently ending; attempts on
+ * problems taken out of the course go last.
+ */
+export function groupQueueByAssignment<T extends QueueItem | QueueCount>(items: T[]): QueueGroup<T>[] {
+  const groups = new Map<string | null, QueueGroup<T>>();
   for (const item of items) {
     const key = item.assignment?.id ?? null;
     let group = groups.get(key);
     if (!group) {
       group = item.assignment
-        ? { id: item.assignment.id, title: item.assignment.title, mode: item.assignment.mode, endsAt: item.assignment.endsAt, waiting: 0, items: [] }
-        : { id: null, title: "已移出課程的題目", mode: null, endsAt: null, waiting: 0, items: [] };
+        ? { id: item.assignment.id, title: item.assignment.title, mode: item.assignment.mode, endsAt: item.assignment.endsAt, waiting: 0, total: 0, items: [] }
+        : { id: null, title: "已移出課程的題目", mode: null, endsAt: null, waiting: 0, total: 0, items: [] };
       groups.set(key, group);
     }
     group.items.push(item);
-    if (needsReview(item.gradeStatus)) group.waiting += 1;
+    group.total += weight(item);
+    if (needsReview(item.gradeStatus)) group.waiting += weight(item);
   }
   return [...groups.values()].sort((a, b) => {
     if ((a.id === null) !== (b.id === null)) return a.id === null ? 1 : -1;
