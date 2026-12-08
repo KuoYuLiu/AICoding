@@ -107,10 +107,10 @@ describe("low engagement", () => {
     expect(isLowEngagement([student("輸入是一個整數 n"), student("用迴圈從 1 加到 n")])).toBe(false);
   });
 
-  it("caps 題目理解 and 語法理解 at 2 and leaves the rest", () => {
+  it("caps every dimension but 學習反饋 at 2", () => {
     const capped = applyLowEngagementRule(levels3);
-    expect(capped.dimensions.map((dimension) => dimension.level)).toEqual([2, 3, 3, 2, 3]);
+    expect(capped.dimensions.map((dimension) => dimension.level)).toEqual([2, 2, 2, 2, 3]);
     expect(capped.dimensions[0].comment).toContain("幾乎沒有和 AI 助理對話");
-    expect(computeTotal(capped.dimensions)).toBe(65);
+    expect(computeTotal(capped.dimensions)).toBe(53.8);
   });
 });

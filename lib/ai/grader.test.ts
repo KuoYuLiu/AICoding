@@ -162,7 +162,7 @@ describe("gradeVersion", () => {
     });
   });
 
-  it("caps 題目理解 and 語法理解 at 2 when the student barely talked", async () => {
+  it("caps all but 學習反饋 at 2 when the student barely talked", async () => {
     db.attempt.findUniqueOrThrow.mockResolvedValueOnce({
       code: record.finalCode,
       status: "COMPLETED",
@@ -174,8 +174,8 @@ describe("gradeVersion", () => {
       runs: [],
     });
     const stored = await gradeVersion("g1", new FakeGraderModel());
-    // 題目理解 (20) and 語法理解 (20) at 2, the rest at 3: 60 × 0.75 + 40 × 0.5.
-    expect(stored?.total).toBe(65);
+    // 學習反饋 (15) at 3, the other 85 at 2: 15 × 0.75 + 85 × 0.5 = 53.75, shown to one decimal.
+    expect(stored?.total).toBe(53.8);
     expect(stored?.dimensions.find((dimension) => dimension.name === "題目理解")?.comment).toContain("幾乎沒有和 AI 助理對話");
   });
 

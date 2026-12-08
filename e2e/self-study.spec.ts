@@ -92,8 +92,8 @@ test("a student stuck after the explanation gets one review problem, and an unfi
       const [grade] = await withDb(async (db) => (await db.query(`SELECT g."resultJson" FROM "Grade" g JOIN "Attempt" a ON a.id = g."attemptId" WHERE a."userId" = $1`, [E2E_STUDENT.id])).rows);
       return (grade?.resultJson as { dimensions: { name: string; level: number }[] } | null)?.dimensions.map((dimension) => `${dimension.name}${dimension.level}`) ?? null;
     }, { timeout: 30_000 })
-    // 題目理解 is capped too: the student only wrote two short messages (under 20 characters).
-    .toEqual(["題目理解2", "找尋解答語法3", "組合解題邏輯3", "語法理解2", "學習反饋2"]);
+    // The student only wrote two short messages (under 20 characters), so all but 學習反饋 are capped too.
+    .toEqual(["題目理解2", "找尋解答語法2", "組合解題邏輯2", "語法理解2", "學習反饋2"]);
 
   const attemptId = await withDb(async (db) => (await db.query(`SELECT id FROM "Attempt" WHERE "userId" = $1 AND "reviewOfId" IS NULL`, [E2E_STUDENT.id])).rows[0].id as string);
   await teacher.setViewportSize({ width: 1440, height: 900 });

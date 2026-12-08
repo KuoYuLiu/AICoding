@@ -126,12 +126,12 @@ export function validateGradeResult(value: unknown): { ok: true; result: GradeRe
 
 /**
  * Almost no conversation: at most one student message, or under 20 characters in all.
- * The grader may read a correct program as understanding, but without any talk there is no sign of
- * how the student understood the problem or the syntax, so those two dimensions are capped.
+ * The rubric grades thinking; without any talk a correct program alone does not show it, so every
+ * dimension but reflection (already 1 when the student skipped it) is capped.
  */
 export const LOW_ENGAGEMENT_MAX_TURNS = 1;
 export const LOW_ENGAGEMENT_MIN_CHARS = 20;
-export const LOW_ENGAGEMENT_DIMENSIONS: DimensionName[] = ["題目理解", "語法理解"];
+export const LOW_ENGAGEMENT_DIMENSIONS: DimensionName[] = ["題目理解", "找尋解答語法", "組合解題邏輯", "語法理解"];
 export const LOW_ENGAGEMENT_MAX_LEVEL = 2;
 
 export function isLowEngagement(messages: { role: string; content: string }[]): boolean {

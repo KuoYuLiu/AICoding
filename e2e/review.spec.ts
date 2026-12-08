@@ -27,7 +27,7 @@ async function solveAndFinish(page: Page) {
   await page.getByRole("textbox", { name: "輸入訊息給 AI 助理" }).fill("我用公式 n(n+1)/2");
   await page.getByRole("textbox", { name: "輸入訊息給 AI 助理" }).press("Enter");
   await expect(page.getByTestId("chat-assistant")).toHaveCount(2, { timeout: 15_000 });
-  // A second turn: with at most one student message the platform caps 題目理解 and 語法理解 at 2.
+  // A second turn: with at most one student message the platform caps every dimension but 學習反饋 at 2.
   await page.getByRole("textbox", { name: "輸入訊息給 AI 助理" }).fill("n 很大也不用迴圈，直接算");
   await page.getByRole("textbox", { name: "輸入訊息給 AI 助理" }).press("Enter");
   await expect(page.getByTestId("chat-assistant")).toHaveCount(3, { timeout: 15_000 });
