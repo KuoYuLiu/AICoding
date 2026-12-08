@@ -3,6 +3,7 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import { getLanguage } from "@/lib/languages";
 import { createRunner, runTestCases, type CodeRunner, type RunStatus, type TestCaseResult } from "@/lib/runner";
 import { explainRunError, type ErrorExplanation } from "@/lib/runner/explain";
+import { diagnoseMismatch, type MismatchKind } from "@/lib/runner/diagnose";
 import { REFLECTION_OPENER, reviewOpener, type ChatMessageView } from "@/lib/ai/chat-constants";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { MAX_CODE_CHARS } from "./edit-history";
@@ -31,10 +32,31 @@ export interface SampleCaseView {
   timeSec: number | null;
 }
 
-/** Hidden-case view: verdict only. No input, output or error text, which could reveal the data. */
+/**
+ * Hidden-case view: verdict plus a kind of mistake worked out on the server.
+ * No input, output or error text, which could reveal the data.
+ */
 export interface HiddenCaseView {
   index: number;
   verdict: Verdict;
+  /** Wrong answers only: what kind of difference it is, and the first line that differs. */
+  mismatch?: { kind: MismatchKind; firstDiffLine: number | null };
+  /** Errors only: the fixed beginner title and the line in the student's own code. Never the error text. */
+  error?: { title: string; line: number | null };
+}
+
+/** Builds one hidden case's view: never copies the case's input, expected output, stdout or stderr. */
+export function hiddenCaseView(item: StoredCase, index: number, languageId: string): HiddenCaseView {
+  const verdict = verdictOf(item);
+  const view: HiddenCaseView = { index: index + 1, verdict };
+  if (verdict === "wrong_answer") {
+    const { kind, firstDiffLine } = diagnoseMismatch(item.run.stdout, item.expectedOutput);
+    view.mismatch = { kind, firstDiffLine };
+  } else if (verdict !== "accepted") {
+    const explanation = explainRunError(getLanguage(languageId), item.run.status, item.run.stderr);
+    if (explanation) view.error = { title: explanation.title, line: explanation.line };
+  }
+  return view;
 }
 
 export type RunView =
@@ -56,7 +78,7 @@ export function toRunView(kind: RunKind, stored: StoredCase[], languageId: strin
   const passed = stored.filter((item) => item.passed).length;
   const base = { passed, total: stored.length, createdAt: createdAt.toISOString() };
   if (kind === "submit") {
-    return { kind, ...base, cases: stored.map((item, index) => ({ index: index + 1, verdict: verdictOf(item) })) };
+    return { kind, ...base, cases: stored.map((item, index) => hiddenCaseView(item, index, language.id)) };
   }
   return {
     kind,

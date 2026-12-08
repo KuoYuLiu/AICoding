@@ -106,6 +106,23 @@ describe("buildStatusMessage", () => {
     expect(status).toContain("縮排");
   });
 
+  it("passes the kind of each hidden failure to the assistant, never the data", () => {
+    const failing = {
+      ...submit,
+      passed: 1,
+      total: 3,
+      cases: [
+        { index: 1, verdict: "accepted" as const },
+        { index: 2, verdict: "wrong_answer" as const, mismatch: { kind: "decimal_places" as const, firstDiffLine: 1 } },
+        { index: 3, verdict: "runtime_error" as const, error: { title: "數值錯誤", line: 1 } },
+      ],
+    };
+    const status = buildStatusMessage({ stage: 3, code: "c = int(input())", languageHints: "", run, submit: failing });
+    expect(status).toContain("第 2 筆：小數位數不同，從輸出第 1 行開始不同");
+    expect(status).toContain("第 3 筆：數值錯誤（學生程式第 1 行）");
+    expect(status).toContain("不要說出或猜測隱藏測資");
+  });
+
   it("says when nothing has run yet", () => {
     const status = buildStatusMessage({ stage: 1, code: "", languageHints: "", run: null, submit: null });
     expect(status).toContain("還沒有寫程式");

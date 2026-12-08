@@ -1,6 +1,7 @@
 "use client";
 
 import type { HiddenCaseView, RunKind, SampleCaseView, Verdict } from "@/lib/attempts/run";
+import { MISMATCH_TEXT, type MismatchKind } from "@/lib/runner/diagnose";
 import type { RunnerState } from "./use-runner";
 
 const TABS: { id: RunKind; label: string; empty: string }[] = [
@@ -205,8 +206,29 @@ function IoBlock({ label, value, highlight = false, testId }: { label: string; v
   );
 }
 
+function hiddenCaseDetail(item: HiddenCaseView): string | null {
+  if (item.mismatch) {
+    const line = item.mismatch.firstDiffLine ? `，從第 ${item.mismatch.firstDiffLine} 行開始不同` : "";
+    return `${MISMATCH_TEXT[item.mismatch.kind].title}${line}`;
+  }
+  if (item.error) return item.error.line ? `${item.error.title}（你的程式第 ${item.error.line} 行）` : item.error.title;
+  return null;
+}
+
+/** Advice for the most common kind of wrong answer among the failed hidden tests. */
+function submitAdvice(cases: HiddenCaseView[]): string {
+  const counts = new Map<MismatchKind, number>();
+  for (const item of cases) if (item.mismatch) counts.set(item.mismatch.kind, (counts.get(item.mismatch.kind) ?? 0) + 1);
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const prefix = "隱藏測資的內容不會公開，但系統比對了你的輸出：";
+  if (top) return `${prefix}${MISMATCH_TEXT[top].hint}`;
+  if (cases.some((item) => item.error)) return `${prefix}有測資在執行時出錯。想想哪些輸入會讓程式出錯，再用「執行」自己測試看看。`;
+  return MISMATCH_TEXT.content.hint;
+}
+
 function SubmitResult({ cases, passed, total }: { cases: HiddenCaseView[]; passed: number; total: number }) {
   const allPassed = passed === total;
+  const failed = cases.filter((item) => item.verdict !== "accepted");
   return (
     <div className="space-y-3 p-3">
       <Summary label="隱藏測資" passed={passed} total={total} />
@@ -218,10 +240,21 @@ function SubmitResult({ cases, passed, total }: { cases: HiddenCaseView[]; passe
           </li>
         ))}
       </ul>
-      <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-        {allPassed
-          ? "太棒了，所有隱藏測資都通過了！接下來 AI 助理會陪你回顧這次的解題過程。"
-          : "隱藏測資的內容不會公開。想想看有哪些特殊情況還沒考慮到，例如最小值、最大值或 0，再用「執行」自己測試看看。"}
+      {!allPassed && failed.some((item) => hiddenCaseDetail(item)) && (
+        <ul className="space-y-1 text-xs text-zinc-700 dark:text-zinc-300" aria-label="沒通過的原因" data-testid="hidden-failure-reasons">
+          {failed.map((item) => {
+            const detail = hiddenCaseDetail(item);
+            return detail ? (
+              <li key={item.index}>
+                <span className="text-zinc-500">第 {item.index} 筆：</span>
+                {detail}
+              </li>
+            ) : null;
+          })}
+        </ul>
+      )}
+      <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400" data-testid="submit-advice">
+        {allPassed ? "太棒了，所有隱藏測資都通過了！接下來 AI 助理會陪你回顧這次的解題過程。" : submitAdvice(failed)}
       </p>
     </div>
   );
