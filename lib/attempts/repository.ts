@@ -1,6 +1,7 @@
 import { getDb } from "@/lib/db";
 import type { AttemptStatus } from "@/lib/generated/prisma/enums";
 import { clampEditTime, isFlaggedEdit, type AutosavePayload } from "./edit-history";
+import { SNIPPET_CHARS, type SuspectKind } from "./paste-detect";
 
 export interface AttemptView {
   id: string;
@@ -59,6 +60,9 @@ export async function saveAutosave(attemptId: string, userId: string, payload: A
     deletedChars: edit.deleted,
     kind: edit.kind,
     flagged: isFlaggedEdit(edit),
+    snippet: isFlaggedEdit(edit) ? (edit.text ?? null) : null,
+    offset: edit.offset ?? null,
+    text: edit.insert ?? null,
     createdAt: clampEditTime(edit.at, now),
   }));
 
@@ -99,4 +103,32 @@ export async function listProblemsForPreview(userId: string): Promise<ProblemSum
     attemptStatus: attempts[0]?.status ?? null,
     publishedTotal: attempts[0]?.grades[0]?.total ?? null,
   }));
+}
+
+export interface ChatSuspectInput {
+  suspect: SuspectKind;
+  chars: number;
+  text: string;
+}
+
+/** Validates what the browser reports about the assistant's message box. */
+export function parseChatSuspect(body: unknown): ChatSuspectInput | null {
+  if (typeof body !== "object" || body === null) return null;
+  const { suspect, chars, text } = body as Record<string, unknown>;
+  if (suspect !== "paste" && suspect !== "large" && suspect !== "burst") return null;
+  if (!Number.isInteger(chars) || (chars as number) < 1 || (chars as number) > 100_000) return null;
+  if (typeof text !== "string") return null;
+  return { suspect, chars: chars as number, text: text.slice(0, SNIPPET_CHARS) };
+}
+
+/** Records text that likely did not come from typing into the assistant's message box, for the teacher. */
+export async function recordChatSuspect(attemptId: string, userId: string, input: ChatSuspectInput): Promise<"ok" | "not_found" | "closed"> {
+  const db = getDb();
+  const attempt = await db.attempt.findUnique({ where: { id: attemptId }, select: { userId: true, status: true } });
+  if (!attempt || attempt.userId !== userId) return "not_found";
+  if (attempt.status !== "IN_PROGRESS") return "closed";
+  await db.editEvent.create({
+    data: { attemptId, source: "chat", insertedChars: input.chars, deletedChars: 0, kind: "edit", flagged: true, snippet: input.text },
+  });
+  return "ok";
 }

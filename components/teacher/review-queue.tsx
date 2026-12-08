@@ -1,10 +1,11 @@
 import { ReviewGroup } from "@/components/teacher/review-group";
-import { groupQueueByAssignment, type QueueItem } from "@/lib/grading/review";
+import { groupQueueByAssignment, type QueueCount } from "@/lib/grading/review";
 
-/** A course's finished attempts, one table per assignment or exam, each with its own grade status tabs. */
-export function ReviewQueue({ items, canPublish }: { items: QueueItem[]; canPublish: boolean }) {
-  const groups = groupQueueByAssignment(items);
+/** A course's finished attempts, one card per assignment or exam with its own grade status tabs, split by problem inside. */
+export function ReviewQueue({ courseId, counts, canPublish }: { courseId: string; counts: QueueCount[]; canPublish: boolean }) {
+  const groups = groupQueueByAssignment(counts);
   const waiting = groups.reduce((sum, group) => sum + group.waiting, 0);
+  const total = groups.reduce((sum, group) => sum + group.total, 0);
 
   return (
     <section aria-labelledby="review-heading" className="space-y-5">
@@ -16,7 +17,7 @@ export function ReviewQueue({ items, canPublish }: { items: QueueItem[]; canPubl
           </p>
         </div>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          待處理 <span data-testid="review-waiting" className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{waiting}</span> 份，共 {items.length} 份
+          待處理 <span data-testid="review-waiting" className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{waiting}</span> 份，共 {total} 份
         </p>
       </div>
 
@@ -26,7 +27,7 @@ export function ReviewQueue({ items, canPublish }: { items: QueueItem[]; canPubl
           <p className="mt-1 text-sm text-zinc-500">學生按下「結束作答」或作業截止後，作答會依作業出現在這裡。</p>
         </div>
       ) : (
-        groups.map((group) => <ReviewGroup key={group.id ?? "removed"} group={group} />)
+        groups.map((group) => <ReviewGroup key={group.id ?? "removed"} courseId={courseId} group={group} />)
       )}
     </section>
   );

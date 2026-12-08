@@ -43,14 +43,14 @@ enum ChatRole {
 }
 
 model User {
-  id           String        @id @default(cuid())
-  email        String        @unique
+  id           String          @id @default(cuid())
+  email        String          @unique
   name         String?
   image        String?
-  role         Role          @default(STUDENT)
+  role         Role            @default(STUDENT)
   lastSignInAt DateTime? /// 最近一次 Google 登入；null 表示匯入後還沒登入過
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
   attempts     Attempt[]
   roster       RosterEntry[]
   ownedCourses Course[]
@@ -131,19 +131,22 @@ model CourseMaterial {
 /// 指派給課程的題目；學生只看得到自己課程裡的題目
 /// 老師在課程裡建立的作業或考試：一組題目，加上開始與截止時間。
 model Assignment {
-  id         String          @id @default(cuid())
-  courseId   String
-  course     Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  title      String
-  mode       AssignmentMode  @default(HOMEWORK)
-  startsAt   DateTime? /// 開始時間；之前學生看不到題目，null 表示建立後就開放
-  endsAt     DateTime? /// 截止時間；時間到自動送出仍在作答的學生，null 表示不截止
-  leaveLimit Int             @default(3) /// 考試時可離開作答畫面的次數；達到即鎖定
-  testWeight Int             @default(30) /// 考試總分中隱藏測資占幾分（0–100），其餘給思路尺規
-  codeHints  Boolean         @default(true) /// 編輯器語法提示（關鍵字、常用函式、自己的變數名稱，按 Tab 套用）
-  createdAt  DateTime        @default(now())
-  updatedAt  DateTime        @updatedAt
-  problems   CourseProblem[]
+  id           String          @id @default(cuid())
+  courseId     String
+  course       Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title        String
+  mode         AssignmentMode  @default(HOMEWORK)
+  startsAt     DateTime? /// 開始時間；之前學生看不到題目，null 表示建立後就開放
+  endsAt       DateTime? /// 截止時間；時間到自動送出仍在作答的學生，null 表示不截止
+  sebOnly      Boolean         @default(false) /// 考試只允許用 Safe Exam Browser 作答
+  sebConfigKey String? /// SEB 設定檔的 Config Key（64 字元 hex）；空白時只檢查瀏覽器名稱
+  leaveGuard   Boolean         @default(false) /// 一般作業也限制離開作答畫面（全螢幕、計違規次數）；考試一律限制
+  leaveLimit   Int             @default(3) /// 可違規（離開作答畫面、疑似貼上）的次數；達到即 0 分鎖定
+  testWeight   Int             @default(30) /// 考試總分中隱藏測資占幾分（0–100），其餘給思路尺規
+  codeHints    Boolean         @default(true) /// 編輯器語法提示（關鍵字、常用函式、自己的變數名稱，按 Tab 套用）
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  problems     CourseProblem[]
 
   @@index([courseId])
 }
@@ -230,30 +233,30 @@ model TestCase {
 }
 
 model Attempt {
-  id           String               @id @default(cuid())
-  userId       String
-  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  problemId    String
-  problem      Problem              @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  courseId     String? /// 作答所屬課程；老師預覽題目時為 null
-  course       Course?              @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  status       AttemptStatus        @default(IN_PROGRESS)
-  code         String               @default("")
-  stage        Int                  @default(1) /// 目前引導階段 1–5
-  startedAt    DateTime             @default(now())
-  updatedAt    DateTime             @default(now()) @updatedAt /// 最後一次自動儲存
-  finishedAt   DateTime?
-  leaveCount   Int                  @default(0) /// 考試中離開作答畫面的次數
+  id              String               @id @default(cuid())
+  userId          String
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId       String
+  problem         Problem              @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  courseId        String? /// 作答所屬課程；老師預覽題目時為 null
+  course          Course?              @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  status          AttemptStatus        @default(IN_PROGRESS)
+  code            String               @default("")
+  stage           Int                  @default(1) /// 目前引導階段 1–5
+  startedAt       DateTime             @default(now())
+  updatedAt       DateTime             @default(now()) @updatedAt /// 最後一次自動儲存
+  finishedAt      DateTime?
+  leaveCount      Int                  @default(0) /// 考試中離開作答畫面的次數
   reviewOfId      String? /// 自學模式的複習題：所屬的原題作答；null 表示一般作答
   reviewOf        Attempt?             @relation("ReviewAttempts", fields: [reviewOfId], references: [id], onDelete: Cascade)
   reviews         Attempt[]            @relation("ReviewAttempts")
   reviewConceptId String? /// 複習題要補強的知識點（config/concepts 的 id）
-  messages     ChatMessage[]
-  examEvents   ExamEvent[]
-  editEvents   EditEvent[]
-  observations ConceptObservation[]
-  runs         RunRecord[]
-  grades       Grade[]
+  messages        ChatMessage[]
+  examEvents      ExamEvent[]
+  editEvents      EditEvent[]
+  observations    ConceptObservation[]
+  runs            RunRecord[]
+  grades          Grade[]
 
   @@index([userId, problemId])
   @@index([courseId])
@@ -281,7 +284,11 @@ model EditEvent {
   insertedChars Int
   deletedChars  Int
   kind          String   @default("edit") /// edit、undo、redo
-  flagged       Boolean  @default(false) /// 單次插入過多字元（undo/redo 不標記）
+  flagged       Boolean  @default(false) /// 單次插入過多字元（undo/redo 不標記）或疑似貼上
+  source        String   @default("editor") /// editor（程式編輯器）、chat（AI 助理對話框）
+  snippet       String? /// 被標記時插入內容的開頭（最多 200 字），給老師判斷
+  offset        Int? /// 變更在程式中的位置（字元），與 text 一起用來回放打字過程；舊紀錄沒有
+  text          String? /// 這次變更插入的文字（回放用）；舊紀錄沒有
   createdAt     DateTime @default(now())
 
   @@index([attemptId, createdAt])
@@ -338,6 +345,7 @@ model ExamEvent {
   attempt   Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
   kind      String
   actor     String? /// 老師解鎖時為老師 Email
+  detail    String? /// 防弊偵測的說明（哪一項被改、偵測到什麼自動化痕跡），最多 300 字
   createdAt DateTime @default(now())
 
   @@index([attemptId, createdAt])
@@ -377,20 +385,20 @@ enum PlacementLevel {
 /// 起點檢測：學生第一次加入某種語言的課程時做一次（不用寫程式），結果是學習地圖的起始熟練度與 AI 助理引導的詳略。
 /// 每位學生每種語言一筆；重做時覆寫。
 model PlacementTest {
-  id           String           @id @default(cuid())
+  id           String          @id @default(cuid())
   userId       String
-  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   languageId   String /// config/languages 的 id
-  status       PlacementStatus  @default(IN_PROGRESS)
+  status       PlacementStatus @default(IN_PROGRESS)
   level        PlacementLevel? /// 完成或略過後才有
-  selfAssessed String[]         @default([]) /// 學生自評學過的單元（只當參考，不影響程度）
-  planIds      String[]         @default([]) /// 這次要問的題目（config/placement 的 id），依序
-  answersJson  Json             @default("[]") /// 已作答：[{ questionId, correct, dontKnow }]
+  selfAssessed String[]        @default([]) /// 學生自評學過的單元（只當參考，不影響程度）
+  planIds      String[]        @default([]) /// 這次要問的題目（config/placement 的 id），依序
+  answersJson  Json            @default("[]") /// 已作答：[{ questionId, correct, dontKnow }]
   resultJson   Json? /// 完成時的摘要：答對題數、各單元、各知識點起始熟練度
-  previousIds  String[]         @default([]) /// 上一次檢測問過的題目，重做時盡量避開
-  startedAt    DateTime         @default(now())
+  previousIds  String[]        @default([]) /// 上一次檢測問過的題目，重做時盡量避開
+  startedAt    DateTime        @default(now())
   finishedAt   DateTime?
-  updatedAt    DateTime         @updatedAt
+  updatedAt    DateTime        @updatedAt
 
   @@unique([userId, languageId])
 }

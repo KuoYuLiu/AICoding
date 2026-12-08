@@ -10,7 +10,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { recordLeave, unlockAttempt } from "./repository";
+import { recordIntegrity, recordLeave, unlockAttempt } from "./repository";
 
 const NOW = new Date("2026-12-10T02:00:00Z");
 const open = { userId: "u1", status: "IN_PROGRESS", courseId: "c1", problemId: "p1", leaveCount: 0 };
@@ -38,10 +38,16 @@ describe("recordLeave", () => {
     expect(db.attempt.updateMany).not.toHaveBeenCalled();
   });
 
+  it("counts in homework too when the teacher limited leaving", async () => {
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "HOMEWORK", leaveGuard: true, leaveLimit: 1, endsAt: null } });
+    db.attempt.findUniqueOrThrow.mockResolvedValueOnce({ leaveCount: 1 });
+    expect(await recordLeave("a1", "u1", "paste", NOW)).toMatchObject({ ok: true, leaveCount: 1, leaveLimit: 1, locked: true });
+  });
+
   it("counts a leave and records the event", async () => {
     db.attempt.findUniqueOrThrow.mockResolvedValueOnce({ leaveCount: 1 });
     expect(await recordLeave("a1", "u1", "blur", NOW)).toEqual({ ok: true, leaveCount: 1, leaveLimit: 3, locked: false, counted: true });
-    expect(db.examEvent.create).toHaveBeenCalledWith({ data: { attemptId: "a1", kind: "blur", createdAt: NOW } });
+    expect(db.examEvent.create).toHaveBeenCalledWith({ data: { attemptId: "a1", kind: "blur", detail: null, createdAt: NOW } });
     expect(db.grade.create).not.toHaveBeenCalled();
   });
 
@@ -59,6 +65,43 @@ describe("recordLeave", () => {
     expect(db.attempt.update).toHaveBeenCalledWith({ where: { id: "a1" }, data: { status: "LOCKED", finishedAt: NOW } });
     expect(db.grade.create).toHaveBeenCalledWith({ data: { attemptId: "a1", version: 2, status: "TEACHER_CONFIRMED", total: 0 }, select: { id: true } });
     expect(db.gradeAuditLog.create.mock.calls[0][0].data).toMatchObject({ gradeId: "g2", actorEmail: "system", action: "exam_locked" });
+  });
+});
+
+describe("recordIntegrity", () => {
+  it("counts a finding as a violation where leaving is limited, with its detail", async () => {
+    db.attempt.findUnique.mockResolvedValueOnce(open).mockResolvedValueOnce(open);
+    db.attempt.findUniqueOrThrow.mockResolvedValueOnce({ leaveCount: 1 });
+    expect(await recordIntegrity("a1", "u1", "tamper", "程式編輯器的禁止貼上失效", NOW)).toEqual({ ok: true, counted: true, leaveCount: 1, leaveLimit: 3, locked: false });
+    expect(db.examEvent.create).toHaveBeenCalledWith({ data: { attemptId: "a1", kind: "tamper", detail: "程式編輯器的禁止貼上失效", createdAt: NOW } });
+  });
+
+  it("only keeps the finding for the teacher in homework without a limit", async () => {
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "HOMEWORK", leaveGuard: false, leaveLimit: 3, endsAt: null } });
+    expect(await recordIntegrity("a1", "u1", "automation", "navigator.webdriver 為 true", NOW)).toEqual({ ok: true, counted: false });
+    expect(db.attempt.updateMany).not.toHaveBeenCalled();
+    expect(db.examEvent.create).toHaveBeenCalledWith({ data: { attemptId: "a1", kind: "automation", detail: "navigator.webdriver 為 true", createdAt: NOW } });
+  });
+
+  it("does not record the same finding twice (a reload finds it again)", async () => {
+    db.examEvent.findFirst.mockResolvedValueOnce({ id: "e1" });
+    expect(await recordIntegrity("a1", "u1", "tamper", "作答畫面的禁止複製失效", NOW)).toEqual({ ok: true, counted: false });
+    expect(db.examEvent.create).not.toHaveBeenCalled();
+  });
+
+  it("refuses someone else's or a finished attempt", async () => {
+    db.attempt.findUnique.mockResolvedValueOnce({ ...open, userId: "u2" });
+    expect(await recordIntegrity("a1", "u1", "tamper", "x", NOW)).toEqual({ ok: false, reason: "not_found" });
+    db.attempt.findUnique.mockResolvedValueOnce({ ...open, status: "COMPLETED" });
+    expect(await recordIntegrity("a1", "u1", "tamper", "x", NOW)).toEqual({ ok: false, reason: "closed" });
+  });
+
+  it("does not let a leave just before hide a paste or a finding (different kinds count apart)", async () => {
+    db.attempt.findUniqueOrThrow.mockResolvedValue({ leaveCount: 1 });
+    await recordLeave("a1", "u1", "paste", NOW);
+    expect(db.examEvent.findFirst.mock.lastCall?.[0].where).toEqual({ attemptId: "a1", kind: { in: ["paste"] } });
+    await recordLeave("a1", "u1", "blur", NOW);
+    expect(db.examEvent.findFirst.mock.lastCall?.[0].where).toEqual({ attemptId: "a1", kind: { in: ["hidden", "blur", "fullscreen_exit"] } });
   });
 });
 

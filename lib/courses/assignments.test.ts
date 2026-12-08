@@ -9,12 +9,12 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { assignmentState, deleteAssignment, listCourseAssignments, parseAssignmentInput, saveAssignment, type AssignmentInput } from "./assignments";
+import { assignmentState, deleteAssignment, listAssignments, listBankChoices, parseAssignmentInput, saveAssignment, type AssignmentInput } from "./assignments";
 
 const COURSE = { id: "c1", languageId: "python-3" };
 const START = "2026-12-03T01:00:00.000Z";
 const END = "2026-12-10T15:59:00.000Z";
-const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveLimit: 3, testWeight: 30, codeHints: true, problemIds: ["p1", "p2"] };
+const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"] };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -39,6 +39,13 @@ describe("parseAssignmentInput", () => {
     expect(parseAssignmentInput({ ...body, mode: "EXAM", codeHints: true })).toMatchObject({ ok: true, value: { codeHints: true } });
     expect(parseAssignmentInput({ ...body, codeHints: false })).toMatchObject({ ok: true, value: { codeHints: false } });
     expect(parseAssignmentInput({ ...body, codeHints: "yes" })).toEqual({ ok: false, error: "資料格式錯誤" });
+  });
+
+  it("limits leaving the screen in every exam, and in homework only when asked", () => {
+    expect(parseAssignmentInput(body)).toMatchObject({ ok: true, value: { leaveGuard: false } });
+    expect(parseAssignmentInput({ ...body, leaveGuard: true, leaveLimit: 1 })).toMatchObject({ ok: true, value: { leaveGuard: true, leaveLimit: 1 } });
+    expect(parseAssignmentInput({ ...body, mode: "EXAM", leaveGuard: false })).toMatchObject({ ok: true, value: { leaveGuard: true } });
+    expect(parseAssignmentInput({ ...body, leaveGuard: "yes" })).toEqual({ ok: false, error: "資料格式錯誤" });
   });
 
   it("explains what is wrong", () => {
@@ -92,7 +99,7 @@ describe("saveAssignment", () => {
   });
 });
 
-describe("deleteAssignment and listCourseAssignments", () => {
+describe("deleteAssignment, listAssignments and listBankChoices", () => {
   it("deletes only an assignment of the course", async () => {
     db.assignment.deleteMany.mockResolvedValueOnce({ count: 0 });
     expect(await deleteAssignment("c1", "a9", "t@example.test")).toBe(false);
@@ -109,7 +116,7 @@ describe("deleteAssignment and listCourseAssignments", () => {
       { id: "p1", slug: "s1", title: "加總", concepts: ["accumulator", "for-range", "retired-id"], difficulty: 2, courses: [{ assignmentId: "a1" }] },
       { id: "p2", slug: "s2", title: "乘積", concepts: [], difficulty: null, courses: [] },
     ]);
-    const result = await listCourseAssignments("c1", "python-3", new Date("2026-12-05T00:00:00Z"));
+    const result = { assignments: await listAssignments("c1", new Date("2026-12-05T00:00:00Z")), bank: await listBankChoices("c1", "python-3") };
     expect(result.assignments[0]).toMatchObject({ id: "a1", state: "open", startsAt: START, problems: [{ id: "p1", slug: "s1", title: "加總" }] });
     expect(result.bank.map((problem) => problem.assignmentId)).toEqual(["a1", null]);
     // Knowledge points come with their names in catalog order; ids no longer in the catalog are dropped.

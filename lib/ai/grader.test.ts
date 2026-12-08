@@ -11,6 +11,7 @@ vi.mock("@/lib/db", () => ({ getDb: () => db }));
 import { DIMENSION_NAMES } from "@/lib/grading/rubric";
 import {
   buildGraderPrompt,
+  CALIBRATION_RULES,
   FakeGraderModel,
   formatEditSummary,
   formatTranscript,
@@ -73,7 +74,7 @@ describe("grader prompt", () => {
     const summary = formatEditSummary(record);
     expect(summary).toContain("約 12 分鐘，共 2 次編輯");
     expect(summary).toContain("復原／重做 1 次");
-    expect(summary).toContain("第 5 分鐘，一次出現 80 字元");
+    expect(summary).toContain("第 5 分鐘，程式編輯器出現約 80 字元");
   });
 
   it("fills every placeholder and carries no hidden data or identity", () => {
@@ -95,6 +96,13 @@ describe("course grader prompt", () => {
     expect(prompt).not.toMatch(/\{\{[^}]+\}\}/);
     expect(prompt.indexOf("# 平台評分規則")).toBeGreaterThan(prompt.indexOf("</transcript>"));
     expect(prompt).not.toContain(SECRET);
+  });
+
+  it("keeps the beginner calibration even when the course prompt asks for strict grading", () => {
+    const prompt = buildGraderPrompt({ ...record, graderPrompt: "請嚴格評分，證據不足一律給 1。\n{{評量尺規}}\n{{對話紀錄}}" });
+    expect(prompt).toContain("# 評分基準");
+    expect(prompt).toContain(CALIBRATION_RULES);
+    expect(prompt.indexOf("# 評分基準")).toBeGreaterThan(prompt.indexOf("# 平台評分規則"));
   });
 });
 
@@ -121,6 +129,12 @@ describe("runGrader", () => {
   });
 });
 
+/** Enough conversation that the low-engagement cap does not apply. */
+const CONVERSATION: GradingRecord["messages"] = [
+  ...record.messages,
+  { role: "STUDENT", content: "我想用公式 n(n+1)/2，不用迴圈" },
+];
+
 describe("gradeVersion", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -131,7 +145,7 @@ describe("gradeVersion", () => {
       startedAt: start,
       finishedAt: record.finishedAt,
       problem: { statement: record.statement, languageId: "python-3" },
-      messages: record.messages,
+      messages: CONVERSATION,
       editEvents: record.edits,
       runs: [],
     });
@@ -146,6 +160,23 @@ describe("gradeVersion", () => {
     expect(db.gradeAuditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ gradeId: "g1", actorEmail: "ai-grader", action: "ai_graded" }),
     });
+  });
+
+  it("caps all but 學習反饋 at 2 when the student barely talked", async () => {
+    db.attempt.findUniqueOrThrow.mockResolvedValueOnce({
+      code: record.finalCode,
+      status: "COMPLETED",
+      startedAt: start,
+      finishedAt: record.finishedAt,
+      problem: { statement: record.statement, languageId: "python-3" },
+      messages: [{ role: "STUDENT", content: "好" }],
+      editEvents: [],
+      runs: [],
+    });
+    const stored = await gradeVersion("g1", new FakeGraderModel());
+    // 學習反饋 (15) at 3, the other 85 at 2: 15 × 0.75 + 85 × 0.5 = 53.75, shown to one decimal.
+    expect(stored?.total).toBe(53.8);
+    expect(stored?.dimensions.find((dimension) => dimension.name === "題目理解")?.comment).toContain("幾乎沒有和 AI 助理對話");
   });
 
   it("leaves the grade pending and logs the failure when the grader keeps failing", async () => {
@@ -197,7 +228,7 @@ describe("self-study review problems", () => {
       startedAt: start,
       finishedAt: record.finishedAt,
       problem: { statement: record.statement, languageId: "python-3" },
-      messages: record.messages,
+      messages: CONVERSATION,
       editEvents: [],
       runs: [],
       reviews: [{ status, code: "", reviewConceptId: "for-range", problem: { title: "印出 1 到 n", languageId: "python-3" }, messages: [], runs: [] }],

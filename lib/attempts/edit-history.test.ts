@@ -8,14 +8,37 @@ describe("isFlaggedEdit", () => {
     expect(isFlaggedEdit({ inserted: 500, kind: "undo" })).toBe(false);
     expect(isFlaggedEdit({ inserted: 500, kind: "redo" })).toBe(false);
   });
+
+  it("flags what the browser's paste detector marked, whatever its size", () => {
+    expect(isFlaggedEdit({ inserted: 1, kind: "edit", suspect: "burst" })).toBe(true);
+    expect(isFlaggedEdit({ inserted: 0, kind: "edit", suspect: "paste" })).toBe(true);
+    expect(isFlaggedEdit({ inserted: 1, kind: "undo", suspect: "burst" })).toBe(false);
+  });
 });
 
 describe("parseAutosavePayload", () => {
   const edit = { at: 1_700_000_000_000, inserted: 1, deleted: 0, kind: "edit" };
 
+  it("keeps where a change happened and what it put there, for the replay", () => {
+    const typed = { ...edit, offset: 4, insert: "x" };
+    expect(parseAutosavePayload({ code: "n = x", edits: [typed] })?.edits[0]).toEqual(typed);
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, offset: 0, insert: "y".repeat(20_000) }] })?.edits[0].insert).toHaveLength(10_000);
+    // One without the other is dropped; a bad one refuses the body.
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, offset: 3 }] })?.edits[0]).toEqual(edit);
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, offset: -1, insert: "x" }] })).toBeNull();
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, offset: 1, insert: 5 }] })).toBeNull();
+  });
+
   it("accepts a well-formed body", () => {
     expect(parseAutosavePayload({ code: "n = 1", edits: [edit] })).toEqual({ code: "n = 1", edits: [edit] });
     expect(parseAutosavePayload({ code: "", edits: [] })).toEqual({ code: "", edits: [] });
+  });
+
+  it("keeps the detector's mark and at most 200 characters of the flagged text", () => {
+    const flagged = { ...edit, suspect: "large", text: "x".repeat(500) };
+    expect(parseAutosavePayload({ code: "", edits: [flagged] })?.edits[0]).toEqual({ ...edit, suspect: "large", text: "x".repeat(200) });
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, suspect: "typed" }] })).toBeNull();
+    expect(parseAutosavePayload({ code: "", edits: [{ ...edit, suspect: "paste", text: 3 }] })).toBeNull();
   });
 
   it("rejects malformed bodies", () => {

@@ -1,5 +1,5 @@
 import { courseFromRequest } from "@/lib/auth/teacher-api";
-import { parseAssignmentInput, saveAssignment } from "@/lib/courses/assignments";
+import { listBankChoices, parseAssignmentInput, saveAssignment } from "@/lib/courses/assignments";
 
 /** Creates an assignment (homework or exam) in one of the teacher's own courses. */
 export async function POST(request: Request, context: RouteContext<"/api/teacher/courses/[id]/assignments">) {
@@ -12,4 +12,12 @@ export async function POST(request: Request, context: RouteContext<"/api/teacher
   const result = await saveAssignment(course, input.value, check.teacher.email);
   if (result.ok) return Response.json({ id: result.id }, { status: 201 });
   return result.reason === "invalid" ? Response.json({ error: result.error }, { status: 409 }) : Response.json({ error: "找不到這份作業" }, { status: 404 });
+}
+
+/** The bank problems in the course's language, for the assignment form's problem picker. */
+export async function GET(_request: Request, context: RouteContext<"/api/teacher/courses/[id]/assignments">) {
+  const { id } = await context.params;
+  const check = await courseFromRequest(id, "manage");
+  if (!check.ok) return check.response;
+  return Response.json({ bank: await listBankChoices(check.course.id, check.course.languageId) });
 }

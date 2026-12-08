@@ -71,10 +71,10 @@ describe("runAttempt", () => {
   it("submits against hidden cases and never returns their content", async () => {
     const outcome = await runAttempt("a1", "u1", "submit", "print(1)", runner, now);
     if (!outcome.ok) throw new Error("expected success");
-    expect(outcome.view).toMatchObject({ kind: "submit", passed: 1, total: 2 });
+    expect(outcome.view).toMatchObject({ kind: "submit", passed: 1, total: 2, code: "print(1)" });
     expect(outcome.view.cases).toEqual([
       { index: 1, verdict: "accepted" },
-      { index: 2, verdict: "runtime_error" },
+      { index: 2, verdict: "runtime_error", error: { title: "數值錯誤", line: null } },
     ]);
     expect(JSON.stringify(outcome.view)).not.toMatch(/SECRET|secret-0/);
 
@@ -109,6 +109,31 @@ describe("toRunView", () => {
       run: { status: "ok" as const, stdout: testCase.expectedOutput, stderr: "", timeSec: null, memoryKb: null },
     }));
     const view = toRunView("run", stored, "python-3", now);
+    expect(JSON.stringify(view)).not.toContain("SECRET");
+  });
+});
+
+describe("hidden case reasons", () => {
+  const stored = (stdout: string, expectedOutput: string) => [
+    {
+      name: "secret-01",
+      hidden: true,
+      passed: false,
+      input: "SECRET_IN\n",
+      expectedOutput,
+      run: { status: "ok" as const, stdout, stderr: "", timeSec: null, memoryKb: null },
+    },
+  ];
+
+  it("says the decimal places differ without returning either output", () => {
+    const view = toRunView("submit", stored("97.88000000000001\n", "97.9\n"), "python-3", now);
+    expect(view.cases[0]).toEqual({ index: 1, verdict: "wrong_answer", mismatch: { kind: "decimal_places", firstDiffLine: null } });
+    expect(JSON.stringify(view)).not.toMatch(/97\.|SECRET/);
+  });
+
+  it("works on records stored before reasons existed", () => {
+    const view = toRunView("submit", stored("", "SECRET_OUT\n"), "python-3", now);
+    expect(view.cases[0]).toMatchObject({ mismatch: { kind: "no_output", firstDiffLine: null } });
     expect(JSON.stringify(view)).not.toContain("SECRET");
   });
 });

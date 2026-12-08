@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { connection } from "next/server";
+import { SebRequired } from "@/components/workspace/seb-required";
+import { isSebUserAgent, REQUEST_URL_HEADER, SEB_HASH_HEADER, verifySebRequest } from "@/lib/exam/seb";
+import { sebRequirement } from "@/lib/exam/seb-request";
 import { Suspense } from "react";
 import { isStaff } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/auth/viewer";
@@ -29,8 +33,22 @@ async function CourseProblem({ params }: { params: Promise<{ courseId: string; s
 
   const found = await findStudentCourseProblem(viewer.id, courseId, slug);
   if (!found.ok && found.reason === "not_started") return <NotStarted title={found.assignmentTitle} startsAt={found.startsAt} />;
+  if (!found.ok && found.reason === "ended") return <Ended title={found.assignmentTitle} endsAt={found.endsAt} />;
   if (!found.ok) notFound();
-  return <ProblemScreen user={{ ...viewer, displayName: viewer.name ?? viewer.email }} slug={slug} course={{ id: courseId, name: found.courseName }} />;
+
+  // An exam that allows only Safe Exam Browser: other browsers see why and how instead of the problem.
+  // After the end only looking is left, which needs no exam browser.
+  const seb = found.ended ? null : await sebRequirement(courseId, found.problemId);
+  let sebChecked = false;
+  if (seb) {
+    const list = await headers();
+    const userAgent = list.get("user-agent");
+    if (!verifySebRequest({ url: list.get(REQUEST_URL_HEADER), hash: list.get(SEB_HASH_HEADER), userAgent, configKey: seb.configKey })) {
+      return <SebRequired inSeb={isSebUserAgent(userAgent)} title={found.assignmentTitle} />;
+    }
+    sebChecked = seb.configKey !== null;
+  }
+  return <ProblemScreen user={{ ...viewer, displayName: viewer.name ?? viewer.email }} slug={slug} course={{ id: courseId, name: found.courseName }} sebChecked={sebChecked} />;
 }
 
 function NotStarted({ title, startsAt }: { title: string; startsAt: Date }) {
@@ -38,6 +56,18 @@ function NotStarted({ title, startsAt }: { title: string; startsAt: Date }) {
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
       <h1 className="text-xl font-semibold">「{title}」還沒開始</h1>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">開始時間是 {formatTaipeiShort(startsAt)}，到時候再回來作答。</p>
+      <Link href="/" className="mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+        回到我的作業
+      </Link>
+    </main>
+  );
+}
+
+function Ended({ title, endsAt }: { title: string; endsAt: Date }) {
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
+      <h1 className="text-xl font-semibold">「{title}」已經截止</h1>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">截止時間是 {formatTaipeiShort(endsAt)}，已經不能作答。如有特殊狀況請找老師。</p>
       <Link href="/" className="mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
         回到我的作業
       </Link>

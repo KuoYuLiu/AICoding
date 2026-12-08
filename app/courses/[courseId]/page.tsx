@@ -33,9 +33,9 @@ async function CoursePage({ params }: { params: Promise<{ courseId: string }> })
   if (!viewer) redirect("/");
   if (viewer.role !== "STUDENT") redirect(homeFor(viewer.role));
   const { courseId } = await params;
-  await closeEndedAssignmentsAndGrade({ userId: viewer.id });
+  await closeEndedAssignmentsAndGrade({ userId: viewer.id, courseIds: [courseId] });
   const now = new Date();
-  const course = (await listStudentCourses(viewer.id, now)).find((item) => item.courseId === courseId);
+  const [course] = await listStudentCourses(viewer.id, now, courseId);
   if (!course) notFound();
 
   const [materials, learning] = await Promise.all([listMaterials(courseId), loadCourseLearning(courseId, { userId: viewer.id, startedBy: now })]);

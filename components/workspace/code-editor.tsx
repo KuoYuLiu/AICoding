@@ -5,6 +5,8 @@ import type * as MonacoApi from "monaco-editor";
 import type { editor } from "monaco-editor";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { EditSample } from "@/lib/attempts/edit-history";
+import { isProbe } from "@/lib/attempts/integrity-probe";
+import { TypingMonitor } from "@/lib/attempts/paste-detect";
 import { suggestionsAt } from "@/lib/editor/completions";
 import type { CompletionEntry } from "@/lib/languages";
 
@@ -111,7 +113,8 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
   const block = (kind: BlockedInput) => (event: Event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
-    callbacks.current.onBlockedInput(kind);
+    // The integrity check's test paste: refused as usual, without telling the student.
+    if (!isProbe(event)) callbacks.current.onBlockedInput(kind);
   };
   const blockPaste = block("paste");
   const blockDrop = block("drop");
@@ -142,8 +145,15 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
 
   instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => callbacks.current.onRunShortcut?.());
 
-  // Last line of defence: if a paste slips through anyway, undo it.
-  const pasteGuard = instance.onDidPaste(() => {
+  // Text that likely was not typed (an extension lifting the paste block, or typing the clipboard) is
+  // flagged in the edit history with what appeared, for the teacher.
+  const monitor = new TypingMonitor();
+
+  // Last line of defence: if a paste slips through anyway, record it and undo it.
+  const pasteGuard = instance.onDidPaste((event) => {
+    const text = instance.getModel()?.getValueInRange(event.range) ?? "";
+    const suspect = monitor.push({ at: Date.now(), text, fromClipboard: true });
+    if (suspect) callbacks.current.onChange(instance.getValue(), [{ at: Date.now(), inserted: 0, deleted: 0, kind: "edit", suspect: suspect.kind, text: suspect.text }]);
     instance.trigger("paste-guard", "undo", null);
     callbacks.current.onBlockedInput("paste");
   });
@@ -153,7 +163,14 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
   const changes = instance.onDidChangeModelContent((event) => {
     const kind = event.isUndoing ? "undo" : event.isRedoing ? "redo" : "edit";
     const at = Date.now();
-    const edits = event.changes.map((change) => ({ at, inserted: change.text.length, deleted: change.rangeLength, kind }) as const);
+    // Monaco lists the changes from the end of the code backwards, so they replay in this order.
+    // Each a millisecond apart, so the saved order (by time) is the replay order.
+    const edits = event.changes.map((change, index): EditSample => {
+      const sample: EditSample = { at: at + index, inserted: change.text.length, deleted: change.rangeLength, kind, offset: change.rangeOffset, insert: change.text };
+      // Undo and redo bring back what was there before; only new text is checked.
+      const suspect = kind === "edit" ? monitor.push({ at, text: change.text }) : null;
+      return suspect ? { ...sample, suspect: suspect.kind, text: suspect.text } : sample;
+    });
     callbacks.current.onChange(instance.getValue(), edits);
   });
 
@@ -245,7 +262,7 @@ export function CodeEditor({ initialValue, language, dark, readOnly = false, onC
   return (
     <div className="relative h-full w-full">
       {!ready && <div className="absolute inset-0 grid place-items-center text-sm text-zinc-500">編輯器載入中…</div>}
-      <div ref={container} className="h-full w-full" />
+      <div ref={container} data-integrity="editor" className="h-full w-full" />
     </div>
   );
 }

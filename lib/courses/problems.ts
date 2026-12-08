@@ -43,10 +43,13 @@ export interface StudentCourse {
   assignments: StudentAssignment[];
 }
 
-/** The student's courses (oldest joined first), each with its assignments (newest first) and this student's attempt on each problem. */
-export async function listStudentCourses(userId: string, now: Date = new Date()): Promise<StudentCourse[]> {
+/**
+ * The student's courses (oldest joined first), each with its assignments (newest first) and this student's attempt on each problem.
+ * With `courseId`, only that course is read (a course page does not need the others).
+ */
+export async function listStudentCourses(userId: string, now: Date = new Date(), courseId?: string): Promise<StudentCourse[]> {
   const entries = await getDb().rosterEntry.findMany({
-    where: { userId },
+    where: { userId, ...(courseId ? { courseId } : {}) },
     orderBy: { boundAt: "asc" },
     select: {
       studentNumber: true,
@@ -76,7 +79,7 @@ export async function listStudentCourses(userId: string, now: Date = new Date())
                       title: true,
                       languageId: true,
                       attempts: {
-                        where: { userId, reviewOfId: null },
+                        where: { userId, reviewOfId: null, ...(courseId ? { courseId } : {}) },
                         orderBy: { startedAt: "desc" },
                         select: {
                           courseId: true,
@@ -150,19 +153,28 @@ export function markExpanded<T extends { state: AssignmentState; expanded: boole
 }
 
 export type StudentProblemAccess =
-  | { ok: true; problemId: string; courseName: string }
+  | { ok: true; problemId: string; courseName: string; assignmentTitle: string; ended: boolean }
   | { ok: false; reason: "not_found" }
-  | { ok: false; reason: "not_started"; assignmentTitle: string; startsAt: Date };
+  | { ok: false; reason: "not_started"; assignmentTitle: string; startsAt: Date }
+  | { ok: false; reason: "ended"; assignmentTitle: string; endsAt: Date };
 
-/** The problem if the student is in the course, it is assigned there, and its assignment has started. */
+/**
+ * The problem if the student is in the course, it is assigned there, and its assignment has started.
+ * After the end time a student who never opened the problem cannot start it; one who did can still look
+ * at their (finished) attempt and its grade.
+ */
 export async function findStudentCourseProblem(userId: string, courseId: string, slug: string, now: Date = new Date()): Promise<StudentProblemAccess> {
   const db = getDb();
   const [membership, assignment] = await Promise.all([
     db.rosterEntry.findUnique({ where: { courseId_userId: { courseId, userId } }, select: { course: { select: { name: true } } } }),
-    db.courseProblem.findFirst({ where: { courseId, problem: { slug } }, select: { problemId: true, assignment: { select: { title: true, startsAt: true } } } }),
+    db.courseProblem.findFirst({ where: { courseId, problem: { slug } }, select: { problemId: true, assignment: { select: { title: true, startsAt: true, endsAt: true } } } }),
   ]);
   if (!membership || !assignment) return { ok: false, reason: "not_found" };
-  const { startsAt, title } = assignment.assignment;
+  const { startsAt, endsAt, title } = assignment.assignment;
   if (startsAt && now < startsAt) return { ok: false, reason: "not_started", assignmentTitle: title, startsAt };
-  return { ok: true, problemId: assignment.problemId, courseName: membership.course.name };
+  if (endsAt && now >= endsAt) {
+    const attempt = await db.attempt.findFirst({ where: { userId, courseId, problemId: assignment.problemId, reviewOfId: null }, select: { id: true } });
+    if (!attempt) return { ok: false, reason: "ended", assignmentTitle: title, endsAt };
+  }
+  return { ok: true, problemId: assignment.problemId, courseName: membership.course.name, assignmentTitle: title, ended: endsAt !== null && now >= endsAt };
 }

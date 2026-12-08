@@ -1,19 +1,32 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 
 export interface CourseTab {
   id: string;
   label: string;
   /** Short note next to the label, such as a count. */
   badge?: string;
-  content: ReactNode;
+  /**
+   * The panel. Undefined when the page only read the data of another tab: the panel then shows what it
+   * showed last time, or a loading note until the page sends it.
+   */
+  content?: ReactNode;
+}
+
+type Panels = Record<string, ReactNode>;
+
+function withContent(panels: Panels, tabs: CourseTab[]): Panels {
+  const next = { ...panels };
+  for (const tab of tabs) if (tab.content !== undefined) next[tab.id] = tab.content;
+  return next;
 }
 
 /**
  * The course page's sections as tabs. The chosen tab is kept in ?tab= so a reload or a saved
- * link opens the same tab. Every panel stays mounted, so typing in one survives switching.
+ * link opens the same tab, and the page reads only that tab's data. Panels already shown stay
+ * mounted, so typing in one survives switching.
  */
 export function CourseTabs({ tabs }: { tabs: CourseTab[] }) {
   const router = useRouter();
@@ -21,12 +34,24 @@ export function CourseTabs({ tabs }: { tabs: CourseTab[] }) {
   const params = useSearchParams();
   const requested = params.get("tab");
   const active = tabs.some((tab) => tab.id === requested) ? requested : tabs[0]?.id;
+  const [, startTransition] = useTransition();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const [seenTabs, setSeenTabs] = useState(tabs);
+  const [panels, setPanels] = useState<Panels>(() => withContent({}, tabs));
+  let shown = panels;
+  if (seenTabs !== tabs) {
+    shown = withContent(panels, tabs);
+    setSeenTabs(tabs);
+    setPanels(shown);
+  }
 
   function select(id: string, focus = false) {
     const next = new URLSearchParams(params.toString());
     next.set("tab", id);
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    // The address changes right away (so the tab shows as chosen and a reload keeps it), then the page
+    // reads the newly chosen tab's data.
+    window.history.replaceState(null, "", `${pathname}?${next.toString()}`);
+    startTransition(() => router.refresh());
     if (focus) buttons.current[tabs.findIndex((tab) => tab.id === id)]?.focus();
   }
 
@@ -69,11 +94,20 @@ export function CourseTabs({ tabs }: { tabs: CourseTab[] }) {
           );
         })}
       </div>
-      {tabs.map((tab) => (
-        <div key={tab.id} role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} hidden={tab.id !== active} className="pt-6">
-          {tab.content}
-        </div>
-      ))}
+      {tabs.map((tab) => {
+        const content = tab.id in shown ? shown[tab.id] : undefined;
+        return (
+          <div key={tab.id} role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} hidden={tab.id !== active} className="pt-6">
+            {content === undefined ? (
+              tab.id === active && <p role="status" aria-busy="true" className="py-10 text-center text-sm text-zinc-500">
+                載入中…
+              </p>
+            ) : (
+              content
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

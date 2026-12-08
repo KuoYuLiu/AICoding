@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => ({ auth: vi.fn(), respond: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
 // No exam has ended in these tests.
 vi.mock("@/lib/exam/close-ended", () => ({ closeEndedAssignmentsAndGrade: async () => 0 }));
+// No exam here allows only Safe Exam Browser.
+vi.mock("@/lib/exam/seb-request", () => ({ checkSebRequest: async () => null }));
 vi.mock("@/lib/ai/assistant", () => ({ respond: mocks.respond }));
 
 import { POST } from "@/app/api/attempts/[id]/chat/route";

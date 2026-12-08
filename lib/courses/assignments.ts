@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { primaryConcept } from "@/lib/problems/bank-sort";
 import type { AssignmentMode } from "@/lib/generated/prisma/enums";
 import { logRoster } from "@/lib/roster/repository";
+import { parseSebConfigKey } from "@/lib/exam/seb";
 
 /**
  * Assignments: a teacher groups problems of the bank into homework or an exam, with a start and an
@@ -21,11 +22,17 @@ export interface AssignmentInput {
   startsAt: Date | null;
   /** null: no deadline. */
   endsAt: Date | null;
+  /** Homework only: limit leaving the solving screen as in an exam (exams always do). */
+  leaveGuard: boolean;
   leaveLimit: number;
   /** Exam points for hidden tests (0–100); the rubric gets the rest. */
   testWeight: number;
   /** Editor suggestions for students. */
   codeHints: boolean;
+  /** Exam only: students must answer in Safe Exam Browser (lib/exam/seb.ts). */
+  sebOnly: boolean;
+  /** The exam's SEB Config Key (64 hex); null: only SEB's browser name is checked. */
+  sebConfigKey: string | null;
   problemIds: string[];
 }
 
@@ -52,14 +59,23 @@ export function parseAssignmentInput(body: unknown): Parsed {
 
   const leaveLimit = Number(data.leaveLimit ?? 3);
   if (!Number.isInteger(leaveLimit) || leaveLimit < ASSIGNMENT_LIMITS.leaveLimit.min || leaveLimit > ASSIGNMENT_LIMITS.leaveLimit.max) {
-    return { ok: false, error: `可離開次數要是 ${ASSIGNMENT_LIMITS.leaveLimit.min} 到 ${ASSIGNMENT_LIMITS.leaveLimit.max} 的整數` };
+    return { ok: false, error: `可違規次數要是 ${ASSIGNMENT_LIMITS.leaveLimit.min} 到 ${ASSIGNMENT_LIMITS.leaveLimit.max} 的整數` };
   }
   const testWeight = Number(data.testWeight ?? 30);
   if (!Number.isInteger(testWeight) || testWeight < 0 || testWeight > 100) return { ok: false, error: "測資比例要是 0 到 100 的整數" };
 
   if (data.codeHints !== undefined && typeof data.codeHints !== "boolean") return { ok: false, error: "資料格式錯誤" };
+  if (data.leaveGuard !== undefined && typeof data.leaveGuard !== "boolean") return { ok: false, error: "資料格式錯誤" };
+  // An exam always limits leaving; homework only when the teacher turns it on.
+  const leaveGuard = data.mode === "EXAM" || data.leaveGuard === true;
   // Missing: on for homework, off for an exam.
   const codeHints = typeof data.codeHints === "boolean" ? data.codeHints : data.mode !== "EXAM";
+
+  if (data.sebOnly !== undefined && typeof data.sebOnly !== "boolean") return { ok: false, error: "資料格式錯誤" };
+  const sebOnly = data.mode === "EXAM" && data.sebOnly === true;
+  const configKey = parseSebConfigKey(data.sebConfigKey);
+  if (!configKey.ok) return { ok: false, error: "Safe Exam Browser 的 Config Key 要是 64 個英數字（0–9、a–f），可留空" };
+  const sebConfigKey = sebOnly ? configKey.value : null;
 
   const ids = data.problemIds;
   if (!Array.isArray(ids) || !ids.every((item) => typeof item === "string")) return { ok: false, error: "資料格式錯誤" };
@@ -67,7 +83,7 @@ export function parseAssignmentInput(body: unknown): Parsed {
   if (problemIds.length < ASSIGNMENT_LIMITS.problems.min) return { ok: false, error: "請至少選一題" };
   if (problemIds.length > ASSIGNMENT_LIMITS.problems.max) return { ok: false, error: `一份作業最多 ${ASSIGNMENT_LIMITS.problems.max} 題` };
 
-  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveLimit, testWeight, codeHints, problemIds } };
+  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, sebOnly, sebConfigKey, problemIds } };
 }
 
 export type AssignmentState = "upcoming" | "open" | "closed";
@@ -87,9 +103,12 @@ export interface TeacherAssignment {
   mode: AssignmentMode;
   startsAt: string | null;
   endsAt: string | null;
+  leaveGuard: boolean;
   leaveLimit: number;
   testWeight: number;
   codeHints: boolean;
+  sebOnly: boolean;
+  sebConfigKey: string | null;
   state: AssignmentState;
   problems: { id: string; slug: string; title: string }[];
 }
@@ -108,47 +127,52 @@ export interface BankChoice {
   assignmentId: string | null;
 }
 
-/** The course's assignments (by start time, then creation) and the bank problems in its language. */
-export async function listCourseAssignments(courseId: string, languageId: string, now: Date = new Date()): Promise<{ assignments: TeacherAssignment[]; bank: BankChoice[] }> {
-  const db = getDb();
-  const [assignments, bank] = await Promise.all([
-    db.assignment.findMany({
-      where: { courseId },
-      orderBy: [{ startsAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
-      select: {
-        id: true,
-        title: true,
-        mode: true,
-        startsAt: true,
-        endsAt: true,
-        leaveLimit: true,
-        testWeight: true,
-        codeHints: true,
-        problems: { orderBy: { order: "asc" }, select: { problem: { select: { id: true, slug: true, title: true } } } },
-      },
-    }),
-    db.problem.findMany({
-      where: { languageId },
-      orderBy: { createdAt: "asc" },
-      select: { id: true, slug: true, title: true, concepts: true, difficulty: true, courses: { where: { courseId }, select: { assignmentId: true } } },
-    }),
-  ]);
-  return {
-    assignments: assignments.map((assignment) => ({
-      ...assignment,
-      startsAt: assignment.startsAt?.toISOString() ?? null,
-      endsAt: assignment.endsAt?.toISOString() ?? null,
-      state: assignmentState(assignment, now),
-      problems: assignment.problems.map((item) => item.problem),
-    })),
-    bank: bank.map(({ courses, concepts, ...problem }) => ({ ...problem, concepts: conceptNames(languageId, concepts), primaryConceptId: primaryConcept(languageId, concepts), assignmentId: courses[0]?.assignmentId ?? null })),
-  };
+/** The course's assignments, by start time, then creation. */
+export async function listAssignments(courseId: string, now: Date = new Date()): Promise<TeacherAssignment[]> {
+  const assignments = await getDb().assignment.findMany({
+    where: { courseId },
+    orderBy: [{ startsAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
+    select: {
+      id: true,
+      title: true,
+      mode: true,
+      startsAt: true,
+      endsAt: true,
+      leaveGuard: true,
+      leaveLimit: true,
+      testWeight: true,
+      codeHints: true,
+      sebOnly: true,
+      sebConfigKey: true,
+      problems: { orderBy: { order: "asc" }, select: { problem: { select: { id: true, slug: true, title: true } } } },
+    },
+  });
+  return assignments.map((assignment) => ({
+    ...assignment,
+    startsAt: assignment.startsAt?.toISOString() ?? null,
+    endsAt: assignment.endsAt?.toISOString() ?? null,
+    state: assignmentState(assignment, now),
+    problems: assignment.problems.map((item) => item.problem),
+  }));
+}
+
+/**
+ * The bank problems in the course's language, for picking problems into an assignment. Read only when
+ * the assignment form opens, since a language can have hundreds of problems.
+ */
+export async function listBankChoices(courseId: string, languageId: string): Promise<BankChoice[]> {
+  const bank = await getDb().problem.findMany({
+    where: { languageId },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, slug: true, title: true, concepts: true, difficulty: true, courses: { where: { courseId }, select: { assignmentId: true } } },
+  });
+  return bank.map(({ courses, concepts, ...problem }) => ({ ...problem, concepts: conceptNames(languageId, concepts), primaryConceptId: primaryConcept(languageId, concepts), assignmentId: courses[0]?.assignmentId ?? null }));
 }
 
 export type SaveOutcome = { ok: true; id: string } | { ok: false; reason: "not_found" } | { ok: false; reason: "invalid"; error: string };
 
 function settings(input: AssignmentInput) {
-  return { title: input.title, mode: input.mode, startsAt: input.startsAt, endsAt: input.endsAt, leaveLimit: input.leaveLimit, testWeight: input.testWeight, codeHints: input.codeHints };
+  return { title: input.title, mode: input.mode, startsAt: input.startsAt, endsAt: input.endsAt, leaveGuard: input.leaveGuard, leaveLimit: input.leaveLimit, testWeight: input.testWeight, codeHints: input.codeHints, sebOnly: input.sebOnly, sebConfigKey: input.sebConfigKey };
 }
 
 /**
@@ -211,4 +235,13 @@ export async function codeHintsFor(courseId: string | null, problemId: string): 
     select: { assignment: { select: { codeHints: true } } },
   });
   return row?.assignment.codeHints ?? true;
+}
+
+/** When the assignment holding this problem ends; null when it has no end time or the problem is not in the course. */
+export async function assignmentEndsAt(courseId: string, problemId: string): Promise<Date | null> {
+  const row = await getDb().courseProblem.findUnique({
+    where: { courseId_problemId: { courseId, problemId } },
+    select: { assignment: { select: { endsAt: true } } },
+  });
+  return row?.assignment.endsAt ?? null;
 }

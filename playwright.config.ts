@@ -28,6 +28,7 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
     // The fake AI gives fixed replies, so e2e never calls the Claude API.
-    env: { AUTH_TRUST_HOST: "true", AI_PROVIDER: "fake" },
+    // Playwright is an automated browser: the automation check (lib/attempts/integrity.ts) is off here only.
+    env: { AUTH_TRUST_HOST: "true", AI_PROVIDER: "fake", INTEGRITY_AUTOMATION_CHECK: "off" },
   },
 });
