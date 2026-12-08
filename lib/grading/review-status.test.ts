@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterByReviewStatus, isWaitingStatus, parseReviewStatus, reviewStatusCounts } from "./review-status";
+import { filterByReviewStatus, groupByProblem, isWaitingStatus, parseOpenProblems, parseReviewStatus, reviewStatusCounts } from "./review-status";
 
 const items = [
   { id: "a", gradeStatus: "AI_GRADED" as const },
@@ -43,5 +43,36 @@ describe("reviewStatusCounts", () => {
 describe("isWaitingStatus", () => {
   it("matches grades the teacher still has to look at", () => {
     expect(["PENDING", "AI_GRADED", "TEACHER_CONFIRMED", "PUBLISHED", null].map((status) => isWaitingStatus(status as never))).toEqual([true, true, false, false, false]);
+  });
+});
+
+describe("groupByProblem", () => {
+  const row = (id: string, problemId: string, problemOrder: number, gradeStatus: "AI_GRADED" | "PUBLISHED" | null) => ({
+    id,
+    problemId,
+    problemTitle: `題目${problemId}`,
+    problemOrder,
+    gradeStatus,
+  });
+
+  it("groups by problem in assignment order and counts waiting attempts", () => {
+    const groups = groupByProblem([row("a", "p2", 1, "AI_GRADED"), row("b", "p1", 0, "PUBLISHED"), row("c", "p2", 1, "PUBLISHED"), row("d", "p1", 0, "AI_GRADED")]);
+    expect(groups.map((group) => [group.problemId, group.title, group.waiting, group.items.map((item) => item.id)])).toEqual([
+      ["p1", "題目p1", 1, ["b", "d"]],
+      ["p2", "題目p2", 1, ["a", "c"]],
+    ]);
+    expect(groups[0]).not.toHaveProperty("order");
+  });
+
+  it("orders problems with the same place by title and returns nothing for no attempts", () => {
+    expect(groupByProblem([row("a", "pB", 0, null), row("b", "pA", 0, null)]).map((group) => group.problemId)).toEqual(["pA", "pB"]);
+    expect(groupByProblem([])).toEqual([]);
+  });
+});
+
+describe("parseOpenProblems", () => {
+  it("reads comma separated ids", () => {
+    expect([...parseOpenProblems("p1,p2,")]).toEqual(["p1", "p2"]);
+    expect(parseOpenProblems(null).size).toBe(0);
   });
 });

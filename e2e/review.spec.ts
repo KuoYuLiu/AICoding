@@ -43,6 +43,7 @@ async function openReview(teacher: Page) {
   await openCourseTab(teacher, "審核作答");
   const group = teacher.getByTestId("review-group");
   await expect(group).toHaveCount(1);
+  await group.getByTestId("review-problem").filter({ hasText: "從 1 加到 n" }).getByRole("button").click();
   const row = teacher.getByTestId("queue-row").filter({ hasText: "測試學生" });
   await expect(row.getByTestId("grade-status")).toHaveText("AI 已評");
   await row.getByRole("link", { name: "審核" }).click();
@@ -90,6 +91,17 @@ test("each assignment on the review tab splits its attempts by grade status", as
   // Opens on「AI 已評」, the grades waiting for the teacher.
   await expect(group.getByTestId("review-status-ai-graded")).toHaveAttribute("aria-selected", "true");
   await expect(group.getByTestId("review-status-ai-graded")).toHaveText("AI 已評1");
+  // Attempts sit under their problem, folded until the teacher opens it.
+  const problem = group.getByTestId("review-problem");
+  await expect(problem).toHaveCount(1);
+  await expect(problem).toContainText("從 1 加到 n");
+  await expect(problem.getByTestId("review-problem-waiting")).toHaveText("待處理 1");
+  await expect(problem.getByTestId("review-problem-count")).toHaveText("1 份");
+  await expect(problem.getByRole("button")).toHaveAttribute("aria-expanded", "false");
+  await expect(group.getByTestId("queue-row")).toHaveCount(0);
+  await problem.getByRole("button").click();
+  await expect(problem.getByRole("button")).toHaveAttribute("aria-expanded", "true");
+  await expect(teacher).toHaveURL(/[?&]open-[^=&]+=[^&]+/);
   await expect(group.getByTestId("queue-row")).toHaveCount(1);
   await expect(group.getByTestId("review-status-published")).toHaveText("已公佈0");
 
@@ -97,7 +109,7 @@ test("each assignment on the review tab splits its attempts by grade status", as
     await group.getByTestId("review-status-published").click();
     await expect(group.getByTestId("review-status-published")).toHaveAttribute("aria-selected", "true", { timeout: 1_000 });
   }).toPass({ timeout: 20_000 });
-  await expect(teacher).toHaveURL(/[?&]status-[^=&]+=published$/);
+  await expect(teacher).toHaveURL(/[?&]status-[^=&]+=published(&|$)/);
   await expect(group.getByTestId("review-status-empty")).toContainText("沒有「已公佈」的作答");
   await expect(group.getByTestId("queue-row")).toHaveCount(0);
 
@@ -112,16 +124,17 @@ test("each assignment on the review tab splits its attempts by grade status", as
   await teacher.getByRole("button", { name: "確認評分" }).click();
   await expect(teacher.getByTestId("grade-status").first()).toHaveText("教師已確認");
 
-  // Going back keeps the chosen status; the confirmed attempt moved to its own tab.
+  // Going back keeps the chosen status and the opened problem; the confirmed attempt moved to its own tab.
   await teacher.goBack();
   await expect(group.getByTestId("review-status-ai-graded")).toHaveAttribute("aria-selected", "true");
   await teacher.reload();
   await expect(group.getByTestId("review-status-ai-graded")).toHaveAttribute("aria-selected", "true");
   await expect(group.getByTestId("queue-row")).toHaveCount(0);
+  await expect(group.getByTestId("review-status-empty")).toBeVisible();
   await group.getByTestId("review-status-confirmed").click();
   await expect(group.getByTestId("queue-row").filter({ hasText: "測試學生" }).getByTestId("grade-status")).toHaveText("教師已確認");
   await group.getByTestId("review-status-all").click();
-  await expect(teacher).toHaveURL(/[?&]status-[^=&]+=all$/);
+  await expect(teacher).toHaveURL(/[?&]status-[^=&]+=all(&|$)/);
   await expect(group.getByTestId("queue-row")).toHaveCount(1);
 
   // With nothing AI graded left, a fresh visit opens on「全部」.
@@ -185,6 +198,7 @@ test("a grade waiting in an AI batch says so, and the teacher can grade it right
     ),
   );
   await teacher.goto(`/teacher/courses/${E2E_COURSE.id}?tab=review`);
+  await teacher.getByTestId("review-problem").first().getByRole("button").click();
   const row = teacher.getByTestId("queue-row").filter({ hasText: "測試學生" });
   await expect(row.getByTestId("grade-status")).toHaveText("待評分");
   await row.getByRole("link", { name: "審核" }).click();
