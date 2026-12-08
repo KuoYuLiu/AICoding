@@ -238,3 +238,36 @@ test("after the deadline a problem never opened cannot be started", async ({ pag
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/deadline-ended-page.png` });
   expect(await attempts()).toEqual([]);
 });
+
+test("after the deadline a started problem only opens to look at (read-only)", async ({ page }) => {
+  await withDb((db) => db.query(`DELETE FROM "Attempt" WHERE "courseId" = $1`, [COURSE]));
+  await setEnd("NULL");
+  await page.goto(URL);
+  await focusEditor(page);
+  await page.keyboard.type("n = int(input())");
+  await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "saved", { timeout: 10_000 });
+  await setEnd("now() - interval '1 minute'");
+
+  // The list no longer offers to go on answering, only to look.
+  await page.goto(`/courses/${COURSE}`);
+  const assignment = page.getByTestId("student-assignment").filter({ hasText: "第三週 迴圈" });
+  const link = assignment.getByRole("link", { name: /從 1 加到 n/ });
+  await expect(link.getByTestId("view-problem")).toHaveText("檢視");
+  await expect(link).not.toContainText("繼續作答");
+  if (SHOTS) {
+    await page.waitForLoadState("networkidle");
+    await page.screenshot({ path: `${SHOTS}/deadline-view-list.png` });
+  }
+
+  await link.click();
+  await expect(page.getByTestId("view-only-banner")).toContainText("檢視模式");
+  await expect(page.getByText("n = int(input())")).toBeVisible();
+  await expect(page.getByRole("button", { name: "執行" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "提交測試" })).toBeDisabled();
+  await expect(page.getByTestId("closed-notice")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "輸入訊息給 AI 助理" })).toHaveCount(0);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/deadline-view-readonly.png` });
+  // The server handed it in; nothing more can be saved.
+  expect((await attempts())[0].status).not.toBe("IN_PROGRESS");
+  await setEnd("NULL");
+});

@@ -37,7 +37,8 @@ async function CourseProblem({ params }: { params: Promise<{ courseId: string; s
   if (!found.ok) notFound();
 
   // An exam that allows only Safe Exam Browser: other browsers see why and how instead of the problem.
-  const seb = await sebRequirement(courseId, found.problemId);
+  // After the end only looking is left, which needs no exam browser.
+  const seb = found.ended ? null : await sebRequirement(courseId, found.problemId);
   let sebChecked = false;
   if (seb) {
     const list = await headers();

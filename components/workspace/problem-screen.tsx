@@ -91,6 +91,11 @@ export async function ProblemScreen({
         <UserMenu name={user.displayName} viewer={user} />
       </header>
       <ViewAsBanner viewer={user} />
+      {course && endsAt && endsAt <= new Date() && (
+        <p data-testid="view-only-banner" role="status" className="shrink-0 border-b border-zinc-200 bg-zinc-100 px-4 py-1.5 text-center text-sm text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+          檢視模式：已過截止時間，只能看題目、你的程式、測試結果和對話紀錄，不能再修改、執行或和 AI 助理對話。
+        </p>
+      )}
       <Workspace
         problem={problem}
         attempt={attempt}
