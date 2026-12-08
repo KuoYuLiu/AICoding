@@ -169,14 +169,14 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
               </p>
               {flagged.length > 0 && (
                 <div className="mt-3" data-testid="paste-suspects">
-                  <h3 className="text-xs font-semibold text-zinc-500">疑似貼上（瀏覽器已禁止貼上，仍出現大段文字或輸入速度不像手打；可能是外掛，也可能是誤判，請對照對話與程式判斷）</h3>
+                  <h3 className="text-xs font-semibold text-zinc-500">疑似貼上（瀏覽器已禁止貼上，仍出現大段文字或輸入速度不像手打；可能是外掛，也可能是誤判，請對照對話與程式判斷；輸入太快時內容依輸入順序拼成，自動補上的括號可能重複）</h3>
                   <ol className="mt-1.5 space-y-2 text-sm">
                     {flagged.map((edit, index) => (
                       <li key={index} className="rounded-lg border border-rose-200 bg-rose-50/50 p-2 dark:border-rose-500/30 dark:bg-rose-500/5">
                         <div className="flex flex-wrap gap-x-2 text-xs text-zinc-500">
                           <span className="tabular-nums">{time(edit.createdAt)}</span>
                           <span className="font-medium text-zinc-700 dark:text-zinc-300">{edit.source === "chat" ? "AI 助理對話框" : "程式編輯器"}</span>
-                          {edit.insertedChars > 0 && <span>{edit.insertedChars} 字</span>}
+                          <span>{Math.max(edit.insertedChars, edit.snippet?.length ?? 0)}{edit.snippet && edit.snippet.length >= 200 ? "+" : ""} 字</span>
                         </div>
                         {edit.snippet ? (
                           <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-all font-mono text-xs text-zinc-800 dark:text-zinc-200">{edit.snippet}</pre>

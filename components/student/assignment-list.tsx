@@ -138,7 +138,7 @@ export function ProblemList({
                   考試
                 </span>
               )}
-              <StatusBadge status={problem.attemptStatus} />
+              {!problem.missed && <StatusBadge status={problem.attemptStatus} />}
               {problem.publishedTotal !== null && (
                 <span
                   data-testid="published-total"

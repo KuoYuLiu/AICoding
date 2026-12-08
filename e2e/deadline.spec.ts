@@ -161,7 +161,11 @@ test("after the deadline a problem never opened cannot be started", async ({ pag
   await expect(missed).toContainText("從 1 加到 n");
   await expect(missed).toContainText("已截止，未作答");
   await expect(assignment.getByRole("link", { name: /從 1 加到 n/ })).toHaveCount(0);
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/deadline-missed-list.png` });
+  if (SHOTS) {
+    await page.waitForLoadState("networkidle");
+    await expect(missed).toBeVisible();
+    await page.screenshot({ path: `${SHOTS}/deadline-missed-list.png` });
+  }
 
   // Typing the address does not open it either, and no attempt is created.
   await page.goto(URL);

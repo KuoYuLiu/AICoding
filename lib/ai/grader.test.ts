@@ -73,7 +73,7 @@ describe("grader prompt", () => {
     const summary = formatEditSummary(record);
     expect(summary).toContain("約 12 分鐘，共 2 次編輯");
     expect(summary).toContain("復原／重做 1 次");
-    expect(summary).toContain("第 5 分鐘，程式編輯器一次出現 80 字元");
+    expect(summary).toContain("第 5 分鐘，程式編輯器出現約 80 字元");
   });
 
   it("fills every placeholder and carries no hidden data or identity", () => {
