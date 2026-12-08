@@ -58,17 +58,17 @@ test("an exam locks with 0 points after too many leaves, and the teacher can unl
   await expect(student.getByTestId("student-course").filter({ hasText: "期中考" })).toContainText("考試");
   await student.goto(URL);
   const rules = student.getByRole("dialog", { name: "開始前請先閱讀" });
-  await expect(rules).toContainText("最多可離開 2 次");
+  await expect(rules).toContainText("最多可違規 2 次");
   await rules.getByRole("button", { name: "開始考試" }).click();
-  await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 已離開 0 / 2 次");
+  await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 違規 0 / 2 次");
 
   // Leaving once warns; the second leave locks the attempt.
   await leave(student);
   const warning = student.getByRole("alertdialog", { name: "你離開了考試畫面" });
   await expect(warning).toContainText("第 1 次");
-  await expect(warning).toContainText("再離開 1 次，本題會以 0 分鎖定");
+  await expect(warning).toContainText("再違規 1 次，本題會以 0 分鎖定");
   await warning.getByRole("button", { name: "回到考試" }).click();
-  await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 已離開 1 / 2 次");
+  await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 違規 1 / 2 次");
   await student.waitForTimeout(2_100); // events closer together count as one leave
   await leave(student);
   await expect(student.getByTestId("closed-notice")).toContainText("本題已鎖定");
@@ -90,9 +90,19 @@ test("an exam locks with 0 points after too many leaves, and the teacher can unl
 
   // The student can continue, with the count reset.
   await student.goto(URL);
-  await expect(student.getByRole("dialog", { name: "開始前請先閱讀" })).toContainText("最多可離開 2 次");
+  await expect(student.getByRole("dialog", { name: "開始前請先閱讀" })).toContainText("最多可違規 2 次");
   await student.getByRole("button", { name: "開始考試" }).click();
-  await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 已離開 0 / 2 次");
+  await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 違規 0 / 2 次");
+
+  // Another window on top takes the focus even when the browser sends no blur: the page checks every second.
+  await student.waitForTimeout(2_100);
+  await student.evaluate(() => {
+    Object.defineProperty(document, "hasFocus", { value: () => false, configurable: true });
+  });
+  await expect(student.getByRole("alertdialog", { name: "你離開了考試畫面" })).toContainText("第 1 次");
+  // Still covered a few seconds later: the same time away counts once.
+  await student.waitForTimeout(3_000);
+  await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 違規 1 / 2 次");
   await context.close();
 });
 

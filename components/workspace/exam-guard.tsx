@@ -94,18 +94,38 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount }: 
   useEffect(() => {
     if (!started) return;
     active.current = true;
-    const onVisibility = () => {
-      if (document.visibilityState === "hidden") void report("hidden");
+    // One leave per time away: the events below and the check every second all mark it, so
+    // a switch that fires several of them (or none: some window managers send no blur) counts once.
+    let away = false;
+    const leaveOnce = (kind: LeaveKind) => {
+      if (away) return;
+      away = true;
+      void report(kind);
     };
-    const onBlur = () => void report("blur");
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") leaveOnce("hidden");
+    };
+    const onBlur = () => leaveOnce("blur");
+    const onFocus = () => {
+      away = false;
+    };
+    // The exam page must stay in front: another window on top takes the focus away from it.
+    const watchFocus = setInterval(() => {
+      if (document.visibilityState === "hidden") leaveOnce("hidden");
+      else if (!document.hasFocus()) leaveOnce("blur");
+      else away = false;
+    }, 1_000);
     const onFullscreen = () => {
       if (!document.fullscreenElement) void report("fullscreen_exit");
     };
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onFocus);
     document.addEventListener("fullscreenchange", onFullscreen);
     return () => {
       active.current = false;
+      clearInterval(watchFocus);
+      window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("fullscreenchange", onFullscreen);
@@ -127,9 +147,9 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount }: 
           <h2 id="exam-start-title" className="mt-1 text-lg font-semibold">開始前請先閱讀</h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
             <li>作答會以全螢幕進行，只能使用這個畫面的編輯器與 AI 助理。</li>
-            <li>切換分頁、切到其他視窗或離開全螢幕，都會記錄一次離開；用外掛等方式貼上文字也算一次。</li>
+            <li>考試畫面要一直保持在最前面：切換分頁、切到其他視窗、被其他視窗蓋住或離開全螢幕，都算違規一次；用外掛等方式貼上文字也算一次。</li>
             <li>
-              最多可離開 <strong>{leaveLimit}</strong> 次；達到上限時，本題以 0 分計並鎖定，不能再作答。
+              最多可違規 <strong>{leaveLimit}</strong> 次；達到上限時，本題以 0 分計並鎖定，不能再作答。
             </li>
             {endsAt && (
               <li>
@@ -161,7 +181,7 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount }: 
   return (
     <>
       <div className="pointer-events-none fixed bottom-3 left-3 z-40 rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 shadow dark:bg-amber-500/20 dark:text-amber-200" data-testid="exam-badge">
-        考試模式 · 已離開 {leaveCount} / {leaveLimit} 次
+        考試模式 · 違規 {leaveCount} / {leaveLimit} 次
         {remainingTime !== null && <span data-testid="exam-remaining"> · 剩 {formatRemaining(remainingTime)}</span>}
       </div>
       {warning && (
@@ -172,8 +192,8 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount }: 
             </h2>
             <p id="exam-warning-text" className="mt-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
               {locked
-                ? `離開次數已達 ${leaveLimit} 次，本題以 0 分計，不能再作答。如有特殊狀況請找老師。`
-                : `已記錄第 ${leaveCount} 次離開（上限 ${leaveLimit} 次）。${remaining > 0 ? `再離開 ${remaining} 次，本題會以 0 分鎖定。` : ""}`}
+                ? `違規次數已達 ${leaveLimit} 次，本題以 0 分計，不能再作答。如有特殊狀況請找老師。`
+                : `已記錄第 ${leaveCount} 次違規（上限 ${leaveLimit} 次）。考試畫面要一直保持在最前面。${remaining > 0 ? `再違規 ${remaining} 次，本題會以 0 分鎖定。` : ""}`}
             </p>
             {!locked && (
               <button
