@@ -24,7 +24,7 @@ import { ReviewQueue } from "@/components/teacher/review-queue";
 import { COURSE_PERMISSIONS } from "@/lib/courses/access";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 import { collectGradeBatchesQuietly } from "@/lib/ai/grade-batch";
-import { listReviewQueue } from "@/lib/grading/review";
+import { listReviewCounts } from "@/lib/grading/review";
 import { listRoster } from "@/lib/roster/repository";
 
 export default function CoursePage({ params, searchParams }: PageProps<"/teacher/courses/[id]">) {
@@ -63,7 +63,7 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
   const show = (...ids: TabId[]) => ids.includes(active);
   const [counts, queue, entries, assignments, materials, staff, assistants] = await Promise.all([
     countCourseTabs(course.id),
-    only(show("review"), () => listReviewQueue(user, course.id)),
+    only(show("review"), () => listReviewCounts(user, course.id)),
     only(show("roster"), () => listRoster(course.id)),
     only(show("assignments", "export"), () => listAssignments(course.id)),
     only(show("materials"), () => listMaterials(course.id)),
@@ -77,7 +77,7 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
     id: "review",
     label: "審核作答",
     badge: counts.waiting > 0 ? `待 ${counts.waiting}` : String(counts.finished),
-    content: queue === undefined ? undefined : <ReviewQueue items={queue ?? []} canPublish={canPublish} />,
+    content: queue === undefined ? undefined : <ReviewQueue courseId={course.id} counts={queue ?? []} canPublish={canPublish} />,
   };
   const assigned = assignments?.flatMap((assignment) => assignment.problems.map((problem) => ({ id: problem.id, title: problem.title, mode: assignment.mode, assignmentTitle: assignment.title })));
   const exportTab: CourseTab = { id: "export", label: "匯出成績", content: assigned && active === "export" ? <GradeExport courseId={course.id} problems={assigned} /> : undefined };
