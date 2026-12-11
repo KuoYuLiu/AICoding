@@ -137,7 +137,7 @@ test("a student takes the placement test; the result sets their learning map and
 
   // The invitation is gone; the course's learning map starts from the result and offers a retake.
   await done.getByRole("link", { name: "開始寫作業" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "我的作業" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "我的課程" })).toBeVisible();
   await expect(page.getByTestId("placement-prompt")).toHaveCount(0);
   await page.goto(`/courses/${COURSE.id}?tab=learning`);
   const card = page.getByTestId("placement-card");

@@ -54,7 +54,7 @@ export function ClosedNotice({
         </span>
       </p>
       <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-        已送交評分。老師確認並公佈成績後，你會在這裡和「我的作業」看到結果。
+        已送交評分。老師確認並公佈成績後，你會在這裡和課程的作業清單看到結果。
       </p>
     </div>
   );

@@ -1,8 +1,17 @@
 import { withDb } from "./db";
 import { expect, openCourseTab, signIn, test } from "./fixtures";
-import { E2E_NEW_STUDENT, E2E_NEW_STUDENT_NUMBER } from "./users";
+import { E2E_NEW_STUDENT, E2E_NEW_STUDENT_NUMBER, E2E_TEACHER } from "./users";
 
 test.describe.configure({ mode: "serial" });
+
+const LINKED_COURSE = "e2e-roster-linked";
+const OTHER_NAME_COURSE = "e2e-roster-other-name";
+test.beforeAll(() =>
+  withDb(async (db) => {
+    await db.query(`DELETE FROM "Course" WHERE id = ANY($1)`, [[LINKED_COURSE, OTHER_NAME_COURSE]]);
+    await db.query(`DELETE FROM "RosterLog" WHERE "courseId" = ANY($1)`, [[LINKED_COURSE, OTHER_NAME_COURSE]]);
+  }),
+);
 
 test("teacher opens a course, imports the roster and a new student joins with the join code", async ({ teacher, browser, baseURL }) => {
   // The teacher opens a course.
@@ -51,7 +60,7 @@ test("teacher opens a course, imports the roster and a new student joins with th
   await expect(student).toHaveURL(new RegExp(`/courses/${courseId}/placement\\?from=join$`));
   await expect(student.getByRole("heading", { name: "Python 起點檢測" })).toBeVisible();
   await student.getByRole("button", { name: "先略過" }).click();
-  await expect(student.getByRole("heading", { name: "我的作業" })).toBeVisible();
+  await expect(student.getByRole("heading", { name: "我的課程" })).toBeVisible();
   await expect(student.getByTestId("placement-prompt")).toHaveCount(0);
   const course = student.getByTestId("student-course").filter({ hasText: courseName });
   await expect(course).toContainText("還沒有作業");
@@ -66,9 +75,34 @@ test("teacher opens a course, imports the roster and a new student joins with th
   await teacher.getByRole("button", { name: "儲存作業" }).click();
   await expect(teacher.getByRole("status").filter({ hasText: "已建立「第一次作業」，共 1 題" })).toBeVisible();
   await student.goto("/");
-  await course.getByRole("link", { name: /從 1 加到 n/ }).click();
+  await expect(course.getByTestId("course-summary")).toContainText("1 份進行中，待完成 1 題");
+  await course.getByRole("link", { name: /^作業與考試/ }).click();
+  await expect(student).toHaveURL(new RegExp(`/courses/${courseId}$`));
+  await student.getByRole("link", { name: /從 1 加到 n/ }).click();
   await expect(student).toHaveURL(new RegExp(`/courses/${courseId}/problems/sum-to-n$`));
   await expect(student.locator(".monaco-editor")).toBeVisible();
+
+  // Two more courses list the same student number: the one with the same name joins on its own, also
+  // a roster added after the first binding; a different name still needs the join code.
+  await withDb(async (db) => {
+    for (const [id, name, rosterName] of [
+      [LINKED_COURSE, "資料結構", ` ${E2E_NEW_STUDENT.name}`],
+      [OTHER_NAME_COURSE, "演算法", "別的同學"],
+    ]) {
+      await db.query(`INSERT INTO "Course" (id, name, term, "languageId", "ownerId", "updatedAt") VALUES ($1, $2, '115-2', 'python-3', $3, now())`, [id, name, E2E_TEACHER.id]);
+      await db.query(`INSERT INTO "RosterEntry" (id, "courseId", "studentNumber", name, "updatedAt") VALUES ($1 || '-r', $1, $2, $3, now())`, [id, E2E_NEW_STUDENT_NUMBER, rosterName]);
+    }
+  });
+  await student.goto("/");
+  await expect(student.getByTestId("courses-linked")).toHaveText("老師的名單上有你，已自動加入：資料結構");
+  const linked = student.getByTestId("student-course").filter({ hasText: "資料結構" });
+  await expect(linked.getByTestId("course-linked")).toHaveText("新加入");
+  await expect(student.getByTestId("student-course").filter({ hasText: "演算法" })).toHaveCount(0);
+  await student.screenshot({ path: "test-results/roster-auto-linked.png", fullPage: true });
+  await student.reload();
+  await expect(student.getByTestId("courses-linked")).toHaveCount(0);
+  await expect(student.getByTestId("student-course")).toHaveCount(2);
+  await expect(student.getByTestId("course-linked")).toHaveCount(0);
 
   // The teacher sees the binding on the course page and the course list, and can undo it.
   await teacher.reload();
@@ -79,8 +113,12 @@ test("teacher opens a course, imports the roster and a new student joins with th
   await expect(teacher.getByRole("status").filter({ hasText: "已解除" })).toBeVisible();
   await expect(row).toContainText("尚未綁定");
 
+  // Unbinding also takes back the course it added on its own.
   await student.goto("/");
   await expect(student.getByRole("heading", { name: "加入課程" })).toBeVisible();
+  const actions = await withDb(async (db) => (await db.query(`SELECT action FROM "RosterLog" WHERE "courseId" = $1 ORDER BY "createdAt"`, [LINKED_COURSE])).rows.map((row) => row.action));
+  expect(actions).toEqual(["auto_bound", "auto_unbound"]);
+  await withDb((db) => db.query(`DELETE FROM "Course" WHERE id = ANY($1)`, [[LINKED_COURSE, OTHER_NAME_COURSE]]));
   await context.close();
 });
 

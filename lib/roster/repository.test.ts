@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   rosterEntry: { findUnique: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), count: vi.fn(), updateMany: vi.fn(), update: vi.fn(), delete: vi.fn(), createMany: vi.fn() },
-  rosterLog: { create: vi.fn(), count: vi.fn() },
+  rosterLog: { create: vi.fn(), count: vi.fn(), findMany: vi.fn() },
   course: { findUnique: vi.fn() },
   $transaction: vi.fn(),
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { BIND_FAILURE_LIMIT, bindStudent, changeRosterEntry, generateJoinCode, importRoster, needsBinding, normalizeJoinCode } from "./repository";
+import { BIND_FAILURE_LIMIT, bindStudent, changeRosterEntry, generateJoinCode, importRoster, linkRosterCourses, needsBinding, normalizeJoinCode } from "./repository";
 
 const STUDENT = { id: "u1", email: "s@example.test" };
 const input = { joinCode: "abc 234", studentNumber: "b11200001", name: "王 小明" };
@@ -26,6 +26,8 @@ beforeEach(() => {
     where.courseId_studentNumber?.studentNumber === "B11200001" && where.courseId_studentNumber.courseId === "c1" ? entry : null,
   );
   db.rosterEntry.updateMany.mockResolvedValue({ count: 1 });
+  db.rosterEntry.findMany.mockResolvedValue([]);
+  db.rosterLog.findMany.mockResolvedValue([]);
 });
 
 const loggedActions = () => db.rosterLog.create.mock.calls.map((call) => call[0].data.action);
@@ -109,7 +111,13 @@ describe("teacher roster actions", () => {
   });
 
   it("only changes entries of the given course", async () => {
-    db.rosterEntry.findFirst.mockResolvedValueOnce({ studentNumber: "B1", user: { email: "s@example.test" } });
+    db.rosterEntry.findFirst.mockResolvedValueOnce({ studentNumber: "B1", userId: null, user: null });
+    expect(await changeRosterEntry("c1", "r1", "unbind", "t@example.test")).toBe(true);
+    expect(db.rosterLog.findMany).not.toHaveBeenCalled();
+    vi.clearAllMocks();
+    db.$transaction.mockImplementation(async (arg: unknown) => Promise.all(arg as Promise<unknown>[]));
+    db.rosterLog.findMany.mockResolvedValue([]);
+    db.rosterEntry.findFirst.mockResolvedValueOnce({ studentNumber: "B1", userId: "u1", user: { email: "s@example.test" } });
     expect(await changeRosterEntry("c1", "r1", "unbind", "t@example.test")).toBe(true);
     expect(db.rosterEntry.findFirst.mock.calls[0][0].where).toEqual({ id: "r1", courseId: "c1" });
     expect(db.rosterEntry.update).toHaveBeenCalledWith({ where: { id: "r1" }, data: { userId: null, boundAt: null } });
@@ -117,5 +125,56 @@ describe("teacher roster actions", () => {
     db.rosterEntry.findFirst.mockResolvedValueOnce(null);
     expect(await changeRosterEntry("other", "r1", "remove", "t@example.test")).toBe(false);
     expect(db.rosterEntry.delete).not.toHaveBeenCalled();
+  });
+});
+
+describe("linkRosterCourses", () => {
+  const held = [{ courseId: "c1", studentNumber: "B1", name: "王小明" }];
+  const free = (courseId: string, name = "王 小明", studentNumber = "B1") => ({ id: `${courseId}-r`, courseId, studentNumber, name, course: { name: `課程 ${courseId}` } });
+
+  it("does nothing for a student who has not joined any course", async () => {
+    expect(await linkRosterCourses(STUDENT)).toEqual([]);
+    expect(db.rosterEntry.findMany).toHaveBeenCalledTimes(1);
+  });
+
+  it("joins free entries with the same student number and name in other courses", async () => {
+    db.rosterEntry.findMany.mockResolvedValueOnce(held).mockResolvedValueOnce([free("c2"), free("c3", "王小名"), free("c4")]);
+    expect(await linkRosterCourses(STUDENT)).toEqual([
+      { courseId: "c2", courseName: "課程 c2" },
+      { courseId: "c4", courseName: "課程 c4" },
+    ]);
+    expect(db.rosterEntry.findMany.mock.calls[1][0].where).toEqual({ userId: null, studentNumber: { in: ["B1"] }, courseId: { notIn: ["c1"] } });
+    // A different name (c3) is left for the join code.
+    expect(db.rosterEntry.updateMany.mock.calls.map((call) => call[0].where)).toEqual([
+      { id: "c2-r", userId: null },
+      { id: "c4-r", userId: null },
+    ]);
+    expect(db.rosterLog.create.mock.calls[0][0].data).toMatchObject({ action: "auto_bound", actorEmail: STUDENT.email, courseId: "c2", studentNumber: "B1", detailJson: { fromCourseId: "c1" } });
+  });
+
+  it("skips entries a teacher unbound from this account and entries taken a moment ago", async () => {
+    db.rosterEntry.findMany.mockResolvedValueOnce(held).mockResolvedValueOnce([free("c2"), free("c3"), free("c4")]);
+    db.rosterLog.findMany.mockResolvedValueOnce([
+      { courseId: "c2", studentNumber: "B1", detailJson: { previousEmail: STUDENT.email } },
+      { courseId: "c3", studentNumber: "B1", detailJson: { previousEmail: "someone@example.test" } },
+    ]);
+    db.rosterEntry.updateMany.mockResolvedValueOnce({ count: 0 }).mockResolvedValueOnce({ count: 1 });
+    expect(await linkRosterCourses(STUDENT)).toEqual([{ courseId: "c4", courseName: "課程 c4" }]);
+    expect(db.rosterEntry.updateMany.mock.calls.map((call) => call[0].where.id)).toEqual(["c3-r", "c4-r"]);
+    expect(loggedActions()).toEqual(["auto_bound"]);
+  });
+});
+
+describe("unbinding a course that linked others", () => {
+  it("also unbinds the entries it linked for that account", async () => {
+    db.rosterEntry.findFirst.mockResolvedValueOnce({ studentNumber: "B1", userId: "u1", user: { email: "s@example.test" } });
+    db.rosterLog.findMany.mockResolvedValueOnce([{ courseId: "c2" }, { courseId: "c2" }, { courseId: "c3" }]);
+    db.rosterEntry.findMany.mockResolvedValueOnce([{ id: "c2-r", courseId: "c2" }]);
+    expect(await changeRosterEntry("c1", "r1", "unbind", "t@example.test")).toBe(true);
+    expect(db.rosterLog.findMany.mock.calls[0][0].where).toEqual({ action: "auto_bound", studentNumber: "B1", detailJson: { path: ["fromCourseId"], equals: "c1" } });
+    expect(db.rosterEntry.findMany.mock.calls[0][0].where).toEqual({ courseId: { in: ["c2", "c3"] }, userId: "u1", studentNumber: "B1" });
+    expect(db.rosterEntry.update.mock.calls.map((call) => call[0].where.id)).toEqual(["c2-r", "r1"]);
+    expect(loggedActions()).toEqual(["auto_unbound", "unbound"]);
+    expect(db.rosterLog.create.mock.calls[0][0].data).toMatchObject({ courseId: "c2", detailJson: { previousEmail: "s@example.test", fromCourseId: "c1" } });
   });
 });

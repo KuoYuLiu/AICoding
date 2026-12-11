@@ -17,7 +17,9 @@ test("signed-out visitors see the sign-in page", async ({ page }) => {
 
 test("student opens the problem from the assignment list", async ({ signedIn: page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "我的作業" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "我的課程" })).toBeVisible();
+  await page.getByTestId("student-course").filter({ hasText: "E2E 程式設計" }).getByRole("link", { name: /^作業與考試/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "E2E 程式設計" })).toBeVisible();
   await page.getByRole("link", { name: /從 1 加到 n/ }).click();
 
   await expect(page).toHaveURL(/\/courses\/e2e-course\/problems\/sum-to-n$/);
@@ -42,7 +44,7 @@ test("going home and back through links keeps the editor working", async ({ sign
 
   for (let round = 0; round < 2; round++) {
     await page.getByRole("navigation", { name: "導覽路徑" }).getByRole("link", { name: "E2E 程式設計" }).click();
-    await expect(page.getByRole("heading", { name: "我的作業" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "E2E 程式設計" })).toBeVisible();
     await page.getByRole("link", { name: /從 1 加到 n/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: "從 1 加到 n" })).toBeVisible();
     await expect(page.locator(".monaco-editor .view-lines")).toBeVisible();

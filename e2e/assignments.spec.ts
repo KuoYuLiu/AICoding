@@ -79,7 +79,7 @@ test("a teacher creates an assignment that opens at its start time and closes at
   const context = await browser.newContext();
   const student = await context.newPage();
   await signIn(student, baseURL ?? "http://localhost:3100", STUDENT);
-  await student.goto("/");
+  await student.goto(`/courses/${COURSE}`);
   const assignment = student.getByTestId("student-assignment").filter({ hasText: "第二週 迴圈" });
   await expect(assignment).toContainText("尚未開始");
   await expect(assignment).toContainText("共 1 題，開始後就能作答。");
@@ -98,14 +98,14 @@ test("a teacher creates an assignment that opens at its start time and closes at
   await expect(card.getByTestId("assignment-window")).toHaveText(/^截止 /);
 
   // The student can open the problem.
-  await student.goto("/");
+  await student.goto(`/courses/${COURSE}`);
   await assignment.getByRole("link", { name: /從 1 加到 n/ }).click();
   await expect(student).toHaveURL(new RegExp(`${URL}$`));
   await expect(student.locator(".monaco-editor")).toBeVisible();
 
   // At the deadline the open attempt is handed in: nothing written gives a confirmed 0.
   await withDb((db) => db.query(`UPDATE "Assignment" SET "endsAt" = now() - interval '1 minute' WHERE "courseId" = $1`, [COURSE]));
-  await student.goto("/");
+  await student.goto(`/courses/${COURSE}`);
   await expect(assignment).toContainText("已截止");
   await expect(assignment).toContainText("未完成");
   const status = await withDb(async (db) => (await db.query(`SELECT status FROM "Attempt" WHERE "courseId" = $1`, [COURSE])).rows[0]?.status);
