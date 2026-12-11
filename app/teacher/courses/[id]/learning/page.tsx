@@ -15,10 +15,11 @@ import { PlacementBadge } from "@/components/placement/placement-result";
 import { ClassPlacementView } from "@/components/placement/class-placement";
 import { hasPlacementTest } from "@/lib/placement/bank";
 import { summarizeClassPlacement } from "@/lib/placement/class-summary";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 export default function LearningMapPage({ params }: PageProps<"/teacher/courses/[id]/learning">) {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <LearningMap params={params} />
     </Suspense>
   );

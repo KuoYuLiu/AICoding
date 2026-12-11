@@ -9,6 +9,12 @@ import { getConceptCatalog, getConceptUnits } from "@/lib/concepts/catalog";
 import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from "@/lib/problems/difficulty";
 import type { BankChoice, TeacherAssignment } from "@/lib/courses/assignments";
 import { formatAssignmentWindow } from "@/lib/format/time";
+import { LoadingProgress } from "@/components/ui/loading-progress";
+import { fetchJsonWithProgress } from "@/lib/progress/fetch";
+import { expectedMsForItems } from "@/lib/progress/progress";
+
+/** About how many problems a language has in the bank, for the loading estimate before the size is known. */
+const BANK_SIZE_GUESS = 500;
 
 type Mode = TeacherAssignment["mode"];
 
@@ -58,6 +64,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
   // The bank is read when the form opens, not with the page: a language can have hundreds of problems.
   const [bank, setBank] = useState<BankChoice[] | null>(null);
   const [bankError, setBankError] = useState(false);
+  const [bankProgress, setBankProgress] = useState<number | null>(null);
   const [bankTry, setBankTry] = useState(0);
   const needBank = editing !== null && bank === null;
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
@@ -65,10 +72,14 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
   useEffect(() => {
     if (!needBank) return;
     let cancelled = false;
-    fetch(`/api/teacher/courses/${courseId}/assignments`)
-      .then(async (response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        const data = (await response.json()) as { bank: BankChoice[] };
+    // A language's bank is a few hundred problems; the bar follows the bytes once the server says the size.
+    fetchJsonWithProgress<{ bank: BankChoice[] }>(`/api/teacher/courses/${courseId}/assignments`, {
+      expectedMs: expectedMsForItems(BANK_SIZE_GUESS),
+      onProgress: (fraction) => {
+        if (!cancelled) setBankProgress(fraction);
+      },
+    })
+      .then((data) => {
         if (!cancelled) setBank(data.bank);
       })
       .catch(() => {
@@ -135,6 +146,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
               題庫載入失敗。
               <button type="button" onClick={() => {
                   setBankError(false);
+                  setBankProgress(null);
                   setBankTry((value) => value + 1);
                 }} className={secondary}>
                 再試一次
@@ -144,9 +156,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
               </button>
             </p>
           ) : (
-            <p role="status" className="text-sm text-zinc-500">
-              載入題庫中…
-            </p>
+            <LoadingProgress label="載入題庫中" fraction={bankProgress} expectedMs={expectedMsForItems(BANK_SIZE_GUESS)} className="!mx-0" />
           )}
         </section>
       )}
@@ -165,6 +175,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
             setEditing(null);
             // Which assignment holds each problem may have changed; read the bank again next time.
             setBank(null);
+            setBankProgress(null);
             if (text) setNotice(text);
           }}
         />

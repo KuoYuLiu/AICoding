@@ -4,10 +4,11 @@ import { ProblemForm } from "@/components/teacher/problem-form";
 import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { listLanguages } from "@/lib/languages";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 export default function NewProblemPage() {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <NewProblem />
     </Suspense>
   );

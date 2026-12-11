@@ -8,10 +8,11 @@ import { requireStaff } from "@/lib/auth/teacher";
 import { listStaffCourses } from "@/lib/courses/repository";
 import { countWaitingByCourse } from "@/lib/grading/review";
 import { getLanguage, listLanguages } from "@/lib/languages";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 export default function CoursesPage() {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <Courses />
     </Suspense>
   );
