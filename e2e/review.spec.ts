@@ -78,6 +78,16 @@ test("a teacher edits, confirms and publishes, and only then the student sees th
   await expect(teacher.getByTestId("grade-status").first()).toHaveText("已公佈");
   await expect(teacher.getByRole("button", { name: "請 AI 重改" })).toHaveCount(0);
 
+  // Back on the course through the breadcrumb, the published attempt is under its new status without a reload.
+  await teacher.getByRole("navigation", { name: "導覽路徑" }).getByRole("link", { name: /審核作答$/ }).click();
+  const group = teacher.getByTestId("review-group");
+  await expect(group.getByTestId("review-status-published")).toHaveText("已公佈1");
+  await group.getByTestId("review-status-published").click();
+  // The problem may still be open from before; open it if not.
+  const problem = group.getByTestId("review-problem").getByRole("button");
+  if ((await problem.getAttribute("aria-expanded")) !== "true") await problem.click();
+  await expect(group.getByTestId("queue-row").filter({ hasText: "測試學生" }).getByTestId("grade-status")).toHaveText("已公佈");
+
   await student.reload();
   await expect(student.getByTestId("grade-card")).toContainText("80");
   await expect(student.getByTestId("grade-card")).toContainText("題目理解");
@@ -129,10 +139,11 @@ test("each assignment on the review tab splits its attempts by grade status", as
   await expect(teacher.getByTestId("grade-status").first()).toHaveText("教師已確認");
 
   // Going back keeps the chosen status and the opened problem; the confirmed attempt moved to its own tab.
+  // The list reads the changed grade again without a reload.
   await teacher.goBack();
   await expect(group.getByTestId("review-status-ai-graded")).toHaveAttribute("aria-selected", "true");
-  await teacher.reload();
-  await expect(group.getByTestId("review-status-ai-graded")).toHaveAttribute("aria-selected", "true");
+  await expect(group.getByTestId("review-status-ai-graded")).toHaveText("AI 已評0");
+  await expect(group.getByTestId("review-status-confirmed")).toHaveText("教師已確認1");
   await expect(group.getByTestId("queue-row")).toHaveCount(0);
   await expect(group.getByTestId("review-status-empty")).toBeVisible();
   await group.getByTestId("review-status-confirmed").click();
