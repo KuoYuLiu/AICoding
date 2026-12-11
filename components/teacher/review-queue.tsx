@@ -1,8 +1,11 @@
+import { LockedAttempts } from "@/components/teacher/locked-attempts";
 import { ReviewGroup } from "@/components/teacher/review-group";
+import type { LockedAttempt } from "@/lib/exam/repository";
 import { groupQueueByAssignment, type QueueCount } from "@/lib/grading/review";
 
 /** A course's finished attempts, one card per assignment or exam with its own grade status tabs, split by problem inside. */
-export function ReviewQueue({ courseId, counts, canPublish }: { courseId: string; counts: QueueCount[]; canPublish: boolean }) {
+/** `locked`: attempts locked for reaching the violation limit, listed first for the teacher to unlock. */
+export function ReviewQueue({ courseId, counts, canPublish, locked = [], canUnlock = false }: { courseId: string; counts: QueueCount[]; canPublish: boolean; locked?: LockedAttempt[]; canUnlock?: boolean }) {
   const groups = groupQueueByAssignment(counts);
   const waiting = groups.reduce((sum, group) => sum + group.waiting, 0);
   const total = groups.reduce((sum, group) => sum + group.total, 0);
@@ -20,6 +23,8 @@ export function ReviewQueue({ courseId, counts, canPublish }: { courseId: string
           待處理 <span data-testid="review-waiting" className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{waiting}</span> 份，共 {total} 份
         </p>
       </div>
+
+      <LockedAttempts courseId={courseId} items={locked} canUnlock={canUnlock} />
 
       {groups.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">

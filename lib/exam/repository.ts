@@ -1,5 +1,7 @@
 import { getDb } from "@/lib/db";
 import { INTEGRITY_LABELS, type IntegrityKind } from "@/lib/attempts/integrity";
+import { courseScope } from "@/lib/courses/access";
+import type { AssignmentMode, Role } from "@/lib/generated/prisma/enums";
 
 /**
  * What counts against the limit: leaving the solving screen, text that was likely pasted
@@ -155,3 +157,76 @@ export const EXAM_EVENT_LABELS: Record<string, string> = {
   locked: "達到上限，已鎖定",
   unlocked: "老師解鎖",
 };
+
+/** Kinds that can lock an attempt, for telling the teacher what happened. */
+const VIOLATION_KINDS: readonly string[] = LEAVE_KINDS;
+
+export interface LockedAttempt {
+  attemptId: string;
+  studentName: string;
+  /** Null until the student binds a roster entry. */
+  studentNumber: string | null;
+  problemTitle: string;
+  /** The problem's place within its assignment. */
+  problemOrder: number;
+  assignment: { id: string; title: string; mode: AssignmentMode } | null;
+  lockedAt: string | null;
+  leaveCount: number;
+  leaveLimit: number | null;
+  /** Violations since the last unlock, by kind (EXAM_EVENT_LABELS names them). */
+  violations: { kind: string; count: number }[];
+  /** A published 0 cannot be reopened (unlockAttempt refuses it). */
+  published: boolean;
+}
+
+/**
+ * The course's attempts locked for reaching the violation limit (exams and limited homework), newest
+ * first, for the teacher to see per assignment and unlock. Null when the viewer neither teaches nor assists on the course.
+ */
+export async function listLockedAttempts(viewer: { id: string; role: Role }, courseId: string): Promise<LockedAttempt[] | null> {
+  const db = getDb();
+  const course = await db.course.findFirst({ where: { id: courseId, ...courseScope(viewer) }, select: { id: true } });
+  if (!course) return null;
+  const attempts = await db.attempt.findMany({
+    where: { courseId: course.id, status: "LOCKED", reviewOfId: null },
+    orderBy: { finishedAt: "desc" },
+    select: {
+      id: true,
+      finishedAt: true,
+      leaveCount: true,
+      user: { select: { name: true, email: true, roster: { where: { courseId: course.id }, select: { studentNumber: true, name: true } } } },
+      problem: {
+        select: {
+          title: true,
+          courses: { where: { courseId: course.id }, select: { order: true, assignment: { select: { id: true, title: true, mode: true, leaveLimit: true } } } },
+        },
+      },
+      examEvents: { orderBy: { createdAt: "asc" }, select: { kind: true } },
+      grades: { orderBy: { version: "desc" }, take: 1, select: { status: true } },
+    },
+  });
+  return attempts.map((attempt): LockedAttempt => {
+    const entry = attempt.user.roster[0];
+    const placement = attempt.problem.courses[0];
+    const assignment = placement?.assignment ?? null;
+    // Only what happened since the teacher last unlocked it.
+    const lastUnlock = attempt.examEvents.map((event) => event.kind).lastIndexOf("unlocked");
+    const counts = new Map<string, number>();
+    for (const event of attempt.examEvents.slice(lastUnlock + 1)) {
+      if (VIOLATION_KINDS.includes(event.kind)) counts.set(event.kind, (counts.get(event.kind) ?? 0) + 1);
+    }
+    return {
+      attemptId: attempt.id,
+      studentName: entry?.name ?? attempt.user.name ?? attempt.user.email,
+      studentNumber: entry?.studentNumber ?? null,
+      problemTitle: attempt.problem.title,
+      problemOrder: placement?.order ?? 0,
+      assignment: assignment && { id: assignment.id, title: assignment.title, mode: assignment.mode },
+      lockedAt: attempt.finishedAt?.toISOString() ?? null,
+      leaveCount: attempt.leaveCount,
+      leaveLimit: assignment?.leaveLimit ?? null,
+      violations: [...counts].map(([kind, count]) => ({ kind, count })),
+      published: attempt.grades[0]?.status === "PUBLISHED",
+    };
+  });
+}

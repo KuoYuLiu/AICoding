@@ -74,7 +74,10 @@ test("a crash can be handed to the assistant with one click", async ({ signedIn:
 
 test("over-long messages cannot be sent", async ({ signedIn: page }) => {
   await page.goto(STUDENT_PROBLEM_URL);
-  await input(page).fill("字".repeat(1001));
+  // Grown a few characters at a time (as an input method commits them): a long text appearing at once is taken
+  // out as likely pasted (lib/attempts/revert.ts).
+  for (let length = 25; length < 1001; length += 25) await input(page).fill("字".repeat(length));
+  await input(page).pressSequentially("字");
   await expect(page.getByText("1001 / 1000")).toBeVisible();
   await expect(page.getByRole("button", { name: "送出" })).toBeDisabled();
 });

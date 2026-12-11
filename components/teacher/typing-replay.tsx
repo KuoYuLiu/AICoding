@@ -16,6 +16,7 @@ function clock(ms: number): string {
 function describe(step: ReplayStep): string {
   if (step.k === "undo") return "復原（Ctrl+Z）";
   if (step.k === "redo") return "重做";
+  if (step.k === "revert") return "↺ 偵測到異常，系統把程式還原到異常前";
   const typed = step.x.length;
   if (step.f) return `⚑ 疑似貼上：一次出現 ${typed} 字`;
   if (typed === 0) return `刪除 ${step.d} 字`;

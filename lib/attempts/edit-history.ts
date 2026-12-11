@@ -5,7 +5,8 @@ export { LARGE_INSERT_CHARS };
 export const MAX_CODE_CHARS = 50_000;
 export const MAX_EDITS_PER_SAVE = 1_000;
 
-export type EditKind = "edit" | "undo" | "redo";
+/** `revert`: the page put the code back to before an anomaly (lib/attempts/revert.ts), not the student. */
+export type EditKind = "edit" | "undo" | "redo" | "revert";
 
 export interface EditSample {
   /** Client time in ms since epoch. */
@@ -41,7 +42,7 @@ function parseEdit(value: unknown): EditSample | null {
   const { at, inserted, deleted, kind, suspect, text, offset, insert } = value as Record<string, unknown>;
   if (typeof at !== "number" || !Number.isFinite(at)) return null;
   if (!isCount(inserted) || !isCount(deleted)) return null;
-  if (kind !== "edit" && kind !== "undo" && kind !== "redo") return null;
+  if (kind !== "edit" && kind !== "undo" && kind !== "redo" && kind !== "revert") return null;
   if (offset !== undefined && !isCount(offset)) return null;
   if (insert !== undefined && typeof insert !== "string") return null;
   // Both or neither: a position without its text cannot be replayed.

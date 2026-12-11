@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
-  attempt: { findUnique: vi.fn(), findFirst: vi.fn(), findUniqueOrThrow: vi.fn(), updateMany: vi.fn(), update: vi.fn() },
+  attempt: { findUnique: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), findUniqueOrThrow: vi.fn(), updateMany: vi.fn(), update: vi.fn() },
+  course: { findFirst: vi.fn() },
   courseProblem: { findUnique: vi.fn() },
   examEvent: { findFirst: vi.fn(), create: vi.fn() },
   grade: { findFirst: vi.fn(), create: vi.fn() },
@@ -10,7 +11,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { recordIntegrity, recordLeave, unlockAttempt } from "./repository";
+import { listLockedAttempts, recordIntegrity, recordLeave, unlockAttempt } from "./repository";
 
 const NOW = new Date("2026-12-10T02:00:00Z");
 const open = { userId: "u1", status: "IN_PROGRESS", courseId: "c1", problemId: "p1", leaveCount: 0 };
@@ -128,5 +129,53 @@ describe("unlockAttempt", () => {
     db.attempt.findFirst.mockResolvedValueOnce(null);
     expect(await unlockAttempt("a1", null, "a@example.test")).toBe("not_found");
     expect(db.attempt.findFirst.mock.calls[0][0].where).toEqual({ id: "a1", courseId: { not: null } });
+  });
+});
+
+describe("listLockedAttempts", () => {
+  const row = (overrides: Record<string, unknown> = {}) => ({
+    id: "a1",
+    finishedAt: NOW,
+    leaveCount: 3,
+    user: { name: "Google 名", email: "s@example.test", roster: [{ studentNumber: "B001", name: "王小明" }] },
+    problem: { title: "加總", courses: [{ order: 2, assignment: { id: "as1", title: "期中考", mode: "EXAM", leaveLimit: 3 } }] },
+    examEvents: [{ kind: "blur" }, { kind: "locked" }, { kind: "unlocked" }, { kind: "hidden" }, { kind: "paste" }, { kind: "paste" }, { kind: "time_up" }, { kind: "locked" }],
+    grades: [{ status: "TEACHER_CONFIRMED" }],
+    ...overrides,
+  });
+
+  it("lists the course's locked attempts with what was counted since the last unlock", async () => {
+    db.course.findFirst.mockResolvedValueOnce({ id: "c1" });
+    db.attempt.findMany.mockResolvedValueOnce([row()]);
+    expect(await listLockedAttempts({ id: "t1", role: "TEACHER" }, "c1")).toEqual([
+      {
+        attemptId: "a1",
+        studentName: "王小明",
+        studentNumber: "B001",
+        problemTitle: "加總",
+        problemOrder: 2,
+        assignment: { id: "as1", title: "期中考", mode: "EXAM" },
+        lockedAt: NOW.toISOString(),
+        leaveCount: 3,
+        leaveLimit: 3,
+        violations: [
+          { kind: "hidden", count: 1 },
+          { kind: "paste", count: 2 },
+        ],
+        published: false,
+      },
+    ]);
+    const query = db.attempt.findMany.mock.calls[0][0];
+    expect(query.where).toEqual({ courseId: "c1", status: "LOCKED", reviewOfId: null });
+    expect(db.course.findFirst.mock.calls[0][0].where).toEqual({ id: "c1", OR: [{ ownerId: "t1" }, { staff: { some: { userId: "t1" } } }] });
+  });
+
+  it("marks published zeros, which cannot be unlocked, and refuses other courses", async () => {
+    db.course.findFirst.mockResolvedValueOnce({ id: "c1" });
+    db.attempt.findMany.mockResolvedValueOnce([row({ grades: [{ status: "PUBLISHED" }], user: { name: null, email: "s@example.test", roster: [] }, problem: { title: "x", courses: [] } })]);
+    const [item] = (await listLockedAttempts({ id: "t1", role: "TEACHER" }, "c1")) ?? [];
+    expect(item).toMatchObject({ published: true, studentName: "s@example.test", studentNumber: null, assignment: null, leaveLimit: null });
+    db.course.findFirst.mockResolvedValueOnce(null);
+    expect(await listLockedAttempts({ id: "t9", role: "TEACHER" }, "c1")).toBeNull();
   });
 });

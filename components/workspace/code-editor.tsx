@@ -7,6 +7,7 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import type { EditSample } from "@/lib/attempts/edit-history";
 import { isProbe } from "@/lib/attempts/integrity-probe";
 import { TypingMonitor } from "@/lib/attempts/paste-detect";
+import { textChange } from "@/lib/attempts/revert";
 import { suggestionsAt } from "@/lib/editor/completions";
 import type { CompletionEntry } from "@/lib/languages";
 
@@ -27,6 +28,8 @@ interface CodeEditorProps {
   onRunShortcut?: () => void;
   /** Suggestions to offer (Tab accepts); null turns them off, as in an exam that does not allow them. */
   completions?: CompletionEntry[] | null;
+  /** Filled with a function that puts the code back to an earlier value (after an anomaly, lib/attempts/revert.ts). */
+  restoreRef?: RefObject<((code: string) => void) | null>;
 }
 
 type Callbacks = Pick<CodeEditorProps, "initialValue" | "onChange" | "onBlockedInput" | "onRunShortcut">;
@@ -105,10 +108,10 @@ function registerSuggestions(monaco: typeof MonacoApi, language: string, entries
   });
 }
 
-/** Wires up the paste/drop guards and change reporting; returns what undoes it. */
-function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi, callbacks: RefObject<Callbacks>): () => void {
+/** Wires up the paste/drop guards and change reporting; returns what undoes it and a way to put the code back. */
+function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi, callbacks: RefObject<Callbacks>): { detach: () => void; restore: (code: string) => void } {
   const node = instance.getDomNode();
-  if (!node) return () => undefined;
+  if (!node) return { detach: () => undefined, restore: () => undefined };
 
   const block = (kind: BlockedInput) => (event: Event) => {
     event.preventDefault();
@@ -160,7 +163,28 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
 
   // Set before listening, so loading the saved code is not recorded as an edit.
   instance.getModel()?.setValue(callbacks.current.initialValue());
+  // Putting the code back after an anomaly: one change, recorded as the page's ("revert"), not checked
+  // for pasting, and with the undo history cleared so Ctrl+Z cannot bring the removed text back.
+  let restoring: { before: string } | null = null;
+  const restore = (code: string) => {
+    const model = instance.getModel();
+    if (!model || model.getValue() === code) return;
+    const position = instance.getPosition();
+    restoring = { before: model.getValue() };
+    try {
+      model.setValue(code);
+    } finally {
+      restoring = null;
+    }
+    if (position) instance.setPosition(model.validatePosition(position));
+  };
   const changes = instance.onDidChangeModelContent((event) => {
+    if (restoring) {
+      const after = instance.getValue();
+      const change = textChange(restoring.before, after);
+      callbacks.current.onChange(after, [{ at: Date.now(), inserted: change.insert.length, deleted: change.deleted, kind: "revert", offset: change.offset, insert: change.insert }]);
+      return;
+    }
     const kind = event.isUndoing ? "undo" : event.isRedoing ? "redo" : "edit";
     const at = Date.now();
     // Monaco lists the changes from the end of the code backwards, so they replay in this order.
@@ -175,7 +199,7 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
   });
 
   instance.focus();
-  return () => {
+  const detach = () => {
     node.removeEventListener("paste", blockPaste, true);
     node.removeEventListener("drop", blockDrop, true);
     node.removeEventListener("dragover", refuseDrag, true);
@@ -184,6 +208,7 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
     pasteGuard.dispose();
     changes.dispose();
   };
+  return { detach, restore };
 }
 
 /**
@@ -194,7 +219,7 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
  * pages the student navigated away from mounted but hidden, and shows them again on the way back;
  * a wrapper that reuses its first editor then hits a disposed one ("InstantiationService has been disposed").
  */
-export function CodeEditor({ initialValue, language, dark, readOnly = false, onChange, onBlockedInput, onRunShortcut, completions = null }: CodeEditorProps) {
+export function CodeEditor({ initialValue, language, dark, readOnly = false, onChange, onBlockedInput, onRunShortcut, completions = null, restoreRef }: CodeEditorProps) {
   const container = useRef<HTMLDivElement>(null);
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
   const monacoRef = useRef<typeof MonacoApi | null>(null);
@@ -204,9 +229,9 @@ export function CodeEditor({ initialValue, language, dark, readOnly = false, onC
     callbacks.current = { initialValue, onChange, onBlockedInput, onRunShortcut };
   });
   // Read when the editor is created; later changes go through the effects below.
-  const settings = useRef({ dark, readOnly, completions });
+  const settings = useRef({ dark, readOnly, completions, restoreRef });
   useEffect(() => {
-    settings.current = { dark, readOnly, completions };
+    settings.current = { dark, readOnly, completions, restoreRef };
   });
 
   useEffect(() => {
@@ -228,9 +253,12 @@ export function CodeEditor({ initialValue, language, dark, readOnly = false, onC
         });
         editorRef.current = instance;
         monacoRef.current = monaco;
-        const detach = attach(instance, monaco, callbacks);
+        const { detach, restore } = attach(instance, monaco, callbacks);
+        const target = settings.current.restoreRef;
+        if (target) target.current = restore;
         const provider = hints ? registerSuggestions(monaco, language, hints) : null;
         teardown = () => {
+          if (target?.current === restore) target.current = null;
           provider?.dispose();
           detach();
           const model = instance.getModel();

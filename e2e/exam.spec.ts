@@ -66,11 +66,12 @@ test("an exam locks with 0 points after too many leaves, and the teacher can unl
   await leave(student);
   const warning = student.getByRole("alertdialog", { name: "你離開了考試畫面" });
   await expect(warning).toContainText("第 1 次");
-  await expect(warning).toContainText("再違規 1 次，本題會以 0 分鎖定");
-  await warning.getByRole("button", { name: "回到考試" }).click();
+  await expect(warning).toContainText("還可違規 1 次；達到 2 次時本題會鎖定，不能再作答與提交");
+  await warning.getByRole("button", { name: "我知道了，回到考試" }).click();
   await expect(student.getByTestId("exam-badge")).toHaveText("考試模式 · 違規 1 / 2 次");
   await student.waitForTimeout(2_100); // events closer together count as one leave
   await leave(student);
+  await expect(student.getByRole("alertdialog", { name: "本題已鎖定" })).toContainText("不能再作答與提交");
   await expect(student.getByTestId("closed-notice")).toContainText("本題已鎖定");
   await expect(student.getByRole("button", { name: "執行" })).toBeDisabled();
   await student.goto("/");
