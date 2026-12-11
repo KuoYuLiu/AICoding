@@ -7,6 +7,7 @@ import {
   longestCodeBlockLines,
   PLATFORM_SAFETY_RULES,
   resemblesSolution,
+  usesSimplifiedChinese,
 } from "./guards";
 
 describe("composeSystemPrompt", () => {
@@ -58,6 +59,21 @@ describe("reply check", () => {
   });
 
   it("has a correction for each problem", () => {
-    expect(Object.keys(CORRECTIONS).sort()).toEqual(["resembles_solution", "too_much_code"]);
+    expect(Object.keys(CORRECTIONS).sort()).toEqual(["resembles_solution", "simplified_chinese", "too_much_code"]);
+  });
+
+  it("asks for a rewrite of a reply written in Simplified Chinese", () => {
+    expect(checkReply("没关系，我们把 coins += c 拆开看。", reference)).toBe("simplified_chinese");
+    expect(checkReply("沒關係，我們把 coins += c 拆開看：你覺得這一行做了什麼？", reference)).toBeNull();
+  });
+});
+
+describe("usesSimplifiedChinese", () => {
+  it("counts only prose, and needs a few simplified characters", () => {
+    expect(usesSimplifiedChinese("那么，执行到这一行之后，total 是多少？")).toBe(true);
+    expect(usesSimplifiedChinese("只有一個简字")).toBe(false);
+    expect(usesSimplifiedChinese("看這段：\n```python\nprint('我们这说')\n```\n會印出什麼？")).toBe(false);
+    expect(usesSimplifiedChinese("試試 `print('我们这说')` 會怎樣？")).toBe(false);
+    expect(usesSimplifiedChinese("很好！請你用自己的話說說看，這題的輸入和輸出是什麼？")).toBe(false);
   });
 });

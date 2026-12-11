@@ -46,11 +46,30 @@ export function resemblesSolution(reply: string, referenceSolution: string, stud
   return matched >= 2 && matched / allReference.length >= 0.5;
 }
 
-export type ReplyProblem = "too_much_code" | "resembles_solution" | null;
+/**
+ * Characters written only in Simplified Chinese (their Traditional forms differ, e.g. 们／們、说／說),
+ * common in tutoring replies. Characters shared by both scripts are left out.
+ */
+const SIMPLIFIED_ONLY = new Set(
+  [..."们这说没关么门开时会过还为对发问题现学习个样实点经让该给进动长边认识两书写钱买卖见观视话读语请谢执码变数输计环处应测试错误绍续练习单复杂论华远闻"],
+);
+/** Simplified characters outside code blocks before a reply counts as written in Simplified Chinese. */
+export const SIMPLIFIED_THRESHOLD = 3;
+
+/** True when the reply's prose (code blocks and inline code left out) is written in Simplified Chinese. */
+export function usesSimplifiedChinese(reply: string): boolean {
+  const prose = reply.replace(/```[\s\S]*?(```|$)/g, "").replace(/`[^`\n]*`/g, "");
+  let count = 0;
+  for (const char of prose) if (SIMPLIFIED_ONLY.has(char) && ++count >= SIMPLIFIED_THRESHOLD) return true;
+  return false;
+}
+
+export type ReplyProblem = "too_much_code" | "resembles_solution" | "simplified_chinese" | null;
 
 export function checkReply(reply: string, referenceSolution: string, studentCode = "", maxCodeLines = 3): ReplyProblem {
   if (exceedsCodeLimit(reply, maxCodeLines)) return "too_much_code";
   if (resemblesSolution(reply, referenceSolution, studentCode)) return "resembles_solution";
+  if (usesSimplifiedChinese(reply)) return "simplified_chinese";
   return null;
 }
 
@@ -65,6 +84,7 @@ export function correctionFor(problem: Exclude<ReplyProblem, null>, maxCodeLines
 export const CORRECTIONS: Record<Exclude<ReplyProblem, null>, string> = {
   too_much_code: "你上一版的回覆包含超過 3 行的程式碼。請重寫：不要給程式碼，或只用與本題無關、3 行以內的小例子，並用一個問題引導學生自己想。",
   resembles_solution: "你上一版的回覆太接近本題的完整解答。請重寫：不要寫出解法的程式碼，改用一個問題引導學生想下一小步。",
+  simplified_chinese: "你上一版的回覆用了簡體中文。請把同樣的內容全部改用繁體中文（台灣用語）重寫，其他不變。",
 };
 
 /** Used when even the rewrite fails the check. */
