@@ -3,17 +3,20 @@
 import { useCallback, useRef, useState } from "react";
 import type { ChatMessageView } from "@/lib/ai/chat-constants";
 import type { ReviewLink } from "@/lib/self-study/reviews";
+import type { KeyPoint } from "@/lib/self-study/key-points";
 
 export interface ChatState {
   messages: ChatMessageView[];
   stage: number;
+  /** Self-study key point check; null before the list or outside self-study. */
+  keyPoints: KeyPoint[] | null;
   sending: boolean;
   error: string | null;
 }
 
 /** Chat with the AI assistant. The student's message shows at once; the reply follows. */
-export function useChat(attemptId: string, initial: { messages: ChatMessageView[]; stage: number }, onReview?: (review: ReviewLink) => void) {
-  const [state, setState] = useState<ChatState>({ ...initial, sending: false, error: null });
+export function useChat(attemptId: string, initial: { messages: ChatMessageView[]; stage: number; keyPoints?: KeyPoint[] | null }, onReview?: (review: ReviewLink) => void) {
+  const [state, setState] = useState<ChatState>({ ...initial, keyPoints: initial.keyPoints ?? null, sending: false, error: null });
   const busy = useRef(false);
 
   const send = useCallback(
@@ -30,7 +33,7 @@ export function useChat(attemptId: string, initial: { messages: ChatMessageView[
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message }),
         });
-        const data = (await response.json().catch(() => ({}))) as { reply?: ChatMessageView; stage?: number; error?: string; review?: ReviewLink };
+        const data = (await response.json().catch(() => ({}))) as { reply?: ChatMessageView; stage?: number; error?: string; review?: ReviewLink; keyPoints?: KeyPoint[] | null };
         if (!response.ok || !data.reply) {
           // A message the server refused before saving (rate limit, too long) is taken back so it can be resent.
           const saved = response.status >= 500;
@@ -46,6 +49,7 @@ export function useChat(attemptId: string, initial: { messages: ChatMessageView[
         setState((current) => ({
           messages: [...current.messages, reply],
           stage: data.stage ?? current.stage,
+          keyPoints: data.keyPoints !== undefined ? data.keyPoints : current.keyPoints,
           sending: false,
           error: null,
         }));

@@ -186,3 +186,66 @@ test("the teacher turns self-study on in the course settings and sees AI problem
   await expect(row.getByTestId("ai-problem-badge")).toHaveText("AI 出題・待審");
   await teacher.screenshot({ path: "test-results/self-study/06-bank-ai-badge.png" });
 });
+
+test("the assistant lists the key points first and checks each one before guiding", async ({ signedIn: student, browser, baseURL }) => {
+  await student.setViewportSize({ width: 1440, height: 900 });
+  await student.goto(STUDENT_PROBLEM_URL);
+  const chat = student.getByRole("log", { name: "對話紀錄" });
+  await expect(chat).toContainText("先幫你整理這題的解題重點");
+  const input = student.getByRole("textbox", { name: "輸入訊息給 AI 助理" });
+  // The greeting is the first assistant bubble.
+  const send = async (text: string, bubbles: number) => {
+    await input.fill(text);
+    await input.press("Enter");
+    await expect(student.getByTestId("chat-assistant")).toHaveCount(bubbles, { timeout: 15_000 });
+  };
+
+  await send("準備好了", 2);
+  const points = student.getByTestId("key-points");
+  await expect(points).toContainText("解題重點 0 / 3");
+  await expect(points).toContainText("用迴圈重複做固定次數");
+  await student.screenshot({ path: "test-results/self-study/09-key-points-listed.png" });
+
+  // Not knowing a point keeps it open; answering ticks it off.
+  await send("我不會", 3);
+  await expect(points).toContainText("解題重點 0 / 3");
+  await send("輸入一個整數 n，輸出 1 加到 n 的總和", 4);
+  await expect(points).toContainText("解題重點 1 / 3");
+  await expect(points.getByText("看懂題目的輸入和輸出（已確認）")).toHaveCount(1);
+  await student.screenshot({ path: "test-results/self-study/10-key-points-checking.png" });
+
+  await send("會印出 3 行", 5);
+  await send("用一個變數每次加上去", 6);
+  await expect(points).toContainText("解題重點 3 / 3：都確認了，開始解題");
+  await expect(student.getByTestId("chat-assistant").last()).toContainText("我們開始解題");
+  await student.screenshot({ path: "test-results/self-study/11-key-points-done.png" });
+  const stored = await withDb(async (db) => (await db.query(`SELECT "keyPoints" FROM "Attempt" WHERE "userId" = $1 AND "reviewOfId" IS NULL`, [E2E_STUDENT.id])).rows[0].keyPoints);
+  expect(stored).toEqual([
+    { text: "看懂題目的輸入和輸出", passed: true },
+    { text: "用迴圈重複做固定次數", passed: true },
+    { text: "把每次的數字累加到一個變數", passed: true },
+  ]);
+
+  // The list stays after a reload; dark mode on a phone.
+  await withDb((db) => db.query(`UPDATE "Attempt" SET "keyPoints" = '[{"text":"看懂題目的輸入和輸出","passed":true},{"text":"用迴圈重複做固定次數","passed":false},{"text":"把每次的數字累加到一個變數","passed":false}]' WHERE "userId" = $1 AND "reviewOfId" IS NULL`, [E2E_STUDENT.id]));
+  const context = await browser.newContext({ colorScheme: "dark", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const phone = await context.newPage();
+  const { signIn } = await import("./fixtures");
+  await signIn(phone, baseURL ?? "http://localhost:3100");
+  await phone.goto(STUDENT_PROBLEM_URL);
+  await phone.getByRole("tab", { name: /AI 助理/ }).click();
+  await expect(phone.getByTestId("key-points").filter({ visible: true })).toContainText("解題重點 1 / 3");
+  await phone.screenshot({ path: "test-results/self-study/12-key-points-mobile-dark.png" });
+  await context.close();
+});
+
+test("without self-study the assistant opens with the usual greeting and no key points", async ({ signedIn: student }) => {
+  await withDb((db) => db.query(`UPDATE "Course" SET "selfStudy" = false WHERE id = $1`, [E2E_COURSE.id]));
+  await student.goto(STUDENT_PROBLEM_URL);
+  const input = student.getByRole("textbox", { name: "輸入訊息給 AI 助理" });
+  await input.fill("準備好了");
+  await input.press("Enter");
+  await expect(student.getByTestId("chat-assistant")).toHaveCount(2, { timeout: 15_000 });
+  await expect(student.getByRole("log", { name: "對話紀錄" })).not.toContainText("解題重點");
+  await expect(student.getByTestId("key-points")).toHaveCount(0);
+});

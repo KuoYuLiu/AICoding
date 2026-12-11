@@ -25,6 +25,8 @@ export interface ModelReply {
   review?: string;
   /** A reference material id (from the assignment's list) to show under the reply; empty or missing for none. Validated by the caller. */
   reference?: string;
+  /** Self-study: the key point check list ({ point, passed } items). Validated by the caller. */
+  keyPoints?: unknown;
   inputTokens: number;
   outputTokens: number;
 }
@@ -54,8 +56,21 @@ const REPLY_SCHEMA = {
     },
     review: { type: "string", description: "自學模式要出複習題的知識點代號；不出題時為空字串" },
     reference: { type: "string", description: "附在回覆下方的參考教材代號；不附時為空字串" },
+    keyPoints: {
+      type: "array",
+      description: "自學模式的解題重點檢核清單（其他模式一律空陣列）",
+      items: {
+        type: "object",
+        properties: {
+          point: { type: "string", description: "一個解題重點，不含程式碼" },
+          passed: { type: "boolean", description: "學生已確認會了" },
+        },
+        required: ["point", "passed"],
+        additionalProperties: false,
+      },
+    },
   },
-  required: ["reply", "stage", "diagnosis", "review", "reference"],
+  required: ["reply", "stage", "diagnosis", "review", "keyPoints", "reference"],
   additionalProperties: false,
 } as const;
 
@@ -89,13 +104,14 @@ export class ClaudeAssistantModel implements AssistantModel {
       return { reply: REFUSAL_REPLY, stage: 0, inputTokens, outputTokens: usage.output_tokens };
     }
     const text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
-    const parsed = JSON.parse(text) as { reply: string; stage: number; diagnosis?: unknown; review?: unknown; reference?: unknown };
+    const parsed = JSON.parse(text) as { reply: string; stage: number; diagnosis?: unknown; review?: unknown; keyPoints?: unknown; reference?: unknown };
     return {
       reply: parsed.reply,
       stage: parsed.stage,
       diagnosis: parsed.diagnosis,
       review: typeof parsed.review === "string" ? parsed.review : "",
       reference: typeof parsed.reference === "string" ? parsed.reference : "",
+      keyPoints: parsed.keyPoints,
       inputTokens,
       outputTokens: usage.output_tokens,
     };
@@ -111,8 +127,9 @@ export class ClaudeAssistantModel implements AssistantModel {
  */
 export class FakeAssistantModel implements AssistantModel {
   async generate(request: ModelRequest): Promise<ModelReply> {
-    const reply = await this.draft(request);
-    return { ...reply, diagnosis: fakeDiagnosis(request), review: fakeReview(request), reference: fakeReference(request) };
+    const check = fakeKeyPointCheck(request);
+    const reply = check && !(request.history.at(-1)?.content ?? "").includes("__FAKE_LEAK__") ? { ...check, inputTokens: 10, outputTokens: 10 } : await this.draft(request);
+    return { ...reply, diagnosis: fakeDiagnosis(request), review: fakeReview(request), keyPoints: check?.keyPoints ?? [], reference: fakeReference(request) };
   }
 
   private async draft({ history, correction }: ModelRequest): Promise<ModelReply> {
@@ -137,6 +154,34 @@ export class FakeAssistantModel implements AssistantModel {
 function fakeReference({ system, history }: ModelRequest): string {
   const first = /# 參考教材\n[\s\S]*?\n- ([\w-]+)：/.exec(system)?.[1];
   return first && /不太?懂/.test(history.at(-1)?.content ?? "") ? first : "";
+}
+
+const FAKE_KEY_POINTS = ["看懂題目的輸入和輸出", "用迴圈重複做固定次數", "把每次的數字累加到一個變數"];
+
+/**
+ * Self-study key point check: lists three fixed points, then each student message ticks the next one
+ * off unless it says 「不會」. Null once the check is done (or outside self-study).
+ */
+function fakeKeyPointCheck({ system, history, status }: ModelRequest): { reply: string; stage: number; keyPoints: { point: string; passed: boolean }[] } | null {
+  if (!system.includes("自學模式：講解與複習題")) return null;
+  if (status.includes("解題重點檢核：還沒整理")) {
+    return {
+      reply: `開始寫程式前，我們先整理這題的解題重點：\n${FAKE_KEY_POINTS.map((point, index) => `${index + 1}. ${point}`).join("\n")}\n\n我們一個一個確認。第一點：用你自己的話說說，這題的輸入和輸出是什麼？`,
+      stage: 1,
+      keyPoints: FAKE_KEY_POINTS.map((point) => ({ point, passed: false })),
+    };
+  }
+  const match = /解題重點檢核：進行中[\s\S]*?這一輪檢核第 (\d+) 點/.exec(status);
+  if (!match) return null;
+  const next = Number(match[1]);
+  const passed = !(history.at(-1)?.content ?? "").includes("不會");
+  const keyPoints = FAKE_KEY_POINTS.map((point, index) => ({ point, passed: index < next - 1 || (passed && index === next - 1) }));
+  const reply = !passed
+    ? `沒關係，我們用一個小例子來看「${FAKE_KEY_POINTS[next - 1]}」。看完後再回答我一次。`
+    : next >= FAKE_KEY_POINTS.length
+      ? "很好，這些重點你都會了！我們開始解題：你打算讓程式先做什麼？"
+      : `答對了！下一個重點是「${FAKE_KEY_POINTS[next]}」：猜猜看一個跑 3 次、每次印出 hi 的迴圈，會印出幾行？`;
+  return { reply, stage: 1, keyPoints };
 }
 
 function fakeReview({ system, history }: ModelRequest): string {

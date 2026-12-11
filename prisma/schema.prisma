@@ -252,6 +252,7 @@ model Attempt {
   reviewOf        Attempt?             @relation("ReviewAttempts", fields: [reviewOfId], references: [id], onDelete: Cascade)
   reviews         Attempt[]            @relation("ReviewAttempts")
   reviewConceptId String? /// 複習題要補強的知識點（config/concepts 的 id）
+  keyPoints       Json? /// 自學模式開始解題前的解題重點檢核：[{ text, passed }]；null 表示還沒整理
   messages        ChatMessage[]
   examEvents      ExamEvent[]
   editEvents      EditEvent[]

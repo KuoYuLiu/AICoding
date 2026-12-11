@@ -96,8 +96,10 @@ const OUTPUT_FORMAT_BASE = `# 輸出格式
 - stage：你判斷學生「現在」所在的階段，只能是 1 到 4。學生還沒達到下一階段的條件時維持原階段，一次最多前進一個階段。`;
 
 const REVIEW_FORMAT = {
-  on: `- review：要系統出複習題時填知識點代號（依自學模式的規則），其他時候填空字串。`,
-  off: `- review：一律填空字串。`,
+  on: `- review：要系統出複習題時填知識點代號（依自學模式的規則），其他時候填空字串。
+- keyPoints：解題重點檢核的清單（依自學模式第 0 條）。每筆包含 point（一個重點，不超過 30 字，不含程式碼）與 passed（學生這個重點已經確認會了為 true）。清單整理好之後，每一輪照「目前狀態」列的順序回傳同樣的重點，只更新 passed。`,
+  off: `- review：一律填空字串。
+- keyPoints：一律回傳空陣列。`,
 } as const;
 
 const REFERENCE_FORMAT = {

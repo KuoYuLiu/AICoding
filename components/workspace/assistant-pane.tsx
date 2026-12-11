@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { GREETING, MAX_MESSAGE_CHARS as MAX_CHARS, type ChatMessageView } from "@/lib/ai/chat-constants";
+import { GREETING, MAX_MESSAGE_CHARS as MAX_CHARS, SELF_STUDY_GREETING, type ChatMessageView } from "@/lib/ai/chat-constants";
+import type { KeyPoint } from "@/lib/self-study/key-points";
 import { STAGES } from "./stages";
 import type { ChatState } from "./use-chat";
 import type { BlockedInput } from "./code-editor";
@@ -29,6 +30,8 @@ interface AssistantPaneProps {
   finishLabel?: string;
   /** Shown in place of the message box once the attempt has ended. */
   closedNotice?: ReactNode;
+  /** Self-study homework: the assistant checks the problem's key points before guiding. */
+  selfStudy?: boolean;
   /** The assignment's reference materials: a reply that points to one shows a button that opens it. */
   references?: BuiltinMaterial[];
   onOpenReference?: (material: BuiltinMaterial) => void;
@@ -44,6 +47,7 @@ export function AssistantPane({
   onFinish,
   finishLabel = "結束作答",
   closedNotice,
+  selfStudy = false,
   references = [],
   onOpenReference,
 }: AssistantPaneProps) {
@@ -204,10 +208,11 @@ export function AssistantPane({
         <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
           <span className="font-medium text-zinc-800 dark:text-zinc-200">{current.name}</span>：{current.hint}
         </p>
+        {selfStudy && chat.keyPoints && <KeyPointList points={chat.keyPoints} />}
       </div>
 
       <div ref={listRef} role="log" aria-label="對話紀錄" aria-live="polite" className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
-        <Bubble role="assistant" content={GREETING} />
+        <Bubble role="assistant" content={selfStudy ? SELF_STUDY_GREETING : GREETING} />
         {chat.messages.map((message) => (
           <Bubble key={message.id} role={message.role} content={message.content} reference={referenceOf(message.referenceId)} onOpenReference={onOpenReference} />
         ))}
@@ -380,5 +385,42 @@ function TypingIndicator() {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Self-study: the problem's key points and which ones the student has shown they know. */
+function KeyPointList({ points }: { points: KeyPoint[] }) {
+  const passed = points.filter((point) => point.passed).length;
+  const done = passed === points.length;
+  return (
+    <details
+      key={done ? "done" : "checking"}
+      open={!done}
+      data-testid="key-points"
+      className="mt-3 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-xs dark:border-amber-500/30 dark:bg-amber-500/10"
+    >
+      <summary className="cursor-pointer rounded font-medium text-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:text-amber-200">
+        解題重點 {passed} / {points.length}
+        <span className="font-normal text-amber-800/80 dark:text-amber-300/80">{done ? "：都確認了，開始解題" : "：逐一確認後開始解題"}</span>
+      </summary>
+      <ol className="mt-2 space-y-1">
+        {points.map((point, index) => (
+          <li key={index} className="flex items-start gap-2 text-zinc-700 dark:text-zinc-300">
+            <span
+              aria-hidden
+              className={`mt-px inline-flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                point.passed ? "bg-emerald-500 text-white" : "border border-zinc-300 text-zinc-500 dark:border-zinc-600"
+              }`}
+            >
+              {point.passed ? "✓" : index + 1}
+            </span>
+            <span className={point.passed ? "text-zinc-500 dark:text-zinc-400" : undefined}>
+              {point.text}
+              <span className="sr-only">{point.passed ? "（已確認）" : "（待確認）"}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }
