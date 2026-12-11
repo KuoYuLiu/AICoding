@@ -55,7 +55,9 @@ test("an exam locks with 0 points after too many leaves, and the teacher can unl
   const student = await context.newPage();
   await signIn(student, baseURL ?? "http://localhost:3100", STUDENT);
   await student.goto("/");
-  await expect(student.getByTestId("student-course").filter({ hasText: "期中考" })).toContainText("考試");
+  await expect(student.getByTestId("student-course").filter({ hasText: "期中考" })).toContainText("考試進行中");
+  await student.goto(`/courses/${COURSE}`);
+  await expect(student.getByTestId("student-assignment").filter({ hasText: "期中考" })).toContainText("考試");
   await student.goto(URL);
   const rules = student.getByRole("dialog", { name: "開始前請先閱讀" });
   await expect(rules).toContainText("最多可違規 2 次");
@@ -74,8 +76,8 @@ test("an exam locks with 0 points after too many leaves, and the teacher can unl
   await expect(student.getByRole("alertdialog", { name: "本題已鎖定" })).toContainText("不能再作答與提交");
   await expect(student.getByTestId("closed-notice")).toContainText("本題已鎖定");
   await expect(student.getByRole("button", { name: "執行" })).toBeDisabled();
-  await student.goto("/");
-  await expect(student.getByTestId("student-course").filter({ hasText: "期中考" })).toContainText("已鎖定");
+  await student.goto(`/courses/${COURSE}`);
+  await expect(student.getByTestId("student-assignment").filter({ hasText: "期中考" })).toContainText("已鎖定");
 
   // The teacher sees the leaves and the 0-point grade, and unlocks.
   const attemptId = await withDb(async (db) => (await db.query(`SELECT id FROM "Attempt" WHERE "courseId" = $1`, [COURSE])).rows[0].id as string);

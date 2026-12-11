@@ -6,7 +6,8 @@ import { Brand } from "@/components/brand";
 import { Landing } from "@/components/landing";
 import { PlacementPrompt } from "@/components/placement/placement-prompt";
 import { JoinCourseForm } from "@/components/roster/join-course-form";
-import { AssignmentList, Empty, ProblemList } from "@/components/student/assignment-list";
+import { Empty, ProblemList } from "@/components/student/assignment-list";
+import { StudentCourseCard } from "@/components/student/course-card";
 import { UserMenu, ViewAsBanner, type MenuViewer } from "@/components/user-menu";
 import { canTeach } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/auth/viewer";
@@ -15,6 +16,7 @@ import { listStudentCourses } from "@/lib/courses/problems";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 import { getLanguage } from "@/lib/languages";
 import { untestedLanguages } from "@/lib/placement/repository";
+import { linkRosterCourses } from "@/lib/roster/repository";
 
 export default function Home() {
   // The session is read at request time, so it streams in behind Suspense (cacheComponents).
@@ -27,9 +29,6 @@ export default function Home() {
 
 const secondaryLink =
   "rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800";
-
-const courseLink =
-  "inline-flex items-center rounded-lg border border-indigo-300 px-3 py-1.5 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:border-indigo-500/50 dark:text-indigo-300 dark:hover:bg-indigo-500/10";
 
 function Header({ name, viewer }: { name: string; viewer: MenuViewer }) {
   return (
@@ -85,6 +84,8 @@ async function HomeContent() {
     );
   }
 
+  // Courses whose roster lists this student (same number and name) join on their own, also rosters imported later.
+  const linked = viewer.viewingAs ? [] : await linkRosterCourses(viewer);
   await closeEndedAssignmentsAndGrade({ userId: viewer.id });
   const courses = await listStudentCourses(viewer.id);
   const first = courses[0];
@@ -110,45 +111,28 @@ async function HomeContent() {
       return [course.courseId];
     }),
   );
+  const linkedIds = new Set(linked.map((course) => course.courseId));
 
   return (
     <div className="flex min-h-screen flex-col">
       <Header name={`${first.studentNumber} ${first.name}`} viewer={viewer} />
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-10">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">我的作業</h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">選一個題目開始。AI 助理會用提問引導你一步步想出解法。點課程名稱可看學習地圖與老師提供的參考資料。</p>
+          <h1 className="text-2xl font-semibold tracking-tight">我的課程</h1>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">點課程進去看作業與考試。老師的修課名單上有你的學號和姓名，課程就會自動出現在這裡，不用再輸入課程代碼。</p>
         </div>
-        {courses.map((course) => (
-          <section key={course.courseId} aria-labelledby={`course-${course.courseId}`} data-testid="student-course" className="space-y-3">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 id={`course-${course.courseId}`} className="text-lg font-semibold">
-                <Link href={`/courses/${course.courseId}`} className="rounded hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:hover:text-indigo-300">
-                  {course.courseName}
-                </Link>
-              </h2>
-              <p className="text-sm text-zinc-500">
-                {[course.term, `學號 ${course.studentNumber}`].filter(Boolean).join(" · ")}
-              </p>
-              <div className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto" data-testid="course-links">
-                <Link href={`/courses/${course.courseId}?tab=learning`} className={courseLink}>
-                  學習地圖
-                </Link>
-                <Link href={`/courses/${course.courseId}?tab=materials`} className={courseLink}>
-                  參考資料
-                  <span className="ml-1.5 rounded-full bg-zinc-100 px-1.5 py-0.5 text-xs tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{course.materialCount}</span>
-                </Link>
-                {course.reportsPublished && (
-                  <Link href={`/courses/${course.courseId}/report`} className={courseLink}>
-                    我的學習報告
-                  </Link>
-                )}
-              </div>
-            </div>
-            {inviteFor.has(course.courseId) && <PlacementPrompt courseId={course.courseId} languageName={getLanguage(course.languageId).name} />}
-            <AssignmentList courseId={course.courseId} assignments={course.assignments} />
-          </section>
-        ))}
+        {linked.length > 0 && (
+          <p role="status" data-testid="courses-linked" className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+            老師的名單上有你，已自動加入：{linked.map((course) => course.courseName).join("、")}
+          </p>
+        )}
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {courses.map((course) => (
+            <StudentCourseCard key={course.courseId} course={course} newlyLinked={linkedIds.has(course.courseId)}>
+              {inviteFor.has(course.courseId) && <PlacementPrompt courseId={course.courseId} languageName={getLanguage(course.languageId).name} />}
+            </StudentCourseCard>
+          ))}
+        </ul>
         <JoinCourseForm email={viewer.email} first={false} />
       </main>
     </div>

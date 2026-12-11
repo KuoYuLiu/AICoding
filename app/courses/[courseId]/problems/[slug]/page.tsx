@@ -32,8 +32,8 @@ async function CourseProblem({ params }: { params: Promise<{ courseId: string; s
   if (isStaff(viewer.role)) redirect(`/problems/${slug}`);
 
   const found = await findStudentCourseProblem(viewer.id, courseId, slug);
-  if (!found.ok && found.reason === "not_started") return <NotStarted title={found.assignmentTitle} startsAt={found.startsAt} />;
-  if (!found.ok && found.reason === "ended") return <Ended title={found.assignmentTitle} endsAt={found.endsAt} />;
+  if (!found.ok && found.reason === "not_started") return <NotStarted courseId={courseId} title={found.assignmentTitle} startsAt={found.startsAt} />;
+  if (!found.ok && found.reason === "ended") return <Ended courseId={courseId} title={found.assignmentTitle} endsAt={found.endsAt} />;
   if (!found.ok) notFound();
 
   // An exam that allows only Safe Exam Browser: other browsers see why and how instead of the problem.
@@ -44,32 +44,32 @@ async function CourseProblem({ params }: { params: Promise<{ courseId: string; s
     const list = await headers();
     const userAgent = list.get("user-agent");
     if (!verifySebRequest({ url: list.get(REQUEST_URL_HEADER), hash: list.get(SEB_HASH_HEADER), userAgent, configKey: seb.configKey })) {
-      return <SebRequired inSeb={isSebUserAgent(userAgent)} title={found.assignmentTitle} />;
+      return <SebRequired inSeb={isSebUserAgent(userAgent)} title={found.assignmentTitle} courseId={courseId} />;
     }
     sebChecked = seb.configKey !== null;
   }
   return <ProblemScreen user={{ ...viewer, displayName: viewer.name ?? viewer.email }} slug={slug} course={{ id: courseId, name: found.courseName }} sebChecked={sebChecked} />;
 }
 
-function NotStarted({ title, startsAt }: { title: string; startsAt: Date }) {
+function NotStarted({ courseId, title, startsAt }: { courseId: string; title: string; startsAt: Date }) {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
       <h1 className="text-xl font-semibold">「{title}」還沒開始</h1>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">開始時間是 {formatTaipeiShort(startsAt)}，到時候再回來作答。</p>
-      <Link href="/" className="mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-        回到我的作業
+      <Link href={`/courses/${courseId}`} className="mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+        回到課程
       </Link>
     </main>
   );
 }
 
-function Ended({ title, endsAt }: { title: string; endsAt: Date }) {
+function Ended({ courseId, title, endsAt }: { courseId: string; title: string; endsAt: Date }) {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
       <h1 className="text-xl font-semibold">「{title}」已經截止</h1>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">截止時間是 {formatTaipeiShort(endsAt)}，已經不能作答。如有特殊狀況請找老師。</p>
-      <Link href="/" className="mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-        回到我的作業
+      <Link href={`/courses/${courseId}`} className="mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+        回到課程
       </Link>
     </main>
   );

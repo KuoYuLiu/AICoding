@@ -68,14 +68,16 @@ test("a student opens a course page with assignments, their learning map and the
   const page = await context.newPage();
   await signIn(page, baseURL ?? "http://localhost:3100", STUDENT);
 
-  // The home page links each course to its own page.
+  // The home page lists the courses only; the assignments are inside each course.
   await page.goto("/");
   const section = page.getByTestId("student-course").filter({ hasText: COURSE.name });
   await expect(section.getByTestId("course-links")).toContainText("參考資料2");
+  await expect(section.getByTestId("course-summary")).toContainText("1 份進行中，都已交");
+  await expect(page.getByTestId("student-assignment")).toHaveCount(0);
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { level: 1, name: "我的作業" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "我的課程" })).toBeVisible();
   await page.screenshot({ path: "test-results/student-course-home.png", fullPage: true });
-  await section.getByRole("link", { name: COURSE.name }).click();
+  await section.getByRole("link", { name: COURSE.name, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/courses/${COURSE.id}$`));
   await expect(page.getByRole("heading", { level: 1, name: COURSE.name })).toBeVisible();
 

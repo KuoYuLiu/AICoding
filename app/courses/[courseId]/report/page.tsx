@@ -43,7 +43,7 @@ async function Report({ params }: { params: Promise<{ courseId: string }> }) {
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6">
         <div>
           <nav aria-label="導覽路徑" className="mb-3 text-sm text-zinc-500 print:hidden">
-            <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100">我的作業</Link>
+            <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100">我的課程</Link>
             <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
             <Link href={`/courses/${entry.course.id}?tab=learning`} className="hover:text-zinc-900 dark:hover:text-zinc-100">{entry.course.name}</Link>
             <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>

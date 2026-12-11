@@ -61,7 +61,7 @@ test("a student's newest started assignment is open on top and the others are co
   const context = await browser.newContext();
   const student = await context.newPage();
   await signIn(student, baseURL ?? "http://localhost:3100", STUDENT);
-  await student.goto("/");
+  await student.goto(`/courses/${COURSE}`);
   const assignments = student.getByTestId("student-assignment");
   await expect(assignments.locator("summary h3")).toHaveText(["第三週 迴圈", "第二週 條件", "第一週 輸出"]);
 

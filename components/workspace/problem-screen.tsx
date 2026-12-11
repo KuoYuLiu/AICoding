@@ -66,7 +66,7 @@ export async function ProblemScreen({
       <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-zinc-200 bg-white px-3 dark:border-zinc-800 dark:bg-zinc-950">
         <nav aria-label="導覽路徑" className="flex min-w-0 items-center gap-2 text-sm">
           <Brand compact />
-          <Link href="/" className="hidden shrink-0 text-zinc-500 hover:text-zinc-900 sm:inline dark:hover:text-zinc-100">
+          <Link href={course ? `/courses/${course.id}` : "/"} className="hidden shrink-0 text-zinc-500 hover:text-zinc-900 sm:inline dark:hover:text-zinc-100">
             {course ? course.name : "題目總覽"}
           </Link>
           {review && (

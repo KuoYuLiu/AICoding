@@ -75,7 +75,10 @@ export function JoinCourseForm({ email, first }: { email: string; first: boolean
         <summary className="cursor-pointer rounded-xl px-5 py-3 text-sm font-medium text-indigo-700 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:text-indigo-300">
           加入其他課程
         </summary>
-        <div className="max-w-md px-5 pb-5">{form}</div>
+        <div className="max-w-md px-5 pb-5">
+          <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">名單上有你學號和姓名的課程會自動出現。課程沒出現（例如名單上的姓名不同），再用老師公布的課程代碼加入。</p>
+          {form}
+        </div>
       </details>
     );
   }
@@ -86,7 +89,7 @@ export function JoinCourseForm({ email, first }: { email: string; first: boolean
         加入課程
       </h1>
       <p className="mt-2 mb-6 text-sm text-zinc-600 dark:text-zinc-400">
-        請輸入課程代碼、學號和姓名，把這個 Google 帳號（<span className="font-medium text-zinc-800 dark:text-zinc-200">{email}</span>）綁定到課程名單。綁定後不能自己更改。
+        請輸入課程代碼、學號和姓名，把這個 Google 帳號（<span className="font-medium text-zinc-800 dark:text-zinc-200">{email}</span>）綁定到課程名單。綁定後不能自己更改；之後其他課程的名單上有你的學號和姓名，也會自動加入。
       </p>
       {form}
       <p className="mt-4 text-xs text-zinc-500">登入的帳號不對嗎？請按右上角「登出」，再用正確的 Google 帳號登入。</p>

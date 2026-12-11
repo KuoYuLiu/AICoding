@@ -185,7 +185,7 @@ model RosterEntry {
   @@index([userId])
 }
 
-/// 課程、名單與綁定的只新增紀錄：course_created、course_updated、imported、bound、bind_failed、unbound、removed、join_code_set、join_code_cleared
+/// 課程、名單與綁定的只新增紀錄：course_created、course_updated、imported、bound、auto_bound（名單有同學號同姓名，自動加入）、bind_failed、unbound、auto_unbound（自動加入的來源課程被解除綁定）、removed、join_code_set、join_code_cleared
 model RosterLog {
   id            String   @id @default(cuid())
   courseId      String? /// 不設外鍵，課程刪除後紀錄仍保留
