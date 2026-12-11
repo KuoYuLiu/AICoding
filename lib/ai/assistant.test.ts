@@ -15,7 +15,7 @@ vi.mock("@/lib/attempts/run", () => ({ latestRunViews: async () => ({ run: null,
 const reviews = vi.hoisted(() => ({ startReview: vi.fn(), listReviews: vi.fn(async () => []) }));
 vi.mock("@/lib/self-study/reviews", async (original) => ({ ...(await original<typeof import("@/lib/self-study/reviews")>()), ...reviews }));
 
-import { CHAT_PER_MINUTE, GREETING, MAX_MESSAGE_CHARS, NO_REVIEW_NOTE, respond } from "./assistant";
+import { CHAT_PER_MINUTE, GREETING, MAX_MESSAGE_CHARS, NO_REVIEW_NOTE, respond, SELF_STUDY_GREETING } from "./assistant";
 import { SAFE_FALLBACK_REPLY } from "./guards";
 
 const REFERENCE = "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n";
@@ -289,6 +289,55 @@ describe("self-study", () => {
     expect(reviews.startReview).not.toHaveBeenCalled();
   });
 
+  const updateData = () => db.attempt.update.mock.calls.at(-1)?.[0].data as { stage: number; keyPoints?: unknown };
+
+  it("opens with the self-study greeting, asks for the key points first and saves the list", async () => {
+    selfStudyCourse();
+    const list = [
+      { point: "看懂輸入和輸出", passed: false },
+      { point: "用迴圈重複做固定次數", passed: false },
+      { point: "把數字累加到變數", passed: false },
+    ];
+    const { model, calls } = scripted({ reply: "解這題要會：1. … 2. … 3. …", keyPoints: list });
+    const outcome = await respond("a1", "u1", "準備好了", model, now);
+    expect(calls[0].history[1]).toEqual({ role: "assistant", content: SELF_STUDY_GREETING });
+    expect(calls[0].status).toContain("解題重點檢核：還沒整理");
+    expect(updateData().keyPoints).toEqual(list.map((item) => ({ text: item.point, passed: false })));
+    expect(outcome).toMatchObject({ ok: true, keyPoints: [{ text: "看懂輸入和輸出", passed: false }, { passed: false }, { passed: false }] });
+  });
+
+  it("only ticks points off once listed, and says the check is done when all are", async () => {
+    selfStudyCourse();
+    db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ keyPoints: [{ text: "看懂輸入和輸出", passed: true }, { text: "用迴圈", passed: false }] }));
+    const { model, calls } = scripted({ keyPoints: [{ point: "改寫的重點", passed: false }, { point: "用迴圈", passed: true }, { point: "多的", passed: true }] });
+    await respond("a1", "u1", "會印出 3 行", model, now);
+    expect(calls[0].status).toContain("解題重點檢核：進行中");
+    expect(calls[0].status).toContain("1. ［已確認］看懂輸入和輸出");
+    expect(calls[0].status).toContain("這一輪檢核第 2 點");
+    expect(updateData().keyPoints).toEqual([{ text: "看懂輸入和輸出", passed: true }, { text: "用迴圈", passed: true }]);
+
+    selfStudyCourse();
+    db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ keyPoints: [{ text: "看懂輸入和輸出", passed: true }, { text: "用迴圈", passed: true }] }));
+    const done = scripted({ keyPoints: [] });
+    await respond("a1", "u1", "接下來呢", done.model, now);
+    expect(done.calls[0].status).toContain("解題重點檢核：已完成");
+    expect(updateData().keyPoints).toBeUndefined();
+  });
+
+  it("keeps no list from a fallback reply or a list that is too short, and skips the check outside self-study", async () => {
+    selfStudyCourse();
+    const short = scripted({ keyPoints: [{ point: "只有一點", passed: false }] });
+    expect(await respond("a1", "u1", "好", short.model, now)).toMatchObject({ ok: true, keyPoints: null });
+    expect(updateData().keyPoints).toBeUndefined();
+
+    const plain = scripted({ keyPoints: [{ point: "a", passed: false }, { point: "b", passed: false }] });
+    const outcome = await respond("a1", "u1", "好", plain.model, now);
+    expect(plain.calls[0].status).not.toContain("解題重點檢核");
+    expect(plain.calls[0].history[1]).toEqual({ role: "assistant", content: GREETING });
+    expect(outcome).not.toHaveProperty("keyPoints");
+    expect(updateData().keyPoints).toBeUndefined();
+  });
+
   it("uses the review block on a review problem and never opens another review from it", async () => {
     selfStudyCourse();
     db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ reviewOfId: "a0", reviewConceptId: "for-range" }));
@@ -297,6 +346,7 @@ describe("self-study", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0].system).toContain("作答模式：複習題");
     expect(calls[0].system).not.toContain("自學模式：講解與複習題");
+    expect(calls[0].status).not.toContain("解題重點檢核");
     expect(reviews.startReview).not.toHaveBeenCalled();
   });
 });

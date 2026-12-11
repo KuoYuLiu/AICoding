@@ -1,3 +1,4 @@
+import { parseKeyPoints, type KeyPoint } from "@/lib/self-study/key-points";
 import { getDb } from "@/lib/db";
 import type { AttemptStatus } from "@/lib/generated/prisma/enums";
 import { clampEditTime, isFlaggedEdit, type AutosavePayload } from "./edit-history";
@@ -10,6 +11,8 @@ export interface AttemptView {
   stage: number;
   updatedAt: string;
   leaveCount: number;
+  /** Self-study key point check; null until the assistant has listed the points. */
+  keyPoints: KeyPoint[] | null;
 }
 
 /**
@@ -33,7 +36,7 @@ export async function getAttemptView(attemptId: string): Promise<AttemptView | n
   return attempt ? toAttemptView(attempt) : null;
 }
 
-function toAttemptView(attempt: { id: string; status: AttemptStatus; code: string; stage: number; updatedAt: Date; leaveCount: number }): AttemptView {
+function toAttemptView(attempt: { id: string; status: AttemptStatus; code: string; stage: number; updatedAt: Date; leaveCount: number; keyPoints: unknown }): AttemptView {
   return {
     id: attempt.id,
     status: attempt.status,
@@ -41,6 +44,7 @@ function toAttemptView(attempt: { id: string; status: AttemptStatus; code: strin
     stage: attempt.stage,
     updatedAt: attempt.updatedAt.toISOString(),
     leaveCount: attempt.leaveCount,
+    keyPoints: parseKeyPoints(attempt.keyPoints),
   };
 }
 

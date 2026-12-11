@@ -141,7 +141,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
   const [addedReviews, setAddedReviews] = useState<ReviewLink[]>([]);
   const addReview = useCallback((review: ReviewLink) => setAddedReviews((current) => [...current.filter((item) => item.attemptId !== review.attemptId), review]), []);
   const reviewList = [...(reviews ?? []), ...addedReviews.filter((item) => !(reviews ?? []).some((known) => known.attemptId === item.attemptId))];
-  const { state: chat, send, append, dismissError } = useChat(attempt.id, { messages: initialChat, stage: attempt.stage }, addReview);
+  const { state: chat, send, append, dismissError } = useChat(attempt.id, { messages: initialChat, stage: attempt.stage, keyPoints: attempt.keyPoints }, addReview);
   const openReflection = useCallback(
     (message: ChatMessageView) => {
       append(message, 5);
@@ -353,6 +353,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       onSuspectInput={reportChatSuspect}
       onFinish={readOnly ? undefined : () => setFinishOpen(true)}
       finishLabel={reviewOf ? "完成複習" : undefined}
+      selfStudy={reviews !== null && !reviewOf}
       closedNotice={readOnly ? reviewOf ? <ReviewClosedNotice href={reviewOf.href} title={reviewOf.title} /> : <ClosedNotice status={attempt.status} grade={grade} timeUp={timeUp} /> : undefined}
     />
   );

@@ -11,9 +11,10 @@ import { buildAssistantSystemPrompt, SELF_STUDY_CODE_LINES } from "./prompts";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { formatReviewStatus, listReviews, startReview, type ReviewLink, type StartReviewDeps } from "@/lib/self-study/reviews";
 import { buildStatusMessage } from "./status";
-import { GREETING, MAX_MESSAGE_CHARS, type ChatMessageView } from "./chat-constants";
+import { formatKeyPointStatus, mergeKeyPoints, parseKeyPoints, type KeyPoint } from "@/lib/self-study/key-points";
+import { GREETING, MAX_MESSAGE_CHARS, SELF_STUDY_GREETING, type ChatMessageView } from "./chat-constants";
 
-export { GREETING, MAX_MESSAGE_CHARS, type ChatMessageView };
+export { GREETING, MAX_MESSAGE_CHARS, SELF_STUDY_GREETING, type ChatMessageView };
 
 /** Student messages per minute. */
 export const CHAT_PER_MINUTE = 12;
@@ -38,7 +39,7 @@ export async function listChat(attemptId: string): Promise<ChatMessageView[]> {
 export const NO_REVIEW_NOTE = "（這次沒有找到合適的練習題，我們就在這一題繼續練習。）";
 
 export type ChatOutcome =
-  | { ok: true; reply: ChatMessageView; stage: number; review?: ReviewLink }
+  | { ok: true; reply: ChatMessageView; stage: number; review?: ReviewLink; keyPoints?: KeyPoint[] | null }
   | { ok: false; reason: "not_found" | "closed" | "empty" | "too_long" }
   | { ok: false; reason: "rate_limited"; retryAfterSec: number };
 
@@ -66,6 +67,7 @@ export async function respond(
       problemId: true,
       reviewOfId: true,
       reviewConceptId: true,
+      keyPoints: true,
       problem: {
         select: {
           statement: true,
@@ -95,21 +97,7 @@ export async function respond(
     };
   }
 
-  const earlier = await db.chatMessage.findMany({
-    where: { attemptId },
-    orderBy: { createdAt: "desc" },
-    take: HISTORY_TURNS,
-    select: { role: true, content: true },
-  });
-  await db.chatMessage.create({ data: { attemptId, role: "STUDENT", content: message, stage: attempt.stage } });
-
-  const history = buildChatHistory(
-    earlier.reverse().map((row) => ({ role: row.role === "STUDENT" ? ("user" as const) : ("assistant" as const), content: row.content })),
-    message,
-  );
-
-  const language = getLanguage(attempt.problem.languageId);
-  const { run, submit } = await latestRunViews(attemptId, language.id);
+  // Decided before the history is built: a self-study attempt opens with its own greeting.
   const course = await loadCourseContext(attempt.courseId);
   // Exams only guide toward a solution; homework (and a teacher's preview) also diagnoses knowledge points.
   const mode = attempt.courseId
@@ -124,6 +112,26 @@ export async function respond(
   // Self-study (homework only): the assistant may teach with longer examples and ask for review problems.
   const isReview = Boolean(attempt.reviewOfId);
   const selfStudy = diagnosing && course.selfStudy;
+  // Self-study: the key points are listed and checked before the guidance starts.
+  const checking = selfStudy && !isReview;
+  const keyPoints = checking ? parseKeyPoints(attempt.keyPoints) : null;
+
+  const earlier = await db.chatMessage.findMany({
+    where: { attemptId },
+    orderBy: { createdAt: "desc" },
+    take: HISTORY_TURNS,
+    select: { role: true, content: true },
+  });
+  await db.chatMessage.create({ data: { attemptId, role: "STUDENT", content: message, stage: attempt.stage } });
+
+  const history = buildChatHistory(
+    earlier.reverse().map((row) => ({ role: row.role === "STUDENT" ? ("user" as const) : ("assistant" as const), content: row.content })),
+    message,
+    checking ? SELF_STUDY_GREETING : GREETING,
+  );
+
+  const language = getLanguage(attempt.problem.languageId);
+  const { run, submit } = await latestRunViews(attemptId, language.id);
   const reviewConcept = isReview ? (conceptMap(language.id).get(attempt.reviewConceptId ?? "")?.name ?? attempt.reviewConceptId) : null;
   const system = buildAssistantSystemPrompt(
     {
@@ -152,6 +160,7 @@ export async function respond(
     // A teacher's preview (no course) has no student level to adapt to.
     startingLevel: profile && attempt.courseId ? placementStatusLine(profile.placement) : undefined,
     reviews: selfStudy && !isReview ? formatReviewStatus(await listReviews(attemptId)) : undefined,
+    keyPoints: checking ? formatKeyPointStatus(keyPoints, attempt.stage >= 5) : undefined,
   });
 
   const draft = await generateCheckedReply(
@@ -181,18 +190,31 @@ export async function respond(
   const proposed = Number.isInteger(draft.stage) && draft.stage >= 1 && draft.stage <= 4 ? draft.stage : attempt.stage;
   const stage = attempt.stage >= 5 ? attempt.stage : Math.min(proposed, attempt.stage + 1);
 
+  // The list is taken once; after that the model only ticks points off. Once all tests pass it no longer changes.
+  const nextKeyPoints: KeyPoint[] | null = checking && attempt.stage < 5 ? mergeKeyPoints(keyPoints, draft.keyPoints) : keyPoints;
+  const keyPointsChanged = nextKeyPoints !== null && JSON.stringify(nextKeyPoints) !== JSON.stringify(keyPoints);
+
   const saved = await db.$transaction(async (tx) => {
     const message = await tx.chatMessage.create({
       data: { attemptId, role: "ASSISTANT", content: reply, stage, inputTokens: draft.inputTokens, outputTokens: draft.outputTokens },
       select: { id: true, createdAt: true },
     });
-    await tx.attempt.update({ where: { id: attemptId }, data: { stage } });
+    await tx.attempt.update({
+      where: { id: attemptId },
+      data: { stage, ...(keyPointsChanged && nextKeyPoints ? { keyPoints: nextKeyPoints.map((point) => ({ text: point.text, passed: point.passed })) } : {}) },
+    });
     if (observations.length > 0) {
       await tx.conceptObservation.createMany({ data: observations.map((item) => ({ ...item, attemptId, messageId: message.id })) });
     }
     return message;
   });
-  return { ok: true, stage, reply: { id: saved.id, role: "assistant", content: reply, createdAt: saved.createdAt.toISOString() }, ...(review ? { review } : {}) };
+  return {
+    ok: true,
+    stage,
+    reply: { id: saved.id, role: "assistant", content: reply, createdAt: saved.createdAt.toISOString() },
+    ...(review ? { review } : {}),
+    ...(checking ? { keyPoints: nextKeyPoints } : {}),
+  };
 }
 
 export interface CheckedReply {
@@ -202,6 +224,8 @@ export interface CheckedReply {
   diagnosis: unknown;
   /** Self-study: the knowledge point id the assistant asked a review problem for, still unvalidated; "" for none. */
   review: string;
+  /** Self-study: the final draft's key point list, still unvalidated; [] when the reply fell back. */
+  keyPoints: unknown;
   inputTokens: number;
   outputTokens: number;
   /** The first draft failed the output check, so the model was asked to rewrite it. */
@@ -236,6 +260,7 @@ export async function generateCheckedReply(
     diagnosis: draft.diagnosis,
     // A reply that fell back asks for nothing.
     review: fellBack ? "" : (draft.review ?? ""),
+    keyPoints: fellBack ? [] : draft.keyPoints,
     inputTokens,
     outputTokens,
     rewritten,
@@ -244,10 +269,10 @@ export async function generateCheckedReply(
 }
 
 /** Earlier turns (oldest first) plus the new message, in the shape the model expects. */
-export function buildChatHistory(earlier: ChatTurn[], message: string): ChatTurn[] {
+export function buildChatHistory(earlier: ChatTurn[], message: string, greeting: string = GREETING): ChatTurn[] {
   const history: ChatTurn[] = [...earlier, { role: "user", content: message }];
   // The greeting is shown in the UI as the first assistant turn; the model sees it too.
-  if (history[0]?.role === "user") history.unshift({ role: "assistant", content: GREETING });
+  if (history[0]?.role === "user") history.unshift({ role: "assistant", content: greeting });
   // The API requires the first message to come from the user.
   history.unshift({ role: "user", content: "（學生打開了這一題）" });
   return history;
