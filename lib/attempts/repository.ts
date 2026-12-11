@@ -73,38 +73,6 @@ export async function saveAutosave(attemptId: string, userId: string, payload: A
   return { ok: true, savedAt: updated.updatedAt.toISOString(), flagged: rows.filter((row) => row.flagged).length };
 }
 
-export interface ProblemSummary {
-  slug: string;
-  title: string;
-  languageId: string;
-  attemptStatus: AttemptStatus | null;
-  /** Only a published grade's total; null until the teacher publishes. */
-  publishedTotal: number | null;
-}
-
-/** The problem bank with the teacher's own preview attempts (no course). */
-export async function listProblemsForPreview(userId: string): Promise<ProblemSummary[]> {
-  const problems = await getDb().problem.findMany({
-    orderBy: { createdAt: "asc" },
-    select: {
-      slug: true,
-      title: true,
-      languageId: true,
-      attempts: {
-        where: { userId, courseId: null },
-        orderBy: { startedAt: "desc" },
-        take: 1,
-        select: { status: true, grades: { where: { status: "PUBLISHED" }, orderBy: { version: "desc" }, take: 1, select: { total: true } } },
-      },
-    },
-  });
-  return problems.map(({ attempts, ...problem }) => ({
-    ...problem,
-    attemptStatus: attempts[0]?.status ?? null,
-    publishedTotal: attempts[0]?.grades[0]?.total ?? null,
-  }));
-}
-
 export interface ChatSuspectInput {
   suspect: SuspectKind;
   chars: number;

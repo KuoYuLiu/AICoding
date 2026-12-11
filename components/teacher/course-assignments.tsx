@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { DifficultyStars } from "@/components/difficulty-stars";
+import { ProblemPreviewDialog, type PreviewTarget } from "@/components/teacher/problem-preview-dialog";
 import { getConceptCatalog, getConceptUnits } from "@/lib/concepts/catalog";
 import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from "@/lib/problems/difficulty";
 import type { BankChoice, TeacherAssignment } from "@/lib/courses/assignments";
@@ -66,6 +67,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
   const [bankProgress, setBankProgress] = useState<number | null>(null);
   const [bankTry, setBankTry] = useState(0);
   const needBank = editing !== null && bank === null;
+  const [preview, setPreview] = useState<PreviewTarget | null>(null);
 
   useEffect(() => {
     if (!needBank) return;
@@ -168,6 +170,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
           languageId={languageId}
           bank={bank}
           assignments={assignments}
+          onPreview={setPreview}
           onDone={(text) => {
             setEditing(null);
             // Which assignment holds each problem may have changed; read the bank again next time.
@@ -190,10 +193,13 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
               disabled={editing !== null}
               onEdit={() => startEdit(assignment)}
               onDeleted={() => setNotice(`已刪除「${assignment.title}」。`)}
+              onPreview={setPreview}
             />
           ))}
         </ul>
       )}
+
+      <ProblemPreviewDialog target={preview} onClose={() => setPreview(null)} />
     </div>
   );
 }
@@ -204,11 +210,13 @@ function AssignmentCard({
   disabled,
   onEdit,
   onDeleted,
+  onPreview,
 }: {
   courseId: string;
   assignment: TeacherAssignment;
   disabled: boolean;
   onEdit: () => void;
+  onPreview: (target: PreviewTarget) => void;
   onDeleted: () => void;
 }) {
   const router = useRouter();
@@ -308,9 +316,14 @@ function AssignmentCard({
               <span className="mr-2 text-zinc-400 tabular-nums">{index + 1}.</span>
               {problem.title}
             </span>
-            <Link href={`/problems/${problem.slug}`} className="rounded-md px-2.5 py-1 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800">
+            <button
+              type="button"
+              onClick={() => onPreview({ slug: problem.slug, title: problem.title })}
+              className="rounded-md px-2.5 py-1 text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800"
+              aria-label={`預覽「${problem.title}」`}
+            >
               預覽
-            </Link>
+            </button>
           </li>
         ))}
       </ol>
@@ -331,6 +344,7 @@ function AssignmentForm({
   bank,
   assignments,
   onDone,
+  onPreview,
 }: {
   courseId: string;
   assignmentId: string | null;
@@ -339,6 +353,7 @@ function AssignmentForm({
   bank: BankChoice[];
   assignments: TeacherAssignment[];
   onDone: (notice: string | null) => void;
+  onPreview: (target: PreviewTarget) => void;
 }) {
   const router = useRouter();
   const ids = useId();
@@ -638,9 +653,14 @@ function AssignmentForm({
                         )}
                       </span>
                     </label>
-                    <Link href={`/problems/${problem.slug}`} className="shrink-0 rounded-md px-2.5 py-1 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800">
+                    <button
+                      type="button"
+                      onClick={() => onPreview({ slug: problem.slug, title: problem.title })}
+                      className="shrink-0 rounded-md px-2.5 py-1 text-sm text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                      aria-label={`預覽「${problem.title}」`}
+                    >
                       預覽
-                    </Link>
+                    </button>
                   </li>
                 );
               })}
