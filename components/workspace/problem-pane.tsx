@@ -22,34 +22,43 @@ export function ProblemPane({ problem, languageName, limits, materials = [] }: P
           <Meta label="記憶體限制" value={`${limits.memoryMb} MB`} />
         </dl>
 
-        <article className="prose prose-sm prose-zinc mt-5 max-w-none dark:prose-invert prose-headings:font-semibold prose-h2:mt-6 prose-h2:mb-2 prose-h2:text-base">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{problem.statement}</ReactMarkdown>
-        </article>
-
-        {problem.samples.length > 0 && (
-          <section className="mt-6" aria-labelledby="samples-heading">
-            <h2 id="samples-heading" className="text-base font-semibold">
-              範例
-            </h2>
-            <div className="mt-3 grid gap-3">
-              {problem.samples.map((sample, index) => (
-                <div key={sample.name} className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
-                  <div className="border-b border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-                    範例 {index + 1}
-                  </div>
-                  <div className="grid grid-cols-2 divide-x divide-zinc-200 dark:divide-zinc-800">
-                    <SampleBlock label="輸入" value={sample.input} />
-                    <SampleBlock label="輸出" value={sample.expectedOutput} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        <ProblemBody problem={problem} />
 
         {materials.length > 0 && <MaterialList materials={materials} />}
       </div>
     </div>
+  );
+}
+
+/** The statement and samples: shared by the workspace and the teacher's preview dialog. */
+export function ProblemBody({ problem }: { problem: Pick<PublicProblem, "statement" | "samples"> }) {
+  return (
+    <>
+      <article className="prose prose-sm prose-zinc mt-5 max-w-none dark:prose-invert prose-headings:font-semibold prose-h2:mt-6 prose-h2:mb-2 prose-h2:text-base">
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{problem.statement}</ReactMarkdown>
+      </article>
+
+      {problem.samples.length > 0 && (
+        <section className="mt-6" aria-labelledby="samples-heading">
+          <h2 id="samples-heading" className="text-base font-semibold">
+            範例
+          </h2>
+          <div className="mt-3 grid gap-3">
+            {problem.samples.map((sample, index) => (
+              <div key={sample.name} className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
+                <div className="border-b border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                  範例 {index + 1}
+                </div>
+                <div className="grid grid-cols-2 divide-x divide-zinc-200 dark:divide-zinc-800">
+                  <SampleBlock label="輸入" value={sample.input} />
+                  <SampleBlock label="輸出" value={sample.expectedOutput} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
   );
 }
 
