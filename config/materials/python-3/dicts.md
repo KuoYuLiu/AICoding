@@ -7,7 +7,7 @@ links:
   - title: Python 官方教學：迴圈技巧
     url: https://docs.python.org/zh-tw/3/tutorial/datastructures.html#looping-techniques
   - title: Python 官方文件：對映型別 dict
-    url: https://docs.python.org/zh-tw/3/library/stdtypes.html#mapping-types-dict
+    url: https://docs.python.org/zh-tw/3/library/stdtypes.html#typesmapping
 ---
 ## 重點
 
