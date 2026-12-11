@@ -1,13 +1,18 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
+import { LoadingProgress } from "@/components/ui/loading-progress";
+import { expectedMsForItems } from "@/lib/progress/progress";
+import { endLoad, startLoad } from "@/lib/progress/store";
 
 export interface CourseTab {
   id: string;
   label: string;
   /** Short note next to the label, such as a count. */
   badge?: string;
+  /** About how many rows the tab reads (attempts, students…), so the loading bar can estimate how long it takes. */
+  size?: number;
   /**
    * The panel. Undefined when the page only read the data of another tab: the panel then shows what it
    * showed last time, or a loading note until the page sends it.
@@ -33,8 +38,21 @@ export function CourseTabs({ tabs }: { tabs: CourseTab[] }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const requested = params.get("tab");
-  const active = tabs.some((tab) => tab.id === requested) ? requested : tabs[0]?.id;
-  const [, startTransition] = useTransition();
+  // The tab clicked shows as chosen at once, with its loading bar, while the address and the data catch up. It holds
+  // only while the address still says the tab it was clicked from, so the back button still picks the tab.
+  const [chosen, setChosen] = useState<{ id: string; from: string | null } | null>(null);
+  const fromAddress = tabs.some((tab) => tab.id === requested) ? requested : tabs[0]?.id;
+  const active = chosen && chosen.from === requested && tabs.some((tab) => tab.id === chosen.id) ? chosen.id : fromAddress;
+  const [pending, startTransition] = useTransition();
+  const activeTab = tabs.find((tab) => tab.id === active);
+  const expectedMs = expectedMsForItems(activeTab?.size);
+
+  // The page reads the chosen tab's data from the server; the bar at the top shows it is on its way.
+  useEffect(() => {
+    if (!pending) return;
+    const key = startLoad({ key: "course-tab", expectedMs });
+    return () => endLoad(key);
+  }, [pending, expectedMs]);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const [seenTabs, setSeenTabs] = useState(tabs);
   const [panels, setPanels] = useState<Panels>(() => withContent({}, tabs));
@@ -50,6 +68,7 @@ export function CourseTabs({ tabs }: { tabs: CourseTab[] }) {
     next.set("tab", id);
     // The address changes right away (so the tab shows as chosen and a reload keeps it), then the page
     // reads the newly chosen tab's data.
+    setChosen({ id, from: requested });
     window.history.replaceState(null, "", `${pathname}?${next.toString()}`);
     startTransition(() => router.refresh());
     if (focus) buttons.current[tabs.findIndex((tab) => tab.id === id)]?.focus();
@@ -99,9 +118,7 @@ export function CourseTabs({ tabs }: { tabs: CourseTab[] }) {
         return (
           <div key={tab.id} role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} hidden={tab.id !== active} className="pt-6">
             {content === undefined ? (
-              tab.id === active && <p role="status" aria-busy="true" className="py-10 text-center text-sm text-zinc-500">
-                載入中…
-              </p>
+              tab.id === active && <LoadingProgress label={`${tab.label}載入中`} detail={tab.size ? `約 ${tab.size} 筆` : undefined} expectedMs={expectedMsForItems(tab.size)} className="py-10" />
             ) : (
               content
             )}

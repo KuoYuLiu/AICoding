@@ -9,10 +9,11 @@ import { conceptMap } from "@/lib/concepts/catalog";
 import { listLanguages } from "@/lib/languages";
 import { filterBank, listBank, parseBankFilter, type BankProblem } from "@/lib/problems/authoring";
 import { groupBank, parseBankSort } from "@/lib/problems/bank-sort";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 export default function ProblemBankPage({ searchParams }: PageProps<"/teacher/problems">) {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <Bank searchParams={searchParams} />
     </Suspense>
   );

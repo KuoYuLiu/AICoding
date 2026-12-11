@@ -7,10 +7,11 @@ import { TeacherHeader } from "@/components/teacher-header";
 import { requireStaff } from "@/lib/auth/teacher";
 import { getStaffCourse } from "@/lib/courses/repository";
 import { buildStudentReport, loadCourseLearning } from "@/lib/concepts/report";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 export default function StudentReportPage({ params }: PageProps<"/teacher/courses/[id]/students/[entryId]">) {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <StudentReportView params={params} />
     </Suspense>
   );

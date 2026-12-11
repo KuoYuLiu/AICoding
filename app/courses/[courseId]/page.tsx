@@ -18,11 +18,12 @@ import { listMaterials } from "@/lib/courses/materials";
 import { listStudentCourses } from "@/lib/courses/problems";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 import { linkRosterCourses } from "@/lib/roster/repository";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 /** A student's page for one course: its assignments, their own learning map, and the teacher's reference materials. */
 export default function StudentCoursePage({ params }: PageProps<"/courses/[courseId]">) {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <CoursePage params={params} />
     </Suspense>
   );

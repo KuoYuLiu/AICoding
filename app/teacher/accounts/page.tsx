@@ -6,10 +6,11 @@ import { ROLE_LABELS } from "@/lib/auth/roles";
 import { requireAdmin } from "@/lib/auth/teacher";
 import { switchViewAs } from "@/lib/auth/view-as-action";
 import { VIEW_AS_ROLES } from "@/lib/auth/view-as";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 export default function AccountsPage() {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <Accounts />
     </Suspense>
   );

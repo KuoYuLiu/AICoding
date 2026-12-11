@@ -10,11 +10,12 @@ import { homeFor } from "@/lib/auth/view-as";
 import { getViewer } from "@/lib/auth/viewer";
 import { findStudentCourse } from "@/lib/concepts/publish";
 import { buildStudentReport, loadCourseLearning } from "@/lib/concepts/report";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 /** A student's own learning report for one course, once the teacher has published reports. */
 export default function StudentReportPage({ params }: PageProps<"/courses/[courseId]/report">) {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <Report params={params} />
     </Suspense>
   );

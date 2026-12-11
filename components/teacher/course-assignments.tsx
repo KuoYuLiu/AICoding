@@ -4,10 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { DifficultyStars } from "@/components/difficulty-stars";
+import { ProblemPreviewDialog, type PreviewTarget } from "@/components/teacher/problem-preview-dialog";
 import { getConceptCatalog, getConceptUnits } from "@/lib/concepts/catalog";
 import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from "@/lib/problems/difficulty";
 import type { BankChoice, TeacherAssignment } from "@/lib/courses/assignments";
 import { formatAssignmentWindow } from "@/lib/format/time";
+import { LoadingProgress } from "@/components/ui/loading-progress";
+import { fetchJsonWithProgress } from "@/lib/progress/fetch";
+import { expectedMsForItems } from "@/lib/progress/progress";
+
+/** About how many problems a language has in the bank, for the loading estimate before the size is known. */
+const BANK_SIZE_GUESS = 500;
 
 type Mode = TeacherAssignment["mode"];
 
@@ -57,16 +64,22 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
   // The bank is read when the form opens, not with the page: a language can have hundreds of problems.
   const [bank, setBank] = useState<BankChoice[] | null>(null);
   const [bankError, setBankError] = useState(false);
+  const [bankProgress, setBankProgress] = useState<number | null>(null);
   const [bankTry, setBankTry] = useState(0);
   const needBank = editing !== null && bank === null;
+  const [preview, setPreview] = useState<PreviewTarget | null>(null);
 
   useEffect(() => {
     if (!needBank) return;
     let cancelled = false;
-    fetch(`/api/teacher/courses/${courseId}/assignments`)
-      .then(async (response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        const data = (await response.json()) as { bank: BankChoice[] };
+    // A language's bank is a few hundred problems; the bar follows the bytes once the server says the size.
+    fetchJsonWithProgress<{ bank: BankChoice[] }>(`/api/teacher/courses/${courseId}/assignments`, {
+      expectedMs: expectedMsForItems(BANK_SIZE_GUESS),
+      onProgress: (fraction) => {
+        if (!cancelled) setBankProgress(fraction);
+      },
+    })
+      .then((data) => {
         if (!cancelled) setBank(data.bank);
       })
       .catch(() => {
@@ -133,6 +146,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
               題庫載入失敗。
               <button type="button" onClick={() => {
                   setBankError(false);
+                  setBankProgress(null);
                   setBankTry((value) => value + 1);
                 }} className={secondary}>
                 再試一次
@@ -142,9 +156,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
               </button>
             </p>
           ) : (
-            <p role="status" className="text-sm text-zinc-500">
-              載入題庫中…
-            </p>
+            <LoadingProgress label="載入題庫中" fraction={bankProgress} expectedMs={expectedMsForItems(BANK_SIZE_GUESS)} className="!mx-0" />
           )}
         </section>
       )}
@@ -158,10 +170,12 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
           languageId={languageId}
           bank={bank}
           assignments={assignments}
+          onPreview={setPreview}
           onDone={(text) => {
             setEditing(null);
             // Which assignment holds each problem may have changed; read the bank again next time.
             setBank(null);
+            setBankProgress(null);
             if (text) setNotice(text);
           }}
         />
@@ -179,10 +193,13 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
               disabled={editing !== null}
               onEdit={() => startEdit(assignment)}
               onDeleted={() => setNotice(`已刪除「${assignment.title}」。`)}
+              onPreview={setPreview}
             />
           ))}
         </ul>
       )}
+
+      <ProblemPreviewDialog target={preview} onClose={() => setPreview(null)} />
     </div>
   );
 }
@@ -193,11 +210,13 @@ function AssignmentCard({
   disabled,
   onEdit,
   onDeleted,
+  onPreview,
 }: {
   courseId: string;
   assignment: TeacherAssignment;
   disabled: boolean;
   onEdit: () => void;
+  onPreview: (target: PreviewTarget) => void;
   onDeleted: () => void;
 }) {
   const router = useRouter();
@@ -297,9 +316,14 @@ function AssignmentCard({
               <span className="mr-2 text-zinc-400 tabular-nums">{index + 1}.</span>
               {problem.title}
             </span>
-            <Link href={`/problems/${problem.slug}`} className="rounded-md px-2.5 py-1 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800">
+            <button
+              type="button"
+              onClick={() => onPreview({ slug: problem.slug, title: problem.title })}
+              className="rounded-md px-2.5 py-1 text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800"
+              aria-label={`預覽「${problem.title}」`}
+            >
               預覽
-            </Link>
+            </button>
           </li>
         ))}
       </ol>
@@ -320,6 +344,7 @@ function AssignmentForm({
   bank,
   assignments,
   onDone,
+  onPreview,
 }: {
   courseId: string;
   assignmentId: string | null;
@@ -328,6 +353,7 @@ function AssignmentForm({
   bank: BankChoice[];
   assignments: TeacherAssignment[];
   onDone: (notice: string | null) => void;
+  onPreview: (target: PreviewTarget) => void;
 }) {
   const router = useRouter();
   const ids = useId();
@@ -627,9 +653,14 @@ function AssignmentForm({
                         )}
                       </span>
                     </label>
-                    <Link href={`/problems/${problem.slug}`} className="shrink-0 rounded-md px-2.5 py-1 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800">
+                    <button
+                      type="button"
+                      onClick={() => onPreview({ slug: problem.slug, title: problem.title })}
+                      className="shrink-0 rounded-md px-2.5 py-1 text-sm text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                      aria-label={`預覽「${problem.title}」`}
+                    >
                       預覽
-                    </Link>
+                    </button>
                   </li>
                 );
               })}

@@ -3,10 +3,11 @@ import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { assistantModelId, graderModelId, MODEL_PRICES, priceOf } from "@/lib/ai/models";
 import { getUsageReport } from "@/lib/grading/usage";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 export default function UsagePage() {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <UsageReport />
     </Suspense>
   );

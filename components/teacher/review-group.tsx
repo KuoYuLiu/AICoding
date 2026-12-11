@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { LoadingProgress } from "@/components/ui/loading-progress";
 import { GradeStatusBadge } from "@/components/ui/grade-status-badge";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { fetchJsonWithProgress } from "@/lib/progress/fetch";
+import { expectedMsForItems } from "@/lib/progress/progress";
 import type { QueueCount, QueueGroup, QueueItem } from "@/lib/grading/review";
 import { filterByReviewStatus, groupByProblem, isWaitingStatus, parseOpenProblems, parseReviewStatus, REVIEW_STATUS_TABS, reviewStatusCounts, type ReviewStatusTab } from "@/lib/grading/review-status";
 
@@ -47,6 +50,8 @@ export function ReviewGroup({ courseId, group }: { courseId: string; group: Queu
   const [open, setOpen] = useState<Set<string>>(() => parseOpenProblems(params.get(openParam(group.id))));
   const allOpen = problems.length > 0 && problems.every((problem) => open.has(problem.problemId));
   const [rows, setRows] = useState<Record<string, Rows>>({});
+  // How much of each opened problem's attempts has arrived, when the server says the size.
+  const [progress, setProgress] = useState<Record<string, number | null>>({});
   const requested = useRef(new Set<string>());
   const generation = useRef(0);
 
@@ -64,10 +69,15 @@ export function ReviewGroup({ courseId, group }: { courseId: string; group: Queu
     for (const problemId of open) {
       if (requested.current.has(problemId)) continue;
       requested.current.add(problemId);
-      fetch(`/api/teacher/courses/${courseId}/review?problemId=${encodeURIComponent(problemId)}`, { cache: "no-store" })
-        .then(async (response) => {
-          if (!response.ok) throw new Error(String(response.status));
-          const data = (await response.json()) as { items: QueueItem[] };
+      const size = group.items.filter((item) => item.problemId === problemId).reduce((sum, item) => sum + item.count, 0);
+      fetchJsonWithProgress<{ items: QueueItem[] }>(`/api/teacher/courses/${courseId}/review?problemId=${encodeURIComponent(problemId)}`, {
+        init: { cache: "no-store" },
+        expectedMs: expectedMsForItems(size),
+        onProgress: (fraction) => {
+          if (current === generation.current) setProgress((all) => ({ ...all, [problemId]: fraction }));
+        },
+      })
+        .then((data) => {
           if (current === generation.current) setRows((rows) => ({ ...rows, [problemId]: data.items }));
         })
         .catch(() => {
@@ -237,9 +247,7 @@ export function ReviewGroup({ courseId, group }: { courseId: string; group: Queu
                             </button>
                           </p>
                         ) : (
-                          <p role="status" aria-busy="true" className="text-zinc-500">
-                            載入中…
-                          </p>
+                          <LoadingProgress label="作答載入中" detail={`${problem.total} 份`} fraction={progress[problem.problemId]} expectedMs={expectedMsForItems(problem.total)} className="!mx-0" />
                         )}
                       </div>
                     )}
