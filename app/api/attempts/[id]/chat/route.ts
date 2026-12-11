@@ -36,7 +36,13 @@ export async function POST(request: Request, context: RouteContext<"/api/attempt
     console.error("assistant failed", error instanceof Error ? error.message : error);
     return Response.json({ error: "AI 助理暫時無法回應，請稍後再試一次。" }, { status: 502 });
   }
-  if (outcome.ok) return Response.json({ reply: outcome.reply, stage: outcome.stage, ...(outcome.review ? { review: outcome.review } : {}) });
+  if (outcome.ok)
+    return Response.json({
+      reply: outcome.reply,
+      stage: outcome.stage,
+      ...(outcome.review ? { review: outcome.review } : {}),
+      ...(outcome.keyPoints !== undefined ? { keyPoints: outcome.keyPoints } : {}),
+    });
 
   switch (outcome.reason) {
     case "rate_limited":

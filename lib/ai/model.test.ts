@@ -41,3 +41,20 @@ describe("createAssistantModel", () => {
     expect(createAssistantModel({ NODE_ENV: "test", ANTHROPIC_API_KEY: "test-key" })).toBeInstanceOf(ClaudeAssistantModel);
   });
 });
+
+describe("FakeAssistantModel key point check", () => {
+  it("lists points first, then ticks one off per answer unless the student says they don't know", async () => {
+    const fake = new FakeAssistantModel();
+    const system = "# 自學模式：講解與複習題";
+    const history = [{ role: "user" as const, content: "好" }];
+    const first = await fake.generate({ system, history, status: "解題重點檢核：還沒整理。" });
+    expect(first.keyPoints).toHaveLength(3);
+    expect(first.reply).toContain("解題重點");
+    const status = "解題重點檢核：進行中，還沒開始引導解題。\n…\n這一輪檢核第 2 點（一次只問一點）。";
+    const next = (await fake.generate({ system, history, status })).keyPoints as { passed: boolean }[];
+    expect(next.map((item) => item.passed)).toEqual([true, true, false]);
+    const stuck = (await fake.generate({ system, history: [{ role: "user", content: "我不會" }], status })).keyPoints as { passed: boolean }[];
+    expect(stuck.map((item) => item.passed)).toEqual([true, false, false]);
+    expect((await fake.generate({ system: "課程模式", history, status: "" })).keyPoints).toEqual([]);
+  });
+});
