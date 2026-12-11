@@ -1,3 +1,4 @@
+import { jsonWithSize } from "@/lib/progress/progress";
 import { courseFromRequest } from "@/lib/auth/teacher-api";
 import { listBankChoices, parseAssignmentInput, saveAssignment } from "@/lib/courses/assignments";
 
@@ -19,5 +20,5 @@ export async function GET(_request: Request, context: RouteContext<"/api/teacher
   const { id } = await context.params;
   const check = await courseFromRequest(id, "manage");
   if (!check.ok) return check.response;
-  return Response.json({ bank: await listBankChoices(check.course.id, check.course.languageId) });
+  return jsonWithSize({ bank: await listBankChoices(check.course.id, check.course.languageId) });
 }

@@ -1,3 +1,4 @@
+import { jsonWithSize } from "@/lib/progress/progress";
 import { courseFromRequest } from "@/lib/auth/teacher-api";
 import { listReviewQueue } from "@/lib/grading/review";
 
@@ -10,5 +11,5 @@ export async function GET(request: Request, context: RouteContext<"/api/teacher/
   if (!problemId) return Response.json({ error: "請指定題目" }, { status: 400 });
   const items = await listReviewQueue(check.teacher, check.course.id, { problemId });
   if (!items) return Response.json({ error: "找不到這門課" }, { status: 404 });
-  return Response.json({ items });
+  return jsonWithSize({ items });
 }

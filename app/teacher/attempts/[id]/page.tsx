@@ -17,10 +17,11 @@ import { requireStaff } from "@/lib/auth/teacher";
 import { accessFor, COURSE_PERMISSIONS } from "@/lib/courses/access";
 import { getReviewDetail } from "@/lib/grading/review";
 import { collectGradeBatchesQuietly } from "@/lib/ai/grade-batch";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 export default function ReviewPage({ params }: PageProps<"/teacher/attempts/[id]">) {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <ReviewDetail params={params} />
     </Suspense>
   );

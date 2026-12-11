@@ -17,6 +17,7 @@ import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 import { getLanguage } from "@/lib/languages";
 import { untestedLanguages } from "@/lib/placement/repository";
 import { linkRosterCourses } from "@/lib/roster/repository";
+import { LoadingProgress } from "@/components/ui/loading-progress";
 
 export default function Home() {
   // The session is read at request time, so it streams in behind Suspense (cacheComponents).
@@ -141,11 +142,14 @@ async function HomeContent() {
 
 function HomeSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-5xl animate-pulse px-4 py-24 sm:px-6" aria-busy="true" aria-label="載入中">
+    <div className="mx-auto w-full max-w-5xl px-4 py-24 sm:px-6" aria-busy="true" aria-label="載入中">
+      <LoadingProgress label="載入中" track className="mb-8" />
+      <div className="animate-pulse">
       <div className="h-7 w-40 rounded bg-zinc-200 dark:bg-zinc-800" />
       <div className="mt-6 grid gap-3">
         <div className="h-20 rounded-xl bg-zinc-200 dark:bg-zinc-800" />
         <div className="h-20 rounded-xl bg-zinc-200 dark:bg-zinc-800" />
+      </div>
       </div>
     </div>
   );

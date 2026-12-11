@@ -27,10 +27,11 @@ import { collectGradeBatchesQuietly } from "@/lib/ai/grade-batch";
 import { listReviewCounts } from "@/lib/grading/review";
 import { listLockedAttempts } from "@/lib/exam/repository";
 import { listRoster } from "@/lib/roster/repository";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 export default function CoursePage({ params, searchParams }: PageProps<"/teacher/courses/[id]">) {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <Course params={params} searchParams={searchParams} />
     </Suspense>
   );
@@ -79,6 +80,7 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
     id: "review",
     label: "審核作答",
     badge: counts.waiting > 0 ? `待 ${counts.waiting}` : String(counts.finished),
+    size: counts.finished,
     content: queue === undefined ? undefined : <ReviewQueue courseId={course.id} counts={queue ?? []} canPublish={canPublish} locked={locked ?? []} canUnlock={COURSE_PERMISSIONS[course.access].unlock} />,
   };
   const assigned = assignments?.flatMap((assignment) => assignment.problems.map((problem) => ({ id: problem.id, title: problem.title, mode: assignment.mode, assignmentTitle: assignment.title })));
@@ -89,11 +91,12 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
       id: "assignments",
       label: "作業",
       badge: String(counts.assignments),
+      size: counts.assignments,
       content: when("assignments", () => assignments && <CourseAssignments courseId={course.id} languageId={course.languageId} assignments={assignments} />),
     },
     reviewTab,
-    { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, content: entries && <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} /> },
-    { id: "materials", label: "參考資料", badge: String(counts.materials), content: materials && <CourseMaterials courseId={course.id} materials={materials} /> },
+    { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, size: course.students, content: entries && <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} /> },
+    { id: "materials", label: "參考資料", badge: String(counts.materials), size: counts.materials, content: materials && <CourseMaterials courseId={course.id} materials={materials} /> },
     exportTab,
     { id: "staff", label: "助教", badge: String(counts.staff), content: staff && assistants && <CourseStaff courseId={course.id} staff={staff} assistants={assistants} /> },
     {
@@ -117,9 +120,9 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
   // Assistants see the same information without the controls (the APIs refuse changes too).
   const assistantTabs: CourseTab[] = [
     reviewTab,
-    { id: "assignments", label: "作業", badge: String(counts.assignments), content: when("assignments", () => assignments && <AssignmentsReadOnly assignments={assignments} />) },
-    { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, content: entries && <RosterReadOnly entries={entries} /> },
-    { id: "materials", label: "參考資料", badge: String(counts.materials), content: materials && <MaterialsReadOnly materials={materials} /> },
+    { id: "assignments", label: "作業", badge: String(counts.assignments), size: counts.assignments, content: when("assignments", () => assignments && <AssignmentsReadOnly assignments={assignments} />) },
+    { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, size: course.students, content: entries && <RosterReadOnly entries={entries} /> },
+    { id: "materials", label: "參考資料", badge: String(counts.materials), size: counts.materials, content: materials && <MaterialsReadOnly materials={materials} /> },
     exportTab,
   ];
 

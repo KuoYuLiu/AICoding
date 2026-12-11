@@ -12,11 +12,12 @@ import { listStudentCourses } from "@/lib/courses/problems";
 import { getLanguage } from "@/lib/languages";
 import { hasPlacementTest, placementUnits } from "@/lib/placement/bank";
 import { getPlacementView } from "@/lib/placement/repository";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 /** The placement test (起點檢測) for a course's language. Students land here right after joining a course. */
 export default function PlacementPage({ params, searchParams }: PageProps<"/courses/[courseId]/placement">) {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <Placement params={params} searchParams={searchParams} />
     </Suspense>
   );

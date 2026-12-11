@@ -6,10 +6,11 @@ import { TeacherHeader } from "@/components/teacher-header";
 import { requireTeacher } from "@/lib/auth/teacher";
 import { listLanguages } from "@/lib/languages";
 import { getEditableProblem } from "@/lib/problems/authoring";
+import { PageLoading } from "@/components/ui/loading-progress";
 
 export default function EditProblemPage({ params }: PageProps<"/teacher/problems/[id]/edit">) {
   return (
-    <Suspense fallback={<div className="p-10 text-sm text-zinc-500" aria-busy="true">載入中…</div>}>
+    <Suspense fallback={<PageLoading />}>
       <EditProblem params={params} />
     </Suspense>
   );
