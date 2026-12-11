@@ -106,6 +106,62 @@ export async function bindStudent(user: { id: string; email: string }, input: Bi
   return { ok: true, membership: membership({ studentNumber, name: entry.name }) };
 }
 
+/** A course the student was added to on their own, because its roster lists the same student number and name. */
+export interface LinkedCourse {
+  courseId: string;
+  courseName: string;
+}
+
+/**
+ * After a student has joined one course with its code, every other course whose roster lists the same
+ * student number under the same name joins them too, also rosters imported later. An entry is only
+ * linked when it is still free and its name matches the entry the student already holds with that
+ * number (a different name, e.g. a typo or a different person sharing a number at another school,
+ * still needs the join code). An entry a teacher unbound from this account is never linked again
+ * automatically; the student can still join it with the code.
+ */
+export async function linkRosterCourses(user: { id: string; email: string }): Promise<LinkedCourse[]> {
+  const db = getDb();
+  const held = await db.rosterEntry.findMany({ where: { userId: user.id }, orderBy: { boundAt: "asc" }, select: { courseId: true, studentNumber: true, name: true } });
+  if (held.length === 0) return [];
+  const numbers = [...new Set(held.map((entry) => entry.studentNumber))];
+  const candidates = await db.rosterEntry.findMany({
+    where: { userId: null, studentNumber: { in: numbers }, courseId: { notIn: held.map((entry) => entry.courseId) } },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, courseId: true, studentNumber: true, name: true, course: { select: { name: true } } },
+  });
+  if (candidates.length === 0) return [];
+  const unbound = await db.rosterLog.findMany({
+    where: { action: "unbound", studentNumber: { in: numbers }, courseId: { in: candidates.map((entry) => entry.courseId) } },
+    select: { courseId: true, studentNumber: true, detailJson: true },
+  });
+  const refused = new Set(
+    unbound
+      .filter((log) => (log.detailJson as { previousEmail?: unknown } | null)?.previousEmail === user.email)
+      .map((log) => `${log.courseId} ${log.studentNumber}`),
+  );
+
+  const linked: LinkedCourse[] = [];
+  const joined = new Set<string>();
+  for (const entry of candidates) {
+    // A roster lists a student number once, but guard against linking two entries of one course anyway.
+    if (joined.has(entry.courseId) || refused.has(`${entry.courseId} ${entry.studentNumber}`)) continue;
+    const source = held.find((own) => own.studentNumber === entry.studentNumber && namesMatch(own.name, entry.name));
+    if (!source) continue;
+    const ok = await db.$transaction(async (tx) => {
+      const { count } = await tx.rosterEntry.updateMany({ where: { id: entry.id, userId: null }, data: { userId: user.id, boundAt: new Date() } });
+      if (count === 1) {
+        await logRoster(tx, { actorEmail: user.email, action: "auto_bound", courseId: entry.courseId, studentNumber: entry.studentNumber, detail: { fromCourseId: source.courseId } });
+      }
+      return count === 1;
+    }).catch(() => false); // e.g. the account was linked to this course a moment ago (courseId_userId is unique)
+    if (!ok) continue;
+    joined.add(entry.courseId);
+    linked.push({ courseId: entry.courseId, courseName: entry.course.name });
+  }
+  return linked;
+}
+
 // ---------------------------------------------------------------- teacher side (callers check course ownership)
 
 export interface RosterView {
@@ -158,12 +214,37 @@ export async function importRoster(courseId: string, rows: RosterRow[], teacherE
 
 export type RosterAction = "unbind" | "remove";
 
-/** Unbinding frees the entry so the right student can bind it; removing deletes it from the roster. */
+/**
+ * Unbinding frees the entry so the right student can bind it; removing deletes it from the roster.
+ * Unbinding also unbinds the courses this binding added on its own (linkRosterCourses), so a wrong
+ * account does not keep the other courses; they link again once the student joins with the code.
+ */
 export async function changeRosterEntry(courseId: string, id: string, action: RosterAction, teacherEmail: string): Promise<boolean> {
   const db = getDb();
-  const entry = await db.rosterEntry.findFirst({ where: { id, courseId }, select: { studentNumber: true, user: { select: { email: true } } } });
+  const entry = await db.rosterEntry.findFirst({ where: { id, courseId }, select: { studentNumber: true, userId: true, user: { select: { email: true } } } });
   if (!entry) return false;
+  const linked =
+    action === "unbind" && entry.userId
+      ? await db.rosterLog.findMany({
+          where: { action: "auto_bound", studentNumber: entry.studentNumber, detailJson: { path: ["fromCourseId"], equals: courseId } },
+          select: { courseId: true },
+        })
+      : [];
+  const linkedCourseIds = [...new Set(linked.flatMap((log) => (log.courseId ? [log.courseId] : [])))];
+  const cascade = linkedCourseIds.length
+    ? await db.rosterEntry.findMany({ where: { courseId: { in: linkedCourseIds }, userId: entry.userId, studentNumber: entry.studentNumber }, select: { id: true, courseId: true } })
+    : [];
   await db.$transaction([
+    ...cascade.flatMap((other) => [
+      db.rosterEntry.update({ where: { id: other.id }, data: { userId: null, boundAt: null } }),
+      logRoster(db, {
+        actorEmail: teacherEmail,
+        action: "auto_unbound",
+        courseId: other.courseId,
+        studentNumber: entry.studentNumber,
+        detail: { previousEmail: entry.user?.email ?? null, fromCourseId: courseId },
+      }),
+    ]),
     action === "unbind" ? db.rosterEntry.update({ where: { id }, data: { userId: null, boundAt: null } }) : db.rosterEntry.delete({ where: { id } }),
     logRoster(db, {
       actorEmail: teacherEmail,

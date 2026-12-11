@@ -62,7 +62,7 @@ async function Placement({ params, searchParams }: { params: Promise<{ courseId:
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-4 py-8 sm:px-6">
         <nav aria-label="導覽路徑" className="text-sm text-zinc-500">
           <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100">
-            我的作業
+            我的課程
           </Link>
           <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
           <Link href={`/courses/${courseId}`} className="hover:text-zinc-900 dark:hover:text-zinc-100">

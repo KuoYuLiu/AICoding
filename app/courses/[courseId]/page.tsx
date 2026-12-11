@@ -17,6 +17,7 @@ import { buildStudentProgress, loadCourseLearning } from "@/lib/concepts/report"
 import { listMaterials } from "@/lib/courses/materials";
 import { listStudentCourses } from "@/lib/courses/problems";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
+import { linkRosterCourses } from "@/lib/roster/repository";
 
 /** A student's page for one course: its assignments, their own learning map, and the teacher's reference materials. */
 export default function StudentCoursePage({ params }: PageProps<"/courses/[courseId]">) {
@@ -35,7 +36,11 @@ async function CoursePage({ params }: { params: Promise<{ courseId: string }> })
   const { courseId } = await params;
   await closeEndedAssignmentsAndGrade({ userId: viewer.id, courseIds: [courseId] });
   const now = new Date();
-  const [course] = await listStudentCourses(viewer.id, now, courseId);
+  let [course] = await listStudentCourses(viewer.id, now, courseId);
+  // A course link shared before the home page linked this roster: join it now if the roster lists the student.
+  if (!course && !viewer.viewingAs && (await linkRosterCourses(viewer)).some((linked) => linked.courseId === courseId)) {
+    [course] = await listStudentCourses(viewer.id, now, courseId);
+  }
   if (!course) notFound();
 
   const [materials, learning] = await Promise.all([listMaterials(courseId), loadCourseLearning(courseId, { userId: viewer.id, startedBy: now })]);
@@ -117,7 +122,7 @@ async function CoursePage({ params }: { params: Promise<{ courseId: string }> })
         <div>
           <nav aria-label="導覽路徑" className="mb-3 text-sm text-zinc-500">
             <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100">
-              我的作業
+              我的課程
             </Link>
             <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
             <span aria-current="page" className="text-zinc-800 dark:text-zinc-200">

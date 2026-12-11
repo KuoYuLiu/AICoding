@@ -91,7 +91,7 @@ test("a teacher edits, confirms and publishes, and only then the student sees th
   await student.reload();
   await expect(student.getByTestId("grade-card")).toContainText("80");
   await expect(student.getByTestId("grade-card")).toContainText("題目理解");
-  await student.goto("/");
+  await student.goto(`/courses/${E2E_COURSE.id}`);
   await expect(student.getByTestId("published-total")).toHaveText("成績 80 分");
 });
 
