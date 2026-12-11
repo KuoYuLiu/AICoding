@@ -97,9 +97,11 @@ const OUTPUT_FORMAT_BASE = `# 輸出格式
 
 const REVIEW_FORMAT = {
   on: `- review：要系統出複習題時填知識點代號（依自學模式的規則），其他時候填空字串。
-- keyPoints：解題重點檢核的清單（依自學模式第 0 條）。每筆包含 point（一個重點，不超過 30 字，不含程式碼）與 passed（學生這個重點已經確認會了為 true）。清單整理好之後，每一輪照「目前狀態」列的順序回傳同樣的重點，只更新 passed。`,
+- keyPoints：解題重點檢核的清單（依自學模式第 0 條）。每筆包含 point（一個重點，不超過 30 字，不含程式碼）與 passed（學生這個重點已經確認會了為 true）。清單整理好之後，每一輪照「目前狀態」列的順序回傳同樣的重點，只更新 passed。
+- teach：這一輪回覆有照自學模式第 1 條講解某個知識點（講觀念、示範範例）時，填那個知識點的代號（只能用上面列出的代號）；只是提問、檢核或引導解題時填空字串。`,
   off: `- review：一律填空字串。
-- keyPoints：一律回傳空陣列。`,
+- keyPoints：一律回傳空陣列。
+- teach：一律填空字串。`,
 } as const;
 
 const REFERENCE_FORMAT = {
