@@ -4,6 +4,7 @@ import { primaryConcept } from "@/lib/problems/bank-sort";
 import type { AssignmentMode } from "@/lib/generated/prisma/enums";
 import { logRoster } from "@/lib/roster/repository";
 import { parseSebConfigKey } from "@/lib/exam/seb";
+import { defaultReferenceIds, materialIds } from "@/lib/materials/builtin";
 
 /**
  * Assignments: a teacher groups problems of the bank into homework or an exam, with a start and an
@@ -13,6 +14,8 @@ export const ASSIGNMENT_LIMITS = {
   title: 80,
   problems: { min: 1, max: 50 },
   leaveLimit: { min: 1, max: 20 },
+  /** Built-in reference materials one assignment may list. */
+  references: 40,
 } as const;
 
 export interface AssignmentInput {
@@ -34,6 +37,11 @@ export interface AssignmentInput {
   /** The exam's SEB Config Key (64 hex); null: only SEB's browser name is checked. */
   sebConfigKey: string | null;
   problemIds: string[];
+  /**
+   * Built-in reference materials (knowledge point ids) for the assignment. null: the default, the
+   * knowledge points of its problems for homework and none for an exam.
+   */
+  referenceConcepts: string[] | null;
 }
 
 type Parsed = { ok: true; value: AssignmentInput } | { ok: false; error: string };
@@ -83,7 +91,15 @@ export function parseAssignmentInput(body: unknown): Parsed {
   if (problemIds.length < ASSIGNMENT_LIMITS.problems.min) return { ok: false, error: "請至少選一題" };
   if (problemIds.length > ASSIGNMENT_LIMITS.problems.max) return { ok: false, error: `一份作業最多 ${ASSIGNMENT_LIMITS.problems.max} 題` };
 
-  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, sebOnly, sebConfigKey, problemIds } };
+  let referenceConcepts: string[] | null = null;
+  if (data.referenceConcepts !== undefined && data.referenceConcepts !== null) {
+    const refs = data.referenceConcepts;
+    if (!Array.isArray(refs) || !refs.every((item) => typeof item === "string")) return { ok: false, error: "資料格式錯誤" };
+    referenceConcepts = [...new Set(refs as string[])];
+    if (referenceConcepts.length > ASSIGNMENT_LIMITS.references) return { ok: false, error: `參考教材最多 ${ASSIGNMENT_LIMITS.references} 份` };
+  }
+
+  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, sebOnly, sebConfigKey, problemIds, referenceConcepts } };
 }
 
 export type AssignmentState = "upcoming" | "open" | "closed";
@@ -109,6 +125,8 @@ export interface TeacherAssignment {
   codeHints: boolean;
   sebOnly: boolean;
   sebConfigKey: string | null;
+  /** Built-in reference materials kept for the assignment (knowledge point ids that have a material). */
+  referenceConcepts: string[];
   state: AssignmentState;
   problems: { id: string; slug: string; title: string }[];
 }
@@ -144,11 +162,14 @@ export async function listAssignments(courseId: string, now: Date = new Date()):
       codeHints: true,
       sebOnly: true,
       sebConfigKey: true,
+      referenceConcepts: true,
+      course: { select: { languageId: true } },
       problems: { orderBy: { order: "asc" }, select: { problem: { select: { id: true, slug: true, title: true } } } },
     },
   });
-  return assignments.map((assignment) => ({
+  return assignments.map(({ course, ...assignment }) => ({
     ...assignment,
+    referenceConcepts: materialIds(course.languageId, assignment.referenceConcepts),
     startsAt: assignment.startsAt?.toISOString() ?? null,
     endsAt: assignment.endsAt?.toISOString() ?? null,
     state: assignmentState(assignment, now),
@@ -171,8 +192,20 @@ export async function listBankChoices(courseId: string, languageId: string): Pro
 
 export type SaveOutcome = { ok: true; id: string } | { ok: false; reason: "not_found" } | { ok: false; reason: "invalid"; error: string };
 
-function settings(input: AssignmentInput) {
-  return { title: input.title, mode: input.mode, startsAt: input.startsAt, endsAt: input.endsAt, leaveGuard: input.leaveGuard, leaveLimit: input.leaveLimit, testWeight: input.testWeight, codeHints: input.codeHints, sebOnly: input.sebOnly, sebConfigKey: input.sebConfigKey };
+function settings(input: AssignmentInput, referenceConcepts: string[]) {
+  return {
+    title: input.title,
+    mode: input.mode,
+    startsAt: input.startsAt,
+    endsAt: input.endsAt,
+    leaveGuard: input.leaveGuard,
+    leaveLimit: input.leaveLimit,
+    testWeight: input.testWeight,
+    codeHints: input.codeHints,
+    sebOnly: input.sebOnly,
+    sebConfigKey: input.sebConfigKey,
+    referenceConcepts,
+  };
 }
 
 /**
@@ -184,7 +217,7 @@ export async function saveAssignment(course: { id: string; languageId: string },
     if (assignmentId && !(await tx.assignment.findFirst({ where: { id: assignmentId, courseId: course.id }, select: { id: true } }))) {
       return { ok: false, reason: "not_found" } as const;
     }
-    const problems = await tx.problem.findMany({ where: { id: { in: input.problemIds }, languageId: course.languageId }, select: { id: true } });
+    const problems = await tx.problem.findMany({ where: { id: { in: input.problemIds }, languageId: course.languageId }, select: { id: true, concepts: true } });
     if (problems.length !== input.problemIds.length) return { ok: false, reason: "invalid", error: "有題目不在題庫或不是這門課的語言" } as const;
     const taken = await tx.courseProblem.findMany({
       where: { courseId: course.id, problemId: { in: input.problemIds }, ...(assignmentId ? { assignmentId: { not: assignmentId } } : {}) },
@@ -195,9 +228,18 @@ export async function saveAssignment(course: { id: string; languageId: string },
       return { ok: false, reason: "invalid", error: `${names}，同一題在一門課只能放在一份作業` } as const;
     }
 
+    // Only materials that exist for the course's language are kept.
+    const referenceConcepts =
+      input.referenceConcepts === null
+        ? defaultReferenceIds(
+            course.languageId,
+            input.mode,
+            problems.map((problem) => problem.concepts),
+          )
+        : materialIds(course.languageId, input.referenceConcepts);
     const saved = assignmentId
-      ? await tx.assignment.update({ where: { id: assignmentId }, data: settings(input), select: { id: true } })
-      : await tx.assignment.create({ data: { courseId: course.id, ...settings(input) }, select: { id: true } });
+      ? await tx.assignment.update({ where: { id: assignmentId }, data: settings(input, referenceConcepts), select: { id: true } })
+      : await tx.assignment.create({ data: { courseId: course.id, ...settings(input, referenceConcepts) }, select: { id: true } });
     await tx.courseProblem.deleteMany({ where: { assignmentId: saved.id, problemId: { notIn: input.problemIds } } });
     for (const [order, problemId] of input.problemIds.entries()) {
       await tx.courseProblem.upsert({

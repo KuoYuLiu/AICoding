@@ -10,6 +10,7 @@ import type { BlockedInput } from "./code-editor";
 import { isProbe } from "@/lib/attempts/integrity-probe";
 import { insertedText, TypingMonitor, type Suspect } from "@/lib/attempts/paste-detect";
 import { anomalyStart, SnapshotHistory } from "@/lib/attempts/revert";
+import type { BuiltinMaterial } from "@/lib/materials/source";
 
 const STARTERS = ["我不太懂這題要做什麼", "我不知道要用什麼語法", "我的程式跑出錯誤了"];
 
@@ -28,9 +29,25 @@ interface AssistantPaneProps {
   finishLabel?: string;
   /** Shown in place of the message box once the attempt has ended. */
   closedNotice?: ReactNode;
+  /** The assignment's reference materials: a reply that points to one shows a button that opens it. */
+  references?: BuiltinMaterial[];
+  onOpenReference?: (material: BuiltinMaterial) => void;
 }
 
-export function AssistantPane({ chat, disabled, onSend, onDismissError, onBlockedInput, onSuspectInput, onFinish, finishLabel = "結束作答", closedNotice }: AssistantPaneProps) {
+export function AssistantPane({
+  chat,
+  disabled,
+  onSend,
+  onDismissError,
+  onBlockedInput,
+  onSuspectInput,
+  onFinish,
+  finishLabel = "結束作答",
+  closedNotice,
+  references = [],
+  onOpenReference,
+}: AssistantPaneProps) {
+  const referenceOf = (id: string | null | undefined) => (id ? references.find((material) => material.conceptId === id) : undefined);
   const current = STAGES.find((item) => item.id === chat.stage) ?? STAGES[0];
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
@@ -192,7 +209,7 @@ export function AssistantPane({ chat, disabled, onSend, onDismissError, onBlocke
       <div ref={listRef} role="log" aria-label="對話紀錄" aria-live="polite" className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
         <Bubble role="assistant" content={GREETING} />
         {chat.messages.map((message) => (
-          <Bubble key={message.id} role={message.role} content={message.content} />
+          <Bubble key={message.id} role={message.role} content={message.content} reference={referenceOf(message.referenceId)} onOpenReference={onOpenReference} />
         ))}
         {chat.sending && <TypingIndicator />}
         {chat.messages.length === 0 && !chat.sending && !disabled && (
@@ -302,7 +319,17 @@ export function AssistantPane({ chat, disabled, onSend, onDismissError, onBlocke
   );
 }
 
-function Bubble({ role, content }: { role: ChatMessageView["role"]; content: string }) {
+function Bubble({
+  role,
+  content,
+  reference,
+  onOpenReference,
+}: {
+  role: ChatMessageView["role"];
+  content: string;
+  reference?: BuiltinMaterial;
+  onOpenReference?: (material: BuiltinMaterial) => void;
+}) {
   if (role === "student") {
     return (
       <div className="flex justify-end" data-testid="chat-student">
@@ -320,6 +347,21 @@ function Bubble({ role, content }: { role: ChatMessageView["role"]; content: str
       <div className="prose prose-sm prose-zinc min-w-0 max-w-[85%] rounded-2xl rounded-tl-md bg-zinc-100 px-3.5 py-2 leading-relaxed dark:prose-invert prose-p:my-1 prose-pre:my-2 prose-pre:bg-zinc-900 prose-pre:text-zinc-100 prose-ul:my-1 prose-ol:my-1 prose-code:before:content-none prose-code:after:content-none dark:bg-zinc-800/70">
         <span className="sr-only">AI 助理：</span>
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+        {reference && onOpenReference && (
+          <button
+            type="button"
+            data-testid="chat-reference"
+            onClick={() => onOpenReference(reference)}
+            className="not-prose mt-2 mb-1 flex w-full items-center gap-2 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-left text-sm text-indigo-800 transition hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-indigo-500/40 dark:bg-zinc-900 dark:text-indigo-200 dark:hover:bg-indigo-500/10"
+          >
+            <span aria-hidden>📖</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs text-indigo-600 dark:text-indigo-300">參考教材，點開閱讀</span>
+              <span className="block font-medium">{reference.title}</span>
+            </span>
+            <span aria-hidden className="text-indigo-400">›</span>
+          </button>
+        )}
       </div>
     </div>
   );

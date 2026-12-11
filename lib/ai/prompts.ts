@@ -2,6 +2,8 @@ import path from "node:path";
 import { readTextFile } from "@/lib/text-file";
 import { getConceptCatalog } from "@/lib/concepts/catalog";
 import { NO_MATERIALS } from "@/lib/courses/materials";
+import { formatReferencesForPrompt } from "@/lib/materials/builtin";
+import type { BuiltinMaterial } from "@/lib/materials/source";
 import { getLanguage, type LanguageConfig } from "@/lib/languages";
 import { composeSystemPrompt } from "./guards";
 
@@ -61,6 +63,13 @@ export function loadReviewTemplate(source?: string): string {
   return textBlockUnder(assistantMarkdown(source), "複習題模式");
 }
 
+/** Homework with reference materials: added after the mode block. */
+export function loadReferenceTemplate(source?: string): string | null {
+  const markdown = assistantMarkdown(source);
+  // An older prompts/assistant.md (compared by scripts) may not have the block yet.
+  return markdown.includes("## 參考教材（課程模式附加）") ? textBlockUnder(markdown, "參考教材（課程模式附加）") : null;
+}
+
 /** Review problems one attempt may get. */
 export const MAX_REVIEWS_PER_ATTEMPT = 2;
 /** Longest code block the assistant may show while teaching in self-study. */
@@ -89,6 +98,11 @@ const OUTPUT_FORMAT_BASE = `# 輸出格式
 const REVIEW_FORMAT = {
   on: `- review：要系統出複習題時填知識點代號（依自學模式的規則），其他時候填空字串。`,
   off: `- review：一律填空字串。`,
+} as const;
+
+const REFERENCE_FORMAT = {
+  on: `- reference：要在回覆下方附參考教材時填教材代號（只能用「參考教材」列出的代號，依那一段的規則），其他時候填空字串。`,
+  off: `- reference：一律填空字串。`,
 } as const;
 
 const DIAGNOSIS_FORMAT = {
@@ -127,6 +141,8 @@ export interface CourseForPrompt {
   selfStudy?: boolean;
   /** This attempt is a self-study review problem for this knowledge point (its display name). */
   reviewConcept?: string | null;
+  /** Homework: the assignment's platform reference materials the assistant may point to. */
+  references?: Pick<BuiltinMaterial, "conceptId" | "title" | "summary">[];
 }
 
 /** `source`: another version of prompts/assistant.md (scripts compare it with the current one); the mode block comes from it too. */
@@ -141,11 +157,15 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
     .replace("{{本題知識點}}", concepts.listed)
     .replace("{{其他知識點}}", concepts.others)
     .trim();
-  const modeBlock = review
+  const baseBlock = review
     ? `${homework}\n\n${loadReviewTemplate(source).replace("{{複習知識點}}", review).trim()}`
     : selfStudy
       ? `${homework}\n\n${loadSelfStudyTemplate(source).replace("{{複習題上限}}", String(MAX_REVIEWS_PER_ATTEMPT)).trim()}`
       : homework;
+  const referenceTemplate = loadReferenceTemplate(source);
+  const references = mode === "HOMEWORK" && referenceTemplate ? (course.references ?? []) : [];
+  const modeBlock =
+    references.length > 0 && referenceTemplate ? `${baseBlock}\n\n${referenceTemplate.replace("{{參考教材清單}}", formatReferencesForPrompt(references)).trim()}` : baseBlock;
   const samples = problem.samples
     .map((sample, index) => `範例 ${index + 1}\n輸入：\n${sample.input.trimEnd()}\n輸出：\n${sample.expectedOutput.trimEnd()}`)
     .join("\n\n");
@@ -168,5 +188,5 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
   const main = course.assistantPrompt || template || loadAssistantTemplate(source);
   const withMode = main.includes("{{作答模式}}") ? main : `${main.trim()}\n\n{{作答模式}}`;
   const filled = applyLanguageTerms(withMode, languageId).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
-  return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}\n${REVIEW_FORMAT[selfStudy ? "on" : "off"]}`);
+  return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}\n${REVIEW_FORMAT[selfStudy ? "on" : "off"]}\n${REFERENCE_FORMAT[references.length > 0 ? "on" : "off"]}`);
 }

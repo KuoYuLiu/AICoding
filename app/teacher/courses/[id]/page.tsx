@@ -17,6 +17,8 @@ import { CourseStaff } from "@/components/teacher/course-staff";
 import type { CourseTab } from "@/components/teacher/course-tabs";
 import { listMaterials } from "@/lib/courses/materials";
 import { listAssignments } from "@/lib/courses/assignments";
+import { getBuiltinMaterials } from "@/lib/materials/builtin";
+import { BuiltinMaterialItems } from "@/components/materials/builtin-material-items";
 import { countCourseTabs } from "@/lib/courses/tab-counts";
 import { getStaffCourse } from "@/lib/courses/repository";
 import { getLanguage, listLanguages } from "@/lib/languages";
@@ -74,6 +76,7 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
     only(owner && show("staff"), () => listAssistantAccounts()),
   ]);
   const languages = listLanguages().map((language) => ({ id: language.id, name: language.name }));
+  const referenceChoices = getBuiltinMaterials(course.languageId).map((material) => ({ id: material.conceptId, title: material.title }));
   const canPublish = COURSE_PERMISSIONS[course.access].publish;
 
   const reviewTab: CourseTab = {
@@ -92,11 +95,17 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
       label: "作業",
       badge: String(counts.assignments),
       size: counts.assignments,
-      content: when("assignments", () => assignments && <CourseAssignments courseId={course.id} languageId={course.languageId} assignments={assignments} />),
+      content: when("assignments", () => assignments && <CourseAssignments courseId={course.id} languageId={course.languageId} assignments={assignments} referenceChoices={referenceChoices} />),
     },
     reviewTab,
     { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, size: course.students, content: entries && <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} /> },
-    { id: "materials", label: "參考資料", badge: String(counts.materials), size: counts.materials, content: materials && <CourseMaterials courseId={course.id} materials={materials} /> },
+    { id: "materials", label: "參考資料", badge: String(counts.materials), size: counts.materials, content: materials && (
+        <div className="space-y-6">
+          <CourseMaterials courseId={course.id} materials={materials} />
+          <BuiltinLibrary languageId={course.languageId} />
+        </div>
+      ),
+    },
     exportTab,
     { id: "staff", label: "助教", badge: String(counts.staff), content: staff && assistants && <CourseStaff courseId={course.id} staff={staff} assistants={assistants} /> },
     {
@@ -122,7 +131,13 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
     reviewTab,
     { id: "assignments", label: "作業", badge: String(counts.assignments), size: counts.assignments, content: when("assignments", () => assignments && <AssignmentsReadOnly assignments={assignments} />) },
     { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, size: course.students, content: entries && <RosterReadOnly entries={entries} /> },
-    { id: "materials", label: "參考資料", badge: String(counts.materials), size: counts.materials, content: materials && <MaterialsReadOnly materials={materials} /> },
+    { id: "materials", label: "參考資料", badge: String(counts.materials), size: counts.materials, content: materials && (
+        <div className="space-y-6">
+          <MaterialsReadOnly materials={materials} />
+          <BuiltinLibrary languageId={course.languageId} />
+        </div>
+      ),
+    },
     exportTab,
   ];
 
@@ -168,5 +183,27 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
         <CourseTabs tabs={owner ? ownerTabs : assistantTabs} />
       </main>
     </div>
+  );
+}
+
+/** The platform's default materials for the course language, for teachers to read before listing them in assignments. */
+function BuiltinLibrary({ languageId }: { languageId: string }) {
+  const materials = getBuiltinMaterials(languageId);
+  return (
+    <section data-testid="builtin-library" aria-labelledby="builtin-library-heading" className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <h2 id="builtin-library-heading" className="text-sm font-semibold">
+        平台預設教材（依知識點）
+      </h2>
+      {materials.length === 0 ? (
+        <p className="mt-1 text-sm text-zinc-500">{getLanguage(languageId).name} 還沒有平台預設教材，之後會陸續補上。</p>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            每個知識點一份重點講義（重點、範例、常見錯誤、自我檢查）與官方文件連結。建立作業時會依題目的知識點自動列為「參考教材」，可以在作業表單增減；學生在解題畫面與課程頁看得到，AI 助理引導時也會適時附上。
+          </p>
+          <BuiltinMaterialItems materials={materials} className="mt-3" />
+        </>
+      )}
+    </section>
   );
 }

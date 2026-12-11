@@ -18,4 +18,6 @@ export interface ChatMessageView {
   role: "student" | "assistant";
   content: string;
   createdAt: string;
+  /** The reference material (a knowledge point id of the assignment's references) the assistant pointed to. */
+  referenceId?: string | null;
 }

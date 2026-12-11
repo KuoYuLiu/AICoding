@@ -14,12 +14,15 @@ import { assignmentState, deleteAssignment, listAssignments, listBankChoices, pa
 const COURSE = { id: "c1", languageId: "python-3" };
 const START = "2026-12-03T01:00:00.000Z";
 const END = "2026-12-10T15:59:00.000Z";
-const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"] };
+const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"], referenceConcepts: null };
 
 beforeEach(() => {
   vi.resetAllMocks();
   db.$transaction.mockImplementation(async (fn: (tx: typeof db) => unknown) => fn(db));
-  db.problem.findMany.mockResolvedValue([{ id: "p1" }, { id: "p2" }]);
+  db.problem.findMany.mockResolvedValue([
+    { id: "p1", concepts: ["accumulator", "for-range"] },
+    { id: "p2", concepts: ["input", "retired-id"] },
+  ]);
   db.courseProblem.findMany.mockResolvedValue([]);
   db.assignment.create.mockResolvedValue({ id: "a1" });
   db.assignment.update.mockResolvedValue({ id: "a1" });
@@ -60,6 +63,17 @@ describe("parseAssignmentInput", () => {
   });
 });
 
+describe("parseAssignmentInput: reference materials", () => {
+  const body = { title: "第一週", mode: "HOMEWORK", problemIds: ["p1"] };
+  it("leaves references to the default when missing, and keeps a list without duplicates", () => {
+    expect(parseAssignmentInput(body)).toMatchObject({ ok: true, value: { referenceConcepts: null } });
+    expect(parseAssignmentInput({ ...body, referenceConcepts: ["lists", "lists", "dicts"] })).toMatchObject({ ok: true, value: { referenceConcepts: ["lists", "dicts"] } });
+    expect(parseAssignmentInput({ ...body, referenceConcepts: [] })).toMatchObject({ ok: true, value: { referenceConcepts: [] } });
+    expect(parseAssignmentInput({ ...body, referenceConcepts: "lists" })).toEqual({ ok: false, error: "資料格式錯誤" });
+    expect(parseAssignmentInput({ ...body, referenceConcepts: Array.from({ length: 41 }, (_, i) => `c${i}`) }).ok).toBe(false);
+  });
+});
+
 describe("assignmentState", () => {
   const window = { startsAt: new Date(START), endsAt: new Date(END) };
   it("is upcoming before the start, open until the end, then closed", () => {
@@ -82,8 +96,20 @@ describe("saveAssignment", () => {
     expect(db.rosterLog.create.mock.calls[0][0].data).toMatchObject({ action: "assignment_created", courseId: "c1" });
   });
 
+  it("lists the problems' knowledge points as references by default, none for an exam, or the teacher's choice", async () => {
+    await saveAssignment(COURSE, input, "t@example.test");
+    // Catalog order; ids without a material are dropped.
+    expect(db.assignment.create.mock.calls[0][0].data.referenceConcepts).toEqual(["input", "for-range", "accumulator"]);
+    await saveAssignment(COURSE, { ...input, mode: "EXAM" }, "t@example.test");
+    expect(db.assignment.create.mock.calls[1][0].data.referenceConcepts).toEqual([]);
+    await saveAssignment(COURSE, { ...input, referenceConcepts: ["dicts", "no-such-material", "print"] }, "t@example.test");
+    expect(db.assignment.create.mock.calls[2][0].data.referenceConcepts).toEqual(["print", "dicts"]);
+    await saveAssignment({ id: "c2", languageId: "java" }, input, "t@example.test");
+    expect(db.assignment.create.mock.calls[3][0].data.referenceConcepts).toEqual([]);
+  });
+
   it("refuses a problem from another language or already in another assignment", async () => {
-    db.problem.findMany.mockResolvedValueOnce([{ id: "p1" }]);
+    db.problem.findMany.mockResolvedValueOnce([{ id: "p1", concepts: [] }]);
     expect(await saveAssignment(COURSE, input, "t@example.test")).toMatchObject({ ok: false, reason: "invalid" });
     db.courseProblem.findMany.mockResolvedValueOnce([{ problem: { title: "加總" }, assignment: { title: "期中考" } }]);
     expect(await saveAssignment(COURSE, input, "t@example.test")).toEqual({ ok: false, reason: "invalid", error: "「加總」已在「期中考」，同一題在一門課只能放在一份作業" });
@@ -110,14 +136,15 @@ describe("deleteAssignment, listAssignments and listBankChoices", () => {
 
   it("lists assignments with their state and marks bank problems already used", async () => {
     db.assignment.findMany.mockResolvedValueOnce([
-      { id: "a1", title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveLimit: 3, testWeight: 30, problems: [{ problem: { id: "p1", slug: "s1", title: "加總" } }] },
+      { id: "a1", title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveLimit: 3, testWeight: 30, referenceConcepts: ["lists", "retired-id", "print"], course: { languageId: "python-3" }, problems: [{ problem: { id: "p1", slug: "s1", title: "加總" } }] },
     ]);
     db.problem.findMany.mockResolvedValueOnce([
       { id: "p1", slug: "s1", title: "加總", concepts: ["accumulator", "for-range", "retired-id"], difficulty: 2, courses: [{ assignmentId: "a1" }] },
       { id: "p2", slug: "s2", title: "乘積", concepts: [], difficulty: null, courses: [] },
     ]);
     const result = { assignments: await listAssignments("c1", new Date("2026-12-05T00:00:00Z")), bank: await listBankChoices("c1", "python-3") };
-    expect(result.assignments[0]).toMatchObject({ id: "a1", state: "open", startsAt: START, problems: [{ id: "p1", slug: "s1", title: "加總" }] });
+    expect(result.assignments[0]).toMatchObject({ id: "a1", state: "open", startsAt: START, problems: [{ id: "p1", slug: "s1", title: "加總" }], referenceConcepts: ["print", "lists"] });
+    expect(result.assignments[0]).not.toHaveProperty("course");
     expect(result.bank.map((problem) => problem.assignmentId)).toEqual(["a1", null]);
     // Knowledge points come with their names in catalog order; ids no longer in the catalog are dropped.
     expect(result.bank[0].concepts.map((concept) => concept.id)).toEqual(["for-range", "accumulator"]);
