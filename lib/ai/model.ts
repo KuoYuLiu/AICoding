@@ -23,6 +23,8 @@ export interface ModelReply {
   diagnosis?: unknown;
   /** Self-study: a knowledge point id to give a review problem for; empty or missing for none. Validated by the caller. */
   review?: string;
+  /** A reference material id (from the assignment's list) to show under the reply; empty or missing for none. Validated by the caller. */
+  reference?: string;
   /** Self-study: the key point check list ({ point, passed } items). Validated by the caller. */
   keyPoints?: unknown;
   inputTokens: number;
@@ -53,6 +55,7 @@ const REPLY_SCHEMA = {
       },
     },
     review: { type: "string", description: "自學模式要出複習題的知識點代號；不出題時為空字串" },
+    reference: { type: "string", description: "附在回覆下方的參考教材代號；不附時為空字串" },
     keyPoints: {
       type: "array",
       description: "自學模式的解題重點檢核清單（其他模式一律空陣列）",
@@ -67,7 +70,7 @@ const REPLY_SCHEMA = {
       },
     },
   },
-  required: ["reply", "stage", "diagnosis", "review", "keyPoints"],
+  required: ["reply", "stage", "diagnosis", "review", "keyPoints", "reference"],
   additionalProperties: false,
 } as const;
 
@@ -101,12 +104,13 @@ export class ClaudeAssistantModel implements AssistantModel {
       return { reply: REFUSAL_REPLY, stage: 0, inputTokens, outputTokens: usage.output_tokens };
     }
     const text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
-    const parsed = JSON.parse(text) as { reply: string; stage: number; diagnosis?: unknown; review?: unknown; keyPoints?: unknown };
+    const parsed = JSON.parse(text) as { reply: string; stage: number; diagnosis?: unknown; review?: unknown; keyPoints?: unknown; reference?: unknown };
     return {
       reply: parsed.reply,
       stage: parsed.stage,
       diagnosis: parsed.diagnosis,
       review: typeof parsed.review === "string" ? parsed.review : "",
+      reference: typeof parsed.reference === "string" ? parsed.reference : "",
       keyPoints: parsed.keyPoints,
       inputTokens,
       outputTokens: usage.output_tokens,
@@ -119,12 +123,13 @@ export class ClaudeAssistantModel implements AssistantModel {
  * The trigger word __FAKE_LEAK__ makes its first draft include a full solution, to exercise the output check.
  * In homework mode, 「不懂」 and 「懂了」 report the problem's first concept as struggling or understood.
  * In self-study, 「還是不懂」 asks for a review problem on that concept.
+ * When the assignment has reference materials, 「不懂」 or 「不太懂」 also points to the first one listed.
  */
 export class FakeAssistantModel implements AssistantModel {
   async generate(request: ModelRequest): Promise<ModelReply> {
     const check = fakeKeyPointCheck(request);
     const reply = check && !(request.history.at(-1)?.content ?? "").includes("__FAKE_LEAK__") ? { ...check, inputTokens: 10, outputTokens: 10 } : await this.draft(request);
-    return { ...reply, diagnosis: fakeDiagnosis(request), review: fakeReview(request), keyPoints: check?.keyPoints ?? [] };
+    return { ...reply, diagnosis: fakeDiagnosis(request), review: fakeReview(request), keyPoints: check?.keyPoints ?? [], reference: fakeReference(request) };
   }
 
   private async draft({ history, correction }: ModelRequest): Promise<ModelReply> {
@@ -144,6 +149,11 @@ export class FakeAssistantModel implements AssistantModel {
     }
     return { reply: "很好的開始！先用你自己的話說說看：這題的輸入是什麼？", stage, inputTokens: 10, outputTokens: 10 };
   }
+}
+
+function fakeReference({ system, history }: ModelRequest): string {
+  const first = /# 參考教材\n[\s\S]*?\n- ([\w-]+)：/.exec(system)?.[1];
+  return first && /不太?懂/.test(history.at(-1)?.content ?? "") ? first : "";
 }
 
 const FAKE_KEY_POINTS = ["看懂題目的輸入和輸出", "用迴圈重複做固定次數", "把每次的數字累加到一個變數"];

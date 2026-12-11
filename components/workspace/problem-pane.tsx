@@ -1,6 +1,8 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { MaterialItems } from "@/components/student/material-items";
+import { BuiltinMaterialItems } from "@/components/materials/builtin-material-items";
+import type { BuiltinMaterial } from "@/lib/materials/source";
 import type { MaterialView } from "@/lib/courses/materials";
 import type { PublicProblem } from "@/lib/problems/public";
 
@@ -9,9 +11,13 @@ interface ProblemPaneProps {
   languageName: string;
   limits: { timeSec: number; memoryMb: number };
   materials?: MaterialView[];
+  /** The assignment's platform reference materials. */
+  references?: BuiltinMaterial[];
+  /** False while leaving the page counts as a violation: external links are not opened from here. */
+  externalLinks?: boolean;
 }
 
-export function ProblemPane({ problem, languageName, limits, materials = [] }: ProblemPaneProps) {
+export function ProblemPane({ problem, languageName, limits, materials = [], references = [], externalLinks = true }: ProblemPaneProps) {
   return (
     <div className="h-full overflow-y-auto">
       <div className="px-5 py-5">
@@ -24,6 +30,15 @@ export function ProblemPane({ problem, languageName, limits, materials = [] }: P
 
         <ProblemBody problem={problem} />
 
+        {references.length > 0 && (
+          <section className="mt-8" aria-labelledby="references-heading" data-testid="assignment-references">
+            <h2 id="references-heading" className="text-base font-semibold">
+              作業參考教材
+            </h2>
+            <p className="mt-1 text-xs text-zinc-500">依這份作業用到的知識點整理的重點講義與官方文件。卡住時點開讀一讀，AI 助理也會在適合的時候推薦你看哪一份。</p>
+            <BuiltinMaterialItems materials={references} externalLinks={externalLinks} className="mt-3" />
+          </section>
+        )}
         {materials.length > 0 && <MaterialList materials={materials} />}
       </div>
     </div>

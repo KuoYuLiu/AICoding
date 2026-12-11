@@ -1,0 +1,449 @@
+{
+  "languageId": "python-3",
+  "materials": [
+    {
+      "conceptId": "accumulator",
+      "title": "累加與計數",
+      "summary": "在迴圈前設定初始值，在迴圈裡一步步加上去或數一數；初始值放的位置和起始數值決定結果對不對。",
+      "content": "## 重點\n\n- 累加三步驟：**迴圈前**設初始值 → **迴圈裡**更新 → **迴圈後**使用結果。\n- 加總的初始值通常是 0；連乘的初始值是 1；找最大值可以先放第一個值。\n- 計數：符合條件時 `count += 1`。\n- 初始值如果寫在迴圈裡面，每一輪都會被重設，最後只剩最後一輪的值。\n\n## 範例\n\n```python\nscores = [70, 85, 92, 58]\npassed = 0\nfor s in scores:\n    if s >= 60:\n        passed += 1\nprint(\"及格人數：\", passed)   # 3\n```\n\n## 常見錯誤\n\n- 把 `passed = 0` 放進迴圈裡，結果永遠是 0 或 1。\n- 連乘的初始值寫成 0，結果永遠是 0。\n- 在迴圈裡就印出結果，印了很多行。題目只要最後的答案時，`print` 放在迴圈外面（不縮排）。\n\n## 自我檢查\n\n1. 想算出一串數字的乘積，變數的初始值應該是多少？\n2. 範例中如果把 `print` 縮排到 for 裡面，輸出會變成什麼樣子？",
+      "links": [
+        {
+          "title": "Python 官方教學：for 陳述式",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/controlflow.html#for-statements"
+        },
+        {
+          "title": "Python 官方文件：內建函式 sum()",
+          "url": "https://docs.python.org/zh-tw/3/library/functions.html#sum"
+        }
+      ]
+    },
+    {
+      "conceptId": "arithmetic",
+      "title": "算術運算",
+      "summary": "+ - * / // % ** 的意義；/ 一定得到小數，// 是整數除法（往下取整），% 是餘數。",
+      "content": "## 重點\n\n| 運算 | 意思 | 例子 | 結果 |\n| --- | --- | --- | --- |\n| `+ - *` | 加減乘 | `6 * 7` | `42` |\n| `/` | 除法，結果一定是 float | `7 / 2` | `3.5` |\n| `//` | 整數除法，往下取整 | `7 // 2` | `3` |\n| `%` | 餘數 | `7 % 2` | `1` |\n| `**` | 次方 | `2 ** 10` | `1024` |\n\n- 先乘除後加減，`**` 最先算；不確定時加括號。\n- `x % 2 == 0` 可以判斷偶數；`n % 10` 取出個位數，`n // 10` 去掉個位數。\n- 縮寫：`x += 3` 等於 `x = x + 3`，`-=`、`*=` 同理。\n\n## 範例\n\n```python\nminutes = 135\nprint(minutes // 60, \"小時\", minutes % 60, \"分\")  # 2 小時 15 分\nprint(10 / 4, 10 // 4)                          # 2.5 2\nprint((2 + 3) * 4, 2 + 3 * 4)                   # 20 14\n```\n\n## 常見錯誤\n\n- 題目要整數結果卻用 `/`，印出 `5.0`。\n- 負數的 `//` 是往下取整：`-7 // 2` 是 `-4`，不是 `-3`。\n- 忘了括號：平均要寫 `(a + b) / 2`，不是 `a + b / 2`。\n\n## 自我檢查\n\n1. `17 // 5` 和 `17 % 5` 分別是多少？\n2. 怎麼用 `%` 判斷一個數是不是 3 的倍數？",
+      "links": [
+        {
+          "title": "Python 官方教學：把 Python 當計算機用（數字）",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/introduction.html#numbers"
+        },
+        {
+          "title": "Python 官方文件：運算子優先順序",
+          "url": "https://docs.python.org/zh-tw/3/reference/expressions.html#operator-precedence"
+        }
+      ]
+    },
+    {
+      "conceptId": "classes",
+      "title": "類別與物件",
+      "summary": "用 class 定義自己的型別；__init__ 在建立物件時設定屬性，方法的第一個參數 self 代表物件本身，同一個類別可以建立多個物件。",
+      "content": "## 重點\n\n- 類別是設計圖，物件（實例）是照設計圖做出來的東西：`c = Counter()`。\n- `__init__(self, ...)` 在建立物件時自動執行，用 `self.屬性 = 值` 存資料。\n- 方法就是寫在類別裡的函式，第一個參數一定是 `self`；呼叫時寫 `物件.方法()`，self 會自動帶入。\n- 每個物件有自己的一份屬性，互不影響。\n- 定義 `__str__` 可以決定 `print(物件)` 印出什麼。\n\n## 範例\n\n```python\nclass Lamp:\n    def __init__(self, room):\n        self.room = room\n        self.on = False\n\n    def toggle(self):\n        self.on = not self.on\n\ndesk = Lamp(\"書房\")\ndesk.toggle()\nprint(desk.room, desk.on)   # 書房 True\n```\n\n## 常見錯誤\n\n- 方法忘了寫 `self` 參數，呼叫時出現 `TypeError`。\n- 在方法裡寫 `on = True` 而不是 `self.on = True`，只改到區域變數。\n- 把 `__init__` 拼錯（少一個底線），屬性沒有被設定。\n\n## 自我檢查\n\n1. 建立兩個 Lamp，對其中一個呼叫 toggle，另一個的 on 會改變嗎？\n2. `self` 代表的是什麼？",
+      "links": [
+        {
+          "title": "Python 官方教學：初見類別",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/classes.html#a-first-look-at-classes"
+        },
+        {
+          "title": "Python 官方教學：類別與實例變數",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/classes.html#class-and-instance-variables"
+        }
+      ]
+    },
+    {
+      "conceptId": "comparison-logic",
+      "title": "比較與邏輯運算",
+      "summary": "比較運算（== != < > <= >=）得到 True 或 False；用 and、or、not 把多個條件組合起來。",
+      "content": "## 重點\n\n- `==` 是「是否相等」，`!=` 是「是否不相等」；一個等號 `=` 是指定。\n- 比較的結果是布林值 `True` 或 `False`，可以存進變數，也可以直接放進 `if`。\n- `and`：兩邊都成立才成立；`or`：有一邊成立就成立；`not`：反過來。\n- Python 可以連續比較：`0 <= score <= 100` 等於 `0 <= score and score <= 100`。\n- 字串也能比較，依字元順序比（`\"apple\" < \"banana\"` 是 True），而且大小寫不同。\n\n## 範例\n\n```python\ntemp = 28\nis_hot = temp >= 30\nprint(is_hot)                      # False\nweekend = True\nprint(weekend and not is_hot)      # True\nprint(10 <= temp <= 35)            # True\n```\n\n## 常見錯誤\n\n- 在條件裡寫成 `if x = 3:`，會出現語法錯誤。\n- `x == 1 or 2` 永遠成立：要寫 `x == 1 or x == 2`，或 `x in (1, 2)`。\n- 拿字串 `\"10\"` 和數字 `10` 比較，結果是不相等（型別不同）。\n\n## 自我檢查\n\n1. `not (3 > 5) and 2 == 2` 的結果是什麼？\n2. 「年齡在 13 到 19 歲之間（含）」要怎麼寫成一個條件？",
+      "links": [
+        {
+          "title": "Python 官方文件：比較運算",
+          "url": "https://docs.python.org/zh-tw/3/library/stdtypes.html#comparisons"
+        },
+        {
+          "title": "Python 官方文件：布林運算 and、or、not",
+          "url": "https://docs.python.org/zh-tw/3/library/stdtypes.html#boolean-operations-and-or-not"
+        },
+        {
+          "title": "Python 官方教學：更多關於條件",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/datastructures.html#more-on-conditions"
+        }
+      ]
+    },
+    {
+      "conceptId": "conditionals",
+      "title": "條件判斷 if",
+      "summary": "if／elif／else 依條件只走其中一條路；縮排決定哪些程式屬於哪個分支，條件由上往下檢查。",
+      "content": "## 重點\n\n- 寫法：`if 條件:` 後面接冒號，下一行**縮排**（通常 4 個空白）的程式才屬於這個分支。\n- `elif` 是「否則如果」，`else` 是「以上都不成立」。整組 if／elif／else 只會執行**其中一個**分支。\n- 條件由上往下檢查，第一個成立的就執行，後面的不再檢查。所以範圍判斷要注意順序。\n- 不同的 `if` 是各自獨立的判斷；`elif` 才會和前面的條件互斥。\n\n## 範例\n\n```python\nspeed = 72\nif speed > 100:\n    print(\"太快了\")\nelif speed >= 60:\n    print(\"正常\")\nelse:\n    print(\"偏慢\")\n```\n\n## 常見錯誤\n\n- 忘了冒號或縮排不一致，出現 `SyntaxError` 或 `IndentationError`。\n- 把範圍判斷的順序寫反：先檢查 `>= 60` 再檢查 `>= 90`，90 分的人會先被第一個條件接走。\n- 該用 `elif` 卻寫了好幾個 `if`，一個值同時符合多個條件時會印出好幾行。\n\n## 自我檢查\n\n1. 上面的範例如果 `speed = 100`，會印出什麼？\n2. 連續寫兩個 `if` 和寫 `if`＋`elif`，差別在哪裡？",
+      "links": [
+        {
+          "title": "Python 官方教學：if 陳述式",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/controlflow.html#if-statements"
+        }
+      ]
+    },
+    {
+      "conceptId": "debugging",
+      "title": "除錯與邊界情況",
+      "summary": "看懂錯誤訊息的種類與行號、用 print 觀察變數，並主動測試 0、負數、空輸入、最大值等特殊情況。",
+      "content": "## 重點\n\n- 錯誤訊息從**最後一行**看起：冒號前是錯誤種類，後面是說明；上面的 `line 數字` 是出錯的行號。\n- 常見錯誤種類：\n  - `SyntaxError`／`IndentationError`：寫法或縮排不對，程式還沒開始執行。\n  - `NameError`：用了沒定義（或拼錯）的名字。\n  - `TypeError`：型別不能這樣用，例如字串加數字。\n  - `ValueError`：值的內容不對，例如 `int(\"abc\")`。\n  - `IndexError`／`KeyError`：索引或鍵不存在。\n  - `ZeroDivisionError`：除以 0。\n- 用 `print` 印出中間的變數，看看哪一步和你預期的不一樣（交卷前記得拿掉）。\n- 範例過了不代表全對。自己試：最小的值、0、負數、只有一筆資料、全部一樣、很大的數。\n\n## 範例\n\n```python\ndata = [4, 8, 15]\ntotal = 0\nfor x in data:\n    total += x\n    print(\"目前 x =\", x, \"total =\", total)   # 除錯用，找到問題後刪掉\n```\n\n## 常見錯誤\n\n- 只看第一行錯誤訊息就猜，沒有看最後一行的錯誤種類。\n- 除錯用的 `print` 忘了刪，輸出多了內容而被判錯。\n- 範例通過就以為完成，沒有想過特殊情況。\n\n## 自我檢查\n\n1. 看到 `ValueError: invalid literal for int() with base 10: '3.5'`，你會先檢查哪一行、哪個值？\n2. 你的程式在輸入是 0 或只有一筆資料時，會印出什麼？",
+      "links": [
+        {
+          "title": "Python 官方教學：錯誤和例外",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/errors.html"
+        },
+        {
+          "title": "Python 官方文件：內建例外",
+          "url": "https://docs.python.org/zh-tw/3/library/exceptions.html"
+        },
+        {
+          "title": "Python Tutor：逐步看程式執行（英文介面）",
+          "url": "https://pythontutor.com/visualize.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "dicts",
+      "title": "字典 dict",
+      "summary": "dict 用「鍵」查「值」；可以新增、修改、檢查鍵是否存在，並用 items() 同時走訪鍵和值，常用來計數。",
+      "content": "## 重點\n\n- 建立：`stock = {\"筆\": 12, \"尺\": 5}`，空字典 `{}`。\n- 查值 `stock[\"筆\"]`；新增或修改 `stock[\"橡皮擦\"] = 8`。\n- 鍵不存在時 `stock[\"膠水\"]` 會出現 `KeyError`；先用 `\"膠水\" in stock` 檢查，或用 `stock.get(\"膠水\", 0)`。\n- 走訪：`for key in d:` 拿鍵；`for key, value in d.items():` 同時拿鍵和值。\n- 計數的寫法：`counts[x] = counts.get(x, 0) + 1`。\n- 字典會記住加入的順序；要依鍵排序用 `sorted(d)`。\n\n## 範例\n\n```python\nvotes = [\"貓\", \"狗\", \"貓\", \"兔\", \"貓\"]\ncounts = {}\nfor v in votes:\n    counts[v] = counts.get(v, 0) + 1\nfor animal, n in counts.items():\n    print(animal, n)      # 貓 3／狗 1／兔 1\n```\n\n## 常見錯誤\n\n- 用不存在的鍵直接取值，出現 `KeyError`。\n- 想用值去查鍵：字典只能用鍵查值，反查要自己走訪。\n- 串列不能當鍵（會出現 `TypeError: unhashable type`），可以改用 tuple。\n\n## 自我檢查\n\n1. `{\"a\": 1}.get(\"b\", 0)` 會得到什麼？\n2. 走訪字典時要同時拿到鍵和值，要呼叫哪個方法？",
+      "links": [
+        {
+          "title": "Python 官方教學：字典",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/datastructures.html#dictionaries"
+        },
+        {
+          "title": "Python 官方教學：迴圈技巧",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/datastructures.html#looping-techniques"
+        },
+        {
+          "title": "Python 官方文件：對映型別 dict",
+          "url": "https://docs.python.org/zh-tw/3/library/stdtypes.html#typesmapping"
+        }
+      ]
+    },
+    {
+      "conceptId": "exceptions",
+      "title": "例外處理",
+      "summary": "用 try／except 接住執行時可能發生的錯誤（例如 ValueError、ZeroDivisionError），讓程式不會當掉並做出適當處理。",
+      "content": "## 重點\n\n- `try:` 裡放可能出錯的程式；出錯時跳到對應的 `except 錯誤種類:` 處理，不會讓程式當掉。\n- 指定錯誤種類（`except ValueError:`），不要只寫 `except:` 把所有錯誤都吃掉，否則真正的錯誤會被藏起來。\n- 可以接多種：`except (ValueError, ZeroDivisionError):`。\n- `else:` 沒出錯時執行；`finally:` 不論如何都會執行。\n- `raise ValueError(\"說明\")` 自己丟出錯誤。\n\n## 範例\n\n```python\ntext = \"12a\"\ntry:\n    n = int(text)\n    print(100 / n)\nexcept ValueError:\n    print(\"不是整數\")\nexcept ZeroDivisionError:\n    print(\"不能除以 0\")\n```\n\n## 常見錯誤\n\n- `try` 包了太多程式，看不出到底是哪一行出錯。\n- 錯誤種類寫錯，該接的錯誤沒接到，程式還是當掉。\n- 在 except 裡什麼都不做（`pass`），讓錯誤悄悄消失。\n\n## 自我檢查\n\n1. 範例中 `text = \"0\"` 時會印出什麼？\n2. 為什麼最好寫 `except ValueError:` 而不是只寫 `except:`？",
+      "links": [
+        {
+          "title": "Python 官方教學：處理例外",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/errors.html#handling-exceptions"
+        },
+        {
+          "title": "Python 官方教學：引發例外",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/errors.html#raising-exceptions"
+        },
+        {
+          "title": "Python 官方文件：內建例外",
+          "url": "https://docs.python.org/zh-tw/3/library/exceptions.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "file-io",
+      "title": "檔案讀寫",
+      "summary": "用 with open(檔名, 模式) 開檔；\"r\" 讀、\"w\" 覆寫、\"a\" 附加，可以逐行讀取、用 write 寫入，離開 with 會自動關檔。",
+      "content": "## 重點\n\n- `with open(\"data.txt\", \"w\", encoding=\"utf-8\") as f:`，縮排裡用 f 讀寫；離開 with 自動關檔。\n- 模式：`\"r\"` 讀（預設）、`\"w\"` 寫（**清空**原內容）、`\"a\"` 附加到最後。\n- 寫入：`f.write(\"文字\\n\")`，`write` 不會自動換行，要自己加 `\\n`。\n- 讀取：`f.read()` 整個讀成字串；`for line in f:` 一行一行讀，每行最後有 `\\n`，常搭配 `line.strip()`。\n- 檔案要先寫完、關掉，再開一次才讀得到剛寫的內容。\n\n## 範例\n\n```python\nwith open(\"notes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"first\\n\")\n    f.write(\"second\\n\")\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        print(line.strip().upper())\n```\n\n## 常見錯誤\n\n- 用 `\"w\"` 開一個已經有資料的檔，原本的內容被清掉了。\n- 寫入時忘了 `\\n`，全部黏在同一行。\n- 讀進來的每一行帶著 `\\n`，直接印出會多一個空行。\n- 讀不存在的檔案出現 `FileNotFoundError`。\n\n## 自我檢查\n\n1. 想在檔案最後面加一行、不刪掉原本的內容，要用哪個模式？\n2. 為什麼逐行讀取時常會寫 `line.strip()`？",
+      "links": [
+        {
+          "title": "Python 官方教學：讀寫檔案",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/inputoutput.html#reading-and-writing-files"
+        },
+        {
+          "title": "Python 官方教學：檔案物件的方法",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/inputoutput.html#methods-of-file-objects"
+        },
+        {
+          "title": "Python 官方文件：內建函式 open()",
+          "url": "https://docs.python.org/zh-tw/3/library/functions.html#open"
+        }
+      ]
+    },
+    {
+      "conceptId": "for-range",
+      "title": "for 迴圈與 range",
+      "summary": "for 依序取出每一個值重複執行；range(a, b) 從 a 開始、不包含 b，range(a, b, step) 可以指定間隔。",
+      "content": "## 重點\n\n- `for 變數 in 一串東西:` 會依序把每一個值放進變數，各執行一次縮排裡的程式。\n- `range(5)` 產生 0, 1, 2, 3, 4（5 個數，**不含 5**）。\n- `range(a, b)` 從 a 到 b-1；`range(a, b, step)` 每次加 step，step 可以是負數（倒數）。\n- 想要「重複 n 次」就寫 `for i in range(n):`。\n- 也可以直接走訪字串或串列：`for ch in \"abc\":`。\n\n## 範例\n\n```python\nfor i in range(3):\n    print(\"第\", i, \"次\")        # i 是 0、1、2\nfor k in range(10, 0, -3):\n    print(k, end=\" \")          # 10 7 4 1\n```\n\n## 常見錯誤\n\n- 想從 1 跑到 n，寫成 `range(n)`：會是 0 到 n-1。要包含 n 就寫 `range(1, n + 1)`。\n- 倒數時忘了把 step 寫成負數，`range(10, 0)` 一次都不會執行。\n- 迴圈裡的程式沒有縮排，只執行了一次。\n\n## 自我檢查\n\n1. `range(2, 11, 2)` 會產生哪些數？\n2. 想要印出 5, 4, 3, 2, 1，range 要怎麼寫？",
+      "links": [
+        {
+          "title": "Python 官方教學：for 陳述式",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/controlflow.html#for-statements"
+        },
+        {
+          "title": "Python 官方教學：range() 函式",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/controlflow.html#the-range-function"
+        }
+      ]
+    },
+    {
+      "conceptId": "functions",
+      "title": "函式 def",
+      "summary": "用 def 把一段程式包成有名字的函式，透過參數接收資料、用 return 把結果交回給呼叫的地方。",
+      "content": "## 重點\n\n- 定義：`def 名稱(參數):`，下面縮排的是函式內容。定義時不會執行，**呼叫**時才執行。\n- `return 值` 把結果交回去並結束函式；沒有 return 的函式回傳 `None`。\n- `print` 是印到螢幕，`return` 是把值交給呼叫者，兩者不一樣。\n- 函式裡建立的變數只在函式裡有效（區域變數）；需要的資料用參數傳進來。\n- 參數可以有預設值：`def greet(name, times=1):`。\n\n## 範例\n\n```python\ndef area(width, height):\n    return width * height\n\nroom = area(4, 3)\nprint(room, area(2, 5))   # 12 10\n```\n\n## 常見錯誤\n\n- 函式裡用 `print` 印出結果，卻在外面拿它的回傳值來計算，得到 `None`。\n- 呼叫時參數個數不對，出現 `TypeError: missing 1 required positional argument`。\n- 先呼叫、後定義：函式要在呼叫之前定義好。\n- `return` 寫在迴圈裡，第一輪就結束函式。\n\n## 自我檢查\n\n1. 一個只有 `print(x * 2)`、沒有 return 的函式，呼叫結果存進變數後，變數裡是什麼？\n2. 函式裡的變數，能在函式外面直接使用嗎？",
+      "links": [
+        {
+          "title": "Python 官方教學：定義函式",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/controlflow.html#defining-functions"
+        },
+        {
+          "title": "Python 官方教學：預設引數值",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/controlflow.html#default-argument-values"
+        }
+      ]
+    },
+    {
+      "conceptId": "inheritance",
+      "title": "繼承",
+      "summary": "子類別繼承父類別的屬性與方法，可以覆寫（重新定義）方法，並用 super() 呼叫父類別的版本。",
+      "content": "## 重點\n\n- `class 子類別(父類別):` 子類別自動擁有父類別的方法。\n- 子類別定義同名方法就是**覆寫**，呼叫時用子類別的版本。\n- `super().__init__(...)` 讓父類別先設定好共同的屬性，子類別再加自己的。\n- `isinstance(物件, 類別)` 檢查物件是不是某個類別（或它的子類別）。\n- 繼承適合「是一種」的關係：電動車**是一種**車。\n\n## 範例\n\n```python\nclass Vehicle:\n    def __init__(self, name):\n        self.name = name\n    def describe(self):\n        return self.name + \" 可以移動\"\n\nclass Boat(Vehicle):\n    def describe(self):\n        return super().describe() + \"，而且在水上\"\n\nprint(Boat(\"小船\").describe())   # 小船 可以移動，而且在水上\n```\n\n## 常見錯誤\n\n- 子類別寫了自己的 `__init__`，卻忘了呼叫 `super().__init__(...)`，父類別的屬性不存在。\n- 覆寫時方法名稱拼錯，結果呼叫到父類別的版本。\n- 用繼承表示「有一個」的關係（例如車子「有」輪子），這種情況通常用屬性比較適合。\n\n## 自我檢查\n\n1. 如果 Boat 沒有定義 describe，`Boat(\"小船\").describe()` 會得到什麼？\n2. 什麼時候需要在子類別的 `__init__` 裡呼叫 `super().__init__()`？",
+      "links": [
+        {
+          "title": "Python 官方教學：繼承",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/classes.html#inheritance"
+        },
+        {
+          "title": "Python 官方文件：內建函式 super()",
+          "url": "https://docs.python.org/zh-tw/3/library/functions.html#super"
+        }
+      ]
+    },
+    {
+      "conceptId": "input",
+      "title": "讀取輸入 input",
+      "summary": "input() 讀入一整行並回傳字串；要當數字用必須先轉型，一行有多個值時用 split() 拆開。",
+      "content": "## 重點\n\n- `input()` 每呼叫一次就讀**一行**，讀到的一定是**字串**（就算使用者輸入的是數字）。\n- 評測系統會把測資一行一行送進來，所以題目說「第一行…第二行…」就呼叫幾次 `input()`。\n- 解題時不要在 `input()` 裡放提示文字，例如 `input(\"請輸入：\")`，提示文字會被印出來，讓輸出多出內容。\n- 一行裡有好幾個值（用空白隔開）時，用 `input().split()` 拆成字串串列。\n\n## 範例\n\n```python\ncity = input()                 # 讀入一行，例如 Taipei\nwords = input().split()        # 讀入 \"red green blue\" 變成 ['red', 'green', 'blue']\nprint(city, len(words))\n```\n\n## 常見錯誤\n\n- 直接拿 `input()` 的結果做加法：`\"3\" + \"4\"` 會得到 `\"34\"`，不是 7。\n- 一行有兩個數字卻呼叫兩次 `input()`，第二次會讀到下一行，甚至沒有資料而出現 `EOFError`。\n- 輸入前後可能有多餘空白，可用 `strip()` 去掉。\n\n## 自我檢查\n\n1. 輸入 `12` 之後，`input() * 2` 會得到什麼？為什麼？\n2. 一行輸入 `3 5`，要怎麼拿到兩個分開的值？",
+      "links": [
+        {
+          "title": "Python 官方文件：內建函式 input()",
+          "url": "https://docs.python.org/zh-tw/3/library/functions.html#input"
+        },
+        {
+          "title": "Python 官方文件：字串方法 str.split()",
+          "url": "https://docs.python.org/zh-tw/3/library/stdtypes.html#str.split"
+        }
+      ]
+    },
+    {
+      "conceptId": "lists",
+      "title": "串列 list",
+      "summary": "list 用一個名字存放多個值，可以用索引取值、append 加入、len 算長度，並用 for 一個一個走訪。",
+      "content": "## 重點\n\n- 建立：`nums = [3, 1, 4]`，空串列 `[]`。\n- 索引與切片和字串一樣：`nums[0]`、`nums[-1]`、`nums[1:3]`。\n- 串列可以修改：`nums[0] = 10`、`nums.append(5)`（加到最後）、`nums.pop()`（拿掉最後一個）。\n- `len(nums)`、`sum(nums)`、`max(nums)`、`min(nums)` 很常用。\n- 走訪：`for x in nums:` 拿值；需要位置時用 `for i in range(len(nums)):` 或 `for i, x in enumerate(nums):`。\n- 一行讀入多個整數：`nums = list(map(int, input().split()))`。\n\n## 範例\n\n```python\nfruits = [\"蘋果\", \"香蕉\"]\nfruits.append(\"芒果\")\nfruits[1] = \"葡萄\"\nfor i, name in enumerate(fruits):\n    print(i, name)\nprint(len(fruits))   # 3\n```\n\n## 常見錯誤\n\n- 索引超出範圍：長度 3 的串列最後一個是 `[2]`。\n- `nums = nums.append(5)` 會讓 nums 變成 `None`：`append` 直接修改串列，不回傳新串列。\n- 邊走訪邊刪除元素會跳過某些值，可以改成建立新串列。\n\n## 自我檢查\n\n1. `[5, 6, 7][-2]` 是多少？\n2. 想從空串列開始，把讀到的值一個一個加進去，要用哪個方法？",
+      "links": [
+        {
+          "title": "Python 官方教學：串列",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/introduction.html#lists"
+        },
+        {
+          "title": "Python 官方教學：進一步了解串列",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/datastructures.html#more-on-lists"
+        }
+      ]
+    },
+    {
+      "conceptId": "modules",
+      "title": "模組與匯入",
+      "summary": "用 import 使用標準函式庫的現成功能（例如 math）；import math 要寫 math.sqrt，from math import sqrt 可直接寫 sqrt。",
+      "content": "## 重點\n\n- `import math` 之後用 `math.名稱`：`math.sqrt(16)`、`math.pi`、`math.ceil(2.1)`。\n- `from math import sqrt, pi` 之後可以直接寫 `sqrt(16)`。\n- `import` 通常寫在檔案最上面。\n- 常用的標準模組：`math`（數學）、`random`（亂數）、`statistics`（平均、中位數）、`collections`（`Counter` 計數）。\n- 評測環境只有標準函式庫，不能用需要另外安裝的套件。\n\n## 範例\n\n```python\nimport math\nfrom statistics import mean\n\nprint(math.ceil(7 / 2))      # 4（無條件進位）\nprint(math.gcd(12, 18))      # 6（最大公因數）\nprint(mean([2, 4, 9]))       # 5\n```\n\n## 常見錯誤\n\n- `import math` 後直接寫 `sqrt(9)`，出現 `NameError`。\n- 檔案取名為 `math.py` 或 `random.py`，會蓋掉標準模組。\n- `math.sqrt` 回傳 float：`math.sqrt(16)` 是 `4.0`，需要整數時要轉型。\n\n## 自我檢查\n\n1. 用 `from math import floor` 之後，要怎麼呼叫 floor？\n2. `math.ceil` 和 `math.floor` 差在哪裡？",
+      "links": [
+        {
+          "title": "Python 官方教學：模組",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/modules.html"
+        },
+        {
+          "title": "Python 官方文件：math 數學函式",
+          "url": "https://docs.python.org/zh-tw/3/library/math.html"
+        },
+        {
+          "title": "Python 官方文件：標準函式庫總覽",
+          "url": "https://docs.python.org/zh-tw/3/library/index.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "nested-lists",
+      "title": "二維串列",
+      "summary": "串列裡放串列可以表示表格或矩陣；grid[i][j] 是第 i 列第 j 行，用巢狀迴圈走訪每一格。",
+      "content": "## 重點\n\n- `grid = [[1, 2, 3], [4, 5, 6]]` 是 2 列 3 行；`grid[1][0]` 是 4（先列後行）。\n- 列數是 `len(grid)`，行數是 `len(grid[0])`。\n- 走訪每一格：外層跑列、內層跑行。\n- 建立 r 列 c 行、全是 0 的表格：`[[0] * c for _ in range(r)]`。\n- **不要**寫 `[[0] * c] * r`：每一列會是同一個串列，改一格整行都跟著變。\n\n## 範例\n\n```python\nseats = [[\"A1\", \"A2\"], [\"B1\", \"B2\"], [\"C1\", \"C2\"]]\nfor r in range(len(seats)):\n    for c in range(len(seats[r])):\n        print(seats[r][c], end=\" \")\n    print()\nprint(seats[2][1])   # C2\n```\n\n## 常見錯誤\n\n- 列與行的索引順序寫反，出現 `IndexError` 或拿到錯的值。\n- 讀入表格時每一列要各自 `split()` 再轉型，存成一個新的串列再 `append` 進表格。\n- 用 `* r` 複製出來的列共用同一個串列（見上面重點）。\n\n## 自我檢查\n\n1. `[[1, 2], [3, 4], [5, 6]]` 有幾列幾行？`[2][0]` 是多少？\n2. 想算每一列的總和，總和變數要在哪一層迴圈重設？",
+      "links": [
+        {
+          "title": "Python 官方教學：巢狀串列",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/introduction.html#lists"
+        },
+        {
+          "title": "Python 官方教學：巢狀的串列綜合運算",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/datastructures.html#nested-list-comprehensions"
+        }
+      ]
+    },
+    {
+      "conceptId": "nested-loops",
+      "title": "巢狀迴圈",
+      "summary": "迴圈裡再放迴圈：外層每走一步，內層都會從頭完整跑完一次；常用來處理「每一列的每一格」。",
+      "content": "## 重點\n\n- 外層 `for i in range(3)`、內層 `for j in range(4)`：內層的程式總共執行 3 × 4 = 12 次。\n- 內層的範圍可以依外層變數改變，例如 `range(i + 1)`，就能畫出三角形。\n- 一列印完再換行：內層用 `print(..., end=\"\")` 不換行，內層結束後（外層的縮排位置）再 `print()`。\n- 內外層用不同的變數名稱（例如 i、j），不要重複。\n\n## 範例\n\n```python\nfor row in range(1, 4):\n    for col in range(row):\n        print(\"#\", end=\"\")\n    print()\n# 印出：\n# #\n# ##\n# ###\n```\n\n## 常見錯誤\n\n- 換行的 `print()` 縮排錯層：放在內層會每格換行，放在外層之外只換一次。\n- 內外層用同一個變數名稱，互相蓋掉。\n- 內層需要重新計算的變數（例如每列的小計）要在外層裡、內層之前重設。\n\n## 自我檢查\n\n1. 外層跑 5 次、內層跑 `range(row)`（row 從 1 到 5），內層總共執行幾次？\n2. 範例想改成每列印 3 個 #，要改哪裡？",
+      "links": [
+        {
+          "title": "Python 官方教學：for 陳述式",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/controlflow.html#for-statements"
+        },
+        {
+          "title": "Python Tutor：逐步看程式執行（英文介面）",
+          "url": "https://pythontutor.com/visualize.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "print",
+      "title": "輸出 print",
+      "summary": "print 把值印到螢幕；多個值之間預設空一格、印完會換行，可用 sep 與 end 改變。",
+      "content": "## 重點\n\n- `print(值)` 會把值印出來，印完自動換行。\n- 一次印多個值用逗號隔開：`print(a, b)`，值和值之間預設會空**一格**。\n- `sep` 決定值和值之間放什麼，`end` 決定印完最後放什麼（預設是換行 `\\n`）。\n- 字串要加引號；沒加引號的是變數名稱，會印出變數裡的值。\n\n## 範例\n\n```python\nname = \"小明\"\nprint(\"你好\", name)             # 你好 小明\nprint(\"2026\", \"12\", \"31\", sep=\"/\")  # 2026/12/31\nprint(\"載入中\", end=\"...\")\nprint(\"完成\")                   # 載入中...完成\n```\n\n## 常見錯誤\n\n- 題目要求的輸出沒有空格，卻用 `print(a, b)`，結果多了一格。可以改用 `sep=\"\"` 或先把字串接起來。\n- 多印了提示文字，例如 `print(\"答案是\", x)`。評測只比對題目要求的內容，多出來的字會被判錯。\n- 把 `print` 寫成 `Print`：Python 大小寫有差別。\n\n## 自我檢查\n\n1. `print(\"A\", \"B\", sep=\"-\")` 會印出什麼？\n2. 想讓兩次 `print` 的結果印在同一行，要改哪個參數？",
+      "links": [
+        {
+          "title": "Python 官方教學：初探程式設計（print 的用法）",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/introduction.html#first-steps-towards-programming"
+        },
+        {
+          "title": "Python 官方文件：內建函式 print()",
+          "url": "https://docs.python.org/zh-tw/3/library/functions.html#print"
+        }
+      ]
+    },
+    {
+      "conceptId": "recursion",
+      "title": "遞迴",
+      "summary": "函式呼叫自己去解一個更小的同類問題；一定要有不再呼叫自己的停止條件（base case），每次呼叫都要更接近它。",
+      "content": "## 重點\n\n- 遞迴的兩個部分：\n  1. **停止條件**：問題小到可以直接回答時，直接 `return`。\n  2. **遞迴步驟**：把問題縮小一點，呼叫自己，再用它的結果組出答案。\n- 想遞迴時問自己：「如果小一號的問題已經有答案，我要怎麼用它得到現在的答案？」\n- 每次呼叫都有自己的一份參數和變數，結果一層一層往回傳。\n- 沒有停止條件或沒有越來越小，會出現 `RecursionError: maximum recursion depth exceeded`。\n\n## 範例\n\n```python\ndef countdown(n):\n    if n == 0:            # 停止條件\n        print(\"發射！\")\n        return\n    print(n)\n    countdown(n - 1)      # 問題變小\n\ncountdown(3)              # 3 2 1 發射！\n```\n\n## 常見錯誤\n\n- 停止條件寫錯或漏掉某些情況（例如只檢查 `n == 0`，但 n 可能變成負數）。\n- 呼叫自己時忘了 `return` 它的結果，上一層拿到 `None`。\n- 每次呼叫參數沒有變小，永遠停不下來。\n\n## 自我檢查\n\n1. 把範例的 `countdown(n - 1)` 改成 `countdown(n)` 會發生什麼事？\n2. 你的遞迴函式，停止條件是什麼？每一次呼叫，問題怎麼變小？",
+      "links": [
+        {
+          "title": "Python 官方教學：定義函式",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/controlflow.html#defining-functions"
+        },
+        {
+          "title": "Python Tutor：逐步看遞迴怎麼執行（英文介面）",
+          "url": "https://pythontutor.com/visualize.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "sorting-searching",
+      "title": "排序與搜尋",
+      "summary": "用 sorted 或 sort 排序（可用 key 指定依據、reverse 反向）；搜尋可以一個一個找（線性搜尋），已排序的資料可以用二分搜尋。",
+      "content": "## 重點\n\n- `sorted(資料)` 回傳排好的**新串列**；`lst.sort()` 直接排序原串列、回傳 `None`。\n- `reverse=True` 由大到小。\n- `key=` 指定依據：`sorted(words, key=len)` 依長度；`key=lambda p: p[1]` 依每筆的第 2 個值。\n- 多個條件：`key=lambda p: (-p[1], p[0])` 先依第 2 個值由大到小，相同再依第 1 個值由小到大。\n- 線性搜尋：從頭一個一個比，找到就停。`x in lst`、`lst.index(x)` 也是這樣做的。\n- 二分搜尋：資料**已排序**時，每次看中間，把範圍砍一半。\n\n## 範例\n\n```python\ncities = [(\"台中\", 285), (\"基隆\", 36), (\"高雄\", 273)]\nby_people = sorted(cities, key=lambda c: c[1], reverse=True)\nprint([name for name, _ in by_people])   # ['台中', '高雄', '基隆']\nprint(sorted(\"dcab\"))                    # ['a', 'b', 'c', 'd']\n```\n\n## 常見錯誤\n\n- `lst = lst.sort()` 讓 lst 變成 `None`。\n- 字串數字排序：`sorted([\"10\", \"9\"])` 是 `['10', '9']`（依字元比），要先轉成數字。\n- 二分搜尋的左右界更新錯誤（`mid` 沒有 +1 或 -1）造成無限迴圈。\n\n## 自我檢查\n\n1. `sorted([3, 1, 2], reverse=True)` 是什麼？\n2. 為什麼二分搜尋前資料一定要先排序？",
+      "links": [
+        {
+          "title": "Python 官方文件：排序技術",
+          "url": "https://docs.python.org/zh-tw/3/howto/sorting.html"
+        },
+        {
+          "title": "Python 官方文件：內建函式 sorted()",
+          "url": "https://docs.python.org/zh-tw/3/library/functions.html#sorted"
+        },
+        {
+          "title": "Python 官方文件：bisect 二分搜尋",
+          "url": "https://docs.python.org/zh-tw/3/library/bisect.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "string-format",
+      "title": "格式化輸出",
+      "summary": "用 f-string 把變數放進字串，並用格式規格控制小數位數、寬度與對齊，例如 f\"{x:.2f}\"。",
+      "content": "## 重點\n\n- 在字串前面加 `f`，大括號裡放變數或算式：`f\"總共 {count} 個\"`。\n- 冒號後面寫格式：\n  - `{x:.2f}`：四捨五入到小數 2 位（一定印出 2 位，例如 `3.10`）。\n  - `{n:5}`：至少佔 5 格寬；`{s:>5}` 靠右、`{s:<5}` 靠左、`{s:^5}` 置中。\n  - `{n:05}`：不足 5 位前面補 0。\n  - `{n:,}`：每三位加逗號。\n- `round(x, 2)` 只是把數字變成 2 位小數，印出來可能是 `3.1`，不一定有兩位；要固定位數用格式。\n\n## 範例\n\n```python\nprice = 12.5\nitem = \"茶\"\nprint(f\"{item} 的價格是 {price:.2f} 元\")  # 茶 的價格是 12.50 元\nprint(f\"[{item:>4}]\")                     # [   茶]\nprint(f\"{7:03}\")                          # 007\n```\n\n## 常見錯誤\n\n- 忘了在字串前加 `f`，結果直接印出 `{price}`。\n- 題目要求小數 1 位卻印出很多位：用 `:.1f`。\n- 冒號放錯位置：是 `{x:.2f}`，不是 `{x.2f}`。\n\n## 自我檢查\n\n1. `f\"{3.14159:.3f}\"` 會得到什麼？\n2. 想讓數字靠右對齊並佔 6 格，格式要怎麼寫？",
+      "links": [
+        {
+          "title": "Python 官方教學：格式化的字串字面值（f-string）",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/inputoutput.html#formatted-string-literals"
+        },
+        {
+          "title": "Python 官方文件：格式規格迷你語言",
+          "url": "https://docs.python.org/zh-tw/3/library/string.html#formatspec"
+        }
+      ]
+    },
+    {
+      "conceptId": "strings",
+      "title": "字串處理",
+      "summary": "字串可以用索引與切片取出一部分，並用 split、strip、join、replace、upper 等方法處理；字串本身不能修改。",
+      "content": "## 重點\n\n- 索引從 0 開始：`s[0]` 是第一個字，`s[-1]` 是最後一個字。\n- 切片 `s[a:b]` 取第 a 到 b-1 個字；`s[::-1]` 把字串反過來。\n- `len(s)` 是字串長度。\n- 常用方法（都會回傳**新字串**，原本的不變）：\n  - `s.strip()` 去掉前後空白；`s.split()` 依空白切成串列；`\"-\".join(list)` 用 - 接起來。\n  - `s.upper()`、`s.lower()` 大小寫；`s.replace(\"a\", \"b\")` 取代；`s.count(\"a\")` 數次數。\n- `ch in s` 判斷 s 裡有沒有 ch；`ch.isdigit()`、`ch.isalpha()` 判斷字元種類。\n\n## 範例\n\n```python\nword = \"Programming\"\nprint(word[0], word[-1])      # P g\nprint(word[3:7])              # gram\nprint(word.lower().count(\"m\"))  # 2\nparts = \"2026-12-31\".split(\"-\")\nprint(\"/\".join(parts))        # 2026/12/31\n```\n\n## 常見錯誤\n\n- 想直接改一個字：`s[0] = \"A\"` 會出現 `TypeError`，要組出新字串。\n- 呼叫方法後沒有存起來：`s.upper()` 不會改變 s，要寫 `s = s.upper()`。\n- 索引超出範圍出現 `IndexError`：最後一個字是 `s[len(s) - 1]`。\n\n## 自我檢查\n\n1. `\"banana\"[1:4]` 是什麼？\n2. 怎麼把 `\"  hi  \"` 前後的空白去掉？",
+      "links": [
+        {
+          "title": "Python 官方教學：文字（字串、索引與切片）",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/introduction.html#text"
+        },
+        {
+          "title": "Python 官方文件：字串方法",
+          "url": "https://docs.python.org/zh-tw/3/library/stdtypes.html#string-methods"
+        }
+      ]
+    },
+    {
+      "conceptId": "tuples-sets",
+      "title": "元組與集合",
+      "summary": "tuple 是不能修改的一組值，可以一次拆開給多個變數；set 會自動去除重複，並能做交集、聯集、差集。",
+      "content": "## 重點\n\n- tuple：`point = (3, 4)`，建立後不能改；拆開 `x, y = point`。\n- 函式可以用 tuple 一次回傳多個值：`return low, high`。\n- set：`s = {1, 2, 3}`，空集合要寫 `set()`（`{}` 是空字典）。\n- set 沒有順序、不會重複：`set([3, 1, 3])` 是 `{1, 3}`。\n- 集合運算：`a & b` 交集、`a | b` 聯集、`a - b` 差集；`x in s` 查詢很快。\n- 要印出排好順序的結果時用 `sorted(s)`。\n\n## 範例\n\n```python\nsize = (1920, 1080)\nw, h = size\nprint(w * h)\nclub_a = {\"小美\", \"阿傑\", \"大雄\"}\nclub_b = {\"阿傑\", \"小花\"}\nprint(sorted(club_a & club_b))   # ['阿傑']\nprint(len(club_a | club_b))      # 4\n```\n\n## 常見錯誤\n\n- 想修改 tuple：`size[0] = 1280` 會出現 `TypeError`。\n- 直接印 set，順序和題目要求不同：先 `sorted()` 再印。\n- 只有一個元素的 tuple 要加逗號：`(5,)`。\n\n## 自我檢查\n\n1. `len(set(\"hello\"))` 是多少？\n2. 兩個集合都有的元素要用哪個運算子？",
+      "links": [
+        {
+          "title": "Python 官方教學：元組和序列",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/datastructures.html#tuples-and-sequences"
+        },
+        {
+          "title": "Python 官方教學：集合",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/datastructures.html#sets"
+        }
+      ]
+    },
+    {
+      "conceptId": "type-conversion",
+      "title": "型別與轉型",
+      "summary": "資料有 int、float、str 等型別；用 int()、float()、str() 互相轉換，型別不同的值不能直接混著運算。",
+      "content": "## 重點\n\n| 型別 | 例子 | 用途 |\n| --- | --- | --- |\n| `int` | `7`、`-3` | 整數 |\n| `float` | `3.14`、`2.0` | 有小數的數 |\n| `str` | `\"hello\"`、`\"42\"` | 文字 |\n| `bool` | `True`、`False` | 真假 |\n\n- `type(x)` 可以看 x 是什麼型別。\n- `int(\"42\")` 把字串變整數，`float(\"2.5\")` 變小數，`str(42)` 把數字變字串。\n- `int(3.9)` 會**直接去掉小數**得到 3，不是四捨五入。\n- 一行多個數字常寫成 `a, b = map(int, input().split())`：`map` 會對每一個值都做 `int()`。\n\n## 範例\n\n```python\nage_text = \"18\"\nage = int(age_text)\nprint(age + 1)           # 19\nprint(\"明年 \" + str(age + 1) + \" 歲\")\nprint(int(7.8), float(3))  # 7 3.0\n```\n\n## 常見錯誤\n\n- `int(\"3.5\")` 會出現 `ValueError`：字串裡有小數點要先用 `float()`。\n- 字串和數字直接相加：`\"分數：\" + 90` 會出現 `TypeError`，要用 `str(90)` 或 f-string。\n- 把結果印成 `5.0`，題目卻要整數 `5`：檢查是不是用了 `/` 或 `float()`。\n\n## 自我檢查\n\n1. `int(\"8\") + int(\"2\")` 和 `\"8\" + \"2\"` 的結果分別是什麼？\n2. 想讀入一個可能有小數的數字，要用哪個函式轉型？",
+      "links": [
+        {
+          "title": "Python 官方文件：數值型別 int、float",
+          "url": "https://docs.python.org/zh-tw/3/library/stdtypes.html#numeric-types-int-float-complex"
+        },
+        {
+          "title": "Python 官方文件：內建函式 int()",
+          "url": "https://docs.python.org/zh-tw/3/library/functions.html#int"
+        },
+        {
+          "title": "Python 官方文件：內建函式 float()",
+          "url": "https://docs.python.org/zh-tw/3/library/functions.html#float"
+        }
+      ]
+    },
+    {
+      "conceptId": "variables",
+      "title": "變數與指定",
+      "summary": "變數是存放值的名字；= 是「把右邊算好的值存進左邊的名字」，不是數學的等於。",
+      "content": "## 重點\n\n- `x = 5` 的意思是「把 5 存進名字 x」。先算右邊，再存到左邊。\n- 同一個變數可以重新指定，新的值會蓋掉舊的值。\n- `x = x + 1` 是「拿 x 現在的值加 1，再存回 x」，在程式裡很常見。\n- 變數名稱可以用英文字母、數字和底線，不能用數字開頭，大小寫不同。取有意義的名字（例如 `price`、`count`）比 `a`、`b` 好讀。\n- 一次指定多個：`a, b = 1, 2`；交換兩個變數：`a, b = b, a`。\n\n## 範例\n\n```python\napples = 3\napples = apples + 2   # 先算 3 + 2，再存回 apples\nprint(apples)         # 5\nleft, right = \"左\", \"右\"\nleft, right = right, left\nprint(left, right)    # 右 左\n```\n\n## 常見錯誤\n\n- 還沒指定就使用變數，出現 `NameError: name 'x' is not defined`。\n- 名稱拼錯（`total` 寫成 `totla`），Python 會當成另一個變數。\n- 把 `=`（指定）和 `==`（比較是否相等）搞混。\n\n## 自我檢查\n\n1. 執行 `n = 4`、`n = n * 2`、`n = n - 1` 之後，n 是多少？\n2. 不用第三個變數，怎麼交換 `a` 和 `b` 的值？",
+      "links": [
+        {
+          "title": "Python 官方教學：把 Python 當計算機用（變數）",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/introduction.html#numbers"
+        },
+        {
+          "title": "Python 官方教學：初探程式設計（多重指定）",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/introduction.html#first-steps-towards-programming"
+        }
+      ]
+    },
+    {
+      "conceptId": "while-loop",
+      "title": "while 迴圈",
+      "summary": "while 在條件成立時一直重複；迴圈裡一定要有讓條件最後變成不成立的改變，否則會無限迴圈。",
+      "content": "## 重點\n\n- `while 條件:` 每一輪開始前先檢查條件，成立才執行一輪，不成立就離開。\n- 適合「不知道要重複幾次，只知道什麼時候停」的情況，例如一直讀到某個結束記號。\n- 迴圈裡要改變條件用到的變數，否則條件永遠成立，程式停不下來（評測會顯示執行超時）。\n- `break` 立刻跳出迴圈；`continue` 跳過這一輪剩下的程式，回到條件檢查。\n\n## 範例\n\n```python\nbattery = 100\nwhile battery > 20:\n    battery -= 30\n    print(\"剩下\", battery)\nprint(\"請充電\")\n```\n\n## 常見錯誤\n\n- 忘了更新變數（上例少了 `battery -= 30`），變成無限迴圈。\n- 條件寫成 `>=` 還是 `>` 差一輪，結果多算或少算一次。\n- 用 `while True:` 卻沒有 `break` 的出口。\n\n## 自我檢查\n\n1. 上面的範例總共會印出幾行「剩下 …」？\n2. 什麼情況用 while 比 for 自然？",
+      "links": [
+        {
+          "title": "Python 官方教學：初探程式設計（while 迴圈）",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/introduction.html#first-steps-towards-programming"
+        },
+        {
+          "title": "Python 官方教學：break 與 continue",
+          "url": "https://docs.python.org/zh-tw/3/tutorial/controlflow.html#break-and-continue-statements"
+        }
+      ]
+    }
+  ]
+}

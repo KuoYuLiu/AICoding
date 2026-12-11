@@ -218,6 +218,48 @@ describe("respond", () => {
     expect(db.conceptObservation.createMany).not.toHaveBeenCalled();
   });
 
+  it("lists the assignment's reference materials and keeps one the assistant points to, once per conversation", async () => {
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK", referenceConcepts: ["for-range", "accumulator"] } });
+    const { model, calls } = scripted({ reference: "for-range" });
+    const outcome = await respond("a1", "u1", "range 我不懂", model, now);
+    expect(calls[0].system).toContain("# 參考教材");
+    expect(calls[0].system).toContain("- for-range：for 迴圈與 range——");
+    expect(calls[0].system).toContain("- reference：要在回覆下方附參考教材時填教材代號");
+    expect(calls[0].status).toContain("這段對話已附過的參考教材：（還沒有）");
+    expect(outcome.ok && outcome.reply.referenceId).toBe("for-range");
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ role: "ASSISTANT", referenceId: "for-range" });
+
+    // Already given: not again, and the assistant is told so.
+    db.chatMessage.findMany.mockImplementation(async (query: { where: { referenceId?: unknown } }) => (query.where.referenceId ? [{ referenceId: "for-range" }] : []));
+    const again = await respond("a1", "u1", "還是不懂", model, now);
+    expect(calls[1].status).toContain("這段對話已附過的參考教材：for 迴圈與 range");
+    expect(again.ok && again.reply).not.toHaveProperty("referenceId");
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ referenceId: null });
+  });
+
+  it("drops a reference that is not in the assignment's list, and lists none in an exam", async () => {
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK", referenceConcepts: ["for-range"] } });
+    const { model } = scripted({ reference: "dicts" });
+    const outcome = await respond("a1", "u1", "嗨", model, now);
+    expect(outcome.ok && outcome.reply).not.toHaveProperty("referenceId");
+
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "EXAM", referenceConcepts: ["for-range"] } });
+    const exam = scripted({ reference: "for-range" });
+    const examOutcome = await respond("a1", "u1", "嗨", exam.model, now);
+    expect(exam.calls[0].system).not.toContain("# 參考教材");
+    expect(exam.calls[0].system).toContain("- reference：一律填空字串。");
+    expect(exam.calls[0].status).not.toContain("參考教材");
+    expect(examOutcome.ok && examOutcome.reply).not.toHaveProperty("referenceId");
+  });
+
+  it("offers the problem's own materials in a teacher's preview", async () => {
+    db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ courseId: null }));
+    const { model, calls } = scripted({ reference: "accumulator" });
+    const outcome = await respond("a1", "u1", "嗨", model, now);
+    expect(calls[0].system).toContain("- input：讀取輸入 input——");
+    expect(outcome.ok && outcome.reply.referenceId).toBe("accumulator");
+  });
+
   it("diagnoses in a teacher's preview without looking up a course", async () => {
     db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ courseId: null }));
     const { model, calls } = scripted({});

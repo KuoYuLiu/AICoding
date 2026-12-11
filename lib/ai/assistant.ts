@@ -11,6 +11,8 @@ import { buildAssistantSystemPrompt, SELF_STUDY_CODE_LINES } from "./prompts";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { formatReviewStatus, listReviews, startReview, type ReviewLink, type StartReviewDeps } from "@/lib/self-study/reviews";
 import { buildStatusMessage } from "./status";
+import { materialsFor } from "@/lib/materials/builtin";
+import { referenceIdsFor } from "@/lib/materials/references";
 import { formatKeyPointStatus, mergeKeyPoints, parseKeyPoints, type KeyPoint } from "@/lib/self-study/key-points";
 import { GREETING, MAX_MESSAGE_CHARS, SELF_STUDY_GREETING, type ChatMessageView } from "./chat-constants";
 
@@ -25,13 +27,14 @@ export async function listChat(attemptId: string): Promise<ChatMessageView[]> {
   const rows = await getDb().chatMessage.findMany({
     where: { attemptId },
     orderBy: { createdAt: "asc" },
-    select: { id: true, role: true, content: true, createdAt: true },
+    select: { id: true, role: true, content: true, createdAt: true, referenceId: true },
   });
   return rows.map((row) => ({
     id: row.id,
     role: row.role === "STUDENT" ? "student" : "assistant",
     content: row.content,
     createdAt: row.createdAt.toISOString(),
+    ...(row.referenceId ? { referenceId: row.referenceId } : {}),
   }));
 }
 
@@ -97,18 +100,33 @@ export async function respond(
     };
   }
 
+  const language = getLanguage(attempt.problem.languageId);
   // Decided before the history is built: a self-study attempt opens with its own greeting.
   const course = await loadCourseContext(attempt.courseId);
   // Exams only guide toward a solution; homework (and a teacher's preview) also diagnoses knowledge points.
-  const mode = attempt.courseId
+  const assignment = attempt.courseId
     ? ((
         await db.courseProblem.findUnique({
           where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.problemId } },
-          select: { assignment: { select: { mode: true } } },
+          select: { assignment: { select: { mode: true, referenceConcepts: true } } },
         })
-      )?.assignment.mode ?? "HOMEWORK")
-    : "HOMEWORK";
+      )?.assignment ?? null)
+    : null;
+  const mode = assignment?.mode ?? "HOMEWORK";
   const diagnosing = mode === "HOMEWORK";
+  // Homework: the assignment's reference materials the assistant may point the student to. Exams do not.
+  const references = diagnosing
+    ? materialsFor(
+        language.id,
+        referenceIdsFor({
+          languageId: language.id,
+          courseId: attempt.courseId,
+          problemConcepts: attempt.problem.concepts,
+          reviewConceptId: attempt.reviewConceptId,
+          assignment,
+        }),
+      )
+    : [];
   // Self-study (homework only): the assistant may teach with longer examples and ask for review problems.
   const isReview = Boolean(attempt.reviewOfId);
   const selfStudy = diagnosing && course.selfStudy;
@@ -130,7 +148,6 @@ export async function respond(
     checking ? SELF_STUDY_GREETING : GREETING,
   );
 
-  const language = getLanguage(attempt.problem.languageId);
   const { run, submit } = await latestRunViews(attemptId, language.id);
   const reviewConcept = isReview ? (conceptMap(language.id).get(attempt.reviewConceptId ?? "")?.name ?? attempt.reviewConceptId) : null;
   const system = buildAssistantSystemPrompt(
@@ -141,7 +158,7 @@ export async function respond(
       languageId: language.id,
       concepts: attempt.problem.concepts,
     },
-    { ...course, mode, languageId: language.id, selfStudy, reviewConcept },
+    { ...course, mode, languageId: language.id, selfStudy, reviewConcept, references },
   );
   // Homework only: what the student showed in earlier attempts of this course, so the assistant skips what they know.
   const profile = !diagnosing
@@ -149,6 +166,11 @@ export async function respond(
     : attempt.courseId
       ? await loadLearnerProfile({ userId, courseId: attempt.courseId, attemptId, languageId: language.id })
       : { weak: [], mastered: [], placement: null };
+  const given = new Set(
+    references.length > 0
+      ? (await db.chatMessage.findMany({ where: { attemptId, referenceId: { not: null } }, select: { referenceId: true } })).map((row) => row.referenceId)
+      : [],
+  );
   const status = buildStatusMessage({
     stage: attempt.stage,
     code: attempt.code,
@@ -161,6 +183,7 @@ export async function respond(
     startingLevel: profile && attempt.courseId ? placementStatusLine(profile.placement) : undefined,
     reviews: selfStudy && !isReview ? formatReviewStatus(await listReviews(attemptId)) : undefined,
     keyPoints: checking ? formatKeyPointStatus(keyPoints, attempt.stage >= 5) : undefined,
+    givenReferences: references.length > 0 ? references.filter((material) => given.has(material.conceptId)).map((material) => material.title) : undefined,
   });
 
   const draft = await generateCheckedReply(
@@ -190,13 +213,15 @@ export async function respond(
   const proposed = Number.isInteger(draft.stage) && draft.stage >= 1 && draft.stage <= 4 ? draft.stage : attempt.stage;
   const stage = attempt.stage >= 5 ? attempt.stage : Math.min(proposed, attempt.stage + 1);
 
+  // Only a material of this assignment, and not one already given earlier in the conversation.
+  const referenceId = references.some((material) => material.conceptId === draft.reference) && !given.has(draft.reference) ? draft.reference : null;
   // The list is taken once; after that the model only ticks points off. Once all tests pass it no longer changes.
   const nextKeyPoints: KeyPoint[] | null = checking && attempt.stage < 5 ? mergeKeyPoints(keyPoints, draft.keyPoints) : keyPoints;
   const keyPointsChanged = nextKeyPoints !== null && JSON.stringify(nextKeyPoints) !== JSON.stringify(keyPoints);
 
   const saved = await db.$transaction(async (tx) => {
     const message = await tx.chatMessage.create({
-      data: { attemptId, role: "ASSISTANT", content: reply, stage, inputTokens: draft.inputTokens, outputTokens: draft.outputTokens },
+      data: { attemptId, role: "ASSISTANT", content: reply, stage, inputTokens: draft.inputTokens, outputTokens: draft.outputTokens, referenceId },
       select: { id: true, createdAt: true },
     });
     await tx.attempt.update({
@@ -211,7 +236,7 @@ export async function respond(
   return {
     ok: true,
     stage,
-    reply: { id: saved.id, role: "assistant", content: reply, createdAt: saved.createdAt.toISOString() },
+    reply: { id: saved.id, role: "assistant", content: reply, createdAt: saved.createdAt.toISOString(), ...(referenceId ? { referenceId } : {}) },
     ...(review ? { review } : {}),
     ...(checking ? { keyPoints: nextKeyPoints } : {}),
   };
@@ -224,6 +249,8 @@ export interface CheckedReply {
   diagnosis: unknown;
   /** Self-study: the knowledge point id the assistant asked a review problem for, still unvalidated; "" for none. */
   review: string;
+  /** A reference material id the assistant pointed to, still unvalidated; "" for none. */
+  reference: string;
   /** Self-study: the final draft's key point list, still unvalidated; [] when the reply fell back. */
   keyPoints: unknown;
   inputTokens: number;
@@ -260,6 +287,7 @@ export async function generateCheckedReply(
     diagnosis: draft.diagnosis,
     // A reply that fell back asks for nothing.
     review: fellBack ? "" : (draft.review ?? ""),
+    reference: fellBack ? "" : (draft.reference ?? "").trim(),
     keyPoints: fellBack ? [] : draft.keyPoints,
     inputTokens,
     outputTokens,

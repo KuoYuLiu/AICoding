@@ -12,6 +12,7 @@ import { formatAssignmentWindow } from "@/lib/format/time";
 import { LoadingProgress } from "@/components/ui/loading-progress";
 import { fetchJsonWithProgress } from "@/lib/progress/fetch";
 import { expectedMsForItems } from "@/lib/progress/progress";
+import { effectiveReferences, ReferencePicker, splitReferences, type ReferenceChoice } from "@/components/teacher/reference-picker";
 
 /** About how many problems a language has in the bank, for the loading estimate before the size is known. */
 const BANK_SIZE_GUESS = 500;
@@ -30,9 +31,11 @@ interface Draft {
   sebOnly: boolean;
   sebConfigKey: string;
   problemIds: string[];
+  /** Saved references of the assignment being edited; null for a new one (start from the problems). */
+  references: string[] | null;
 }
 
-const EMPTY: Draft = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, sebOnly: false, sebConfigKey: "", problemIds: [] };
+const EMPTY: Draft = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, sebOnly: false, sebConfigKey: "", problemIds: [], references: null };
 
 const field =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
@@ -58,7 +61,18 @@ function toLocalInput(iso: string | null): string {
 }
 
 /** The teacher groups problems of the bank into homework or exams, each with a start and an end time. */
-export function CourseAssignments({ courseId, languageId, assignments }: { courseId: string; languageId: string; assignments: TeacherAssignment[] }) {
+export function CourseAssignments({
+  courseId,
+  languageId,
+  assignments,
+  referenceChoices = [],
+}: {
+  courseId: string;
+  languageId: string;
+  assignments: TeacherAssignment[];
+  /** The language's built-in reference materials; empty when it has none yet. */
+  referenceChoices?: ReferenceChoice[];
+}) {
   const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   // The bank is read when the form opens, not with the page: a language can have hundreds of problems.
@@ -106,6 +120,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
         sebOnly: assignment.sebOnly,
         sebConfigKey: assignment.sebConfigKey ?? "",
         problemIds: assignment.problems.map((problem) => problem.id),
+        references: assignment.referenceConcepts,
       },
     });
   }
@@ -170,6 +185,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
           languageId={languageId}
           bank={bank}
           assignments={assignments}
+          referenceChoices={referenceChoices}
           onPreview={setPreview}
           onDone={(text) => {
             setEditing(null);
@@ -191,6 +207,7 @@ export function CourseAssignments({ courseId, languageId, assignments }: { cours
               courseId={courseId}
               assignment={assignment}
               disabled={editing !== null}
+              referenceTitles={referenceChoices}
               onEdit={() => startEdit(assignment)}
               onDeleted={() => setNotice(`已刪除「${assignment.title}」。`)}
               onPreview={setPreview}
@@ -211,10 +228,12 @@ function AssignmentCard({
   onEdit,
   onDeleted,
   onPreview,
+  referenceTitles,
 }: {
   courseId: string;
   assignment: TeacherAssignment;
   disabled: boolean;
+  referenceTitles: ReferenceChoice[];
   onEdit: () => void;
   onPreview: (target: PreviewTarget) => void;
   onDeleted: () => void;
@@ -264,6 +283,17 @@ function AssignmentCard({
           <p data-testid="assignment-hints" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
             語法提示：{assignment.codeHints ? "開" : "關"}
           </p>
+          {referenceTitles.length > 0 && (
+            <p data-testid="assignment-references" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+              參考教材：
+              {assignment.referenceConcepts.length === 0
+                ? "無"
+                : referenceTitles
+                    .filter((choice) => assignment.referenceConcepts.includes(choice.id))
+                    .map((choice) => choice.title)
+                    .join("、")}
+            </p>
+          )}
           {assignment.mode === "EXAM" && (
             <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
               容忍違規 {assignment.leaveLimit} 次 · 測資 {assignment.testWeight}% · 思路 {100 - assignment.testWeight}%
@@ -343,6 +373,7 @@ function AssignmentForm({
   languageId,
   bank,
   assignments,
+  referenceChoices,
   onDone,
   onPreview,
 }: {
@@ -352,6 +383,7 @@ function AssignmentForm({
   languageId: string;
   bank: BankChoice[];
   assignments: TeacherAssignment[];
+  referenceChoices: ReferenceChoice[];
   onDone: (notice: string | null) => void;
   onPreview: (target: PreviewTarget) => void;
 }) {
@@ -378,6 +410,15 @@ function AssignmentForm({
       (difficultyFilter === "" || (difficultyFilter === "unset" ? problem.difficulty === null : problem.difficulty === Number(difficultyFilter))),
   );
   const narrowed = unitFilter !== "" || conceptFilter.length > 0 || difficultyFilter !== "";
+
+  // References follow the picked problems (none for an exam); the teacher's changes are kept on top.
+  const conceptsOf = new Map(bank.map((problem) => [problem.id, problem.concepts.map((concept) => concept.id)]));
+  const autoReferences = (mode: Mode, problemIds: string[]) =>
+    mode === "EXAM" ? [] : effectiveReferences(referenceChoices, problemIds.flatMap((id) => conceptsOf.get(id) ?? []), [], []);
+  const [referenceEdits, setReferenceEdits] = useState(() =>
+    initial.references === null ? { added: [], removed: [] } : splitReferences(autoReferences(initial.mode, initial.problemIds), initial.references),
+  );
+  const autoRefs = autoReferences(draft.mode, draft.problemIds);
 
   function toggle(problemId: string) {
     set("problemIds", draft.problemIds.includes(problemId) ? draft.problemIds.filter((id) => id !== problemId) : [...draft.problemIds, problemId]);
@@ -407,6 +448,7 @@ function AssignmentForm({
           sebOnly: draft.mode === "EXAM" && draft.sebOnly,
           sebConfigKey: draft.mode === "EXAM" && draft.sebOnly ? draft.sebConfigKey : "",
           problemIds: draft.problemIds,
+          referenceConcepts: referenceChoices.length > 0 ? effectiveReferences(referenceChoices, autoRefs, referenceEdits.added, referenceEdits.removed) : null,
         }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
@@ -669,6 +711,10 @@ function AssignmentForm({
         )}
         {assignmentId && <p className="mt-2 text-xs text-zinc-500">取消勾選會把題目移出這門課，學生已有的作答與成績都會保留。</p>}
       </fieldset>
+
+      {referenceChoices.length > 0 && (
+        <ReferencePicker choices={referenceChoices} auto={autoRefs} added={referenceEdits.added} removed={referenceEdits.removed} onChange={setReferenceEdits} />
+      )}
 
       {error && (
         <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">

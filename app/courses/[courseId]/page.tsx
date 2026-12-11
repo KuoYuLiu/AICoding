@@ -15,6 +15,8 @@ import { homeFor } from "@/lib/auth/view-as";
 import { getViewer } from "@/lib/auth/viewer";
 import { buildStudentProgress, loadCourseLearning } from "@/lib/concepts/report";
 import { listMaterials } from "@/lib/courses/materials";
+import { listCourseReferences } from "@/lib/materials/references";
+import { BuiltinMaterialItems } from "@/components/materials/builtin-material-items";
 import { listStudentCourses } from "@/lib/courses/problems";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 import { linkRosterCourses } from "@/lib/roster/repository";
@@ -44,7 +46,12 @@ async function CoursePage({ params }: { params: Promise<{ courseId: string }> })
   }
   if (!course) notFound();
 
-  const [materials, learning] = await Promise.all([listMaterials(courseId), loadCourseLearning(courseId, { userId: viewer.id, startedBy: now })]);
+  const [materials, learning, references] = await Promise.all([
+    listMaterials(courseId),
+    loadCourseLearning(courseId, { userId: viewer.id, startedBy: now }),
+    listCourseReferences(courseId, now),
+  ]);
+  const referenceCount = new Set(references.flatMap((item) => item.materials.map((material) => material.conceptId))).size;
   const student = learning?.students[0];
 
   const tabs: CourseTab[] = [
@@ -94,17 +101,38 @@ async function CoursePage({ params }: { params: Promise<{ courseId: string }> })
     {
       id: "materials",
       label: "參考資料",
-      badge: String(materials.length),
+      badge: String(materials.length + referenceCount),
       content:
-        materials.length === 0 ? (
+        materials.length === 0 && references.length === 0 ? (
           <div data-testid="materials-empty" className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
             <p className="font-medium">老師還沒有提供參考資料</p>
             <p className="mt-1 text-sm text-zinc-500">老師新增講義或影片連結後，會出現在這裡，解題畫面也看得到。</p>
           </div>
         ) : (
-          <div className="space-y-3">
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">老師提供的講義與影片。講義點開就能閱讀，連結會在新分頁開啟。</p>
-            <MaterialItems materials={materials} size="large" />
+          <div className="space-y-8">
+            {materials.length > 0 && (
+              <section className="space-y-3" aria-labelledby="course-materials-heading">
+                <h2 id="course-materials-heading" className="text-base font-semibold">
+                  老師的講義與連結
+                </h2>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">老師提供的講義與影片。講義點開就能閱讀，連結會在新分頁開啟。</p>
+                <MaterialItems materials={materials} size="large" />
+              </section>
+            )}
+            {references.length > 0 && (
+              <section className="space-y-3" aria-labelledby="assignment-references-heading" data-testid="course-references">
+                <h2 id="assignment-references-heading" className="text-base font-semibold">
+                  作業參考教材
+                </h2>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">依每份作業用到的知識點整理的重點講義與官方文件，解題畫面也看得到。</p>
+                {references.map((item) => (
+                  <div key={item.assignmentId}>
+                    <h3 className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">{item.title}</h3>
+                    <BuiltinMaterialItems materials={item.materials} size="large" />
+                  </div>
+                ))}
+              </section>
+            )}
           </div>
         ),
     },

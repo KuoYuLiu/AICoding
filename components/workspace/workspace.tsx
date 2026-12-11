@@ -10,6 +10,8 @@ import type { Suspect } from "@/lib/attempts/paste-detect";
 import { isProbe } from "@/lib/attempts/integrity-probe";
 import type { ChatMessageView } from "@/lib/ai/chat-constants";
 import type { MaterialView } from "@/lib/courses/materials";
+import type { BuiltinMaterial } from "@/lib/materials/source";
+import { MaterialDialog } from "./material-dialog";
 import type { PublicProblem } from "@/lib/problems/public";
 import type { PublishedGradeView } from "@/lib/grading/student";
 import type { ReviewLink } from "@/lib/self-study/reviews";
@@ -48,6 +50,8 @@ interface WorkspaceProps {
   grade: PublishedGradeView | null;
   /** The course's reference materials; empty in a teacher's preview. */
   materials?: MaterialView[];
+  /** The assignment's platform reference materials (作業參考教材). */
+  references?: BuiltinMaterial[];
   /** Set when leaving the screen is limited: always in an exam, in homework when the teacher turned it on. */
   exam?: { leaveLimit: number; endsAt: string | null; isExam: boolean } | null;
   /** A student's attempt: copying (and cutting) out of the page is refused, like pasting in; the integrity checks run. */
@@ -105,7 +109,7 @@ function useTimeUp(deadline: string | null): boolean {
   return timeUp;
 }
 
-export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], exam = null, deadline = null, noCopy = false, automationCheck = true, sebToken = null, reviews = null, reviewOf = null }: WorkspaceProps) {
+export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], references = [], exam = null, deadline = null, noCopy = false, automationCheck = true, sebToken = null, reviews = null, reviewOf = null }: WorkspaceProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const dark = useMediaQuery("(prefers-color-scheme: dark)") ?? false;
   const [mobileTab, setMobileTab] = useState<MobileTab>("code");
@@ -122,6 +126,8 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
   const [lockedBy, setLockedBy] = useState<WarningKind | null>(null);
   const lastPasteReverted = useRef(false);
   const guarded = Boolean(exam) && attempt.status === "IN_PROGRESS";
+  // The reference material the student opened from an assistant reply.
+  const [openReference, setOpenReference] = useState<BuiltinMaterial | null>(null);
   const onPasteCounted = useCallback((counted: CountedViolation) => {
     if (counted.locked) setLockedBy("paste");
     else setNotice({ id: Date.now(), kind: "paste", leaveCount: counted.leaveCount, reverted: lastPasteReverted.current });
@@ -318,7 +324,9 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     return <div className="flex-1" aria-busy="true" />;
   }
 
-  const problemPane = <ProblemPane problem={problem} languageName={language.name} limits={language.limits} materials={materials} />;
+  const problemPane = (
+    <ProblemPane problem={problem} languageName={language.name} limits={language.limits} materials={materials} references={references} externalLinks={!guarded} />
+  );
   const editorPane = (
     <EditorPane
       fileName={language.fileName}
@@ -354,12 +362,15 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       onFinish={readOnly ? undefined : () => setFinishOpen(true)}
       finishLabel={reviewOf ? "完成複習" : undefined}
       selfStudy={reviews !== null && !reviewOf}
+      references={references}
+      onOpenReference={setOpenReference}
       closedNotice={readOnly ? reviewOf ? <ReviewClosedNotice href={reviewOf.href} title={reviewOf.title} /> : <ClosedNotice status={attempt.status} grade={grade} timeUp={timeUp} /> : undefined}
     />
   );
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
+      <MaterialDialog material={openReference} externalLinks={!guarded} onClose={() => setOpenReference(null)} />
       <FinishDialog
         open={finishOpen}
         passedAll={passedAll}
