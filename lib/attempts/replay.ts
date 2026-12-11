@@ -33,7 +33,7 @@ export interface ReplayStep {
   o: number;
   d: number;
   x: string;
-  /** edit, undo or redo. */
+  /** edit, undo, redo or revert (the page put the code back after an anomaly). */
   k: string;
   /** Flagged as likely pasted. */
   f: boolean;

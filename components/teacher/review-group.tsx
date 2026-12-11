@@ -48,24 +48,35 @@ export function ReviewGroup({ courseId, group }: { courseId: string; group: Queu
   const allOpen = problems.length > 0 && problems.every((problem) => open.has(problem.problemId));
   const [rows, setRows] = useState<Record<string, Rows>>({});
   const requested = useRef(new Set<string>());
+  const generation = useRef(0);
 
-  // Reads each opened problem's attempts once; they stay while the page is open.
+  // The rows belong to the counts the page has now. When the server sends new counts (the teacher confirmed a grade
+  // and came back, or reopened this tab) or the list is shown again, the opened problems are read again, so an
+  // attempt whose status changed moves to its new tab. Answers to an older read are dropped.
   useEffect(() => {
+    generation.current += 1;
+    requested.current.clear();
+  }, [group]);
+
+  // Reads each opened problem's attempts; the old rows stay on screen until the new ones arrive.
+  useEffect(() => {
+    const current = generation.current;
     for (const problemId of open) {
       if (requested.current.has(problemId)) continue;
       requested.current.add(problemId);
-      fetch(`/api/teacher/courses/${courseId}/review?problemId=${encodeURIComponent(problemId)}`)
+      fetch(`/api/teacher/courses/${courseId}/review?problemId=${encodeURIComponent(problemId)}`, { cache: "no-store" })
         .then(async (response) => {
           if (!response.ok) throw new Error(String(response.status));
           const data = (await response.json()) as { items: QueueItem[] };
-          setRows((current) => ({ ...current, [problemId]: data.items }));
+          if (current === generation.current) setRows((rows) => ({ ...rows, [problemId]: data.items }));
         })
         .catch(() => {
+          if (current !== generation.current) return;
           requested.current.delete(problemId);
-          setRows((current) => ({ ...current, [problemId]: "error" }));
+          setRows((rows) => ({ ...rows, [problemId]: "error" }));
         });
     }
-  }, [open, courseId]);
+  }, [open, courseId, group]);
 
   function retry(problemId: string) {
     setRows((current) => {

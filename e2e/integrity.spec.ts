@@ -66,7 +66,9 @@ test("an extension that switches off the paste and copy blocks is caught and cou
   });
   await page.goto(PATH);
   await page.getByRole("dialog", { name: "開始前請先閱讀" }).getByRole("button", { name: "開始考試" }).click();
-  await expect(page.getByTestId("blocked-toast")).toContainText("偵測到禁止複製貼上的功能被關閉", { timeout: 15_000 });
+  const warning = page.getByRole("alertdialog", { name: "偵測到禁止複製貼上的功能被關閉" });
+  await expect(warning).toContainText("已記錄第 1 次違規（上限 3 次）", { timeout: 15_000 });
+  await expect(warning).toContainText("請停用瀏覽器外掛後重新整理");
   await expect(page.getByTestId("exam-badge")).toContainText("違規 1 / 3 次", { timeout: 10_000 });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/tamper-student.png` });
   const [attempt] = await attempts();
@@ -74,7 +76,6 @@ test("an extension that switches off the paste and copy blocks is caught and cou
   const events = await withDb(async (db) => (await db.query(`SELECT kind, detail FROM "ExamEvent" WHERE "attemptId" = $1 ORDER BY "createdAt"`, [attempt.id])).rows as { kind: string; detail: string }[]);
   // One switched-off block is one violation, however many places it breaks.
   expect(events).toEqual([{ kind: "tamper", detail: "程式編輯器的禁止貼上失效；AI 助理對話框的禁止貼上失效；作答畫面的禁止複製失效" }]);
-  await expect(page.getByTestId("blocked-toast")).toContainText("已記違規 1 / 3 次");
 
   const { context, teacher } = await openAsTeacher(browser, baseURL, attempt.id);
   const record = teacher.getByTestId("exam-events");

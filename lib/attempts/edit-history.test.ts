@@ -7,6 +7,9 @@ describe("isFlaggedEdit", () => {
     expect(isFlaggedEdit({ inserted: LARGE_INSERT_CHARS + 1, kind: "edit" })).toBe(true);
     expect(isFlaggedEdit({ inserted: 500, kind: "undo" })).toBe(false);
     expect(isFlaggedEdit({ inserted: 500, kind: "redo" })).toBe(false);
+    // The page putting the code back after an anomaly is not the student pasting.
+    expect(isFlaggedEdit({ inserted: 500, kind: "revert" })).toBe(false);
+    expect(parseAutosavePayload({ code: "x", edits: [{ at: 1, inserted: 1, deleted: 40, kind: "revert", offset: 0, insert: "x" }] })?.edits[0].kind).toBe("revert");
   });
 
   it("flags what the browser's paste detector marked, whatever its size", () => {
