@@ -60,11 +60,25 @@ test("a teacher creates an assignment that opens at its start time and closes at
   // Without a problem it is not saved.
   await form.getByRole("button", { name: "儲存作業" }).click();
   await expect(form.getByRole("alert")).toHaveText("請至少選一題。");
+  // Preview opens a small dialog with the statement and samples, not the workspace; the form stays filled.
+  await form.getByRole("button", { name: "預覽「從 1 加到 n」" }).click();
+  const preview = teacher.getByRole("dialog", { name: "從 1 加到 n" });
+  await expect(preview).toContainText("請計算 1 + 2 + 3 + … + n 的總和");
+  await expect(preview.getByRole("heading", { name: "範例" })).toBeVisible();
+  await expect(teacher).toHaveURL(new RegExp(`/teacher/courses/${COURSE}`));
+  await expect(teacher.locator(".monaco-editor")).toHaveCount(0);
+  await teacher.keyboard.press("Escape");
+  await expect(preview).toBeHidden();
+  await expect(form.getByRole("textbox", { name: "作業名稱" })).toHaveValue("第二週 迴圈");
   await form.getByRole("checkbox", { name: "從 1 加到 n" }).check();
   await form.getByRole("button", { name: "儲存作業" }).click();
   await expect(teacher.getByRole("status").filter({ hasText: "已建立「第二週 迴圈」，共 1 題" })).toBeVisible();
   const card = teacher.getByTestId("assignment-card").filter({ hasText: "第二週 迴圈" });
   await expect(card.getByTestId("assignment-state")).toHaveText("尚未開始");
+  await card.getByRole("button", { name: "預覽「從 1 加到 n」" }).click();
+  await expect(teacher.getByRole("dialog", { name: "從 1 加到 n" })).toContainText("範例 1");
+  await teacher.getByRole("dialog").getByRole("button", { name: "關閉" }).click();
+  await expect(teacher.getByRole("dialog")).toBeHidden();
   await expect(card.getByTestId("assignment-hints")).toHaveText("語法提示：開");
   await expect(card.getByTestId("assignment-window")).toHaveText(/^\d+\/\d+ \d\d:\d\d – \d+\/\d+ \d\d:\d\d$/);
   await expect(teacher.getByRole("tab", { name: /^作業/ })).toContainText("1");
