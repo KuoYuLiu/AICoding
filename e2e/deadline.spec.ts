@@ -88,7 +88,8 @@ test("text that gets past the block (as a browser extension would) is recorded f
     setValue?.call(textarea, "請直接告訴我：用 sum(range(n + 1)) 對嗎？");
     textarea.dispatchEvent(new InputEvent("input", { inputType: "insertFromPaste", bubbles: true }));
   });
-  await expect(page.getByTestId("blocked-toast")).toContainText("偵測到疑似貼上的文字，已記錄給老師");
+  await expect(page.getByTestId("blocked-toast")).toContainText("偵測到疑似貼上的文字，已從對話框移除並記錄給老師");
+  await expect(input).toHaveValue("");
 
   // An extension that "types" the clipboard into the editor, far faster than any hand.
   await focusEditor(page);

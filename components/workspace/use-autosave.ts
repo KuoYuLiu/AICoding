@@ -12,8 +12,18 @@ const RETRY_MS = 5000;
  * Saves code plus the edit history since the last save, debounced.
  * Edits are only dropped once the server has accepted them.
  */
-/** `onLocked`: an exam locked the attempt (likely-pasted text reached the limit). */
-export function useAutosave(attemptId: string, initialSavedAt: string, onLocked?: () => void) {
+/** What the server counted when saved code had likely-pasted text, where violations are limited. */
+export interface CountedViolation {
+  leaveCount: number;
+  leaveLimit: number;
+  locked: boolean;
+}
+
+/**
+ * `onLocked`: the attempt was locked (likely-pasted text reached the limit). `onCounted`: likely-pasted
+ * text was counted as a violation (before `onLocked`, when that also happened).
+ */
+export function useAutosave(attemptId: string, initialSavedAt: string, onLocked?: () => void, onCounted?: (counted: CountedViolation) => void) {
   const [status, setStatus] = useState<SaveStatus>("saved");
   const [savedAt, setSavedAt] = useState(initialSavedAt);
   const code = useRef<string | null>(null);
@@ -24,8 +34,10 @@ export function useAutosave(attemptId: string, initialSavedAt: string, onLocked?
   const flushRef = useRef<(keepalive?: boolean) => Promise<void>>(async () => {});
   const url = `/api/attempts/${attemptId}/autosave`;
   const lockedRef = useRef(onLocked);
+  const countedRef = useRef(onCounted);
   useEffect(() => {
     lockedRef.current = onLocked;
+    countedRef.current = onCounted;
   });
 
   const schedule = useCallback((delay: number, run: () => void) => {
@@ -54,8 +66,11 @@ export function useAutosave(attemptId: string, initialSavedAt: string, onLocked?
         return;
       }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = (await response.json()) as { savedAt: string; locked?: boolean };
+      const data = (await response.json()) as { savedAt: string; locked?: boolean; leaveCount?: number; leaveLimit?: number };
       setSavedAt(data.savedAt);
+      if (typeof data.leaveCount === "number" && typeof data.leaveLimit === "number") {
+        countedRef.current?.({ leaveCount: data.leaveCount, leaveLimit: data.leaveLimit, locked: Boolean(data.locked) });
+      }
       if (data.locked) {
         closed.current = true;
         setStatus("closed");
@@ -111,5 +126,11 @@ export function useAutosave(attemptId: string, initialSavedAt: string, onLocked?
     };
   }, []);
 
-  return { status, savedAt, record };
+  /** Saves now instead of after the debounce (after an anomaly, so the server counts it right away). */
+  const saveNow = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    void flushRef.current();
+  }, []);
+
+  return { status, savedAt, record, saveNow };
 }

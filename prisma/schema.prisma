@@ -283,7 +283,7 @@ model EditEvent {
   attempt       Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
   insertedChars Int
   deletedChars  Int
-  kind          String   @default("edit") /// edit、undo、redo
+  kind          String   @default("edit") /// edit、undo、redo、revert（偵測到異常後系統還原）
   flagged       Boolean  @default(false) /// 單次插入過多字元（undo/redo 不標記）或疑似貼上
   source        String   @default("editor") /// editor（程式編輯器）、chat（AI 助理對話框）
   snippet       String? /// 被標記時插入內容的開頭（最多 200 字），給老師判斷

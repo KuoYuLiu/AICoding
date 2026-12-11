@@ -15,14 +15,15 @@ import type { PublishedGradeView } from "@/lib/grading/student";
 import type { ReviewLink } from "@/lib/self-study/reviews";
 import { AssistantPane } from "./assistant-pane";
 import { ClosedNotice } from "./closed-notice";
-import { ExamGuard } from "./exam-guard";
+import { ExamGuard, type ViolationNotice, type WarningKind } from "./exam-guard";
+import { anomalyStart, SnapshotHistory } from "@/lib/attempts/revert";
 import type { CompletionEntry } from "@/lib/languages";
 import { CodeEditor, type BlockedInput } from "./code-editor";
 import { FinishDialog } from "./finish-dialog";
 import { OutputPane } from "./output-pane";
 import { ProblemPane } from "./problem-pane";
 import { ReviewBanner } from "./review-banner";
-import { useAutosave, type SaveStatus } from "./use-autosave";
+import { useAutosave, type CountedViolation, type SaveStatus } from "./use-autosave";
 import { useChat } from "./use-chat";
 import { useRunner } from "./use-runner";
 import { useIntegrity } from "./use-integrity";
@@ -112,7 +113,20 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
   const latestCode = useRef(attempt.code);
   const router = useRouter();
   const refresh = useCallback(() => router.refresh(), [router]);
-  const { status, savedAt, record } = useAutosave(attempt.id, attempt.updatedAt, refresh);
+  // Anomalies (likely-pasted text, leaving the screen, integrity findings) put the code back to how it
+  // was just before; where violations are limited they are counted and warned about with what is left.
+  const history = useRef<SnapshotHistory | null>(null);
+  if (history.current === null) history.current = new SnapshotHistory(attempt.code);
+  const restoreCode = useRef<((code: string) => void) | null>(null);
+  const [notice, setNotice] = useState<ViolationNotice | null>(null);
+  const [lockedBy, setLockedBy] = useState<WarningKind | null>(null);
+  const lastPasteReverted = useRef(false);
+  const guarded = Boolean(exam) && attempt.status === "IN_PROGRESS";
+  const onPasteCounted = useCallback((counted: CountedViolation) => {
+    if (counted.locked) setLockedBy("paste");
+    else setNotice({ id: Date.now(), kind: "paste", leaveCount: counted.leaveCount, reverted: lastPasteReverted.current });
+  }, []);
+  const { status, savedAt, record, saveNow } = useAutosave(attempt.id, attempt.updatedAt, refresh, onPasteCounted);
   const timeUp = useTimeUp(attempt.status === "IN_PROGRESS" ? deadline : null);
   const readOnly = attempt.status !== "IN_PROGRESS" || status === "closed" || timeUp;
   // Time is up: reload until the server has finished the attempt (its clock decides).
@@ -161,13 +175,36 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     return () => clearTimeout(timeout);
   }, [toast]);
 
+  /** Puts the code back to how it was at `at`; returns whether that changed it. Only on a student's attempt. */
+  const revertTo = useCallback(
+    (at: number): boolean => {
+      if (!noCopy || !history.current) return false;
+      const target = history.current.valueAt(at);
+      if (target === latestCode.current) return false;
+      // After the editor has finished the change it is reporting.
+      setTimeout(() => restoreCode.current?.(target), 0);
+      return true;
+    },
+    [noCopy],
+  );
+  const revertNow = useCallback(() => revertTo(Date.now()), [revertTo]);
+
   const handleChange = useCallback(
     (code: string, edits: EditSample[]) => {
+      const suspect = edits.find((edit) => edit.kind === "edit" && edit.suspect);
+      // Read before this change is added: "before the anomaly" must not include it.
+      const reverted = suspect ? revertTo(anomalyStart(suspect.at, suspect.suspect)) : false;
+      history.current?.push(Date.now(), code);
       latestCode.current = code;
       record(code, edits);
       codeChanged(code);
+      if (!suspect || !noCopy) return;
+      lastPasteReverted.current = reverted;
+      // Counted right away where violations are limited (the warning waits for the count); otherwise told here.
+      saveNow();
+      if (!guarded) setToast({ id: Date.now(), text: `偵測到疑似貼上的文字，${reverted ? "已移除並回到貼上前的程式，" : ""}並已記錄給老師。請自己動手輸入。` });
     },
-    [record, codeChanged],
+    [record, codeChanged, revertTo, saveNow, noCopy, guarded],
   );
 
   const getLatestCode = useCallback(() => latestCode.current, []);
@@ -178,7 +215,8 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       text: kind === "paste" ? "這裡不能貼上程式碼，請自己動手輸入。" : "這裡不能拖放文字，請自己動手輸入。",
     });
   }, []);
-  // Text that got into the message box despite the block: saved for the teacher (and counted in exams).
+  // Text that got into the message box despite the block (the box already removed it): saved for the
+  // teacher, and counted where violations are limited.
   const reportChatSuspect = useCallback(
     async (suspect: Suspect) => {
       try {
@@ -187,12 +225,20 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ suspect: suspect.kind, chars: suspect.chars, text: suspect.text }),
         });
-        const data = (await response.json().catch(() => ({}))) as { locked?: boolean };
-        if (data.locked) router.refresh();
+        const data = (await response.json().catch(() => ({}))) as { locked?: boolean; leaveCount?: number };
+        if (data.locked) {
+          setLockedBy("paste");
+          router.refresh();
+          return;
+        }
+        if (typeof data.leaveCount === "number") {
+          setNotice({ id: Date.now(), kind: "paste", leaveCount: data.leaveCount, reverted: true });
+          return;
+        }
       } catch {
         // Offline: nothing to do; the message itself still goes through the usual checks.
       }
-      setToast({ id: Date.now(), text: "偵測到疑似貼上的文字，已記錄給老師。請用自己的話打出想法。" });
+      setToast({ id: Date.now(), text: "偵測到疑似貼上的文字，已從對話框移除並記錄給老師。請用自己的話打出想法。" });
     },
     [attempt.id, router],
   );
@@ -213,7 +259,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
   // The blocks above still working, and no robot at the keyboard: findings go to the teacher.
   const reportIntegrity = useCallback(
     async (kind: IntegrityKind, detail: string) => {
-      let counted = "";
+      const reverted = revertNow();
       try {
         const response = await fetch(`/api/attempts/${attempt.id}/integrity`, {
           method: "POST",
@@ -221,8 +267,15 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
           body: JSON.stringify({ kind, detail }),
         });
         const data = (await response.json().catch(() => ({}))) as { leaveCount?: number; leaveLimit?: number; locked?: boolean };
-        if (typeof data.leaveCount === "number") counted = `已記違規 ${data.leaveCount} / ${data.leaveLimit} 次。`;
-        if (typeof data.leaveCount === "number" || data.locked) router.refresh();
+        if (data.locked) {
+          setLockedBy(kind);
+          router.refresh();
+          return;
+        }
+        if (typeof data.leaveCount === "number") {
+          setNotice({ id: Date.now(), kind, leaveCount: data.leaveCount, reverted });
+          return;
+        }
       } catch {
         // Offline: the next check finds it again after a reload.
       }
@@ -230,11 +283,11 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
         id: Date.now(),
         text:
           kind === "tamper"
-            ? `偵測到禁止複製貼上的功能被關閉（可能是瀏覽器外掛），已記錄給老師。${counted}請停用外掛後重新整理。`
-            : `偵測到自動化程式在操作這個頁面，已記錄給老師。${counted}`,
+            ? "偵測到禁止複製貼上的功能被關閉（可能是瀏覽器外掛），已記錄給老師。請停用外掛後重新整理。"
+            : "偵測到自動化程式在操作這個頁面，已記錄給老師。",
       });
     },
-    [attempt.id, router],
+    [attempt.id, router, revertNow],
   );
   useIntegrity({ active: noCopy && !readOnly, noCopy, automationCheck, onFound: reportIntegrity });
 
@@ -285,6 +338,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
         onBlockedInput={handleBlocked}
         onRunShortcut={runSamples}
         completions={language.completions}
+        restoreRef={restoreCode}
       />
     </EditorPane>
   );
@@ -320,7 +374,19 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
         }}
       />
       <ReviewBanner reviews={readOnly ? [] : reviewList} reviewOf={reviewOf} />
-      {exam && !readOnly && <ExamGuard attemptId={attempt.id} leaveLimit={exam.leaveLimit} endsAt={exam.isExam ? exam.endsAt : null} initialLeaveCount={attempt.leaveCount} isExam={exam.isExam} />}
+      {exam && !readOnly && (
+        <ExamGuard
+          attemptId={attempt.id}
+          leaveLimit={exam.leaveLimit}
+          endsAt={exam.isExam ? exam.endsAt : null}
+          initialLeaveCount={attempt.leaveCount}
+          isExam={exam.isExam}
+          notice={notice}
+          onLeave={revertNow}
+          onLocked={() => setLockedBy("hidden")}
+        />
+      )}
+      {lockedBy && exam && <LockedDialog leaveLimit={exam.leaveLimit} onClose={() => setLockedBy(null)} />}
       {toast && (
         <div
           key={toast.id}
@@ -495,6 +561,30 @@ function ReviewClosedNotice({ href, title }: { href: string; title: string }) {
       <a href={href} className="mt-1 inline-block text-xs font-medium text-indigo-700 hover:underline dark:text-indigo-300">
         回到「{title}」
       </a>
+    </div>
+  );
+}
+
+/** The attempt reached the violation limit: shown over the (now read-only) page until the student closes it. */
+function LockedDialog({ leaveLimit, onClose }: { leaveLimit: number; onClose: () => void }) {
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => button.current?.focus(), []);
+  return (
+    <div role="alertdialog" aria-modal="true" aria-labelledby="locked-title" aria-describedby="locked-text" data-testid="locked-dialog" className="fixed inset-0 z-50 flex items-center justify-center bg-rose-950/70 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900">
+        <h2 id="locked-title" className="text-lg font-semibold text-rose-700 dark:text-rose-300">本題已鎖定</h2>
+        <p id="locked-text" className="mt-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+          違規次數已達 {leaveLimit} 次，本題已鎖定，不能再作答與提交，並以 0 分計。如有特殊狀況請找老師，老師可以解鎖讓你繼續作答。
+        </p>
+        <button
+          ref={button}
+          type="button"
+          onClick={onClose}
+          className="mt-5 w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-semibold hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:hover:bg-zinc-800"
+        >
+          我知道了
+        </button>
+      </div>
     </div>
   );
 }

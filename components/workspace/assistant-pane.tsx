@@ -9,6 +9,7 @@ import type { ChatState } from "./use-chat";
 import type { BlockedInput } from "./code-editor";
 import { isProbe } from "@/lib/attempts/integrity-probe";
 import { insertedText, TypingMonitor, type Suspect } from "@/lib/attempts/paste-detect";
+import { anomalyStart, SnapshotHistory } from "@/lib/attempts/revert";
 
 const STARTERS = ["我不太懂這題要做什麼", "我不知道要用什麼語法", "我的程式跑出錯誤了"];
 
@@ -78,6 +79,8 @@ export function AssistantPane({ chat, disabled, onSend, onDismissError, onBlocke
     if (!open || !input) return;
     const monitor = new TypingMonitor();
     let before = input.value;
+    // What the box held a moment ago: likely-pasted text is taken out by going back to before it appeared.
+    const history = new SnapshotHistory(input.value, Date.now());
     const refuseInsertFrom = (event: InputEvent) => {
       before = input.value;
       if (event.inputType === "insertFromPaste" || event.inputType === "insertFromPasteAsQuotation" || event.inputType === "insertFromDrop") {
@@ -90,8 +93,16 @@ export function AssistantPane({ chat, disabled, onSend, onDismissError, onBlocke
       const text = insertedText(before, input.value);
       before = input.value;
       const fromClipboard = inputType.startsWith("insertFrom") && inputType !== "insertFromComposition";
-      const suspect = monitor.push({ at: Date.now(), text, fromClipboard });
-      if (suspect) callbacks.current.onSuspectInput?.(suspect);
+      const at = Date.now();
+      const suspect = monitor.push({ at, text, fromClipboard });
+      if (suspect) {
+        const back = history.valueAt(anomalyStart(at, suspect.kind));
+        history.push(at, back);
+        before = back;
+        // After React has taken the box's new value from this same input event.
+        setTimeout(() => setDraft(back), 0);
+        callbacks.current.onSuspectInput?.(suspect);
+      } else history.push(at, input.value);
     };
     input.addEventListener("beforeinput", refuseInsertFrom, true);
     input.addEventListener("input", watch, true);

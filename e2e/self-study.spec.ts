@@ -126,7 +126,7 @@ test("a finished review sends the student back with one question about the knowl
   expect(solution.trim().split("\n")).toHaveLength(1);
 
   await focusEditor(student);
-  await student.keyboard.type(solution.trim());
+  await student.keyboard.type(solution.trim(), { delay: 40 });
   await student.getByRole("button", { name: "提交測試" }).click();
   const banner = student.getByTestId("reflection-banner").filter({ visible: true });
   await expect(banner.getByRole("button", { name: "完成複習" })).toBeVisible({ timeout: 30_000 });

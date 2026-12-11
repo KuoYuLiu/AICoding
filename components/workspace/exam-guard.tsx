@@ -3,8 +3,11 @@
 import { formatTaipeiShort } from "@/lib/format/time";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { WARNING_TITLES, warningText, type WarningKind } from "@/lib/exam/violation-text";
 
-type LeaveKind = "hidden" | "blur" | "fullscreen_exit";
+export type { WarningKind };
+
+type LeaveKind = Extract<WarningKind, "hidden" | "blur" | "fullscreen_exit">;
 
 /** Client-side debounce; the server debounces too. */
 const DEBOUNCE_MS = 2_000;
@@ -32,8 +35,41 @@ function formatRemaining(ms: number): string {
   return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
 }
 
-/** `isExam` false: homework where the teacher limited leaving the screen; the same rules, homework words. */
-export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount, isExam = true }: { attemptId: string; leaveLimit: number; endsAt: string | null; initialLeaveCount: number; isExam?: boolean }) {
+/** A violation found outside this guard (likely-pasted text, an integrity check), to warn about here. */
+export interface ViolationNotice {
+  /** Changes for every new notice. */
+  id: number;
+  kind: WarningKind;
+  /** What the server counted; missing when it has not answered (yet). */
+  leaveCount?: number;
+  /** The code (or message box) was put back to before the anomaly. */
+  reverted: boolean;
+}
+
+/**
+ * `isExam` false: homework where the teacher limited leaving the screen; the same rules, homework words.
+ * `onLeave`: the student left the screen; returns whether the code was put back to before (lib/attempts/revert.ts).
+ * `onLocked`: the attempt reached the limit (the page shows the lock and reloads).
+ */
+export function ExamGuard({
+  attemptId,
+  leaveLimit,
+  endsAt,
+  initialLeaveCount,
+  isExam = true,
+  notice = null,
+  onLeave,
+  onLocked,
+}: {
+  attemptId: string;
+  leaveLimit: number;
+  endsAt: string | null;
+  initialLeaveCount: number;
+  isExam?: boolean;
+  notice?: ViolationNotice | null;
+  onLeave?: () => boolean;
+  onLocked?: () => void;
+}) {
   const noun = isExam ? "考試" : "作答";
   const router = useRouter();
   const [started, setStarted] = useState(false);
@@ -44,12 +80,22 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount, is
     setSeenInitial(initialLeaveCount);
     setLeaveCount((current) => Math.max(current, initialLeaveCount));
   }
-  const [warning, setWarning] = useState(false);
-  const [locked, setLocked] = useState(false);
+  const [warning, setWarning] = useState<{ kind: WarningKind; reverted: boolean } | null>(null);
+  // A violation found elsewhere: warn here, with the count the server gave.
+  const [seenNotice, setSeenNotice] = useState<number | null>(null);
+  if (notice && notice.id !== seenNotice) {
+    setSeenNotice(notice.id);
+    if (typeof notice.leaveCount === "number") setLeaveCount((current) => Math.max(current, notice.leaveCount ?? 0));
+    setWarning({ kind: notice.kind, reverted: notice.reverted });
+  }
   const lastReport = useRef(0);
   const active = useRef(false);
   const returnButton = useRef<HTMLButtonElement>(null);
   const [now, setNow] = useState<number | null>(null);
+  const callbacks = useRef({ onLeave, onLocked });
+  useEffect(() => {
+    callbacks.current = { onLeave, onLocked };
+  });
 
   // Count down to the end time; from then on the page reloads every few seconds until the server
   // (whose clock decides) has finished the attempt and this guard goes away.
@@ -78,7 +124,8 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount, is
       const now = Date.now();
       if (now - lastReport.current < DEBOUNCE_MS) return;
       lastReport.current = now;
-      setWarning(true);
+      const reverted = callbacks.current.onLeave?.() ?? false;
+      setWarning({ kind, reverted });
       try {
         const response = await fetch(`/api/attempts/${attemptId}/leave`, {
           method: "POST",
@@ -89,7 +136,8 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount, is
         if (typeof data.leaveCount === "number") setLeaveCount(data.leaveCount);
         if (data.locked) {
           active.current = false;
-          setLocked(true);
+          setWarning(null);
+          callbacks.current.onLocked?.();
           router.refresh();
         }
       } catch {
@@ -145,8 +193,6 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount, is
     if (warning) returnButton.current?.focus();
   }, [warning]);
 
-  const remaining = Math.max(0, leaveLimit - leaveCount);
-
   if (!started) {
     return (
       <div role="dialog" aria-modal="true" aria-labelledby="exam-start-title" className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/70 p-4 backdrop-blur-sm">
@@ -157,7 +203,7 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount, is
             <li>作答會以全螢幕進行，只能使用這個畫面的編輯器與 AI 助理。</li>
             <li>{noun}畫面要一直保持在最前面：切換分頁、切到其他視窗、被其他視窗蓋住或離開全螢幕，都算違規一次；用外掛等方式貼上文字、關閉禁止複製貼上，或用自動化程式（代理 AI）操作，也各算一次。</li>
             <li>
-              最多可違規 <strong>{leaveLimit}</strong> 次；達到上限時，本題以 0 分計並鎖定，不能再作答。
+              最多可違規 <strong>{leaveLimit}</strong> 次。每次違規會跳出警示，程式回到異常發生前的狀態（疑似貼上的內容會被移除）；達到上限時本題鎖定，不能再作答與提交，並以 0 分計。
             </li>
             {endsAt && (
               <li>
@@ -166,7 +212,7 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount, is
             )}
             {leaveCount > 0 && (
               <li>
-                你已離開 <strong data-testid="exam-leave-count">{leaveCount}</strong> 次。
+                你已違規 <strong data-testid="exam-leave-count">{leaveCount}</strong> 次，還可違規 {Math.max(0, leaveLimit - leaveCount)} 次。
               </li>
             )}
           </ul>
@@ -193,39 +239,25 @@ export function ExamGuard({ attemptId, leaveLimit, endsAt, initialLeaveCount, is
         {remainingTime !== null && <span data-testid="exam-remaining"> · 剩 {formatRemaining(remainingTime)}</span>}
       </div>
       {warning && (
-        <div role="alertdialog" aria-modal="true" aria-labelledby="exam-warning-title" aria-describedby="exam-warning-text" className="fixed inset-0 z-50 flex items-center justify-center bg-rose-950/70 p-4 backdrop-blur-sm">
+        <div role="alertdialog" aria-modal="true" aria-labelledby="exam-warning-title" aria-describedby="exam-warning-text" data-testid="violation-warning" className="fixed inset-0 z-50 flex items-center justify-center bg-rose-950/70 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900">
             <h2 id="exam-warning-title" className="text-lg font-semibold text-rose-700 dark:text-rose-300">
-              {locked ? "本題已鎖定" : `你離開了${noun}畫面`}
+              {WARNING_TITLES[warning.kind](noun)}
             </h2>
             <p id="exam-warning-text" className="mt-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
-              {locked
-                ? `違規次數已達 ${leaveLimit} 次，本題以 0 分計，不能再作答。如有特殊狀況請找老師。`
-                : `已記錄第 ${leaveCount} 次違規（上限 ${leaveLimit} 次）。${noun}畫面要一直保持在最前面。${remaining > 0 ? `再違規 ${remaining} 次，本題會以 0 分鎖定。` : ""}`}
+              {warningText({ kind: warning.kind, leaveCount, leaveLimit, reverted: warning.reverted, noun })}
             </p>
-            {!locked && (
-              <button
-                ref={returnButton}
-                type="button"
-                onClick={() => {
-                  void enterFullscreen();
-                  setWarning(false);
-                }}
-                className="mt-5 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-              >
-                {`回到${noun}`}
-              </button>
-            )}
-            {locked && (
-              <button
-                ref={returnButton}
-                type="button"
-                onClick={() => setWarning(false)}
-                className="mt-5 w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
-              >
-                我知道了
-              </button>
-            )}
+            <button
+              ref={returnButton}
+              type="button"
+              onClick={() => {
+                void enterFullscreen();
+                setWarning(null);
+              }}
+              className="mt-5 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >
+              {`我知道了，回到${noun}`}
+            </button>
           </div>
         </div>
       )}
