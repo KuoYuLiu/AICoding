@@ -15,6 +15,7 @@ import { latestRunViews } from "@/lib/attempts/run";
 import { getPublishedGrade } from "@/lib/grading/student";
 import { assignmentEndsAt, codeHintsFor } from "@/lib/courses/assignments";
 import { getLanguage } from "@/lib/languages";
+import { canTeach } from "@/lib/auth/roles";
 import { findProblemId, getPublicProblem } from "@/lib/problems/repository";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
@@ -66,8 +67,8 @@ export async function ProblemScreen({
       <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-zinc-200 bg-white px-3 dark:border-zinc-800 dark:bg-zinc-950">
         <nav aria-label="導覽路徑" className="flex min-w-0 items-center gap-2 text-sm">
           <Brand compact />
-          <Link href={course ? `/courses/${course.id}` : "/"} className="hidden shrink-0 text-zinc-500 hover:text-zinc-900 sm:inline dark:hover:text-zinc-100">
-            {course ? course.name : "題目總覽"}
+          <Link href={course ? `/courses/${course.id}` : canTeach(user.role) ? "/teacher/problems" : "/teacher/courses"} className="hidden shrink-0 text-zinc-500 hover:text-zinc-900 sm:inline dark:hover:text-zinc-100">
+            {course ? course.name : canTeach(user.role) ? "題庫" : "我的課程"}
           </Link>
           {review && (
             <>
