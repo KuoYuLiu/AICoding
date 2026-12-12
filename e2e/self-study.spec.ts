@@ -62,7 +62,7 @@ test("a student stuck after the explanation gets one review problem, and an unfi
 
   // Leaving it unfinished goes back to the original problem.
   await student.getByRole("button", { name: "完成複習" }).click();
-  await expect(student.getByRole("heading", { name: "複習題還沒通過，確定要離開嗎？" })).toBeVisible();
+  await expect(student.getByRole("heading", { name: "複習題還沒做提交測試" })).toBeVisible();
   await student.screenshot({ path: "test-results/self-study/03-leave-review.png" });
   await student.getByRole("button", { name: "仍要離開" }).click();
   await expect(student).toHaveURL(new RegExp(`${STUDENT_PROBLEM_URL}$`));

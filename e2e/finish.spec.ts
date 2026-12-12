@@ -52,7 +52,7 @@ test("passing every hidden test opens reflection, and finishing sends the work t
 test("finishing early warns first and ends as incomplete", async ({ signedIn: page }) => {
   await page.goto(STUDENT_PROBLEM_URL);
   await page.getByRole("button", { name: "結束作答" }).click();
-  const dialog = page.getByRole("dialog", { name: "測資還沒全部通過，確定要結束嗎？" });
+  const dialog = page.getByRole("dialog", { name: "這題還沒做提交測試" });
   await expect(dialog).toContainText("學習反饋");
 
   await dialog.getByRole("button", { name: "繼續作答" }).click();
@@ -65,4 +65,34 @@ test("finishing early warns first and ends as incomplete", async ({ signedIn: pa
 
   // Incomplete: reflection is forced to 1; no conversation caps the other four at 2: 85 × 0.5 + 15 × 0.25 = 46.25.
   await expect.poll(async () => (await latestGrade())?.total, { timeout: 15_000 }).toBe(46.3);
+});
+
+test("finishing without 提交測試 offers to submit first, and an edit after submitting asks to submit again", async ({ signedIn: page }) => {
+  await page.goto(STUDENT_PROBLEM_URL);
+  await replaceCode(page, "n = int(input())\nprint(n * (n + 1) // 2)");
+  // Running the samples is not a submission.
+  await page.getByRole("button", { name: "執行", exact: true }).click();
+  await expect(page.getByTestId("result-summary")).toBeVisible({ timeout: 30_000 });
+
+  await page.getByRole("button", { name: "結束作答" }).click();
+  const notSubmitted = page.getByRole("dialog", { name: "這題還沒做提交測試" });
+  await expect(notSubmitted).toContainText("只按「執行」不算完成");
+  await notSubmitted.getByRole("button", { name: "先提交測試" }).click();
+  await expect(notSubmitted).toBeHidden();
+  await expect(page.getByTestId("chat-assistant").last()).toContainText("第一個問題", { timeout: 30_000 });
+
+  // Edited after the passing submission: finishing goes by that submission, so it asks to submit again.
+  await focusEditor(page);
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.type("\n# done");
+  await page.getByTestId("reflection-banner").getByRole("button", { name: "結束作答" }).click();
+  const outdated = page.getByRole("dialog", { name: "程式改過後還沒重新提交" });
+  await expect(outdated).toContainText("上一次提交測試全部通過");
+  await outdated.getByRole("button", { name: "先提交測試" }).click();
+  await expect(page.getByRole("button", { name: "提交測試" })).toBeEnabled({ timeout: 30_000 });
+
+  await page.getByTestId("reflection-banner").getByRole("button", { name: "結束作答" }).click();
+  const ready = page.getByRole("dialog", { name: "結束作答並送交評分？" });
+  await ready.getByRole("button", { name: "結束並送交" }).click();
+  await expect(page.getByTestId("closed-notice")).toContainText("已完成");
 });

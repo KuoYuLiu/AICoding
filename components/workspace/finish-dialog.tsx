@@ -1,22 +1,79 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { FinishCheck } from "@/lib/attempts/finish-check";
 
 interface FinishDialogProps {
   open: boolean;
-  passedAll: boolean;
+  /** Where the attempt stands on 提交測試 (lib/attempts/finish-check.ts). */
+  check: FinishCheck;
+  /** Whether the latest submission passed every hidden test (it is what finishing goes by, even when outdated). */
+  lastPassed: boolean;
   attemptId: string;
   onClose: () => void;
   onFinished: () => void;
+  /** Closes the dialog and runs 提交測試 on the current code. */
+  onSubmitNow: () => void;
   /** A self-study review problem: not graded on its own, it counts toward the original problem. */
   review?: boolean;
 }
 
-/** Confirms ending the attempt. Ending locks the editor and sends the work to grading. */
-export function FinishDialog({ open, passedAll, attemptId, onClose, onFinished, review = false }: FinishDialogProps) {
+interface DialogText {
+  title: string;
+  body: string[];
+  confirm: string;
+}
+
+function dialogText(check: FinishCheck, lastPassed: boolean, review: boolean): DialogText {
+  // What finishing now records: the latest submission decides, whatever the editor holds.
+  const willPass = lastPassed && check !== "none";
+  const incomplete = review
+    ? "沒有完成的複習題，原來那一題的「語法理解」與「學習反饋」最多只能拿到「發展中」。離開後就不能再回來做這一題。"
+    : "現在結束會以「未完成」送交評分，「學習反饋」面向記 1 分，其他面向照常評分。結束後就不能再修改，也不開放重做。";
+  switch (check) {
+    case "running":
+      return { title: "提交測試還在進行中", body: ["請等測試結果出來，再決定要不要結束作答。"], confirm: review ? "仍要離開" : "仍要結束" };
+    case "none":
+      return {
+        title: review ? "複習題還沒做提交測試" : "這題還沒做提交測試",
+        body: ["只按「執行」不算完成，要按「提交測試」用隱藏測資檢查，全部通過才算完成。", incomplete],
+        confirm: review ? "仍要離開" : "仍要結束",
+      };
+    case "outdated":
+      return {
+        title: "程式改過後還沒重新提交",
+        body: willPass
+          ? ["上一次提交測試全部通過，但之後又改了程式。結束時看的是上一次提交的結果，建議先重新提交，確認改過的程式仍然全部通過。"]
+          : ["上一次提交測試沒有全部通過，之後改過的程式還沒提交。建議先提交測試看看改過的程式能不能通過。", incomplete],
+        confirm: willPass ? (review ? "完成複習" : "結束並送交") : review ? "仍要離開" : "仍要結束",
+      };
+    case "failed":
+      return review
+        ? { title: "複習題還沒通過，確定要離開嗎？", body: [incomplete], confirm: "仍要離開" }
+        : { title: "測資還沒全部通過，確定要結束嗎？", body: [incomplete], confirm: "仍要結束" };
+    case "passed":
+      return review
+        ? { title: "完成複習，回到原來的題目？", body: ["複習的過程會一起算進原來那一題的「語法理解」與「學習反饋」。"], confirm: "完成複習" }
+        : {
+            title: "結束作答並送交評分？",
+            body: ["結束後就不能再修改程式或和 AI 助理對話。AI 會依五個面向評量你的解題過程，老師確認後才會公佈成績。"],
+            confirm: "結束並送交",
+          };
+  }
+}
+
+/**
+ * Confirms ending the attempt. Ending locks the editor and sends the work to grading; before that it warns
+ * when 提交測試 was not done (or not redone after an edit), since finishing goes by the latest submission.
+ */
+export function FinishDialog({ open, check, lastPassed, attemptId, onClose, onFinished, onSubmitNow, review = false }: FinishDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const text = dialogText(check, lastPassed, review);
+  const ok = check === "passed";
+  // Offer to submit first whenever the current code has no submission result yet.
+  const offerSubmit = check === "none" || check === "outdated";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -56,30 +113,19 @@ export function FinishDialog({ open, passedAll, attemptId, onClose, onFinished, 
           <span
             aria-hidden
             className={`grid size-10 shrink-0 place-items-center rounded-full text-lg ${
-              passedAll ? "bg-emerald-50 dark:bg-emerald-500/15" : "bg-amber-50 dark:bg-amber-500/15"
+              ok ? "bg-emerald-50 dark:bg-emerald-500/15" : "bg-amber-50 dark:bg-amber-500/15"
             }`}
           >
-            {passedAll ? "✓" : "!"}
+            {ok ? "✓" : "!"}
           </span>
           <div>
             <h2 id="finish-title" className="text-base font-semibold">
-              {review ? (passedAll ? "完成複習，回到原來的題目？" : "複習題還沒通過，確定要離開嗎？") : passedAll ? "結束作答並送交評分？" : "測資還沒全部通過，確定要結束嗎？"}
+              {text.title}
             </h2>
             <div id="finish-body" className="mt-2 space-y-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              {review ? (
-                passedAll ? (
-                  <p>複習的過程會一起算進原來那一題的「語法理解」與「學習反饋」。</p>
-                ) : (
-                  <p>沒有完成的複習題，原來那一題的「語法理解」與「學習反饋」最多只能拿到「發展中」。離開後就不能再回來做這一題。</p>
-                )
-              ) : passedAll ? (
-                <p>結束後就不能再修改程式或和 AI 助理對話。AI 會依五個面向評量你的解題過程，老師確認後才會公佈成績。</p>
-              ) : (
-                <>
-                  <p>現在結束會以「未完成」送交評分，「學習反饋」面向記 1 分，其他面向照常評分。</p>
-                  <p>結束後就不能再修改，也不開放重做。</p>
-                </>
-              )}
+              {text.body.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
             </div>
           </div>
         </div>
@@ -101,14 +147,28 @@ export function FinishDialog({ open, passedAll, attemptId, onClose, onFinished, 
         <button
           type="button"
           onClick={() => void confirm()}
-          disabled={busy}
-          className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-white shadow-sm transition disabled:opacity-60 ${
-            passedAll ? "bg-indigo-600 hover:bg-indigo-500" : "bg-rose-600 hover:bg-rose-500"
-          }`}
+          disabled={busy || check === "running"}
+          className={
+            offerSubmit
+              ? "flex items-center gap-2 rounded-lg border border-rose-300 bg-white px-3.5 py-2 text-sm font-medium text-rose-700 transition hover:bg-rose-50 disabled:opacity-60 dark:border-rose-500/40 dark:bg-zinc-800 dark:text-rose-300 dark:hover:bg-rose-500/10"
+              : `flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-white shadow-sm transition disabled:opacity-60 ${
+                  ok ? "bg-indigo-600 hover:bg-indigo-500" : "bg-rose-600 hover:bg-rose-500"
+                }`
+          }
         >
           {busy && <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />}
-          {review ? (passedAll ? "完成複習" : "仍要離開") : passedAll ? "結束並送交" : "仍要結束"}
+          {text.confirm}
         </button>
+        {offerSubmit && (
+          <button
+            type="button"
+            onClick={onSubmitNow}
+            disabled={busy}
+            className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-60"
+          >
+            先提交測試
+          </button>
+        )}
       </div>
     </dialog>
   );
