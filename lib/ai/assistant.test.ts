@@ -15,7 +15,7 @@ vi.mock("@/lib/attempts/run", () => ({ latestRunViews: async () => ({ run: null,
 const reviews = vi.hoisted(() => ({ startReview: vi.fn(), listReviews: vi.fn(async () => []) }));
 vi.mock("@/lib/self-study/reviews", async (original) => ({ ...(await original<typeof import("@/lib/self-study/reviews")>()), ...reviews }));
 
-import { CHAT_PER_MINUTE, GREETING, MAX_MESSAGE_CHARS, NO_REVIEW_NOTE, respond, SELF_STUDY_GREETING } from "./assistant";
+import { asksForLesson, CHAT_PER_MINUTE, generateCheckedReply, GREETING, LESSON_CORRECTION, MAX_MESSAGE_CHARS, NO_REVIEW_NOTE, respond, SELF_STUDY_GREETING } from "./assistant";
 import { SAFE_FALLBACK_REPLY } from "./guards";
 
 const REFERENCE = "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n";
@@ -423,6 +423,29 @@ describe("self-study", () => {
     expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ taughtConceptId: null, referenceId: null });
   });
 
+  it("asks once for a lesson when a student who does not know a concept gets no example", async () => {
+    expect(asksForLesson("我不會，迴圈我完全沒學過。")).toBe(true);
+    expect(asksForLesson("我還是不太懂 coins += c")).toBe(true);
+    expect(asksForLesson("會印出 3 行")).toBe(false);
+
+    selfStudyCourse();
+    const { model, calls } = scripted({ reply: "for 就像點名，先去讀教材吧。" }, { reply: demo, teach: "for-range" });
+    await respond("a1", "u1", "迴圈我完全沒學過", model, now);
+    expect(calls).toHaveLength(2);
+    expect(calls[1].correction).toBe(LESSON_CORRECTION);
+    expect(savedReply().content).toBe(demo);
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ taughtConceptId: "for-range" });
+
+    // Not outside self-study, not when the student only answers.
+    const plain = scripted({ reply: "你覺得呢？" });
+    await respond("a1", "u1", "迴圈我完全沒學過", plain.model, now);
+    expect(plain.calls).toHaveLength(1);
+    selfStudyCourse();
+    const answer = scripted({ reply: "對！" });
+    await respond("a1", "u1", "會印出 3 行", answer.model, now);
+    expect(answer.calls).toHaveLength(1);
+  });
+
   it("uses the review block on a review problem and never opens another review from it", async () => {
     selfStudyCourse();
     db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ reviewOfId: "a0", reviewConceptId: "for-range" }));
@@ -433,5 +456,24 @@ describe("self-study", () => {
     expect(calls[0].system).not.toContain("自學模式：講解與複習題");
     expect(calls[0].status).not.toContain("解題重點檢核");
     expect(reviews.startReview).not.toHaveBeenCalled();
+  });
+});
+
+describe("generateCheckedReply lesson", () => {
+  const request = { system: "S", history: [], status: "T" };
+  const model = (...replies: Partial<ModelReply>[]) => {
+    let call = 0;
+    return { generate: async () => ({ reply: "好", stage: 1, inputTokens: 1, outputTokens: 1, ...replies[Math.min(call++, replies.length - 1)] }) } satisfies AssistantModel;
+  };
+  const example = "看這個：\n```python\nfor i in range(2):\n    print(i)\n```\n會印出什麼？";
+
+  it("keeps a reply that already teaches, and skips the lesson when a review is asked for", async () => {
+    expect(await generateCheckedReply(model({ reply: example, teach: "for-range" }), request, REFERENCE, "", 6, true)).not.toHaveProperty("lessonRequested");
+    expect(await generateCheckedReply(model({ reply: "先做複習題。", review: "for-range" }), request, REFERENCE, "", 6, true)).not.toHaveProperty("lessonRequested");
+  });
+
+  it("keeps the first reply when the lesson fails the output check", async () => {
+    const result = await generateCheckedReply(model({ reply: "先讀教材。" }, { reply: `\`\`\`python\n${REFERENCE}\`\`\``, teach: "for-range" }), request, REFERENCE, "", 6, true);
+    expect(result).toMatchObject({ reply: "先讀教材。", lessonRequested: true, fellBack: false, inputTokens: 2 });
   });
 });

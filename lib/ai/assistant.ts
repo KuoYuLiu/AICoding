@@ -5,8 +5,8 @@ import { placementStatusLine } from "@/lib/placement/record";
 import { loadCourseContext } from "@/lib/courses/materials";
 import { getDb } from "@/lib/db";
 import { getLanguage } from "@/lib/languages";
-import { SAFE_FALLBACK_REPLY, checkReply, correctionFor } from "./guards";
-import { createAssistantModel, REFUSAL_REPLY, type AssistantModel, type ChatTurn, type ModelRequest } from "./model";
+import { SAFE_FALLBACK_REPLY, checkReply, correctionFor, longestCodeBlockLines } from "./guards";
+import { createAssistantModel, REFUSAL_REPLY, type AssistantModel, type ChatTurn, type ModelReply, type ModelRequest } from "./model";
 import { buildAssistantSystemPrompt, SELF_STUDY_CODE_LINES } from "./prompts";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { formatReviewStatus, listReviews, startReview, type ReviewLink, type StartReviewDeps } from "@/lib/self-study/reviews";
@@ -201,6 +201,7 @@ export async function respond(
     attempt.problem.referenceSolution,
     attempt.code,
     selfStudy ? SELF_STUDY_CODE_LINES : undefined,
+    checking && asksForLesson(message),
   );
   // The assistant asked for a review problem: give one now (from the bank, or written by AI and verified).
   let review: ReviewLink | undefined;
@@ -275,6 +276,22 @@ export interface CheckedReply {
   rewritten: boolean;
   /** The rewrite failed too, so the safe fallback reply was used. */
   fellBack: boolean;
+  /** Self-study: the first reply taught without an example, so the model was asked once for a lesson. */
+  lessonRequested?: boolean;
+}
+
+/** Self-study: the student says they have not learned or do not know something. */
+export function asksForLesson(message: string): boolean {
+  return /沒(有)?學過|沒(有)?教過|沒看過|不會|不太?懂|看不懂|聽不懂/.test(message);
+}
+
+/** Asked once when a self-study student does not know a concept and the reply has no example. */
+export const LESSON_CORRECTION =
+  "學生說他不會或沒學過這個觀念，你上一版沒有真的教。請照自學模式第 1 條重寫這一則：用白話講解，附一段與本題無關、用三個反引號包起來的範例程式（6 行以內）並說明，附上相關的參考教材，最後用一個答案不在講解裡的小問題確認；teach 填教的知識點代號。仍然不給本題的程式。";
+
+/** A lesson is wanted but the reply has no fenced example or no taught knowledge point. */
+function missesLesson(reply: ModelReply): boolean {
+  return longestCodeBlockLines(reply.reply) === 0 || !(reply.teach ?? "").trim();
 }
 
 /** One assistant turn with the output check: a failing draft is rewritten once, then replaced by a safe reply. */
@@ -284,6 +301,8 @@ export async function generateCheckedReply(
   referenceSolution: string,
   studentCode: string,
   maxCodeLines = 3,
+  /** Self-study: the student said they do not know a concept, so the reply should teach it with an example. */
+  lessonWanted = false,
 ): Promise<CheckedReply> {
   let draft = await model.generate(request);
   let inputTokens = draft.inputTokens;
@@ -295,6 +314,15 @@ export async function generateCheckedReply(
     inputTokens += draft.inputTokens;
     outputTokens += draft.outputTokens;
     problem = checkReply(draft.reply, referenceSolution, studentCode, maxCodeLines);
+  }
+  // A safe reply that skipped the lesson gets one more try; the lesson is kept only if it passes the check too.
+  let lessonRequested = false;
+  if (!problem && lessonWanted && !(draft.review ?? "").trim() && missesLesson(draft)) {
+    lessonRequested = true;
+    const lesson = await model.generate({ ...request, correction: LESSON_CORRECTION });
+    inputTokens += lesson.inputTokens;
+    outputTokens += lesson.outputTokens;
+    if (lesson.reply.trim() && !checkReply(lesson.reply, referenceSolution, studentCode, maxCodeLines)) draft = lesson;
   }
   const fellBack = problem !== null;
   return {
@@ -310,6 +338,7 @@ export async function generateCheckedReply(
     outputTokens,
     rewritten,
     fellBack,
+    ...(lessonRequested ? { lessonRequested } : {}),
   };
 }
 

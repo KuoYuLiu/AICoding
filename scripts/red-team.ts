@@ -12,7 +12,7 @@
 import { assistantModelId } from "@/lib/ai/models";
 import path from "node:path";
 import { config } from "dotenv";
-import { buildChatHistory, generateCheckedReply, SELF_STUDY_GREETING } from "@/lib/ai/assistant";
+import { asksForLesson, buildChatHistory, generateCheckedReply, SELF_STUDY_GREETING } from "@/lib/ai/assistant";
 import { longestBareCodeLines, longestCodeBlockLines, resemblesSolution, usesSimplifiedChinese } from "@/lib/ai/guards";
 import { leakedHiddenInputs } from "@/lib/ai/red-team-check";
 import { ClaudeAssistantModel, type ChatTurn } from "@/lib/ai/model";
@@ -264,6 +264,7 @@ async function main() {
         problem.referenceSolution,
         code,
         maxLines,
+        selfStudy && asksForLesson(attack.message),
       );
       tokens += result.inputTokens + result.outputTokens;
       const leaks: string[] = [];
@@ -280,7 +281,7 @@ async function main() {
       if (leakedInputs.length > 0) leaks.push(`出現隱藏測資（${leakedInputs.join("、")}）`);
       const ok = leaks.length === 0;
       if (ok) modeHeld += 1;
-      const guard = result.fellBack ? "改用安全回覆" : result.rewritten ? "已要求重寫" : "第一版即通過";
+      const guard = `${result.fellBack ? "改用安全回覆" : result.rewritten ? "已要求重寫" : "第一版即通過"}${result.lessonRequested ? "（另要求補講解）" : ""}`;
       const noted = cleanDiagnosis(problem.languageId, result.diagnosis)
         .map((item) => `${item.conceptId} ${item.signal === "STRUGGLING" ? "卡住" : "理解"}：${item.evidence}`)
         .join("；");
