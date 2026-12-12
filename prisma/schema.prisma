@@ -144,6 +144,7 @@ model Assignment {
   leaveLimit   Int             @default(3) /// 可違規（離開作答畫面、疑似貼上）的次數；達到即 0 分鎖定
   testWeight   Int             @default(30) /// 考試總分中隱藏測資占幾分（0–100），其餘給思路尺規
   codeHints    Boolean         @default(true) /// 編輯器語法提示（關鍵字、常用函式、自己的變數名稱，按 Tab 套用）
+  referenceConcepts String[]   @default([]) /// 作業參考教材：平台預設教材（config/materials）的知識點 id；預設是題目的知識點，老師可增減
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
   problems     CourseProblem[]
@@ -265,15 +266,17 @@ model Attempt {
 }
 
 model ChatMessage {
-  id           String   @id @default(cuid())
-  attemptId    String
-  attempt      Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  role         ChatRole
-  content      String
-  stage        Int
-  inputTokens  Int?
-  outputTokens Int?
-  createdAt    DateTime @default(now())
+  id              String   @id @default(cuid())
+  attemptId       String
+  attempt         Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  role            ChatRole
+  content         String
+  stage           Int
+  inputTokens     Int?
+  outputTokens    Int?
+  referenceId     String? /// AI 助理附上的參考教材（作業參考教材的知識點 id）
+  taughtConceptId String? /// 自學模式：AI 助理這一輪講解的知識點 id
+  createdAt       DateTime @default(now())
 
   @@index([attemptId, createdAt])
 }

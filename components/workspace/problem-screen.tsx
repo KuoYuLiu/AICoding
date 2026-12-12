@@ -7,6 +7,7 @@ import { Workspace } from "@/components/workspace/workspace";
 import { getAttemptView, getOrCreateAttempt } from "@/lib/attempts/repository";
 import { courseSelfStudy, listReviews, type ReviewAttemptContext } from "@/lib/self-study/reviews";
 import { listMaterials } from "@/lib/courses/materials";
+import { loadAttemptReferences } from "@/lib/materials/references";
 import { getGuardSettings } from "@/lib/exam/repository";
 import { automationCheckEnabled } from "@/lib/attempts/integrity";
 import { createSebToken } from "@/lib/exam/seb";
@@ -48,7 +49,7 @@ export async function ProblemScreen({
   if (course && !review && (await closeEndedAssignmentsAndGrade({ attemptId: attempt.id })) > 0) attempt = await getOrCreateAttempt(user.id, problemId, course.id);
   const language = getLanguage(problem.languageId);
   const deadlineProblemId = review ? await findProblemId(review.parent.slug) : problemId;
-  const [initialResults, initialChat, grade, materials, exam, hints, selfStudy, endsAt] = await Promise.all([
+  const [initialResults, initialChat, grade, materials, exam, hints, selfStudy, endsAt, references] = await Promise.all([
     latestRunViews(attempt.id, language.id),
     listChat(attempt.id),
     // A review problem has no grade of its own.
@@ -58,6 +59,7 @@ export async function ProblemScreen({
     review ? true : codeHintsFor(course?.id ?? null, problemId),
     review ? false : courseSelfStudy(course?.id ?? null),
     course && deadlineProblemId ? assignmentEndsAt(course.id, deadlineProblemId) : null,
+    loadAttemptReferences(attempt.id),
   ]);
   // Self-study homework: the review problems given so far, so the student can go back to an open one.
   const reviews = selfStudy && !exam?.exam ? await listReviews(attempt.id) : null;
@@ -105,6 +107,7 @@ export async function ProblemScreen({
         initialChat={initialChat}
         grade={grade}
         materials={materials}
+        references={references}
         exam={exam ? { leaveLimit: exam.leaveLimit, endsAt: exam.endsAt?.toISOString() ?? null, isExam: exam.exam } : null}
         noCopy={course !== null}
         sebToken={sebChecked && attempt.status === "IN_PROGRESS" ? createSebToken(sebSecret(), attempt.id) : null}

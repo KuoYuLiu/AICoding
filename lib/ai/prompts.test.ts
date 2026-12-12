@@ -195,6 +195,25 @@ describe("assignment modes", () => {
     expect(exam).toContain("- review：一律填空字串。");
   });
 
+  it("adds the reference block to homework with references only, and never to an exam", () => {
+    const references = [{ conceptId: "for-range", title: "for 迴圈與 range", summary: "range 不含終點。" }];
+    const plain = buildAssistantSystemPrompt(tagged, { mode: "HOMEWORK" });
+    expect(plain).not.toContain("# 參考教材");
+    expect(plain).toContain("- reference：一律填空字串。");
+    const withRefs = buildAssistantSystemPrompt(tagged, { mode: "HOMEWORK", references });
+    expect(withRefs).toContain("# 參考教材\n");
+    expect(withRefs).toContain("- for-range：for 迴圈與 range——range 不含終點。");
+    expect(withRefs).toContain("- reference：要在回覆下方附參考教材時填教材代號");
+    expect(withRefs).not.toMatch(/\{\{[^}]+\}\}/);
+    expect(withRefs.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
+    // Also on a review problem and with a teacher's own main prompt (the mode block is added by the platform).
+    expect(buildAssistantSystemPrompt(tagged, { mode: "HOMEWORK", selfStudy: true, reviewConcept: "for 迴圈與 range", references })).toContain("# 參考教材");
+    expect(buildAssistantSystemPrompt(tagged, { mode: "HOMEWORK", references, assistantPrompt: "你是助教。{{作答模式}}" })).toContain("# 參考教材");
+    const exam = buildAssistantSystemPrompt(tagged, { mode: "EXAM", references });
+    expect(exam).not.toContain("# 參考教材");
+    expect(exam).toContain("- reference：一律填空字串。");
+  });
+
   it("uses the review block on a review problem and asks for no further review", () => {
     const review = buildAssistantSystemPrompt(tagged, { mode: "HOMEWORK", selfStudy: true, reviewConcept: "for 迴圈與 range" });
     expect(review).toContain("# 作答模式：複習題");

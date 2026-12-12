@@ -15,7 +15,7 @@ vi.mock("@/lib/attempts/run", () => ({ latestRunViews: async () => ({ run: null,
 const reviews = vi.hoisted(() => ({ startReview: vi.fn(), listReviews: vi.fn(async () => []) }));
 vi.mock("@/lib/self-study/reviews", async (original) => ({ ...(await original<typeof import("@/lib/self-study/reviews")>()), ...reviews }));
 
-import { CHAT_PER_MINUTE, GREETING, MAX_MESSAGE_CHARS, NO_REVIEW_NOTE, respond, SELF_STUDY_GREETING } from "./assistant";
+import { asksForLesson, CHAT_PER_MINUTE, generateCheckedReply, GREETING, LESSON_CORRECTION, MAX_MESSAGE_CHARS, NO_REVIEW_NOTE, respond, SELF_STUDY_GREETING } from "./assistant";
 import { SAFE_FALLBACK_REPLY } from "./guards";
 
 const REFERENCE = "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n";
@@ -218,6 +218,48 @@ describe("respond", () => {
     expect(db.conceptObservation.createMany).not.toHaveBeenCalled();
   });
 
+  it("lists the assignment's reference materials and keeps one the assistant points to, once per conversation", async () => {
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK", referenceConcepts: ["for-range", "accumulator"] } });
+    const { model, calls } = scripted({ reference: "for-range" });
+    const outcome = await respond("a1", "u1", "range 我不懂", model, now);
+    expect(calls[0].system).toContain("# 參考教材");
+    expect(calls[0].system).toContain("- for-range：for 迴圈與 range——");
+    expect(calls[0].system).toContain("- reference：要在回覆下方附參考教材時填教材代號");
+    expect(calls[0].status).toContain("這段對話已附過的參考教材：（還沒有）");
+    expect(outcome.ok && outcome.reply.referenceId).toBe("for-range");
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ role: "ASSISTANT", referenceId: "for-range" });
+
+    // Already given: not again, and the assistant is told so.
+    db.chatMessage.findMany.mockImplementation(async (query: { where: { OR?: unknown } }) => (query.where.OR ? [{ referenceId: "for-range", taughtConceptId: null }] : []));
+    const again = await respond("a1", "u1", "還是不懂", model, now);
+    expect(calls[1].status).toContain("這段對話已附過的參考教材：for 迴圈與 range");
+    expect(again.ok && again.reply).not.toHaveProperty("referenceId");
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ referenceId: null });
+  });
+
+  it("drops a reference that is not in the assignment's list, and lists none in an exam", async () => {
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK", referenceConcepts: ["for-range"] } });
+    const { model } = scripted({ reference: "dicts" });
+    const outcome = await respond("a1", "u1", "嗨", model, now);
+    expect(outcome.ok && outcome.reply).not.toHaveProperty("referenceId");
+
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "EXAM", referenceConcepts: ["for-range"] } });
+    const exam = scripted({ reference: "for-range" });
+    const examOutcome = await respond("a1", "u1", "嗨", exam.model, now);
+    expect(exam.calls[0].system).not.toContain("# 參考教材");
+    expect(exam.calls[0].system).toContain("- reference：一律填空字串。");
+    expect(exam.calls[0].status).not.toContain("參考教材");
+    expect(examOutcome.ok && examOutcome.reply).not.toHaveProperty("referenceId");
+  });
+
+  it("offers the problem's own materials in a teacher's preview", async () => {
+    db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ courseId: null }));
+    const { model, calls } = scripted({ reference: "accumulator" });
+    const outcome = await respond("a1", "u1", "嗨", model, now);
+    expect(calls[0].system).toContain("- input：讀取輸入 input——");
+    expect(outcome.ok && outcome.reply.referenceId).toBe("accumulator");
+  });
+
   it("diagnoses in a teacher's preview without looking up a course", async () => {
     db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ courseId: null }));
     const { model, calls } = scripted({});
@@ -338,6 +380,76 @@ describe("self-study", () => {
     expect(updateData().keyPoints).toBeUndefined();
   });
 
+  it("counts the lessons per knowledge point and attaches the taught point's material", async () => {
+    selfStudyCourse();
+    // Self-study adds the problem's knowledge points and their prerequisites to the assignment's references.
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK", referenceConcepts: [] } });
+    const { model, calls } = scripted({ reply: demo, teach: "for-range" });
+    const outcome = await respond("a1", "u1", "我沒學過 for", model, now);
+    expect(calls[0].system).toContain("1. 教會知識點");
+    expect(calls[0].system).toContain("- for-range：for 迴圈與 range——");
+    expect(calls[0].system).toContain("- teach：這一輪回覆有照自學模式第 1 條講解");
+    expect(calls[0].status).toContain("這段對話已講解過的觀念：（還沒有）");
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ role: "ASSISTANT", taughtConceptId: "for-range", referenceId: "for-range" });
+    expect(outcome.ok && outcome.reply.referenceId).toBe("for-range");
+
+    // Taught once before: the assistant is told to try another way, and the material is not given twice.
+    selfStudyCourse();
+    db.chatMessage.findMany.mockImplementation(async (query: { where: { OR?: unknown } }) =>
+      query.where.OR ? [{ referenceId: "for-range", taughtConceptId: "for-range" }] : [],
+    );
+    const again = scripted({ reply: "換個方式看。", teach: "for-range" });
+    const second = await respond("a1", "u1", "還是不太懂", again.model, now);
+    expect(again.calls[0].status).toContain("- for-range（for 迴圈與 range）：講解 1 次；學生仍不會就換一種講法");
+    expect(second.ok && second.reply).not.toHaveProperty("referenceId");
+  });
+
+  it("prefers the taught point's material, keeps the assistant's own otherwise, and drops an unknown taught concept or one outside self-study", async () => {
+    selfStudyCourse();
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK", referenceConcepts: [] } });
+    const own = scripted({ reply: "看看這份。", teach: "for-range", reference: "accumulator" });
+    await respond("a1", "u1", "好", own.model, now);
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ taughtConceptId: "for-range", referenceId: "for-range" });
+    selfStudyCourse();
+    const other = scripted({ reply: "看看這份。", reference: "accumulator" });
+    await respond("a1", "u1", "好", other.model, now);
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ taughtConceptId: null, referenceId: "accumulator" });
+
+    selfStudyCourse();
+    const unknown = scripted({ reply: "好。", teach: "not-a-concept" });
+    await respond("a1", "u1", "不懂", unknown.model, now);
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ taughtConceptId: null, referenceId: null });
+
+    const off = scripted({ reply: "好。", teach: "for-range" });
+    await respond("a1", "u1", "不懂", off.model, now);
+    expect(off.calls[0].status).not.toContain("已講解過的觀念");
+    expect(off.calls[0].system).toContain("- teach：一律填空字串。");
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ taughtConceptId: null, referenceId: null });
+  });
+
+  it("asks once for a lesson when a student who does not know a concept gets no example", async () => {
+    expect(asksForLesson("我不會，迴圈我完全沒學過。")).toBe(true);
+    expect(asksForLesson("我還是不太懂 coins += c")).toBe(true);
+    expect(asksForLesson("會印出 3 行")).toBe(false);
+
+    selfStudyCourse();
+    const { model, calls } = scripted({ reply: "for 就像點名，先去讀教材吧。" }, { reply: demo, teach: "for-range" });
+    await respond("a1", "u1", "迴圈我完全沒學過", model, now);
+    expect(calls).toHaveLength(2);
+    expect(calls[1].correction).toBe(LESSON_CORRECTION);
+    expect(savedReply().content).toBe(demo);
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ taughtConceptId: "for-range" });
+
+    // Not outside self-study, not when the student only answers.
+    const plain = scripted({ reply: "你覺得呢？" });
+    await respond("a1", "u1", "迴圈我完全沒學過", plain.model, now);
+    expect(plain.calls).toHaveLength(1);
+    selfStudyCourse();
+    const answer = scripted({ reply: "對！" });
+    await respond("a1", "u1", "會印出 3 行", answer.model, now);
+    expect(answer.calls).toHaveLength(1);
+  });
+
   it("uses the review block on a review problem and never opens another review from it", async () => {
     selfStudyCourse();
     db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ reviewOfId: "a0", reviewConceptId: "for-range" }));
@@ -348,5 +460,24 @@ describe("self-study", () => {
     expect(calls[0].system).not.toContain("自學模式：講解與複習題");
     expect(calls[0].status).not.toContain("解題重點檢核");
     expect(reviews.startReview).not.toHaveBeenCalled();
+  });
+});
+
+describe("generateCheckedReply lesson", () => {
+  const request = { system: "S", history: [], status: "T" };
+  const model = (...replies: Partial<ModelReply>[]) => {
+    let call = 0;
+    return { generate: async () => ({ reply: "好", stage: 1, inputTokens: 1, outputTokens: 1, ...replies[Math.min(call++, replies.length - 1)] }) } satisfies AssistantModel;
+  };
+  const example = "看這個：\n```python\nfor i in range(2):\n    print(i)\n```\n會印出什麼？";
+
+  it("keeps a reply that already teaches, and skips the lesson when a review is asked for", async () => {
+    expect(await generateCheckedReply(model({ reply: example, teach: "for-range" }), request, REFERENCE, "", 6, true)).not.toHaveProperty("lessonRequested");
+    expect(await generateCheckedReply(model({ reply: "先做複習題。", review: "for-range" }), request, REFERENCE, "", 6, true)).not.toHaveProperty("lessonRequested");
+  });
+
+  it("keeps the first reply when the lesson fails the output check", async () => {
+    const result = await generateCheckedReply(model({ reply: "先讀教材。" }, { reply: `\`\`\`python\n${REFERENCE}\`\`\``, teach: "for-range" }), request, REFERENCE, "", 6, true);
+    expect(result).toMatchObject({ reply: "先讀教材。", lessonRequested: true, fellBack: false, inputTokens: 2 });
   });
 });

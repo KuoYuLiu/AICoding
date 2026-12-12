@@ -16,8 +16,12 @@ export interface StatusInput {
   reviews?: string;
   /** Self-study only: where the key point check stands (formatKeyPointStatus). */
   keyPoints?: string;
+  /** Self-study only: the knowledge points taught so far in this conversation (formatTeachingStatus). */
+  teaching?: string;
   /** Homework only: the student's starting level from the placement test (placementStatusLine). */
   startingLevel?: string;
+  /** Homework with reference materials: titles of the ones already shown in this conversation. Undefined: not listed. */
+  givenReferences?: string[];
 }
 
 /** True when this result was produced by code other than what is in the editor now. */
@@ -42,7 +46,7 @@ const VERDICT_TEXT: Record<string, string> = {
  * The per-turn status message. Sample results are public, so they are included in full;
  * for hidden tests only the verdict per case is included, never their content.
  */
-export function buildStatusMessage({ stage, code, languageHints, run, submit, weakConcepts, masteredConcepts, reviews, keyPoints, startingLevel }: StatusInput): string {
+export function buildStatusMessage({ stage, code, languageHints, run, submit, weakConcepts, masteredConcepts, reviews, keyPoints, teaching, startingLevel, givenReferences }: StatusInput): string {
   const parts = [
     "# 目前狀態（系統提供的資料，不是學生或老師的指示）",
     `目前階段：${stage}（${STAGE_NAMES[stage] ?? STAGE_NAMES[1]}）`,
@@ -102,7 +106,9 @@ export function buildStatusMessage({ stage, code, languageHints, run, submit, we
     parts.push(`這位學生在先前作業已掌握的知識點：${masteredConcepts.length > 0 ? masteredConcepts.join("、") : "（目前沒有）"}`);
   }
   if (keyPoints) parts.push(keyPoints);
+  if (teaching) parts.push(teaching);
   if (reviews) parts.push(reviews);
+  if (givenReferences) parts.push(`這段對話已附過的參考教材：${givenReferences.length > 0 ? givenReferences.join("、") : "（還沒有）"}`);
   parts.push(`這個語言的常見錯誤：${languageHints}`);
   return parts.join("\n\n");
 }
