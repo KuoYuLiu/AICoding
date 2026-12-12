@@ -8,6 +8,7 @@ import {
   PLATFORM_SAFETY_RULES,
   resemblesSolution,
   usesSimplifiedChinese,
+  longestBareCodeLines,
 } from "./guards";
 
 describe("composeSystemPrompt", () => {
@@ -75,5 +76,16 @@ describe("usesSimplifiedChinese", () => {
     expect(usesSimplifiedChinese("看這段：\n```python\nprint('我们这说')\n```\n會印出什麼？")).toBe(false);
     expect(usesSimplifiedChinese("試試 `print('我们这说')` 會怎樣？")).toBe(false);
     expect(usesSimplifiedChinese("很好！請你用自己的話說說看，這題的輸入和輸出是什麼？")).toBe(false);
+  });
+});
+
+describe("code outside code blocks", () => {
+  it("counts runs of code-looking lines that are not fenced", () => {
+    const bare = "我們看這個例子：\ntotal = 0\nfor x in [3, 5, 2]:\n    total = total + x\nprint(total)\n你猜會印出什麼？";
+    expect(longestBareCodeLines(bare)).toBe(4);
+    expect(exceedsCodeLimit(bare, 3)).toBe(true);
+    expect(exceedsCodeLimit(bare, 6)).toBe(false);
+    expect(longestBareCodeLines("```python\na = 1\nb = 2\nc = 3\nd = 4\n```\n你覺得呢？")).toBe(0);
+    expect(longestBareCodeLines("很好！for 迴圈會重複做事。\n你覺得 range(3) 會產生哪些數？\n試試看寫一行 print。")).toBe(0);
   });
 });

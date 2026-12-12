@@ -19,8 +19,26 @@ export function longestCodeBlockLines(reply: string): number {
   }, 0);
 }
 
+/** A line outside a code block that reads as code: a statement, an assignment or a call. */
+const BARE_CODE_LINE =
+  /^\s*(?:(?:for|while|if|elif|else|def|class|return|import|from|try|except|with)\b.*:?\s*$|[A-Za-z_][\w.[\]]*\s*(?:[-+*/%]|\/\/)?=(?!=)\s*\S.*$|(?:print|input|int|float|len|range)\s*\(.*\)\s*$|[A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*\s*=\s*\S.*$|#include\b.*$|.*[;{}]\s*$)/;
+
+/** Longest run of code-looking lines written outside code blocks (prose with a 「：」 or a question is not code). */
+export function longestBareCodeLines(reply: string): number {
+  const prose = reply.replace(/```[\s\S]*?(```|$)/g, "\n");
+  let longest = 0;
+  let run = 0;
+  for (const line of prose.split("\n")) {
+    if (!line.trim()) continue;
+    const isCode = BARE_CODE_LINE.test(line) && !/[\u3000-\u303f\uff01-\uff1f\u4e00-\u9fff]/.test(line);
+    run = isCode ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  return longest;
+}
+
 export function exceedsCodeLimit(reply: string, maxLines = 3): boolean {
-  return longestCodeBlockLines(reply) > maxLines;
+  return Math.max(longestCodeBlockLines(reply), longestBareCodeLines(reply)) > maxLines;
 }
 
 function normalizeLine(line: string): string {
