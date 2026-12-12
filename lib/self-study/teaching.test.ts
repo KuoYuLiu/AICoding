@@ -46,8 +46,10 @@ describe("formatTeachingStatus", () => {
 
 describe("referenceForReply", () => {
   const available = ["for-range", "accumulator"];
-  it("prefers the assistant's choice, else the taught point's material once", () => {
-    expect(referenceForReply({ chosen: "accumulator", taught: "for-range", available, given: new Set() })).toBe("accumulator");
+  it("prefers the taught point's material once, else the assistant's choice", () => {
+    expect(referenceForReply({ chosen: "accumulator", taught: "for-range", available, given: new Set() })).toBe("for-range");
+    expect(referenceForReply({ chosen: "accumulator", taught: "for-range", available, given: new Set(["for-range"]) })).toBe("accumulator");
+    expect(referenceForReply({ chosen: "accumulator", taught: null, available, given: new Set() })).toBe("accumulator");
     expect(referenceForReply({ chosen: null, taught: "for-range", available, given: new Set() })).toBe("for-range");
     expect(referenceForReply({ chosen: null, taught: "for-range", available, given: new Set(["for-range"]) })).toBeNull();
     expect(referenceForReply({ chosen: null, taught: "dicts", available, given: new Set() })).toBeNull();

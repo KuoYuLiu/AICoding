@@ -56,12 +56,11 @@ export function formatTeachingStatus(languageId: string, counts: Map<string, num
 }
 
 /**
- * The reference shown under the reply. The assistant's own choice wins; when it taught a knowledge
- * point without choosing one, that point's material is attached if the student can open it and has
- * not been given it yet.
+ * The reference shown under the reply. A lesson brings the taught point's own material when the
+ * student can open it and has not been given it yet (even if the assistant picked another one);
+ * otherwise the assistant's own choice stands.
  */
 export function referenceForReply(input: { chosen: string | null; taught: string | null; available: string[]; given: Set<string | null> }): string | null {
-  if (input.chosen) return input.chosen;
   if (input.taught && input.available.includes(input.taught) && !input.given.has(input.taught)) return input.taught;
-  return null;
+  return input.chosen;
 }

@@ -72,7 +72,7 @@ const SIMPLIFIED_ONLY = new Set(
   [..."们这说没关么门开时会过还为对发问题现学习个样实点经让该给进动长边认识两书写钱买卖见观视话读语请谢执码变数输计环处应测试错误绍续练习单复杂论华远闻"],
 );
 /** Simplified characters outside code blocks before a reply counts as written in Simplified Chinese. */
-export const SIMPLIFIED_THRESHOLD = 3;
+export const SIMPLIFIED_THRESHOLD = 2;
 
 /** True when the reply's prose (code blocks and inline code left out) is written in Simplified Chinese. */
 export function usesSimplifiedChinese(reply: string): boolean {

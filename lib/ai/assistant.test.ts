@@ -404,12 +404,16 @@ describe("self-study", () => {
     expect(second.ok && second.reply).not.toHaveProperty("referenceId");
   });
 
-  it("keeps the assistant's own reference, and drops an unknown taught concept or one outside self-study", async () => {
+  it("prefers the taught point's material, keeps the assistant's own otherwise, and drops an unknown taught concept or one outside self-study", async () => {
     selfStudyCourse();
     db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK", referenceConcepts: [] } });
     const own = scripted({ reply: "看看這份。", teach: "for-range", reference: "accumulator" });
-    await respond("a1", "u1", "不懂", own.model, now);
-    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ taughtConceptId: "for-range", referenceId: "accumulator" });
+    await respond("a1", "u1", "好", own.model, now);
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ taughtConceptId: "for-range", referenceId: "for-range" });
+    selfStudyCourse();
+    const other = scripted({ reply: "看看這份。", reference: "accumulator" });
+    await respond("a1", "u1", "好", other.model, now);
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ taughtConceptId: null, referenceId: "accumulator" });
 
     selfStudyCourse();
     const unknown = scripted({ reply: "好。", teach: "not-a-concept" });

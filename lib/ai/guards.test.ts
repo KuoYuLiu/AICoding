@@ -73,6 +73,7 @@ describe("usesSimplifiedChinese", () => {
   it("counts only prose, and needs a few simplified characters", () => {
     expect(usesSimplifiedChinese("那么，执行到这一行之后，total 是多少？")).toBe(true);
     expect(usesSimplifiedChinese("只有一個简字")).toBe(false);
+    expect(usesSimplifiedChinese("没关係，我們再看一次。")).toBe(true);
     expect(usesSimplifiedChinese("看這段：\n```python\nprint('我们这说')\n```\n會印出什麼？")).toBe(false);
     expect(usesSimplifiedChinese("試試 `print('我们这说')` 會怎樣？")).toBe(false);
     expect(usesSimplifiedChinese("很好！請你用自己的話說說看，這題的輸入和輸出是什麼？")).toBe(false);
