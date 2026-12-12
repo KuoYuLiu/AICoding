@@ -22,6 +22,7 @@ import { anomalyStart, SnapshotHistory } from "@/lib/attempts/revert";
 import type { CompletionEntry } from "@/lib/languages";
 import { CodeEditor, type BlockedInput } from "./code-editor";
 import { FinishDialog } from "./finish-dialog";
+import { finishCheck, submitPassed } from "@/lib/attempts/finish-check";
 import { OutputPane } from "./output-pane";
 import { ProblemPane } from "./problem-pane";
 import { ReviewBanner } from "./review-banner";
@@ -350,7 +351,6 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       />
     </EditorPane>
   );
-  const passedAll = Boolean(runner.submit && runner.submit.total > 0 && runner.submit.passed === runner.submit.total);
   const assistantPane = (
     <AssistantPane
       chat={chat}
@@ -373,9 +373,14 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       <MaterialDialog material={openReference} externalLinks={!guarded} onClose={() => setOpenReference(null)} />
       <FinishDialog
         open={finishOpen}
-        passedAll={passedAll}
+        check={finishCheck(runner.submit, runner.outdated.submit, runner.running)}
+        lastPassed={submitPassed(runner.submit)}
         attemptId={attempt.id}
         onClose={() => setFinishOpen(false)}
+        onSubmitNow={() => {
+          setFinishOpen(false);
+          startRun("submit");
+        }}
         review={Boolean(reviewOf)}
         onFinished={() => {
           setFinishOpen(false);

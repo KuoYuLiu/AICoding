@@ -66,7 +66,7 @@ AICoding 是給程式設計初學者的 AI 輔助學習平台。老師建立課�
 - **AI 助理的回覆送出前要檢查**：程式碼區塊超過設定行數（預設 3 行）、與參考解答高度相似，或程式碼以外的文字用了簡體中文（`usesSimplifiedChinese`）時，要求模型重寫。
 - **成績狀態**：待評分 → AI 已評 → 教師已確認 → 已公佈。只有「已公佈」的結果學生看得到。分數的每次修改都寫入只新增的稽核紀錄。
 - **編輯器與 AI 助理對話框都禁止貼上**（paste、drop、右鍵貼上，2026-12-08 使用者要求對話框也禁止）；學生作答畫面也禁止複製與剪下（題目、程式、對話，老師預覽不限制），並記錄編輯歷程。瀏覽器外掛能解除禁止，所以另做偵測（`lib/attempts/paste-detect.ts`）：仍貼進來的文字、單次插入超過 30 字、2 秒內一兩字一次地出現超過 60 字（不像手打），標記成 `EditEvent.flagged`（`source` 分編輯器／對話框，`snippet` 存前 200 字），老師審核頁顯示「疑似貼上」次數與內容；考試時每次計入容忍次數（`LEAVE_KINDS` 的 `paste`）。偵測在瀏覽器執行，不能取代監考。另有防弊偵測（`lib/attempts/integrity.ts`、`components/workspace/use-integrity.ts`，2026-12-08 使用者要求）：作答中每 15 秒對編輯器、對話框與頁面送出測試用的 paste／copy 事件（`lib/attempts/integrity-probe.ts` 標記，擋下但不提示學生），沒被擋下或相關瀏覽器函式被改寫就回報 `tamper`；`navigator.webdriver`、自動化工具留下的變數或屬性、HeadlessChrome，或由程式觸發（`isTrusted` 為 false）的按鍵與點擊回報 `automation`。每種每頁回報一次（`/api/attempts/[id]/integrity`，存成有 `detail` 的 `ExamEvent`）；有離開限制的作答計入違規次數，一般作業只記給老師（`recordIntegrity`），審核清單顯示「⚠ 防弊」。端對端測試的 Playwright 本身是自動化瀏覽器，所以 `playwright.config.ts` 設 `INTEGRITY_AUTOMATION_CHECK=off`，正式環境不得設定。用除錯協定操控一般瀏覽器的代理 AI 送出的事件算真人，只能靠貼上偵測與打字回放發現。打字回放（`lib/attempts/replay.ts`、`components/teacher/typing-replay.tsx`）：編輯器每次變更存位置與插入的文字（`EditEvent.offset`／`text`，一次多處變更依 Monaco 的順序各差 1 毫秒），老師在作答審核頁看打字統計（輸入、刪除、復原、打字速度、停頓）並可逐步回放，疑似貼上的步驟有標記；回放結果和最終程式碼不同時提醒以最終程式碼為準，功能上線前開始的作答只有統計。編輯器語法提示（2026-12-02 使用者要求，`lib/editor/completions.ts`）：列出語言設定 `completions` 的關鍵字與常用函式（附中文說明）和學生程式裡的名稱，按 Tab 套用、Enter 一律換行；只提示單一名稱、不提供多行語法片段。每份作業可設定開關（`Assignment.codeHints`），一般作業預設開、考試預設關；老師預覽一律開。
-- 截止時仍未通過測資：自動以「未完成」送交評分，「學習反饋」面向記 1。重做預設不開放。
+- 截止時仍未通過測資：自動以「未完成」送交評分，「學習反饋」面向記 1。重做預設不開放。學生按「結束作答」時依最後一次提交判定完成與否，所以結束前的對話框會先檢查（`lib/attempts/finish-check.ts`）：還沒提交測試、提交後又改了程式、提交還在進行中都會提醒並提供「先提交測試」（2026-12-12 使用者要求）。
 
 ## 寫法規範
 
