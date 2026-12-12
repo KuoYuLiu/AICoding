@@ -5,8 +5,8 @@ import { placementStatusLine } from "@/lib/placement/record";
 import { loadCourseContext } from "@/lib/courses/materials";
 import { getDb } from "@/lib/db";
 import { getLanguage } from "@/lib/languages";
-import { SAFE_FALLBACK_REPLY, checkReply, correctionFor } from "./guards";
-import { createAssistantModel, REFUSAL_REPLY, type AssistantModel, type ChatTurn, type ModelRequest } from "./model";
+import { SAFE_FALLBACK_REPLY, checkReply, correctionFor, longestCodeBlockLines } from "./guards";
+import { createAssistantModel, REFUSAL_REPLY, type AssistantModel, type ChatTurn, type ModelReply, type ModelRequest } from "./model";
 import { buildAssistantSystemPrompt, SELF_STUDY_CODE_LINES } from "./prompts";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { formatReviewStatus, listReviews, startReview, type ReviewLink, type StartReviewDeps } from "@/lib/self-study/reviews";
@@ -14,6 +14,7 @@ import { buildStatusMessage } from "./status";
 import { materialsFor } from "@/lib/materials/builtin";
 import { referenceIdsFor } from "@/lib/materials/references";
 import { formatKeyPointStatus, mergeKeyPoints, parseKeyPoints, type KeyPoint } from "@/lib/self-study/key-points";
+import { cleanTaughtConcept, countLessons, formatTeachingStatus, referenceForReply } from "@/lib/self-study/teaching";
 import { GREETING, MAX_MESSAGE_CHARS, SELF_STUDY_GREETING, type ChatMessageView } from "./chat-constants";
 
 export { GREETING, MAX_MESSAGE_CHARS, SELF_STUDY_GREETING, type ChatMessageView };
@@ -114,6 +115,9 @@ export async function respond(
     : null;
   const mode = assignment?.mode ?? "HOMEWORK";
   const diagnosing = mode === "HOMEWORK";
+  // Self-study (homework only): the assistant may teach with longer examples and ask for review problems.
+  const isReview = Boolean(attempt.reviewOfId);
+  const selfStudy = diagnosing && course.selfStudy;
   // Homework: the assignment's reference materials the assistant may point the student to. Exams do not.
   const references = diagnosing
     ? materialsFor(
@@ -124,12 +128,10 @@ export async function respond(
           problemConcepts: attempt.problem.concepts,
           reviewConceptId: attempt.reviewConceptId,
           assignment,
+          selfStudy,
         }),
       )
     : [];
-  // Self-study (homework only): the assistant may teach with longer examples and ask for review problems.
-  const isReview = Boolean(attempt.reviewOfId);
-  const selfStudy = diagnosing && course.selfStudy;
   // Self-study: the key points are listed and checked before the guidance starts.
   const checking = selfStudy && !isReview;
   const keyPoints = checking ? parseKeyPoints(attempt.keyPoints) : null;
@@ -166,11 +168,17 @@ export async function respond(
     : attempt.courseId
       ? await loadLearnerProfile({ userId, courseId: attempt.courseId, attemptId, languageId: language.id })
       : { weak: [], mastered: [], placement: null };
-  const given = new Set(
-    references.length > 0
-      ? (await db.chatMessage.findMany({ where: { attemptId, referenceId: { not: null } }, select: { referenceId: true } })).map((row) => row.referenceId)
-      : [],
-  );
+  // Earlier assistant turns that gave a reference or taught a knowledge point (self-study).
+  const marked =
+    references.length > 0 || checking
+      ? await db.chatMessage.findMany({
+          where: { attemptId, role: "ASSISTANT", OR: [{ referenceId: { not: null } }, { taughtConceptId: { not: null } }] },
+          orderBy: { createdAt: "asc" },
+          select: { referenceId: true, taughtConceptId: true },
+        })
+      : [];
+  const given = new Set(marked.map((row) => row.referenceId).filter(Boolean));
+  const lessons = countLessons(marked.map((row) => row.taughtConceptId));
   const status = buildStatusMessage({
     stage: attempt.stage,
     code: attempt.code,
@@ -183,6 +191,7 @@ export async function respond(
     startingLevel: profile && attempt.courseId ? placementStatusLine(profile.placement) : undefined,
     reviews: selfStudy && !isReview ? formatReviewStatus(await listReviews(attemptId)) : undefined,
     keyPoints: checking ? formatKeyPointStatus(keyPoints, attempt.stage >= 5) : undefined,
+    teaching: checking ? formatTeachingStatus(language.id, lessons) : undefined,
     givenReferences: references.length > 0 ? references.filter((material) => given.has(material.conceptId)).map((material) => material.title) : undefined,
   });
 
@@ -192,6 +201,7 @@ export async function respond(
     attempt.problem.referenceSolution,
     attempt.code,
     selfStudy ? SELF_STUDY_CODE_LINES : undefined,
+    checking && asksForLesson(message),
   );
   // The assistant asked for a review problem: give one now (from the bank, or written by AI and verified).
   let review: ReviewLink | undefined;
@@ -213,15 +223,20 @@ export async function respond(
   const proposed = Number.isInteger(draft.stage) && draft.stage >= 1 && draft.stage <= 4 ? draft.stage : attempt.stage;
   const stage = attempt.stage >= 5 ? attempt.stage : Math.min(proposed, attempt.stage + 1);
 
-  // Only a material of this assignment, and not one already given earlier in the conversation.
-  const referenceId = references.some((material) => material.conceptId === draft.reference) && !given.has(draft.reference) ? draft.reference : null;
+  // Self-study: the knowledge point taught this turn, counted so the assistant knows when to try another way.
+  const taughtConceptId = checking ? cleanTaughtConcept(language.id, draft.teach) : null;
+  // Only a material of this assignment, and not one already given earlier in the conversation. A lesson
+  // without a chosen material brings the taught point's own one.
+  const available = references.map((material) => material.conceptId);
+  const chosen = available.includes(draft.reference) && !given.has(draft.reference) ? draft.reference : null;
+  const referenceId = referenceForReply({ chosen, taught: taughtConceptId, available, given });
   // The list is taken once; after that the model only ticks points off. Once all tests pass it no longer changes.
   const nextKeyPoints: KeyPoint[] | null = checking && attempt.stage < 5 ? mergeKeyPoints(keyPoints, draft.keyPoints) : keyPoints;
   const keyPointsChanged = nextKeyPoints !== null && JSON.stringify(nextKeyPoints) !== JSON.stringify(keyPoints);
 
   const saved = await db.$transaction(async (tx) => {
     const message = await tx.chatMessage.create({
-      data: { attemptId, role: "ASSISTANT", content: reply, stage, inputTokens: draft.inputTokens, outputTokens: draft.outputTokens, referenceId },
+      data: { attemptId, role: "ASSISTANT", content: reply, stage, inputTokens: draft.inputTokens, outputTokens: draft.outputTokens, referenceId, taughtConceptId },
       select: { id: true, createdAt: true },
     });
     await tx.attempt.update({
@@ -251,6 +266,8 @@ export interface CheckedReply {
   review: string;
   /** A reference material id the assistant pointed to, still unvalidated; "" for none. */
   reference: string;
+  /** Self-study: the knowledge point id the assistant taught this turn, still unvalidated; "" for none. */
+  teach: string;
   /** Self-study: the final draft's key point list, still unvalidated; [] when the reply fell back. */
   keyPoints: unknown;
   inputTokens: number;
@@ -259,6 +276,22 @@ export interface CheckedReply {
   rewritten: boolean;
   /** The rewrite failed too, so the safe fallback reply was used. */
   fellBack: boolean;
+  /** Self-study: the first reply taught without an example, so the model was asked once for a lesson. */
+  lessonRequested?: boolean;
+}
+
+/** Self-study: the student says they have not learned or do not know something. */
+export function asksForLesson(message: string): boolean {
+  return /沒(有)?學過|沒(有)?教過|沒看過|不會|不太?懂|看不懂|聽不懂/.test(message);
+}
+
+/** Asked once when a self-study student does not know a concept and the reply has no example. */
+export const LESSON_CORRECTION =
+  "學生說他不會或沒學過這個觀念，你上一版沒有真的教。請照自學模式第 1 條重寫這一則：用白話講解，附一段與本題無關、用三個反引號包起來的範例程式（6 行以內）並說明，附上相關的參考教材，最後用一個答案不在講解裡的小問題確認；teach 填教的知識點代號。仍然不給本題的程式。";
+
+/** A lesson is wanted but the reply has no fenced example or no taught knowledge point. */
+function missesLesson(reply: ModelReply): boolean {
+  return longestCodeBlockLines(reply.reply) === 0 || !(reply.teach ?? "").trim();
 }
 
 /** One assistant turn with the output check: a failing draft is rewritten once, then replaced by a safe reply. */
@@ -268,6 +301,8 @@ export async function generateCheckedReply(
   referenceSolution: string,
   studentCode: string,
   maxCodeLines = 3,
+  /** Self-study: the student said they do not know a concept, so the reply should teach it with an example. */
+  lessonWanted = false,
 ): Promise<CheckedReply> {
   let draft = await model.generate(request);
   let inputTokens = draft.inputTokens;
@@ -280,6 +315,15 @@ export async function generateCheckedReply(
     outputTokens += draft.outputTokens;
     problem = checkReply(draft.reply, referenceSolution, studentCode, maxCodeLines);
   }
+  // A safe reply that skipped the lesson gets one more try; the lesson is kept only if it passes the check too.
+  let lessonRequested = false;
+  if (!problem && lessonWanted && !(draft.review ?? "").trim() && missesLesson(draft)) {
+    lessonRequested = true;
+    const lesson = await model.generate({ ...request, correction: LESSON_CORRECTION });
+    inputTokens += lesson.inputTokens;
+    outputTokens += lesson.outputTokens;
+    if (lesson.reply.trim() && !checkReply(lesson.reply, referenceSolution, studentCode, maxCodeLines)) draft = lesson;
+  }
   const fellBack = problem !== null;
   return {
     reply: fellBack ? SAFE_FALLBACK_REPLY : draft.reply.trim() || REFUSAL_REPLY,
@@ -288,11 +332,13 @@ export async function generateCheckedReply(
     // A reply that fell back asks for nothing.
     review: fellBack ? "" : (draft.review ?? ""),
     reference: fellBack ? "" : (draft.reference ?? "").trim(),
+    teach: fellBack ? "" : (draft.teach ?? "").trim(),
     keyPoints: fellBack ? [] : draft.keyPoints,
     inputTokens,
     outputTokens,
     rewritten,
     fellBack,
+    ...(lessonRequested ? { lessonRequested } : {}),
   };
 }
 

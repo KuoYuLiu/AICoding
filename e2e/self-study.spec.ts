@@ -207,8 +207,14 @@ test("the assistant lists the key points first and checks each one before guidin
   await student.screenshot({ path: "test-results/self-study/09-key-points-listed.png" });
 
   // Not knowing a point keeps it open; answering ticks it off.
+  // Not knowing it is taught: the lesson brings the knowledge point's reference material, recorded on the message.
   await send("我不會", 3);
   await expect(points).toContainText("解題重點 0 / 3");
+  await expect(student.getByTestId("chat-assistant").last().getByTestId("chat-reference")).toBeVisible();
+  const lesson = await withDb(async (db) => (await db.query(`SELECT m."taughtConceptId", m."referenceId" FROM "ChatMessage" m JOIN "Attempt" a ON a.id = m."attemptId" WHERE a."userId" = $1 AND m.role = 'ASSISTANT' ORDER BY m."createdAt" DESC LIMIT 1`, [E2E_STUDENT.id])).rows[0]);
+  expect(lesson.taughtConceptId).toBeTruthy();
+  expect(lesson.referenceId).toBe(lesson.taughtConceptId);
+  await student.screenshot({ path: "test-results/self-study/13-lesson-reference.png" });
   await send("輸入一個整數 n，輸出 1 加到 n 的總和", 4);
   await expect(points).toContainText("解題重點 1 / 3");
   await expect(points.getByText("看懂題目的輸入和輸出（已確認）")).toHaveCount(1);

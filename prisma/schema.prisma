@@ -266,16 +266,17 @@ model Attempt {
 }
 
 model ChatMessage {
-  id           String   @id @default(cuid())
-  attemptId    String
-  attempt      Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  role         ChatRole
-  content      String
-  stage        Int
-  inputTokens  Int?
-  outputTokens Int?
-  referenceId  String? /// AI 助理附上的參考教材（作業參考教材的知識點 id）
-  createdAt    DateTime @default(now())
+  id              String   @id @default(cuid())
+  attemptId       String
+  attempt         Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  role            ChatRole
+  content         String
+  stage           Int
+  inputTokens     Int?
+  outputTokens    Int?
+  referenceId     String? /// AI 助理附上的參考教材（作業參考教材的知識點 id）
+  taughtConceptId String? /// 自學模式：AI 助理這一輪講解的知識點 id
+  createdAt       DateTime @default(now())
 
   @@index([attemptId, createdAt])
 }

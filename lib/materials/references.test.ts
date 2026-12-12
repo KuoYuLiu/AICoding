@@ -21,6 +21,12 @@ describe("referenceIdsFor", () => {
     expect(referenceIdsFor({ ...base, reviewConceptId: "dicts" })).toEqual(["dicts"]);
     expect(referenceIdsFor({ ...base, courseId: null, assignment: null })).toEqual(["for-range", "accumulator"]);
   });
+  it("adds the problem's knowledge points and their prerequisites in self-study homework, not in an exam", () => {
+    const ids = referenceIdsFor({ ...base, selfStudy: true });
+    expect(ids).toEqual(expect.arrayContaining(["print", "lists", "for-range", "accumulator"]));
+    expect(ids.length).toBeGreaterThan(4);
+    expect(referenceIdsFor({ ...base, selfStudy: true, assignment: { referenceConcepts: [], mode: "EXAM" } })).toEqual([]);
+  });
 });
 
 describe("loadAttemptReferences", () => {
