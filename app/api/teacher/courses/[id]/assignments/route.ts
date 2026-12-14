@@ -1,6 +1,6 @@
 import { jsonWithSize } from "@/lib/progress/progress";
 import { courseFromRequest } from "@/lib/auth/teacher-api";
-import { listBankChoices, parseAssignmentInput, saveAssignment } from "@/lib/courses/assignments";
+import { listApplyChoices, listBankChoices, parseAssignmentInput, saveAssignment } from "@/lib/courses/assignments";
 
 /** Creates an assignment (homework or exam) in one of the teacher's own courses. */
 export async function POST(request: Request, context: RouteContext<"/api/teacher/courses/[id]/assignments">) {
@@ -15,10 +15,11 @@ export async function POST(request: Request, context: RouteContext<"/api/teacher
   return result.reason === "invalid" ? Response.json({ error: result.error }, { status: 409 }) : Response.json({ error: "找不到這份作業" }, { status: 404 });
 }
 
-/** The bank problems in the course's language, for the assignment form's problem picker. */
+/** The bank problems in the course's language for the problem picker, and the classes the assignment can be applied to. */
 export async function GET(_request: Request, context: RouteContext<"/api/teacher/courses/[id]/assignments">) {
   const { id } = await context.params;
   const check = await courseFromRequest(id, "manage");
   if (!check.ok) return check.response;
-  return jsonWithSize({ bank: await listBankChoices(check.course.id, check.course.languageId) });
+  const [bank, applyChoices] = await Promise.all([listBankChoices(check.course.id, check.course.languageId), listApplyChoices(check.course.id, check.course.languageId)]);
+  return jsonWithSize({ bank, applyChoices });
 }

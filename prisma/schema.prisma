@@ -149,7 +149,11 @@ model Assignment {
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
   problems     CourseProblem[]
+  sourceId     String? /// 由其他班級套用來的作業：原作業 id。內容與時間跟著原作業同步，本班老師不能編輯（可移出本班）
+  source       Assignment?     @relation("AssignmentCopies", fields: [sourceId], references: [id], onDelete: Cascade)
+  copies       Assignment[]    @relation("AssignmentCopies")
 
+  @@unique([sourceId, courseId])
   @@index([courseId])
 }
 

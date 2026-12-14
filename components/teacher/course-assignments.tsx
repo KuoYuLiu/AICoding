@@ -7,7 +7,7 @@ import { DifficultyStars } from "@/components/difficulty-stars";
 import { ProblemPreviewDialog, type PreviewTarget } from "@/components/teacher/problem-preview-dialog";
 import { getConceptCatalog, getConceptUnits } from "@/lib/concepts/catalog";
 import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from "@/lib/problems/difficulty";
-import type { BankChoice, TeacherAssignment } from "@/lib/courses/assignments";
+import type { ApplyChoice, BankChoice, TeacherAssignment } from "@/lib/courses/assignments";
 import { formatAssignmentWindow } from "@/lib/format/time";
 import { LoadingProgress } from "@/components/ui/loading-progress";
 import { fetchJsonWithProgress } from "@/lib/progress/fetch";
@@ -33,11 +33,13 @@ interface Draft {
   sebOnly: boolean;
   sebConfigKey: string;
   problemIds: string[];
+  /** Other classes that get a synced copy. */
+  applyTo: string[];
   /** Saved references of the assignment being edited; null for a new one (start from the problems). */
   references: string[] | null;
 }
 
-const EMPTY: Omit<Draft, "assistantModel"> = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, sebOnly: false, sebConfigKey: "", problemIds: [], references: null };
+const EMPTY: Omit<Draft, "assistantModel"> = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, sebOnly: false, sebConfigKey: "", problemIds: [], applyTo: [], references: null };
 
 const field =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
@@ -82,6 +84,7 @@ export function CourseAssignments({
   const [notice, setNotice] = useState<string | null>(null);
   // The bank is read when the form opens, not with the page: a language can have hundreds of problems.
   const [bank, setBank] = useState<BankChoice[] | null>(null);
+  const [applyChoices, setApplyChoices] = useState<ApplyChoice[]>([]);
   const [bankError, setBankError] = useState(false);
   const [bankProgress, setBankProgress] = useState<number | null>(null);
   const [bankTry, setBankTry] = useState(0);
@@ -92,14 +95,16 @@ export function CourseAssignments({
     if (!needBank) return;
     let cancelled = false;
     // A language's bank is a few hundred problems; the bar follows the bytes once the server says the size.
-    fetchJsonWithProgress<{ bank: BankChoice[] }>(`/api/teacher/courses/${courseId}/assignments`, {
+    fetchJsonWithProgress<{ bank: BankChoice[]; applyChoices?: ApplyChoice[] }>(`/api/teacher/courses/${courseId}/assignments`, {
       expectedMs: expectedMsForItems(BANK_SIZE_GUESS),
       onProgress: (fraction) => {
         if (!cancelled) setBankProgress(fraction);
       },
     })
       .then((data) => {
-        if (!cancelled) setBank(data.bank);
+        if (cancelled) return;
+        setApplyChoices(data.applyChoices ?? []);
+        setBank(data.bank);
       })
       .catch(() => {
         if (!cancelled) setBankError(true);
@@ -126,6 +131,7 @@ export function CourseAssignments({
         sebOnly: assignment.sebOnly,
         sebConfigKey: assignment.sebConfigKey ?? "",
         problemIds: assignment.problems.map((problem) => problem.id),
+        applyTo: assignment.appliedTo.map((target) => target.courseId),
         references: assignment.referenceConcepts,
       },
     });
@@ -190,6 +196,7 @@ export function CourseAssignments({
           initial={editing.draft}
           languageId={languageId}
           bank={bank}
+          applyChoices={applyChoices}
           assignments={assignments}
           referenceChoices={referenceChoices}
           onPreview={setPreview}
@@ -256,7 +263,7 @@ function AssignmentCard({
     try {
       const response = await fetch(`/api/teacher/courses/${courseId}/assignments/${assignment.id}`, { method: "DELETE" });
       if (!response.ok) {
-        setError("刪除失敗，請稍後再試。");
+        setError(assignment.source ? "移除失敗，請稍後再試。" : "刪除失敗，請稍後再試。");
         return;
       }
       onDeleted();
@@ -283,6 +290,16 @@ function AssignmentCard({
               {state.text}
             </span>
           </div>
+          {assignment.source && (
+            <p data-testid="assignment-source" className="mt-1 text-sm text-sky-800 dark:text-sky-300">
+              由「{assignment.source.courseName}」（{assignment.source.ownerName}）套用：內容與時間跟著原作業，本班不能編輯。
+            </p>
+          )}
+          {assignment.appliedTo.length > 0 && (
+            <p data-testid="assignment-applied" className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+              已套用到：{assignment.appliedTo.map((target) => target.courseName).join("、")}
+            </p>
+          )}
           <p data-testid="assignment-window" className="mt-1 text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
             {formatAssignmentWindow(assignment.startsAt, assignment.endsAt)}
           </p>
@@ -324,9 +341,15 @@ function AssignmentCard({
         <div className="flex shrink-0 items-center gap-2">
           {confirming ? (
             <>
-              <span className="text-sm text-zinc-600 dark:text-zinc-400">學生的作答與成績會保留。</span>
+              <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                {assignment.source
+                  ? "只從本班移除，學生的作答與成績會保留。"
+                  : assignment.appliedTo.length > 0
+                    ? `套用的 ${assignment.appliedTo.length} 個班級也會一起移除；學生的作答與成績會保留。`
+                    : "學生的作答與成績會保留。"}
+              </span>
               <button type="button" onClick={remove} disabled={busy} className="rounded-lg bg-rose-600 px-3 py-2 text-sm font-medium text-white hover:bg-rose-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-60">
-                {busy ? "刪除中…" : "確定刪除"}
+                {busy ? "移除中…" : assignment.source ? "確定移出本班" : "確定刪除"}
               </button>
               <button type="button" onClick={() => setConfirming(false)} className={secondary}>
                 取消
@@ -334,17 +357,19 @@ function AssignmentCard({
             </>
           ) : (
             <>
-              <button type="button" onClick={onEdit} disabled={disabled} className={`${secondary} disabled:opacity-50`} aria-label={`編輯「${assignment.title}」`}>
-                編輯
-              </button>
+              {!assignment.source && (
+                <button type="button" onClick={onEdit} disabled={disabled} className={`${secondary} disabled:opacity-50`} aria-label={`編輯「${assignment.title}」`}>
+                  編輯
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setConfirming(true)}
                 disabled={disabled}
                 className="rounded-lg px-3 py-2 text-sm text-rose-600 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
-                aria-label={`刪除「${assignment.title}」`}
+                aria-label={assignment.source ? `把「${assignment.title}」移出本班` : `刪除「${assignment.title}」`}
               >
-                刪除
+                {assignment.source ? "移出本班" : "刪除"}
               </button>
             </>
           )}
@@ -383,6 +408,7 @@ function AssignmentForm({
   initial,
   languageId,
   bank,
+  applyChoices,
   assignments,
   referenceChoices,
   onDone,
@@ -393,6 +419,7 @@ function AssignmentForm({
   initial: Draft;
   languageId: string;
   bank: BankChoice[];
+  applyChoices: ApplyChoice[];
   assignments: TeacherAssignment[];
   referenceChoices: ReferenceChoice[];
   onDone: (notice: string | null) => void;
@@ -460,6 +487,7 @@ function AssignmentForm({
           sebOnly: draft.mode === "EXAM" && draft.sebOnly,
           sebConfigKey: draft.mode === "EXAM" && draft.sebOnly ? draft.sebConfigKey : "",
           problemIds: draft.problemIds,
+          applyTo: draft.applyTo,
           referenceConcepts: referenceChoices.length > 0 ? effectiveReferences(referenceChoices, autoRefs, referenceEdits.added, referenceEdits.removed) : null,
         }),
       });
@@ -468,7 +496,8 @@ function AssignmentForm({
         setError(data.error ?? "儲存失敗，請稍後再試。");
         return;
       }
-      onDone(assignmentId ? `已更新「${draft.title.trim()}」。` : `已建立「${draft.title.trim()}」，共 ${draft.problemIds.length} 題。`);
+      const applied = draft.applyTo.length > 0 ? `，並套用到 ${draft.applyTo.length} 個班級` : "";
+      onDone(assignmentId ? `已更新「${draft.title.trim()}」${applied}。` : `已建立「${draft.title.trim()}」，共 ${draft.problemIds.length} 題${applied}。`);
       router.refresh();
     } catch {
       setError("連線中斷，請檢查網路後再試一次。");
@@ -590,6 +619,8 @@ function AssignmentForm({
           )}
         </div>
       )}
+
+      <ApplyToField choices={applyChoices} value={draft.applyTo} onChange={(value) => set("applyTo", value)} />
 
       <fieldset>
         <legend className="text-sm font-semibold">
@@ -779,6 +810,42 @@ function AssistantModelField({ value, onChange }: { value: AssistantModelChoice;
         ))}
       </div>
       <span className="mt-1 block text-xs text-zinc-500">費用依試辦用量估計，實際依對話長短而定，可在「AI 用量」頁查看。AI 評分固定用 Claude Opus 5.5，不受這裡影響。</span>
+    </fieldset>
+  );
+}
+
+/** Other classes of the same language that get this assignment, kept in step with it and not editable there. */
+function ApplyToField({ choices, value, onChange }: { choices: ApplyChoice[]; value: string[]; onChange: (value: string[]) => void }) {
+  if (choices.length === 0) return null;
+  const toggle = (id: string) => onChange(value.includes(id) ? value.filter((item) => item !== id) : [...value, id]);
+  return (
+    <fieldset className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800" data-testid="apply-to">
+      <legend className="px-1 font-semibold">
+        套用到其他班級
+        {value.length > 0 && <span className="ml-2 text-xs font-normal text-zinc-500">已選 {value.length} 班</span>}
+      </legend>
+      <p className="text-xs text-zinc-500">
+        勾選的班級會出現同一份作業：題目、設定和時間都跟著這份作業，之後在這裡修改會一起更新，那些班的老師不能編輯（可以移出自己的班）。名單、作答、成績與審核各班分開。取消勾選會把作業移出該班，學生的作答與成績保留。
+      </p>
+      <ul className="mt-2 grid max-h-56 gap-1 overflow-y-auto sm:grid-cols-2">
+        {choices.map((choice) => (
+          <li key={choice.id}>
+            <label className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/60">
+              <input
+                type="checkbox"
+                checked={value.includes(choice.id)}
+                onChange={() => toggle(choice.id)}
+                className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              />
+              <span>
+                {choice.name}
+                {choice.term && <span className="ml-1 text-xs text-zinc-500">{choice.term}</span>}
+                <span className="block text-xs text-zinc-500">{choice.ownerName}</span>
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
     </fieldset>
   );
 }

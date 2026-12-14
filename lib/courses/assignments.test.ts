@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
-  assignment: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() },
+  assignment: { findFirst: vi.fn(), findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), deleteMany: vi.fn() },
+  course: { findMany: vi.fn() },
   problem: { findMany: vi.fn() },
   courseProblem: { findMany: vi.fn(), deleteMany: vi.fn(), upsert: vi.fn() },
   rosterLog: { create: vi.fn() },
@@ -9,12 +10,12 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { assignmentState, deleteAssignment, listAssignments, listBankChoices, parseAssignmentInput, saveAssignment, type AssignmentInput } from "./assignments";
+import { assignmentState, COPY_LOCKED, deleteAssignment, listAssignments, listBankChoices, parseAssignmentInput, saveAssignment, type AssignmentInput } from "./assignments";
 
 const COURSE = { id: "c1", languageId: "python-3" };
 const START = "2026-12-03T01:00:00.000Z";
 const END = "2026-12-10T15:59:00.000Z";
-const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, assistantModel: null, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"], referenceConcepts: null };
+const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, assistantModel: null, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"], referenceConcepts: null, applyTo: null };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -26,7 +27,10 @@ beforeEach(() => {
   db.courseProblem.findMany.mockResolvedValue([]);
   db.assignment.create.mockResolvedValue({ id: "a1" });
   db.assignment.update.mockResolvedValue({ id: "a1" });
-  db.assignment.findFirst.mockResolvedValue({ id: "a1" });
+  db.assignment.findFirst.mockResolvedValue({ id: "a1", sourceId: null, copies: [] });
+  db.assignment.findMany.mockResolvedValue([]);
+  db.assignment.findUnique.mockResolvedValue(null);
+  db.course.findMany.mockResolvedValue([]);
 });
 
 describe("parseAssignmentInput", () => {
@@ -128,9 +132,71 @@ describe("saveAssignment", () => {
   });
 });
 
+describe("applying an assignment to other classes", () => {
+  const otherClass = { id: "c2", name: "程式設計 B 班", languageId: "python-3" };
+
+  it("creates a synced copy in each class with the same settings and problems", async () => {
+    db.course.findMany.mockResolvedValueOnce([otherClass]);
+    db.assignment.create.mockResolvedValueOnce({ id: "a1" }).mockResolvedValueOnce({ id: "copy-1" });
+    expect(await saveAssignment(COURSE, { ...input, applyTo: ["c2", "c1"] }, "t@example.test")).toEqual({ ok: true, id: "a1" });
+    // The course itself is never a target.
+    expect(db.course.findMany.mock.calls[0][0].where).toEqual({ id: { in: ["c2"] } });
+    expect(db.assignment.create.mock.calls[1][0].data).toMatchObject({ courseId: "c2", sourceId: "a1", title: "第一週", startsAt: new Date(START), endsAt: new Date(END) });
+    expect(db.courseProblem.upsert.mock.calls.slice(2).map((call) => call[0].create)).toEqual([
+      { courseId: "c2", problemId: "p1", assignmentId: "copy-1", order: 0 },
+      { courseId: "c2", problemId: "p2", assignmentId: "copy-1", order: 1 },
+    ]);
+    expect(db.rosterLog.create.mock.calls.map((call) => call[0].data)).toEqual([
+      expect.objectContaining({ action: "assignment_created", courseId: "c1" }),
+      expect.objectContaining({ action: "assignment_applied", courseId: "c2" }),
+    ]);
+  });
+
+  it("updates existing copies and takes the assignment out of classes no longer ticked", async () => {
+    db.assignment.findFirst.mockResolvedValueOnce({ id: "a1", sourceId: null, copies: [{ courseId: "c2" }, { courseId: "c3" }] });
+    db.course.findMany.mockResolvedValueOnce([otherClass]);
+    db.assignment.findMany.mockResolvedValueOnce([{ id: "copy-3", courseId: "c3" }]);
+    db.assignment.findUnique.mockResolvedValueOnce({ id: "copy-2" });
+    db.assignment.update.mockResolvedValueOnce({ id: "a1" }).mockResolvedValueOnce({ id: "copy-2" });
+    expect(await saveAssignment(COURSE, { ...input, applyTo: ["c2"] }, "t@example.test", "a1")).toEqual({ ok: true, id: "a1" });
+    expect(db.assignment.delete).toHaveBeenCalledWith({ where: { id: "copy-3" } });
+    expect(db.assignment.update.mock.calls[1][0]).toMatchObject({ where: { id: "copy-2" }, data: { title: "第一週" } });
+    // Without a list (an older form), the classes it is applied to now stay.
+    db.assignment.findFirst.mockResolvedValueOnce({ id: "a1", sourceId: null, copies: [{ courseId: "c2" }] });
+    db.course.findMany.mockResolvedValueOnce([otherClass]);
+    await saveAssignment(COURSE, input, "t@example.test", "a1");
+    expect(db.course.findMany.mock.calls.at(-1)?.[0].where).toEqual({ id: { in: ["c2"] } });
+  });
+
+  it("refuses another language, and a class that already has one of the problems, saving nothing", async () => {
+    db.course.findMany.mockResolvedValueOnce([{ ...otherClass, languageId: "java" }]);
+    expect(await saveAssignment(COURSE, { ...input, applyTo: ["c2"] }, "t@example.test")).toEqual({ ok: false, reason: "invalid", error: "只能套用到相同程式語言的其他班級" });
+    db.course.findMany.mockResolvedValueOnce([otherClass]);
+    db.courseProblem.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([{ problem: { title: "加總" }, assignment: { title: "B 班小考" } }]);
+    expect(await saveAssignment(COURSE, { ...input, applyTo: ["c2"] }, "t@example.test")).toEqual({
+      ok: false,
+      reason: "invalid",
+      error: "「程式設計 B 班」「加總」已在「B 班小考」，同一題在一門課只能放在一份作業，沒有套用",
+    });
+  });
+
+  it("does not let a class edit an assignment applied from another class", async () => {
+    db.assignment.findFirst.mockResolvedValueOnce({ id: "copy-2", sourceId: "a1", copies: [] });
+    expect(await saveAssignment({ id: "c2", languageId: "python-3" }, input, "t2@example.test", "copy-2")).toEqual({ ok: false, reason: "invalid", error: COPY_LOCKED });
+    expect(db.assignment.update).not.toHaveBeenCalled();
+  });
+
+  it("removing a copy only takes it out of that class", async () => {
+    db.assignment.findFirst.mockResolvedValueOnce({ sourceId: "a1", copies: [] });
+    db.assignment.deleteMany.mockResolvedValueOnce({ count: 1 });
+    expect(await deleteAssignment("c2", "copy-2", "t2@example.test")).toBe(true);
+    expect(db.rosterLog.create.mock.calls[0][0].data).toMatchObject({ action: "assignment_copy_removed", courseId: "c2" });
+  });
+});
+
 describe("deleteAssignment, listAssignments and listBankChoices", () => {
   it("deletes only an assignment of the course", async () => {
-    db.assignment.deleteMany.mockResolvedValueOnce({ count: 0 });
+    db.assignment.findFirst.mockResolvedValueOnce(null);
     expect(await deleteAssignment("c1", "a9", "t@example.test")).toBe(false);
     db.assignment.deleteMany.mockResolvedValueOnce({ count: 1 });
     expect(await deleteAssignment("c1", "a1", "t@example.test")).toBe(true);
@@ -139,7 +205,7 @@ describe("deleteAssignment, listAssignments and listBankChoices", () => {
 
   it("lists assignments with their state and marks bank problems already used", async () => {
     db.assignment.findMany.mockResolvedValueOnce([
-      { id: "a1", title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveLimit: 3, testWeight: 30, referenceConcepts: ["lists", "retired-id", "print"], course: { languageId: "python-3" }, problems: [{ problem: { id: "p1", slug: "s1", title: "加總" } }] },
+      { id: "a1", title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveLimit: 3, testWeight: 30, referenceConcepts: ["lists", "retired-id", "print"], course: { languageId: "python-3" }, problems: [{ problem: { id: "p1", slug: "s1", title: "加總" } }], source: null, copies: [{ course: { id: "c2", name: "程式設計 B 班" } }] },
     ]);
     db.problem.findMany.mockResolvedValueOnce([
       { id: "p1", slug: "s1", title: "加總", concepts: ["accumulator", "for-range", "retired-id"], difficulty: 2, courses: [{ assignmentId: "a1" }] },
@@ -148,6 +214,7 @@ describe("deleteAssignment, listAssignments and listBankChoices", () => {
     const result = { assignments: await listAssignments("c1", new Date("2026-12-05T00:00:00Z")), bank: await listBankChoices("c1", "python-3") };
     expect(result.assignments[0]).toMatchObject({ id: "a1", state: "open", startsAt: START, problems: [{ id: "p1", slug: "s1", title: "加總" }], referenceConcepts: ["print", "lists"] });
     expect(result.assignments[0]).not.toHaveProperty("course");
+    expect(result.assignments[0]).toMatchObject({ source: null, appliedTo: [{ courseId: "c2", courseName: "程式設計 B 班" }] });
     expect(result.bank.map((problem) => problem.assignmentId)).toEqual(["a1", null]);
     // Knowledge points come with their names in catalog order; ids no longer in the catalog are dropped.
     expect(result.bank[0].concepts.map((concept) => concept.id)).toEqual(["for-range", "accumulator"]);
