@@ -12,6 +12,15 @@ describe("isFlaggedEdit", () => {
     expect(parseAutosavePayload({ code: "x", edits: [{ at: 1, inserted: 1, deleted: 40, kind: "revert", offset: 0, insert: "x" }] })?.edits[0].kind).toBe("revert");
   });
 
+  it("does not count the indentation the editor adds after Enter", () => {
+    const enter = `\n${" ".repeat(20)}\n${" ".repeat(16)}`;
+    expect(isFlaggedEdit({ inserted: enter.length, kind: "edit", insert: enter })).toBe(false);
+    const code = `\n    ${"x".repeat(LARGE_INSERT_CHARS + 1)}`;
+    expect(isFlaggedEdit({ inserted: code.length, kind: "edit", insert: code })).toBe(true);
+    // Text that does not match the reported size (cut or forged) falls back to the size.
+    expect(isFlaggedEdit({ inserted: 500, kind: "edit", insert: " " })).toBe(true);
+  });
+
   it("flags what the browser's paste detector marked, whatever its size", () => {
     expect(isFlaggedEdit({ inserted: 1, kind: "edit", suspect: "burst" })).toBe(true);
     expect(isFlaggedEdit({ inserted: 0, kind: "edit", suspect: "paste" })).toBe(true);
