@@ -107,6 +107,14 @@ describe("low engagement", () => {
     expect(isLowEngagement([student("輸入是一個整數 n"), student("用迴圈從 1 加到 n")])).toBe(false);
   });
 
+  it("does not count answers to the learning-reflection questions", () => {
+    const reflection = (content: string) => ({ role: "STUDENT", content, stage: 5 });
+    const onlyReflection = [reflection("先讀入 n，再用迴圈從 1 加到 n，最後印出總和"), reflection("卡在 range 的結尾"), reflection("學到 range 不含結尾")];
+    expect(isLowEngagement(onlyReflection)).toBe(true);
+    expect(isLowEngagement([{ ...student("輸入是一個整數 n"), stage: 1 }, ...onlyReflection])).toBe(true);
+    expect(isLowEngagement([{ ...student("輸入是一個整數 n"), stage: 1 }, { ...student("用迴圈從 1 加到 n"), stage: 3 }, ...onlyReflection])).toBe(false);
+  });
+
   it("caps every dimension but 學習反饋 at 2", () => {
     const capped = applyLowEngagementRule(levels3);
     expect(capped.dimensions.map((dimension) => dimension.level)).toEqual([2, 2, 2, 2, 3]);
