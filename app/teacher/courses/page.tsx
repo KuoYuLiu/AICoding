@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { CourseForm } from "@/components/teacher/course-form";
+import { CourseImport } from "@/components/teacher/course-import";
 import { TeacherHeader } from "@/components/teacher-header";
 import { defaultPromptsByLanguage } from "@/lib/ai/course-prompts";
 import { canTeach } from "@/lib/auth/roles";
@@ -46,6 +47,18 @@ async function Courses() {
             <h2 id="new-course" className="mb-4 text-sm font-semibold">開設新課程</h2>
             <CourseForm languages={languages} defaultPrompts={defaultPromptsByLanguage()} />
           </section>
+        )}
+
+        {admin && (
+          <details className="group rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <summary className="cursor-pointer rounded text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+              批次匯入課程
+              <span className="ml-2 font-normal text-zinc-500">一次建立多門課程與授課教師、助教（系統管理者）</span>
+            </summary>
+            <div className="mt-4">
+              <CourseImport />
+            </div>
+          </details>
         )}
 
         {courses.length === 0 ? (
