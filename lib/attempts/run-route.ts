@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
-import { runAttempt, type RunKind } from "./run";
+import { runAttempt, TERMINAL_INPUT_CHARS, type RunKind } from "./run";
 
-/** Shared handler for POST /api/attempts/[id]/run and /submit. */
+/** Shared handler for POST /api/attempts/[id]/run, /submit and /terminal (which also takes `stdin`). */
 export async function handleRunRequest(request: Request, attemptId: string, kind: RunKind): Promise<Response> {
   const session = await auth();
   if (!session?.user?.id) {
@@ -9,18 +9,22 @@ export async function handleRunRequest(request: Request, attemptId: string, kind
   }
 
   let code: unknown;
+  let stdin: unknown;
   try {
-    code = ((await request.json()) as { code?: unknown }).code;
+    ({ code, stdin } = (await request.json()) as { code?: unknown; stdin?: unknown });
   } catch {
     code = undefined;
   }
-  if (typeof code !== "string") {
+  if (typeof code !== "string" || (kind === "terminal" && stdin !== undefined && typeof stdin !== "string")) {
     return Response.json({ error: "資料格式錯誤" }, { status: 400 });
   }
 
   let outcome: Awaited<ReturnType<typeof runAttempt>>;
   try {
-    outcome = await runAttempt(attemptId, session.user.id, kind, code);
+    outcome =
+      kind === "terminal"
+        ? await runAttempt(attemptId, session.user.id, kind, code, undefined, undefined, typeof stdin === "string" ? stdin : "")
+        : await runAttempt(attemptId, session.user.id, kind, code);
   } catch (error) {
     // Logged with the stack for the server log; the student gets a clear message instead of a bare 500.
     console.error(`${kind} failed for attempt ${attemptId}`, error);
@@ -36,6 +40,8 @@ export async function handleRunRequest(request: Request, attemptId: string, kind
       );
     case "too_long":
       return Response.json({ error: "程式碼太長了" }, { status: 413 });
+    case "input_too_long":
+      return Response.json({ error: `輸入太長了，最多 ${TERMINAL_INPUT_CHARS.toLocaleString("en-US")} 字` }, { status: 413 });
     case "closed":
       return Response.json({ error: "這份作答已經結束，無法再執行" }, { status: 409 });
     default:

@@ -11,7 +11,7 @@
 import { config } from "dotenv";
 import { applyPlatformRules, buildGraderPrompt, ClaudeGraderModel, loadGradingRecord, runGrader } from "@/lib/ai/grader";
 import { getDb } from "@/lib/db";
-import { computeTotal, DIMENSION_NAMES, isLowEngagement, type StoredGrade } from "@/lib/grading/rubric";
+import { computeTotal, DIMENSION_NAMES, isLowEngagement, REFLECTION_STAGE, type StoredGrade } from "@/lib/grading/rubric";
 import { aiLevelsOf } from "@/lib/grading/usage";
 
 config({ path: ".env.local", quiet: true });
@@ -25,8 +25,8 @@ const limit = Number(arg("limit") ?? 30);
 const courseId = arg("course");
 
 /** Little engagement: the case the teacher asked to leave out of the comparison. */
-function engagementOf(messages: { role: string; content: string }[]) {
-  const student = messages.filter((message) => message.role === "STUDENT");
+function engagementOf(messages: { role: string; content: string; stage?: number }[]) {
+  const student = messages.filter((message) => message.role === "STUDENT" && (message.stage ?? 0) < REFLECTION_STAGE);
   const chars = student.reduce((sum, message) => sum + message.content.trim().length, 0);
   return { turns: student.length, chars, low: isLowEngagement(messages) };
 }

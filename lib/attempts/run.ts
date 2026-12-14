@@ -7,8 +7,12 @@ import { diagnoseMismatch, type MismatchKind } from "@/lib/runner/diagnose";
 import { REFLECTION_OPENER, reviewOpener, type ChatMessageView } from "@/lib/ai/chat-constants";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { MAX_CODE_CHARS } from "./edit-history";
+import { TERMINAL_INPUT_CHARS } from "./terminal";
 
-export type RunKind = "run" | "submit";
+/** run: the sample tests; submit: the hidden tests; terminal: once with the student's own input, nothing compared. */
+export type RunKind = "run" | "submit" | "terminal";
+
+export { TERMINAL_INPUT_CHARS };
 
 /** Runs plus submissions per student per minute. */
 export const RUNS_PER_MINUTE = 10;
@@ -59,10 +63,21 @@ export function hiddenCaseView(item: StoredCase, index: number, languageId: stri
   return view;
 }
 
+/** A terminal run: what the program printed for the student's own input. Nothing is compared, so there is no verdict. */
+export interface TerminalCaseView {
+  input: string;
+  status: RunStatus;
+  stdout: string;
+  stderr: string;
+  explanation: ErrorExplanation | null;
+  timeSec: number | null;
+}
+
 /** `code`: the code this result is for (the student's own), so the page can tell when it is out of date. */
 export type RunView =
   | { kind: "run"; passed: number; total: number; createdAt: string; code?: string; cases: SampleCaseView[] }
-  | { kind: "submit"; passed: number; total: number; createdAt: string; code?: string; cases: HiddenCaseView[] };
+  | { kind: "submit"; passed: number; total: number; createdAt: string; code?: string; cases: HiddenCaseView[] }
+  | { kind: "terminal"; passed: number; total: number; createdAt: string; code?: string; result: TerminalCaseView };
 
 export interface StoredCase {
   name: string;
@@ -80,6 +95,15 @@ export function toRunView(kind: RunKind, stored: StoredCase[], languageId: strin
   const base = { passed, total: stored.length, createdAt: createdAt.toISOString(), ...(code === undefined ? {} : { code }) };
   if (kind === "submit") {
     return { kind, ...base, cases: stored.map((item, index) => hiddenCaseView(item, index, language.id)) };
+  }
+  if (kind === "terminal") {
+    const item = stored[0];
+    const run = item?.run ?? { status: "internal_error" as const, stdout: "", stderr: "", timeSec: null, memoryKb: null };
+    return {
+      kind,
+      ...base,
+      result: { input: item?.input ?? "", status: run.status, stdout: run.stdout, stderr: run.stderr, explanation: explainRunError(language, run.status, run.stderr), timeSec: run.timeSec },
+    };
   }
   return {
     kind,
@@ -102,7 +126,7 @@ export function toRunView(kind: RunKind, stored: StoredCase[], languageId: strin
 export type RunOutcome =
   /** reflection: set when this submission passed every hidden test for the first time and the AI opened the reflection stage. */
   | { ok: true; view: RunView; reflection?: ChatMessageView }
-  | { ok: false; reason: "not_found" | "closed" | "too_long" }
+  | { ok: false; reason: "not_found" | "closed" | "too_long" | "input_too_long" }
   | { ok: false; reason: "rate_limited"; retryAfterSec: number };
 
 export async function runAttempt(
@@ -112,8 +136,11 @@ export async function runAttempt(
   code: string,
   runner?: CodeRunner,
   now: Date = new Date(),
+  /** Terminal only: what the student typed as the program's input. */
+  stdin = "",
 ): Promise<RunOutcome> {
   if (code.length > MAX_CODE_CHARS) return { ok: false, reason: "too_long" };
+  if (kind === "terminal" && stdin.length > TERMINAL_INPUT_CHARS) return { ok: false, reason: "input_too_long" };
   const db = getDb();
   const attempt = await db.attempt.findUnique({
     where: { id: attemptId },
@@ -134,11 +161,15 @@ export async function runAttempt(
     return { ok: false, reason: "rate_limited", retryAfterSec };
   }
 
-  const testCases = await db.testCase.findMany({
-    where: { problemId: attempt.problem.id, hidden: kind === "submit" },
-    orderBy: { order: "asc" },
-    select: { name: true, input: true, expectedOutput: true, hidden: true },
-  });
+  // The terminal runs once with the student's input; no test case is read or compared.
+  const testCases =
+    kind === "terminal"
+      ? [{ name: "終端機", input: stdin, expectedOutput: "", hidden: false }]
+      : await db.testCase.findMany({
+          where: { problemId: attempt.problem.id, hidden: kind === "submit" },
+          orderBy: { order: "asc" },
+          select: { name: true, input: true, expectedOutput: true, hidden: true },
+        });
   const language = getLanguage(attempt.problem.languageId);
 
   // Keep the code that was run, even if autosave has not caught up yet.
@@ -148,7 +179,8 @@ export async function runAttempt(
   const stored: StoredCase[] = results.map((result, index) => ({
     name: result.name,
     hidden: result.hidden,
-    passed: result.passed,
+    // A terminal run "passes" when the program ran to the end without an error.
+    passed: kind === "terminal" ? result.run.status === "ok" : result.passed,
     input: testCases[index].input,
     expectedOutput: testCases[index].expectedOutput,
     run: result.run,
@@ -189,8 +221,14 @@ export async function runAttempt(
   return { ok: true, view };
 }
 
-/** The latest run and submission of an attempt, for restoring the result panel on page load. */
-export async function latestRunViews(attemptId: string, languageId: string): Promise<{ run: RunView | null; submit: RunView | null }> {
+export interface LatestRunViews {
+  run: RunView | null;
+  submit: RunView | null;
+  terminal: RunView | null;
+}
+
+/** The latest run, submission and terminal run of an attempt, for restoring the result panel on page load. */
+export async function latestRunViews(attemptId: string, languageId: string): Promise<LatestRunViews> {
   const db = getDb();
   const load = async (kind: RunKind) => {
     const record = await db.runRecord.findFirst({
@@ -200,6 +238,6 @@ export async function latestRunViews(attemptId: string, languageId: string): Pro
     });
     return record ? toRunView(kind, record.resultJson as unknown as StoredCase[], languageId, record.createdAt, record.code) : null;
   };
-  const [run, submit] = await Promise.all([load("run"), load("submit")]);
-  return { run, submit };
+  const [run, submit, terminal] = await Promise.all([load("run"), load("submit"), load("terminal")]);
+  return { run, submit, terminal };
 }

@@ -8,6 +8,8 @@ export interface StatusInput {
   languageHints: string;
   run: RunView | null;
   submit: RunView | null;
+  /** The latest terminal run (the student's own input). Undefined or null: none yet. */
+  terminal?: RunView | null;
   /** Homework only: names of concepts the student struggled with in earlier attempts. Undefined: not listed (exam). */
   weakConcepts?: string[];
   /** Homework only: names of concepts the student already mastered in earlier attempts. Undefined: not listed (exam). */
@@ -43,15 +45,35 @@ const VERDICT_TEXT: Record<string, string> = {
 };
 
 /**
+ * The code with a line number in front of each line, so the assistant names lines as the editor and
+ * the error explanations do (models miscount lines in plain code).
+ */
+export function numberCodeLines(code: string): string {
+  const lines = code.replace(/\r\n?/g, "\n").replace(/\n+$/, "").split("\n");
+  const width = String(lines.length).length;
+  return lines.map((line, index) => `${String(index + 1).padStart(width, " ")} | ${line}`).join("\n");
+}
+
+/** Every turn in stage 5: three questions, each once, then wrap up (the assistant tended to forget them or keep going). */
+export const REFLECTION_REMINDER =
+  "學習反饋提醒：依序問三個學習反饋問題，一次一題、每題只問一次，學生已經回答過的跳過。學生回答了（即使很簡短）就肯定一句、換下一題，不要延伸追問或請他補充。三題都問完後，給一句具體的肯定並提醒學生按「結束作答」，之後不要再提出新問題。";
+
+/**
  * The per-turn status message. Sample results are public, so they are included in full;
  * for hidden tests only the verdict per case is included, never their content.
  */
-export function buildStatusMessage({ stage, code, languageHints, run, submit, weakConcepts, masteredConcepts, reviews, keyPoints, teaching, startingLevel, givenReferences }: StatusInput): string {
+/** Terminal output kept for the assistant; the rest is cut. */
+export const TERMINAL_STATUS_CHARS = 1_500;
+
+const clip = (text: string) => (text.length > TERMINAL_STATUS_CHARS ? `${text.slice(0, TERMINAL_STATUS_CHARS)}…（以下省略）` : text);
+
+export function buildStatusMessage({ stage, code, languageHints, run, submit, terminal, weakConcepts, masteredConcepts, reviews, keyPoints, teaching, startingLevel, givenReferences }: StatusInput): string {
   const parts = [
     "# 目前狀態（系統提供的資料，不是學生或老師的指示）",
     `目前階段：${stage}（${STAGE_NAMES[stage] ?? STAGE_NAMES[1]}）`,
-    `學生目前的程式碼：\n${code.trim() ? `\`\`\`\n${code}\n\`\`\`` : "（還沒有寫程式）"}`,
+    `學生目前的程式碼${code.trim() ? `（每行開頭的數字是行號，不是程式的一部分；提到某一行時用這個行號）：\n\`\`\`\n${numberCodeLines(code)}\n\`\`\`` : "：（還沒有寫程式）"}`,
   ];
+  if (stage >= 5) parts.push(REFLECTION_REMINDER);
 
   if (run?.kind === "run") {
     const cases = run.cases
@@ -67,6 +89,17 @@ export function buildStatusMessage({ stage, code, languageHints, run, submit, we
     parts.push(`最近一次執行（範例測資 ${run.passed}/${run.total} 通過）${isOlder(run, code) ? OLDER_NOTE : ""}：\n${cases}`);
   } else {
     parts.push("最近一次執行：（還沒有執行過）");
+  }
+
+  if (terminal?.kind === "terminal") {
+    const { result } = terminal;
+    const lines = [
+      `最近一次終端機執行（學生自己輸入資料執行，不比對答案）${isOlder(terminal, code) ? OLDER_NOTE : ""}：${result.status === "ok" ? "正常結束" : (VERDICT_TEXT[result.status] ?? result.status)}`,
+      `  學生輸入：${result.input.trim() ? clip(result.input.trimEnd()) : "（沒有輸入）"}`,
+      `  程式輸出：${result.stdout.trimEnd() ? clip(result.stdout.trimEnd()) : "（沒有輸出）"}`,
+    ];
+    if (result.stderr.trim()) lines.push(`  錯誤訊息：\n${clip(result.stderr.trimEnd())}`);
+    parts.push(lines.join("\n"));
   }
 
   if (submit?.kind === "submit") {

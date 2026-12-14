@@ -18,6 +18,7 @@ import {
   type StoredGrade,
 } from "@/lib/grading/rubric";
 import { conceptMap } from "@/lib/concepts/catalog";
+import { applyAutoPublish } from "@/lib/grading/auto-publish";
 import { graderModelId } from "./models";
 import { applyLanguageTerms, COURSE_NAME } from "./prompts";
 
@@ -49,11 +50,13 @@ export interface GradingRecord {
   statement: string;
   finalCode: string;
   /** Oldest first. Student identity is never part of this. */
-  messages: { role: "STUDENT" | "ASSISTANT"; content: string }[];
+  messages: { role: "STUDENT" | "ASSISTANT"; content: string; stage?: number }[];
   latestRun: RunView | null;
   latestSubmit: RunView | null;
   runCount: number;
   submitCount: number;
+  /** Runs with the student's own input in the terminal tab (debugging on their own). */
+  terminalCount?: number;
   /** `source`: editor (default) or chat (likely-pasted text in the assistant's message box). Snippets never reach the grader. */
   edits: { insertedChars: number; deletedChars: number; kind: string; flagged: boolean; source?: string; snippet?: string | null; createdAt: Date }[];
   startedAt: Date;
@@ -70,7 +73,7 @@ export interface GradingReview {
   completed: boolean;
   submit: { passed: number; total: number } | null;
   finalCode: string;
-  messages: { role: "STUDENT" | "ASSISTANT"; content: string }[];
+  messages: { role: "STUDENT" | "ASSISTANT"; content: string; stage?: number }[];
 }
 
 /** The review problems for the grader: knowledge point, outcome, code and conversation (student identity never included). */
@@ -128,8 +131,9 @@ export function formatEditSummary(record: Pick<GradingRecord, "edits" | "started
 }
 
 /** Verdicts only: hidden test inputs and outputs never reach the grader either. */
-export function formatTestSummary(record: Pick<GradingRecord, "latestRun" | "latestSubmit" | "runCount" | "submitCount" | "incomplete">): string {
-  const parts = [`執行範例測資 ${record.runCount} 次，提交隱藏測資 ${record.submitCount} 次。`];
+export function formatTestSummary(record: Pick<GradingRecord, "latestRun" | "latestSubmit" | "runCount" | "submitCount" | "terminalCount" | "incomplete">): string {
+  const terminal = record.terminalCount ? `，在終端機用自己的輸入執行 ${record.terminalCount} 次` : "";
+  const parts = [`執行範例測資 ${record.runCount} 次${terminal}，提交隱藏測資 ${record.submitCount} 次。`];
   if (record.latestRun) parts.push(`最後一次範例測資：${record.latestRun.passed}/${record.latestRun.total} 通過。`);
   parts.push(
     record.latestSubmit
@@ -148,7 +152,7 @@ export const CALIBRATION_RULES = `1. 學生是程式設計初學者。等級依�
 2. 「沒有問到」不等於「不會」：AI 助理在學生已展現理解時會直接往下走，不會每個面向都問。某個面向在對話裡沒有直接證據時，改看最終程式碼、測資結果與編輯歷程：程式是學生一步步寫出來的（編輯歷程沒有大段程式瞬間出現），而且正確用上該面向的內容，就以「3 良好」為起點，引用程式碼作為證據。
 3. 只有看得到困難的證據才給 2 以下，例如：誤解題意、同一個錯誤反覆出現、需要直接點名語法或接近答案的提示才寫得出來、說明與程式矛盾。
 4. 接受引導是平台設計的學習方式：學生聽了提示後自己想通、自己寫出來，照尺規通常是「3 良好」，不因為問過助理就降級。
-5. 學生幾乎沒有參與時（幾乎沒和助理對話、對話敷衍或與題目無關、程式空白或幾乎沒寫），不套用第 2、4 條：程式正確不能代替說明，學習反饋以外的面向最多給 2。
+5. 學生幾乎沒有參與時（幾乎沒和助理對話、對話敷衍或與題目無關、程式空白或幾乎沒寫），不套用第 2、4 條：程式正確不能代替說明，學習反饋以外的面向最多給 2。通過測資後學習反饋三題的回答不算參與解題：解題過程中沒有對話、只回答了反饋問題，仍算幾乎沒有參與；反饋的回答只作為「學習反饋」面向的證據。
 6. 給 4 不需要每一句都完美：看得到該面向「優秀」欄的主要表現就給 4。`;
 
 export function buildGraderPrompt(record: GradingRecord, loaded = loadGraderTemplate()): string {
@@ -340,7 +344,7 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
       finishedAt: true,
       course: { select: { name: true, graderPrompt: true } },
       problem: { select: { statement: true, languageId: true } },
-      messages: { orderBy: { createdAt: "asc" }, select: { role: true, content: true } },
+      messages: { orderBy: { createdAt: "asc" }, select: { role: true, content: true, stage: true } },
       editEvents: { orderBy: { createdAt: "asc" }, select: { insertedChars: true, deletedChars: true, kind: true, flagged: true, source: true, snippet: true, createdAt: true } },
       runs: { orderBy: { createdAt: "asc" }, select: { kind: true, resultJson: true, createdAt: true } },
       reviews: {
@@ -371,6 +375,7 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
     latestSubmit: latest("submit"),
     runCount: attempt.runs.filter((run) => run.kind === "run").length,
     submitCount: attempt.runs.filter((run) => run.kind === "submit").length,
+    terminalCount: attempt.runs.filter((run) => run.kind === "terminal").length,
     edits: attempt.editEvents,
     startedAt: attempt.startedAt,
     finishedAt: attempt.finishedAt ?? new Date(),
@@ -409,7 +414,17 @@ export async function loadExamScoreInput(attemptId: string): Promise<ExamScoreIn
   return { testWeight: assignment.testWeight, passed: submit?.passedCount ?? 0, totalTests: submit?.totalCount ?? 0 };
 }
 
-export async function gradeVersion(gradeId: string, model: GraderModel = createGraderModel(), teacherNote: string | null = null): Promise<StoredGrade | null> {
+/** `automatic`: a student finished or the deadline sent it in (not a teacher's 立即評分／重改), so the assignment's auto-publish applies. */
+export interface SaveOptions {
+  automatic?: boolean;
+}
+
+export async function gradeVersion(
+  gradeId: string,
+  model: GraderModel = createGraderModel(),
+  teacherNote: string | null = null,
+  options: SaveOptions = {},
+): Promise<StoredGrade | null> {
   const db = getDb();
   const grade = await db.grade.findUniqueOrThrow({ where: { id: gradeId }, select: { attemptId: true, status: true } });
   if (grade.status !== "PENDING") return null;
@@ -424,11 +439,18 @@ export async function gradeVersion(gradeId: string, model: GraderModel = createG
     return null;
   }
 
-  return saveGrade(gradeId, grade.attemptId, record, outcome.result, {
-    attempts: outcome.attempts,
-    ...(model.modelId ? { model: model.modelId } : {}),
-    ...usage,
-  });
+  return saveGrade(
+    gradeId,
+    grade.attemptId,
+    record,
+    outcome.result,
+    {
+      attempts: outcome.attempts,
+      ...(model.modelId ? { model: model.modelId } : {}),
+      ...usage,
+    },
+    options,
+  );
 }
 
 /** The platform's caps on an AI grade: unfinished review problems, almost no conversation, and incomplete attempts. */
@@ -446,9 +468,10 @@ export function applyPlatformRules(record: Pick<GradingRecord, "incomplete" | "r
 export async function saveGrade(
   gradeId: string,
   attemptId: string,
-  record: Pick<GradingRecord, "incomplete" | "graderPrompt" | "reviews" | "messages">,
+  record: Pick<GradingRecord, "incomplete" | "graderPrompt" | "reviews" | "messages"> & Partial<Pick<GradingRecord, "edits" | "teacherNote">>,
   result: GradeResult,
   detail: Record<string, string | number | boolean>,
+  options: SaveOptions = {},
 ): Promise<StoredGrade> {
   const db = getDb();
   const stored = toStoredGrade(applyPlatformRules(record, result), await loadExamScoreInput(attemptId));
@@ -466,5 +489,8 @@ export async function saveGrade(
       },
     }),
   ]);
+  if (options.automatic) {
+    await applyAutoPublish(gradeId, attemptId, stored, { ...record, edits: record.edits ?? [], teacherNote: record.teacherNote ?? null });
+  }
   return stored;
 }

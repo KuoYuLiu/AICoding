@@ -8,6 +8,35 @@ export function assistantModelId(env: Partial<NodeJS.ProcessEnv> = process.env):
   return env.ANTHROPIC_ASSISTANT_MODEL || "claude-haiku-5-5";
 }
 
+/** Assistant models a teacher can pick per assignment (Assignment.assistantModel). */
+export const ASSISTANT_MODEL_CHOICES = {
+  haiku: { id: "claude-haiku-5-5", name: "Claude Haiku 5.5" },
+  sonnet: { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5" },
+} as const;
+
+export type AssistantModelChoice = keyof typeof ASSISTANT_MODEL_CHOICES;
+
+export function isAssistantModelChoice(value: unknown): value is AssistantModelChoice {
+  return typeof value === "string" && Object.hasOwn(ASSISTANT_MODEL_CHOICES, value);
+}
+
+/** The model for an assignment's assistant: the teacher's pick, or the platform default when none (or unknown). */
+export function assistantModelFor(choice: string | null | undefined, env: Partial<NodeJS.ProcessEnv> = process.env): string {
+  return isAssistantModelChoice(choice) ? ASSISTANT_MODEL_CHOICES[choice].id : assistantModelId(env);
+}
+
+/** Which choice the platform default is, for the form's preselected option (null: a model not in the list). */
+export function defaultAssistantChoice(env: Partial<NodeJS.ProcessEnv> = process.env): AssistantModelChoice | null {
+  const id = assistantModelId(env);
+  return (Object.keys(ASSISTANT_MODEL_CHOICES) as AssistantModelChoice[]).find((key) => ASSISTANT_MODEL_CHOICES[key].id === id) ?? null;
+}
+
+/**
+ * Rough cost of the assistant for one student on one problem, in US dollars, from the pilot's usage
+ * (about 30 turns with prompt caching). Shown to teachers when they pick a model; the usage page has the real figures.
+ */
+export const ASSISTANT_COST_PER_ATTEMPT_USD: Record<AssistantModelChoice, number> = { haiku: 0.04, sonnet: 0.16 };
+
 /**
  * Thinking effort for an assistant turn. Haiku keeps to the Socratic rules more reliably with some
  * thought (its default, medium); larger models do well at low effort.

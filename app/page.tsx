@@ -96,7 +96,7 @@ async function HomeContent() {
             </StudentCourseCard>
           ))}
         </ul>
-        <JoinCourseForm email={viewer.email} first={false} />
+        <JoinCourseForm email={viewer.email} first={false} identity={{ studentNumber: first.studentNumber, name: first.name }} />
       </main>
     </div>
   );

@@ -2,16 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatMessageView } from "@/lib/ai/chat-constants";
-import type { RunKind, RunView } from "@/lib/attempts/run";
+import type { LatestRunViews, RunKind, RunView } from "@/lib/attempts/run";
 
-export interface RunnerState {
-  run: RunView | null;
-  submit: RunView | null;
+export interface RunnerState extends LatestRunViews {
   running: RunKind | null;
   error: { kind: RunKind; message: string } | null;
   /** The code was edited after this result: it is for an older version of the program. */
-  outdated: { run: boolean; submit: boolean };
+  outdated: Record<RunKind, boolean>;
 }
+
+const KINDS: readonly RunKind[] = ["run", "submit", "terminal"];
 
 /** Same program apart from trailing spaces and line endings. */
 function sameCode(a: string, b: string): boolean {
@@ -21,9 +21,15 @@ function sameCode(a: string, b: string): boolean {
 
 const isOutdated = (view: RunView | null, code: string) => Boolean(view && view.code !== undefined && !sameCode(view.code, code));
 
+const outdatedOf = (views: LatestRunViews, code: string): Record<RunKind, boolean> => ({
+  run: isOutdated(views.run, code),
+  submit: isOutdated(views.submit, code),
+  terminal: isOutdated(views.terminal, code),
+});
+
 export function useRunner(
   attemptId: string,
-  initial: { run: RunView | null; submit: RunView | null },
+  initial: LatestRunViews,
   /** The code in the editor when the page opened. */
   initialCode: string,
   /** Called when a submission passes everything and the assistant opens the reflection stage. */
@@ -33,25 +39,23 @@ export function useRunner(
     ...initial,
     running: null,
     error: null,
-    outdated: { run: isOutdated(initial.run, initialCode), submit: isOutdated(initial.submit, initialCode) },
+    outdated: outdatedOf(initial, initialCode),
   }));
   const busy = useRef(false);
-  const views = useRef({ run: initial.run, submit: initial.submit });
+  const views = useRef<LatestRunViews>({ run: initial.run, submit: initial.submit, terminal: initial.terminal });
   useEffect(() => {
-    views.current = { run: state.run, submit: state.submit };
-  }, [state.run, state.submit]);
+    views.current = { run: state.run, submit: state.submit, terminal: state.terminal };
+  }, [state.run, state.submit, state.terminal]);
 
   /** Call on every edit: marks results that no longer match the code (no re-render when nothing changes). */
   const codeChanged = useCallback((code: string) => {
-    const run = isOutdated(views.current.run, code);
-    const submit = isOutdated(views.current.submit, code);
-    setState((current) =>
-      current.outdated.run === run && current.outdated.submit === submit ? current : { ...current, outdated: { run, submit } },
-    );
+    const outdated = outdatedOf(views.current, code);
+    setState((current) => (KINDS.every((kind) => current.outdated[kind] === outdated[kind]) ? current : { ...current, outdated }));
   }, []);
 
   const execute = useCallback(
-    async (kind: RunKind, code: string) => {
+    /** `stdin`: the terminal's input; ignored for the other kinds. */
+    async (kind: RunKind, code: string, stdin = "") => {
       // Ignore clicks while a run is in progress.
       if (busy.current) return;
       busy.current = true;
@@ -61,7 +65,7 @@ export function useRunner(
         const response = await fetch(`/api/attempts/${attemptId}/${kind}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code }),
+          body: JSON.stringify(kind === "terminal" ? { code, stdin } : { code }),
         });
         const data = (await response.json().catch(() => ({}))) as (RunView & { reflection?: ChatMessageView }) | { error?: string };
         if (!response.ok || !("kind" in data)) {

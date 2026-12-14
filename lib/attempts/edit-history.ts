@@ -1,4 +1,4 @@
-import { LARGE_INSERT_CHARS, SNIPPET_CHARS, type SuspectKind } from "./paste-detect";
+import { LARGE_INSERT_CHARS, SNIPPET_CHARS, visibleLength, type SuspectKind } from "./paste-detect";
 import { MAX_REPLAY_TEXT } from "./replay";
 
 export { LARGE_INSERT_CHARS };
@@ -29,8 +29,15 @@ export interface AutosavePayload {
   edits: EditSample[];
 }
 
-export function isFlaggedEdit(edit: Pick<EditSample, "inserted" | "kind" | "suspect">): boolean {
-  return edit.kind === "edit" && (edit.inserted > LARGE_INSERT_CHARS || edit.suspect !== undefined);
+/**
+ * Large insertions count only their visible characters when the whole inserted text came with the
+ * edit (the editor's own indentation after Enter is whitespace); otherwise their full size.
+ */
+export function isFlaggedEdit(edit: Pick<EditSample, "inserted" | "kind" | "suspect" | "insert">): boolean {
+  if (edit.kind !== "edit") return false;
+  if (edit.suspect !== undefined) return true;
+  const size = edit.insert !== undefined && edit.insert.length === edit.inserted ? visibleLength(edit.insert) : edit.inserted;
+  return size > LARGE_INSERT_CHARS;
 }
 
 const SUSPECT_KINDS: readonly string[] = ["paste", "large", "burst"];

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), runAttempt: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
-vi.mock("./run", () => ({ runAttempt: mocks.runAttempt }));
+vi.mock("./run", () => ({ runAttempt: mocks.runAttempt, TERMINAL_INPUT_CHARS: 10_000 }));
 
 import { handleRunRequest } from "./run-route";
 
@@ -37,6 +37,17 @@ describe("handleRunRequest", () => {
     const ok = await handleRunRequest(post({ code: "x" }), "a1", "submit");
     expect(ok.status).toBe(200);
     expect(mocks.runAttempt).toHaveBeenLastCalledWith("a1", "u1", "submit", "x");
+  });
+
+  it("passes the terminal's input through, and refuses a non-string or oversized one", async () => {
+    mocks.runAttempt.mockResolvedValueOnce({ ok: true, view: { kind: "terminal", passed: 1, total: 1, createdAt: "", result: {} } });
+    expect((await handleRunRequest(post({ code: "x", stdin: "5\n" }), "a1", "terminal")).status).toBe(200);
+    expect(mocks.runAttempt).toHaveBeenLastCalledWith("a1", "u1", "terminal", "x", undefined, undefined, "5\n");
+    expect((await handleRunRequest(post({ code: "x", stdin: 5 }), "a1", "terminal")).status).toBe(400);
+    mocks.runAttempt.mockResolvedValueOnce({ ok: false, reason: "input_too_long" });
+    const long = await handleRunRequest(post({ code: "x", stdin: "1" }), "a1", "terminal");
+    expect(long.status).toBe(413);
+    expect((await long.json()).error).toContain("輸入太長");
   });
 
   it("answers an unexpected failure with a message instead of a bare error", async () => {

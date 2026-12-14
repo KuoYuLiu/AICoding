@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   grade: { findUniqueOrThrow: vi.fn(), findMany: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
-  attempt: { findUniqueOrThrow: vi.fn() },
+  attempt: { findUniqueOrThrow: vi.fn(), findUnique: vi.fn() },
   courseProblem: { findUnique: vi.fn() },
   gradeAuditLog: { create: vi.fn() },
   $transaction: vi.fn(),

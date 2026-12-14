@@ -114,7 +114,7 @@ export async function startGrading(gradeIds: string[]): Promise<void> {
   }
   for (const gradeId of gradeIds) {
     try {
-      await gradeVersion(gradeId);
+      await gradeVersion(gradeId, undefined, null, { automatic: true });
     } catch (error) {
       console.error("grading failed", error instanceof Error ? error.message : error);
     }
@@ -176,7 +176,7 @@ export async function collectGradeBatches(client?: GradeBatchClient): Promise<Co
       if (checked.ok) {
         const grade = await db.grade.findUniqueOrThrow({ where: { id: gradeId }, select: { attemptId: true } });
         const record = await loadGradingRecord(grade.attemptId);
-        await saveGrade(gradeId, grade.attemptId, record, checked.result, { attempts: attempt, model, batch: true, batchId, ...usage });
+        await saveGrade(gradeId, grade.attemptId, record, checked.result, { attempts: attempt, model, batch: true, batchId, ...usage }, { automatic: true });
         summary.graded += 1;
       } else if (attempt < 2) {
         await db.gradeAuditLog.create({

@@ -73,6 +73,23 @@ beforeEach(() => {
 const savedReply = () => db.chatMessage.create.mock.calls.at(-1)?.[0].data as { content: string; stage: number; inputTokens: number };
 
 describe("respond", () => {
+  it("records the assignment's assistant model on the reply, and a review problem follows its original's assignment", async () => {
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK", assistantModel: "sonnet" } });
+    expect(await respond("a1", "u1", "嗨", scripted({}).model, now)).toMatchObject({ ok: true });
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ role: "ASSISTANT", model: "claude-sonnet-5-5" });
+
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK", assistantModel: null } });
+    expect(await respond("a1", "u1", "嗨", scripted({}).model, now)).toMatchObject({ ok: true });
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ model: "claude-haiku-5-5" });
+
+    db.attempt.findUnique.mockResolvedValue(attemptRow({ problemId: "review-p", reviewOfId: "a0", reviewOf: { problemId: "p1" }, reviewConceptId: "for-range" }));
+    db.courseProblem.findUnique.mockImplementation(async (query: { where: { courseId_problemId: { problemId: string } } }) =>
+      query.where.courseId_problemId.problemId === "p1" ? { assignment: { mode: "HOMEWORK", assistantModel: "sonnet" } } : null,
+    );
+    expect(await respond("a1", "u1", "嗨", scripted({}).model, now)).toMatchObject({ ok: true });
+    expect(db.chatMessage.create.mock.calls.at(-1)?.[0].data).toMatchObject({ model: "claude-sonnet-5-5" });
+  });
+
   it("rejects empty, long, foreign and closed attempts before calling the model", async () => {
     const { model, calls } = scripted({});
     expect(await respond("a1", "u1", "   ", model, now)).toEqual({ ok: false, reason: "empty" });

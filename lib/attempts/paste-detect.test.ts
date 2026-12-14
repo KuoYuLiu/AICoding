@@ -18,6 +18,18 @@ describe("TypingMonitor", () => {
     expect(suspect?.text).toHaveLength(SNIPPET_CHARS);
   });
 
+  it("does not count the indentation the editor adds on Enter after a brace", () => {
+    const monitor = new TypingMonitor();
+    // Measured in Monaco: Enter between {} four blocks deep (Java/C) inserts 38 characters at once.
+    for (const depth of [1, 2, 3, 4, 8]) {
+      const indent = (level: number) => " ".repeat(4 * level);
+      expect(monitor.push({ at: depth, text: `\n${indent(depth)}\n${indent(depth - 1)}` })).toBeNull();
+    }
+    expect(monitor.push({ at: 10, text: "\t".repeat(40) })).toBeNull();
+    // Visible text is still counted, whatever whitespace is around it.
+    expect(monitor.push({ at: 20, text: `\n${" ".repeat(16)}${"x".repeat(LARGE_INSERT_CHARS + 1)}` })).toMatchObject({ kind: "large" });
+  });
+
   it("lets a fast typist through but flags text 'typed' faster than any hand", () => {
     const code = "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total = total + i\nprint(total)";
     // About 12 characters a second: very fast, still human.
