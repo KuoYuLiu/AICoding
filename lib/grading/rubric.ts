@@ -128,14 +128,19 @@ export function validateGradeResult(value: unknown): { ok: true; result: GradeRe
  * Almost no conversation: at most one student message, or under 20 characters in all.
  * The rubric grades thinking; without any talk a correct program alone does not show it, so every
  * dimension but reflection (already 1 when the student skipped it) is capped.
+ * Answers to the learning-reflection questions (stage 5, asked by the platform after every hidden
+ * test passes) do not count: they come after the problem is solved, so they don't show how it was solved.
  */
 export const LOW_ENGAGEMENT_MAX_TURNS = 1;
 export const LOW_ENGAGEMENT_MIN_CHARS = 20;
 export const LOW_ENGAGEMENT_DIMENSIONS: DimensionName[] = ["題目理解", "找尋解答語法", "組合解題邏輯", "語法理解"];
 export const LOW_ENGAGEMENT_MAX_LEVEL = 2;
 
-export function isLowEngagement(messages: { role: string; content: string }[]): boolean {
-  const student = messages.filter((message) => message.role === "STUDENT");
+/** The stage of the learning-reflection questions; see `lib/ai/stages.ts`. */
+export const REFLECTION_STAGE = 5;
+
+export function isLowEngagement(messages: { role: string; content: string; stage?: number }[]): boolean {
+  const student = messages.filter((message) => message.role === "STUDENT" && (message.stage ?? 0) < REFLECTION_STAGE);
   const chars = student.reduce((sum, message) => sum + message.content.trim().length, 0);
   return student.length <= LOW_ENGAGEMENT_MAX_TURNS || chars < LOW_ENGAGEMENT_MIN_CHARS;
 }
@@ -145,7 +150,7 @@ export function applyLowEngagementRule(result: GradeResult): GradeResult {
     ...result,
     dimensions: result.dimensions.map((dimension) =>
       LOW_ENGAGEMENT_DIMENSIONS.includes(dimension.name) && dimension.level > LOW_ENGAGEMENT_MAX_LEVEL
-        ? { ...dimension, level: LOW_ENGAGEMENT_MAX_LEVEL, comment: `${dimension.comment}（幾乎沒有和 AI 助理對話，依規則最多 ${LOW_ENGAGEMENT_MAX_LEVEL} 級。）`.trim() }
+        ? { ...dimension, level: LOW_ENGAGEMENT_MAX_LEVEL, comment: `${dimension.comment}（解題過程中幾乎沒有和 AI 助理對話，依規則最多 ${LOW_ENGAGEMENT_MAX_LEVEL} 級。）`.trim() }
         : dimension,
     ),
   };
