@@ -165,7 +165,7 @@ export async function respond(
     checking ? SELF_STUDY_GREETING : GREETING,
   );
 
-  const { run, submit } = await latestRunViews(attemptId, language.id);
+  const { run, submit, terminal } = await latestRunViews(attemptId, language.id);
   const reviewConcept = isReview ? (conceptMap(language.id).get(attempt.reviewConceptId ?? "")?.name ?? attempt.reviewConceptId) : null;
   const system = buildAssistantSystemPrompt(
     {
@@ -200,6 +200,7 @@ export async function respond(
     languageHints: language.aiHints,
     run,
     submit,
+    terminal,
     weakConcepts: profile?.weak,
     masteredConcepts: profile?.mastered,
     // A teacher's preview (no course) has no student level to adapt to.

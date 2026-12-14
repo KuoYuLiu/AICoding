@@ -54,6 +54,8 @@ export interface GradingRecord {
   latestSubmit: RunView | null;
   runCount: number;
   submitCount: number;
+  /** Runs with the student's own input in the terminal tab (debugging on their own). */
+  terminalCount?: number;
   /** `source`: editor (default) or chat (likely-pasted text in the assistant's message box). Snippets never reach the grader. */
   edits: { insertedChars: number; deletedChars: number; kind: string; flagged: boolean; source?: string; snippet?: string | null; createdAt: Date }[];
   startedAt: Date;
@@ -128,8 +130,9 @@ export function formatEditSummary(record: Pick<GradingRecord, "edits" | "started
 }
 
 /** Verdicts only: hidden test inputs and outputs never reach the grader either. */
-export function formatTestSummary(record: Pick<GradingRecord, "latestRun" | "latestSubmit" | "runCount" | "submitCount" | "incomplete">): string {
-  const parts = [`執行範例測資 ${record.runCount} 次，提交隱藏測資 ${record.submitCount} 次。`];
+export function formatTestSummary(record: Pick<GradingRecord, "latestRun" | "latestSubmit" | "runCount" | "submitCount" | "terminalCount" | "incomplete">): string {
+  const terminal = record.terminalCount ? `，在終端機用自己的輸入執行 ${record.terminalCount} 次` : "";
+  const parts = [`執行範例測資 ${record.runCount} 次${terminal}，提交隱藏測資 ${record.submitCount} 次。`];
   if (record.latestRun) parts.push(`最後一次範例測資：${record.latestRun.passed}/${record.latestRun.total} 通過。`);
   parts.push(
     record.latestSubmit
@@ -371,6 +374,7 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
     latestSubmit: latest("submit"),
     runCount: attempt.runs.filter((run) => run.kind === "run").length,
     submitCount: attempt.runs.filter((run) => run.kind === "submit").length,
+    terminalCount: attempt.runs.filter((run) => run.kind === "terminal").length,
     edits: attempt.editEvents,
     startedAt: attempt.startedAt,
     finishedAt: attempt.finishedAt ?? new Date(),

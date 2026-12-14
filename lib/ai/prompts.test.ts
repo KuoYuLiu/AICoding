@@ -76,6 +76,22 @@ describe("buildStatusMessage", () => {
     expect(buildStatusMessage({ stage: 2, code: "  ", languageHints: "", run: null, submit: null })).toContain("學生目前的程式碼：（還沒有寫程式）");
   });
 
+  it("includes the latest terminal run: the student's own input, output and error", () => {
+    const terminal = {
+      kind: "terminal" as const,
+      passed: 0,
+      total: 1,
+      createdAt: "",
+      code: "n = int(input())",
+      result: { input: "abc\n", status: "runtime_error" as const, stdout: "", stderr: "ValueError: invalid literal", explanation: null, timeSec: 0.01 },
+    };
+    const status = buildStatusMessage({ stage: 3, code: "n = int(input())", languageHints: "", run: null, submit: null, terminal });
+    expect(status).toContain("最近一次終端機執行");
+    expect(status).toContain("學生輸入：abc");
+    expect(status).toContain("ValueError: invalid literal");
+    expect(buildStatusMessage({ stage: 3, code: "", languageHints: "", run: null, submit: null })).not.toContain("終端機");
+  });
+
   it("reminds the assistant to ask each reflection question once and wrap up, only in stage 5", () => {
     expect(buildStatusMessage({ stage: 5, code: "", languageHints: "", run: null, submit: null })).toContain(REFLECTION_REMINDER);
     expect(buildStatusMessage({ stage: 4, code: "", languageHints: "", run: null, submit: null })).not.toContain(REFLECTION_REMINDER);
