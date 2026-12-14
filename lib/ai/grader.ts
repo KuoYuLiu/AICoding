@@ -18,6 +18,7 @@ import {
   type StoredGrade,
 } from "@/lib/grading/rubric";
 import { conceptMap } from "@/lib/concepts/catalog";
+import { applyAutoPublish } from "@/lib/grading/auto-publish";
 import { graderModelId } from "./models";
 import { applyLanguageTerms, COURSE_NAME } from "./prompts";
 
@@ -413,7 +414,17 @@ export async function loadExamScoreInput(attemptId: string): Promise<ExamScoreIn
   return { testWeight: assignment.testWeight, passed: submit?.passedCount ?? 0, totalTests: submit?.totalCount ?? 0 };
 }
 
-export async function gradeVersion(gradeId: string, model: GraderModel = createGraderModel(), teacherNote: string | null = null): Promise<StoredGrade | null> {
+/** `automatic`: a student finished or the deadline sent it in (not a teacher's 立即評分／重改), so the assignment's auto-publish applies. */
+export interface SaveOptions {
+  automatic?: boolean;
+}
+
+export async function gradeVersion(
+  gradeId: string,
+  model: GraderModel = createGraderModel(),
+  teacherNote: string | null = null,
+  options: SaveOptions = {},
+): Promise<StoredGrade | null> {
   const db = getDb();
   const grade = await db.grade.findUniqueOrThrow({ where: { id: gradeId }, select: { attemptId: true, status: true } });
   if (grade.status !== "PENDING") return null;
@@ -428,11 +439,18 @@ export async function gradeVersion(gradeId: string, model: GraderModel = createG
     return null;
   }
 
-  return saveGrade(gradeId, grade.attemptId, record, outcome.result, {
-    attempts: outcome.attempts,
-    ...(model.modelId ? { model: model.modelId } : {}),
-    ...usage,
-  });
+  return saveGrade(
+    gradeId,
+    grade.attemptId,
+    record,
+    outcome.result,
+    {
+      attempts: outcome.attempts,
+      ...(model.modelId ? { model: model.modelId } : {}),
+      ...usage,
+    },
+    options,
+  );
 }
 
 /** The platform's caps on an AI grade: unfinished review problems, almost no conversation, and incomplete attempts. */
@@ -450,9 +468,10 @@ export function applyPlatformRules(record: Pick<GradingRecord, "incomplete" | "r
 export async function saveGrade(
   gradeId: string,
   attemptId: string,
-  record: Pick<GradingRecord, "incomplete" | "graderPrompt" | "reviews" | "messages">,
+  record: Pick<GradingRecord, "incomplete" | "graderPrompt" | "reviews" | "messages"> & Partial<Pick<GradingRecord, "edits" | "teacherNote">>,
   result: GradeResult,
   detail: Record<string, string | number | boolean>,
+  options: SaveOptions = {},
 ): Promise<StoredGrade> {
   const db = getDb();
   const stored = toStoredGrade(applyPlatformRules(record, result), await loadExamScoreInput(attemptId));
@@ -470,5 +489,8 @@ export async function saveGrade(
       },
     }),
   ]);
+  if (options.automatic) {
+    await applyAutoPublish(gradeId, attemptId, stored, { ...record, edits: record.edits ?? [], teacherNote: record.teacherNote ?? null });
+  }
   return stored;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { AUTO_PUBLISH_DEFAULTS } from "@/lib/grading/auto-publish-rules";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
@@ -30,6 +31,9 @@ interface Draft {
   testWeight: string;
   codeHints: boolean;
   assistantModel: AssistantModelChoice;
+  autoPublish: boolean;
+  autoPublishHigh: string;
+  autoPublishLow: string;
   sebOnly: boolean;
   sebConfigKey: string;
   problemIds: string[];
@@ -39,7 +43,7 @@ interface Draft {
   references: string[] | null;
 }
 
-const EMPTY: Omit<Draft, "assistantModel"> = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, sebOnly: false, sebConfigKey: "", problemIds: [], applyTo: [], references: null };
+const EMPTY: Omit<Draft, "assistantModel"> = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, autoPublish: false, autoPublishHigh: String(AUTO_PUBLISH_DEFAULTS.high), autoPublishLow: String(AUTO_PUBLISH_DEFAULTS.low), sebOnly: false, sebConfigKey: "", problemIds: [], applyTo: [], references: null };
 
 const field =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
@@ -128,6 +132,9 @@ export function CourseAssignments({
         testWeight: String(assignment.testWeight),
         codeHints: assignment.codeHints,
         assistantModel: assignment.assistantModel ?? defaultAssistantModel,
+        autoPublish: assignment.autoPublish,
+        autoPublishHigh: String(assignment.autoPublishHigh),
+        autoPublishLow: String(assignment.autoPublishLow),
         sebOnly: assignment.sebOnly,
         sebConfigKey: assignment.sebConfigKey ?? "",
         problemIds: assignment.problems.map((problem) => problem.id),
@@ -306,6 +313,11 @@ function AssignmentCard({
           <p data-testid="assignment-hints" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
             語法提示：{assignment.codeHints ? "開" : "關"}
           </p>
+          {assignment.autoPublish && (
+            <p data-testid="assignment-auto-publish" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+              直接套用 AI 評分（{assignment.autoPublishHigh} 分以上、{assignment.autoPublishLow} 分以下或有疑慮的留給老師審核）
+            </p>
+          )}
           {assignment.assistantModel && (
             <p data-testid="assignment-model" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
               AI 助理：{ASSISTANT_MODEL_CHOICES[assignment.assistantModel].name}
@@ -484,6 +496,9 @@ function AssignmentForm({
           testWeight: Number(draft.testWeight),
           codeHints: draft.codeHints,
           assistantModel: draft.assistantModel,
+          autoPublish: draft.autoPublish,
+          autoPublishHigh: Number(draft.autoPublishHigh),
+          autoPublishLow: Number(draft.autoPublishLow),
           sebOnly: draft.mode === "EXAM" && draft.sebOnly,
           sebConfigKey: draft.mode === "EXAM" && draft.sebOnly ? draft.sebConfigKey : "",
           problemIds: draft.problemIds,
@@ -552,6 +567,37 @@ function AssignmentForm({
         </span>
       </label>
       <AssistantModelField value={draft.assistantModel} onChange={(value) => set("assistantModel", value)} />
+      <div data-testid="auto-publish-box" className="space-y-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.autoPublish}
+            onChange={(event) => set("autoPublish", event.target.checked)}
+            data-testid="auto-publish"
+            className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          />
+          <span>
+            直接套用 AI 評分
+            <span className="block text-xs text-zinc-500">
+              AI 評完直接公佈給學生，不用逐份確認。下列情況仍留在「AI 已評」等你審核：分數達高分門檻以上或低分門檻以下、AI 評分信心低或提出提醒、疑似貼上、離開畫面或防弊紀錄、解題過程幾乎沒和助理對話、沒通過全部測資、自學複習題沒完成。公佈後成績就不能再改。
+            </span>
+          </span>
+        </label>
+        {draft.autoPublish && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="text-sm">
+              高分門檻（含）
+              <input type="number" min={0} max={100} value={draft.autoPublishHigh} onChange={(event) => set("autoPublishHigh", event.target.value)} required className={field} />
+              <span className="mt-1 block text-xs text-zinc-500">總分在這個分數以上留給你審核。</span>
+            </label>
+            <label className="text-sm">
+              低分門檻（含）
+              <input type="number" min={0} max={100} value={draft.autoPublishLow} onChange={(event) => set("autoPublishLow", event.target.value)} required className={field} />
+              <span className="mt-1 block text-xs text-zinc-500">總分在這個分數以下留給你審核。</span>
+            </label>
+          </div>
+        )}
+      </div>
       {draft.mode === "HOMEWORK" && (
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" checked={draft.leaveGuard} onChange={(event) => set("leaveGuard", event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" />

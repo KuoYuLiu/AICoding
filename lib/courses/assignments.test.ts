@@ -15,7 +15,7 @@ import { assignmentState, COPY_LOCKED, deleteAssignment, listAssignments, listBa
 const COURSE = { id: "c1", languageId: "python-3" };
 const START = "2026-12-03T01:00:00.000Z";
 const END = "2026-12-10T15:59:00.000Z";
-const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, assistantModel: null, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"], referenceConcepts: null, applyTo: null };
+const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, assistantModel: null, autoPublish: false, autoPublishHigh: 90, autoPublishLow: 50, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"], referenceConcepts: null, applyTo: null };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -67,6 +67,20 @@ describe("parseAssignmentInput", () => {
     expect(parseAssignmentInput({ ...body, problemIds: [1] })).toEqual({ ok: false, error: "資料格式錯誤" });
     expect(parseAssignmentInput({ ...body, mode: "EXAM", leaveLimit: 0 }).ok).toBe(false);
     expect(parseAssignmentInput({ ...body, mode: "EXAM", testWeight: 101 }).ok).toBe(false);
+  });
+});
+
+describe("parseAssignmentInput: apply AI grades directly", () => {
+  const body = { title: "第一週", mode: "HOMEWORK", problemIds: ["p1"] };
+  it("is off by default with 90 and 50 as the review thresholds", () => {
+    expect(parseAssignmentInput(body)).toMatchObject({ ok: true, value: { autoPublish: false, autoPublishHigh: 90, autoPublishLow: 50 } });
+    expect(parseAssignmentInput({ ...body, autoPublish: true, autoPublishHigh: 85, autoPublishLow: 60 })).toMatchObject({ ok: true, value: { autoPublish: true, autoPublishHigh: 85, autoPublishLow: 60 } });
+  });
+  it("rejects thresholds out of range or in the wrong order", () => {
+    expect(parseAssignmentInput({ ...body, autoPublish: "yes" })).toEqual({ ok: false, error: "資料格式錯誤" });
+    expect(parseAssignmentInput({ ...body, autoPublishHigh: 101 })).toMatchObject({ ok: false });
+    expect(parseAssignmentInput({ ...body, autoPublishLow: 1.5 })).toMatchObject({ ok: false });
+    expect(parseAssignmentInput({ ...body, autoPublishHigh: 60, autoPublishLow: 60 })).toEqual({ ok: false, error: "直接套用 AI 評分：低分門檻要小於高分門檻" });
   });
 });
 
