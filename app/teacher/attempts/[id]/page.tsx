@@ -37,6 +37,9 @@ const VERDICT_TEXT: Record<string, string> = {
   internal_error: "系統錯誤",
 };
 
+/** Terminal runs listed for the teacher. */
+const TERMINAL_SHOWN = 10;
+
 function time(date: Date): string {
   return date.toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 }
@@ -67,6 +70,9 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
   const permissions = COURSE_PERMISSIONS[accessFor(user, detail.course.ownerId)];
 
   const submits = detail.runs.filter((run) => run.kind === "submit");
+  // The student's own runs in the terminal tab, newest first (only the last few are shown).
+  const terminals = detail.runs.filter((run) => run.kind === "terminal");
+  const recentTerminals = terminals.slice(-TERMINAL_SHOWN).reverse();
   const latestSubmit = submits.at(-1);
   const cases = (latestSubmit?.resultJson as unknown as StoredCase[] | undefined) ?? [];
   const flagged = detail.editEvents.filter((edit) => edit.flagged);
@@ -168,6 +174,40 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
                             <td className="max-w-40 truncate py-1.5 pr-3">{item.input.trim()}</td>
                             <td className="max-w-40 truncate py-1.5 pr-3">{item.expectedOutput.trim()}</td>
                             <td className="max-w-40 truncate py-1.5">{item.run.stdout.trim() || item.run.stderr.trim().split("\n").at(-1)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Section>
+
+            <Section title="終端機（學生自己輸入執行）" aside={terminals.length > 0 && <span className="text-xs tabular-nums text-zinc-500">執行 {terminals.length} 次</span>}>
+              {terminals.length === 0 ? (
+                <p className="text-sm text-zinc-500">學生沒有用終端機執行過。</p>
+              ) : (
+                <div className="overflow-x-auto" data-testid="teacher-terminal-runs">
+                  {terminals.length > TERMINAL_SHOWN && <p className="mb-2 text-xs text-zinc-500">只列最近 {TERMINAL_SHOWN} 次。</p>}
+                  <table className="w-full text-left text-xs">
+                    <thead className="text-zinc-500">
+                      <tr>
+                        <th scope="col" className="py-1 pr-3 font-medium">時間</th>
+                        <th scope="col" className="py-1 pr-3 font-medium">結果</th>
+                        <th scope="col" className="py-1 pr-3 font-medium">輸入</th>
+                        <th scope="col" className="py-1 font-medium">輸出或錯誤</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100 font-mono dark:divide-zinc-800">
+                      {recentTerminals.map((run) => {
+                        const item = (run.resultJson as unknown as StoredCase[])[0];
+                        const status = item?.run.status ?? "internal_error";
+                        return (
+                          <tr key={run.createdAt.toISOString()}>
+                            <td className="whitespace-nowrap py-1.5 pr-3 font-sans text-zinc-500 tabular-nums">{time(run.createdAt)}</td>
+                            <td className={`py-1.5 pr-3 font-sans font-medium ${status === "ok" ? "text-emerald-600" : "text-rose-600"}`}>{status === "ok" ? "執行結束" : VERDICT_TEXT[status]}</td>
+                            <td className="max-w-40 truncate py-1.5 pr-3">{item?.input.trim() || "（沒有輸入）"}</td>
+                            <td className="max-w-60 truncate py-1.5">{item?.run.stdout.trim() || item?.run.stderr.trim().split("\n").at(-1) || "（沒有輸出）"}</td>
                           </tr>
                         );
                       })}

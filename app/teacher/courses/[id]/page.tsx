@@ -1,3 +1,4 @@
+import { defaultAssistantChoice } from "@/lib/ai/models";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
@@ -95,7 +96,7 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
       label: "作業",
       badge: String(counts.assignments),
       size: counts.assignments,
-      content: when("assignments", () => assignments && <CourseAssignments courseId={course.id} languageId={course.languageId} assignments={assignments} referenceChoices={referenceChoices} />),
+      content: when("assignments", () => assignments && <CourseAssignments courseId={course.id} languageId={course.languageId} assignments={assignments} referenceChoices={referenceChoices} defaultAssistantModel={defaultAssistantChoice() ?? "haiku"} />),
     },
     reviewTab,
     { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, size: course.students, content: entries && <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} /> },

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import type { AttemptView } from "@/lib/attempts/repository";
-import type { RunKind, RunView } from "@/lib/attempts/run";
+import type { LatestRunViews, RunKind } from "@/lib/attempts/run";
 import type { EditSample } from "@/lib/attempts/edit-history";
 import type { Suspect } from "@/lib/attempts/paste-detect";
 import { isProbe } from "@/lib/attempts/integrity-probe";
@@ -45,7 +45,7 @@ interface WorkspaceProps {
   problem: PublicProblem;
   attempt: AttemptView;
   language: WorkspaceLanguage;
-  initialResults: { run: RunView | null; submit: RunView | null };
+  initialResults: LatestRunViews;
   initialChat: ChatMessageView[];
   /** The published grade, if any. Unpublished grades never reach the student's browser. */
   grade: PublishedGradeView | null;
@@ -158,12 +158,14 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
   );
   const { state: runner, execute, codeChanged } = useRunner(attempt.id, initialResults, attempt.code, openReflection);
   const [outputTab, setOutputTab] = useState<RunKind>(initialResults.submit && !initialResults.run ? "submit" : "run");
+  // The terminal's input box; starts with the input of the last terminal run.
+  const [terminalInput, setTerminalInput] = useState(initialResults.terminal?.kind === "terminal" ? initialResults.terminal.result.input : "");
 
   const startRun = useCallback(
-    (kind: RunKind) => {
+    (kind: RunKind, stdin = "") => {
       setOutputTab(kind);
       setMobileTab("code");
-      void execute(kind, latestCode.current);
+      void execute(kind, latestCode.current, stdin);
     },
     [execute],
   );
@@ -325,6 +327,10 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     return <div className="flex-1" aria-busy="true" />;
   }
 
+  const terminalControls = readOnly
+    ? undefined
+    : { input: terminalInput, onInputChange: setTerminalInput, onRun: () => startRun("terminal", terminalInput), disabled: runner.running !== null };
+
   const problemPane = (
     <ProblemPane problem={problem} languageName={language.name} limits={language.limits} materials={materials} references={references} externalLinks={!guarded} />
   );
@@ -430,7 +436,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
               <ResizeHandle orientation="horizontal" />
               <Panel defaultSize="32%" minSize={96}>
                 <Card>
-                  <OutputPane state={runner} tab={outputTab} onTabChange={setOutputTab} onAskAboutError={readOnly ? undefined : askAboutError} />
+                  <OutputPane state={runner} tab={outputTab} onTabChange={setOutputTab} onAskAboutError={readOnly ? undefined : askAboutError} terminal={terminalControls} />
                 </Card>
               </Panel>
             </Group>
@@ -465,7 +471,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
           <div id="mobile-panel-code" role="tabpanel" hidden={mobileTab !== "code"} className="flex min-h-0 flex-1 flex-col gap-2 p-2">
             <Card className="min-h-0 flex-[2]">{editorPane}</Card>
             <Card className="min-h-0 flex-1">
-              <OutputPane state={runner} tab={outputTab} onTabChange={setOutputTab} onAskAboutError={readOnly ? undefined : askAboutError} />
+              <OutputPane state={runner} tab={outputTab} onTabChange={setOutputTab} onAskAboutError={readOnly ? undefined : askAboutError} terminal={terminalControls} />
             </Card>
           </div>
           <div id="mobile-panel-assistant" role="tabpanel" hidden={mobileTab !== "assistant"} className="min-h-0 flex-1 bg-white dark:bg-zinc-950">

@@ -5,6 +5,7 @@ import type { AssignmentMode } from "@/lib/generated/prisma/enums";
 import { logRoster } from "@/lib/roster/repository";
 import { parseSebConfigKey } from "@/lib/exam/seb";
 import { defaultReferenceIds, materialIds } from "@/lib/materials/builtin";
+import { isAssistantModelChoice, type AssistantModelChoice } from "@/lib/ai/models";
 
 /**
  * Assignments: a teacher groups problems of the bank into homework or an exam, with a start and an
@@ -16,6 +17,8 @@ export const ASSIGNMENT_LIMITS = {
   leaveLimit: { min: 1, max: 20 },
   /** Built-in reference materials one assignment may list. */
   references: 40,
+  /** Other classes one assignment may be applied to. */
+  applyTo: 50,
 } as const;
 
 export interface AssignmentInput {
@@ -32,6 +35,8 @@ export interface AssignmentInput {
   testWeight: number;
   /** Editor suggestions for students. */
   codeHints: boolean;
+  /** The AI assistant's model for this assignment; null: the platform default. */
+  assistantModel: AssistantModelChoice | null;
   /** Exam only: students must answer in Safe Exam Browser (lib/exam/seb.ts). */
   sebOnly: boolean;
   /** The exam's SEB Config Key (64 hex); null: only SEB's browser name is checked. */
@@ -42,6 +47,11 @@ export interface AssignmentInput {
    * knowledge points of its problems for homework and none for an exam.
    */
   referenceConcepts: string[] | null;
+  /**
+   * Other classes (same language) that get a synced copy. null: keep the classes it is applied to now
+   * (an older form, or an API call that does not say).
+   */
+  applyTo: string[] | null;
 }
 
 type Parsed = { ok: true; value: AssignmentInput } | { ok: false; error: string };
@@ -79,6 +89,11 @@ export function parseAssignmentInput(body: unknown): Parsed {
   // Missing: on for homework, off for an exam.
   const codeHints = typeof data.codeHints === "boolean" ? data.codeHints : data.mode !== "EXAM";
 
+  if (data.assistantModel !== undefined && data.assistantModel !== null && data.assistantModel !== "" && !isAssistantModelChoice(data.assistantModel)) {
+    return { ok: false, error: "請選擇 AI 助理模型" };
+  }
+  const assistantModel = isAssistantModelChoice(data.assistantModel) ? data.assistantModel : null;
+
   if (data.sebOnly !== undefined && typeof data.sebOnly !== "boolean") return { ok: false, error: "資料格式錯誤" };
   const sebOnly = data.mode === "EXAM" && data.sebOnly === true;
   const configKey = parseSebConfigKey(data.sebConfigKey);
@@ -99,7 +114,15 @@ export function parseAssignmentInput(body: unknown): Parsed {
     if (referenceConcepts.length > ASSIGNMENT_LIMITS.references) return { ok: false, error: `參考教材最多 ${ASSIGNMENT_LIMITS.references} 份` };
   }
 
-  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, sebOnly, sebConfigKey, problemIds, referenceConcepts } };
+  let applyTo: string[] | null = null;
+  if (data.applyTo !== undefined && data.applyTo !== null) {
+    const targets = data.applyTo;
+    if (!Array.isArray(targets) || !targets.every((item) => typeof item === "string")) return { ok: false, error: "資料格式錯誤" };
+    applyTo = [...new Set(targets as string[])];
+    if (applyTo.length > ASSIGNMENT_LIMITS.applyTo) return { ok: false, error: `一次最多套用到 ${ASSIGNMENT_LIMITS.applyTo} 個班級` };
+  }
+
+  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, assistantModel, sebOnly, sebConfigKey, problemIds, referenceConcepts, applyTo } };
 }
 
 export type AssignmentState = "upcoming" | "open" | "closed";
@@ -123,12 +146,25 @@ export interface TeacherAssignment {
   leaveLimit: number;
   testWeight: number;
   codeHints: boolean;
+  assistantModel: AssistantModelChoice | null;
   sebOnly: boolean;
   sebConfigKey: string | null;
   /** Built-in reference materials kept for the assignment (knowledge point ids that have a material). */
   referenceConcepts: string[];
   state: AssignmentState;
   problems: { id: string; slug: string; title: string }[];
+  /** Applied here from another class: that class and its teacher. Nobody here can edit it; the owner can remove it. */
+  source: { courseName: string; ownerName: string } | null;
+  /** Other classes this assignment is applied to. */
+  appliedTo: { courseId: string; courseName: string }[];
+}
+
+/** Another class of the same language that an assignment can be applied to. */
+export interface ApplyChoice {
+  id: string;
+  name: string;
+  term: string | null;
+  ownerName: string;
 }
 
 export interface BankChoice {
@@ -160,15 +196,21 @@ export async function listAssignments(courseId: string, now: Date = new Date()):
       leaveLimit: true,
       testWeight: true,
       codeHints: true,
+      assistantModel: true,
       sebOnly: true,
       sebConfigKey: true,
       referenceConcepts: true,
       course: { select: { languageId: true } },
       problems: { orderBy: { order: "asc" }, select: { problem: { select: { id: true, slug: true, title: true } } } },
+      source: { select: { course: { select: { name: true, owner: { select: { name: true, email: true } } } } } },
+      copies: { orderBy: { course: { name: "asc" } }, select: { course: { select: { id: true, name: true } } } },
     },
   });
-  return assignments.map(({ course, ...assignment }) => ({
+  return assignments.map(({ course, source, copies, ...assignment }) => ({
     ...assignment,
+    source: source ? { courseName: source.course.name, ownerName: source.course.owner.name ?? source.course.owner.email } : null,
+    appliedTo: copies.map((copy) => ({ courseId: copy.course.id, courseName: copy.course.name })),
+    assistantModel: isAssistantModelChoice(assignment.assistantModel) ? assignment.assistantModel : null,
     referenceConcepts: materialIds(course.languageId, assignment.referenceConcepts),
     startsAt: assignment.startsAt?.toISOString() ?? null,
     endsAt: assignment.endsAt?.toISOString() ?? null,
@@ -190,6 +232,19 @@ export async function listBankChoices(courseId: string, languageId: string): Pro
   return bank.map(({ courses, concepts, ...problem }) => ({ ...problem, concepts: conceptNames(languageId, concepts), primaryConceptId: primaryConcept(languageId, concepts), assignmentId: courses[0]?.assignmentId ?? null }));
 }
 
+/**
+ * Classes an assignment of this course can be applied to: every other course in the same language,
+ * whoever teaches it (required courses often have many sections with different teachers).
+ */
+export async function listApplyChoices(courseId: string, languageId: string): Promise<ApplyChoice[]> {
+  const courses = await getDb().course.findMany({
+    where: { languageId, id: { not: courseId } },
+    orderBy: [{ name: "asc" }, { createdAt: "asc" }],
+    select: { id: true, name: true, term: true, owner: { select: { name: true, email: true } } },
+  });
+  return courses.map(({ owner, ...course }) => ({ ...course, ownerName: owner.name ?? owner.email }));
+}
+
 export type SaveOutcome = { ok: true; id: string } | { ok: false; reason: "not_found" } | { ok: false; reason: "invalid"; error: string };
 
 function settings(input: AssignmentInput, referenceConcepts: string[]) {
@@ -202,6 +257,7 @@ function settings(input: AssignmentInput, referenceConcepts: string[]) {
     leaveLimit: input.leaveLimit,
     testWeight: input.testWeight,
     codeHints: input.codeHints,
+    assistantModel: input.assistantModel,
     sebOnly: input.sebOnly,
     sebConfigKey: input.sebConfigKey,
     referenceConcepts,
@@ -214,9 +270,11 @@ function settings(input: AssignmentInput, referenceConcepts: string[]) {
  */
 export async function saveAssignment(course: { id: string; languageId: string }, input: AssignmentInput, teacherEmail: string, assignmentId?: string): Promise<SaveOutcome> {
   return getDb().$transaction(async (tx) => {
-    if (assignmentId && !(await tx.assignment.findFirst({ where: { id: assignmentId, courseId: course.id }, select: { id: true } }))) {
-      return { ok: false, reason: "not_found" } as const;
-    }
+    const existing = assignmentId
+      ? await tx.assignment.findFirst({ where: { id: assignmentId, courseId: course.id }, select: { id: true, sourceId: true, copies: { select: { courseId: true } } } })
+      : null;
+    if (assignmentId && !existing) return { ok: false, reason: "not_found" } as const;
+    if (existing?.sourceId) return { ok: false, reason: "invalid", error: COPY_LOCKED } as const;
     const problems = await tx.problem.findMany({ where: { id: { in: input.problemIds }, languageId: course.languageId }, select: { id: true, concepts: true } });
     if (problems.length !== input.problemIds.length) return { ok: false, reason: "invalid", error: "有題目不在題庫或不是這門課的語言" } as const;
     const taken = await tx.courseProblem.findMany({
@@ -254,16 +312,90 @@ export async function saveAssignment(course: { id: string; languageId: string },
       courseId: course.id,
       detail: { assignmentId: saved.id, problemIds: input.problemIds },
     });
+
+    // The other classes get the same assignment, kept in step with this one.
+    const targets = input.applyTo ?? existing?.copies.map((copy) => copy.courseId) ?? [];
+    const synced = await syncCopies(tx, { id: saved.id, course, data: settings(input, referenceConcepts), problemIds: input.problemIds, targets, teacherEmail });
+    if (!synced.ok) throw new CopyConflict(synced.error);
     return { ok: true, id: saved.id } as const;
+  }).catch((error: unknown) => {
+    // A class that cannot take the copy undoes the whole save.
+    if (error instanceof CopyConflict) return { ok: false, reason: "invalid", error: error.message } as const;
+    throw error;
   });
 }
 
-/** Deletes an assignment; its problems leave the course, students' attempts and grades stay. */
+/** Shown when someone tries to edit an assignment applied from another class. */
+export const COPY_LOCKED = "這份作業由其他班級套用，內容與時間跟著原作業，不能在這裡編輯；可以把它移出本班。";
+
+class CopyConflict extends Error {}
+
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["$transaction"]>[0]>[0];
+
+/**
+ * Makes the copies of an assignment match it: one per target class, with the same settings, times and
+ * problems. Classes no longer listed lose their copy (students' attempts and grades stay, as when an
+ * assignment is deleted).
+ */
+async function syncCopies(
+  tx: Tx,
+  source: { id: string; course: { id: string; languageId: string }; data: ReturnType<typeof settings>; problemIds: string[]; targets: string[]; teacherEmail: string },
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const targets = source.targets.filter((id) => id !== source.course.id);
+  const courses = targets.length > 0 ? await tx.course.findMany({ where: { id: { in: targets } }, select: { id: true, name: true, languageId: true } }) : [];
+  if (courses.length !== targets.length || courses.some((target) => target.languageId !== source.course.languageId)) {
+    return { ok: false, error: "只能套用到相同程式語言的其他班級" };
+  }
+  const removed = await tx.assignment.findMany({ where: { sourceId: source.id, courseId: { notIn: targets } }, select: { id: true, courseId: true } });
+  for (const copy of removed) {
+    await tx.assignment.delete({ where: { id: copy.id } });
+    await logRoster(tx, { actorEmail: source.teacherEmail, action: "assignment_copy_removed", courseId: copy.courseId, detail: { assignmentId: copy.id, sourceId: source.id } });
+  }
+  for (const target of courses) {
+    const copy = await tx.assignment.findUnique({ where: { sourceId_courseId: { sourceId: source.id, courseId: target.id } }, select: { id: true } });
+    const taken = await tx.courseProblem.findMany({
+      where: { courseId: target.id, problemId: { in: source.problemIds }, ...(copy ? { assignmentId: { not: copy.id } } : {}) },
+      select: { problem: { select: { title: true } }, assignment: { select: { title: true } } },
+    });
+    if (taken.length > 0) {
+      const names = taken.map((item) => `「${item.problem.title}」已在「${item.assignment.title}」`).join("、");
+      return { ok: false, error: `「${target.name}」${names}，同一題在一門課只能放在一份作業，沒有套用` };
+    }
+    const saved = copy
+      ? await tx.assignment.update({ where: { id: copy.id }, data: source.data, select: { id: true } })
+      : await tx.assignment.create({ data: { courseId: target.id, sourceId: source.id, ...source.data }, select: { id: true } });
+    await tx.courseProblem.deleteMany({ where: { assignmentId: saved.id, problemId: { notIn: source.problemIds } } });
+    for (const [order, problemId] of source.problemIds.entries()) {
+      await tx.courseProblem.upsert({
+        where: { courseId_problemId: { courseId: target.id, problemId } },
+        create: { courseId: target.id, problemId, assignmentId: saved.id, order },
+        update: { order },
+      });
+    }
+    await logRoster(tx, {
+      actorEmail: source.teacherEmail,
+      action: copy ? "assignment_copy_updated" : "assignment_applied",
+      courseId: target.id,
+      detail: { assignmentId: saved.id, sourceId: source.id, problemIds: source.problemIds },
+    });
+  }
+  return { ok: true };
+}
+
+/**
+ * Deletes an assignment; its problems leave the course, students' attempts and grades stay. Deleting
+ * the original also takes it out of every class it was applied to; deleting a copy only removes it from this class.
+ */
 export async function deleteAssignment(courseId: string, assignmentId: string, teacherEmail: string): Promise<boolean> {
   const db = getDb();
+  const assignment = await db.assignment.findFirst({ where: { id: assignmentId, courseId }, select: { sourceId: true, copies: { select: { id: true, courseId: true } } } });
+  if (!assignment) return false;
   const { count } = await db.assignment.deleteMany({ where: { id: assignmentId, courseId } });
   if (count === 0) return false;
-  await logRoster(db, { actorEmail: teacherEmail, action: "assignment_deleted", courseId, detail: { assignmentId } });
+  await logRoster(db, { actorEmail: teacherEmail, action: assignment.sourceId ? "assignment_copy_removed" : "assignment_deleted", courseId, detail: { assignmentId, sourceId: assignment.sourceId } });
+  for (const copy of assignment.copies) {
+    await logRoster(db, { actorEmail: teacherEmail, action: "assignment_copy_removed", courseId: copy.courseId, detail: { assignmentId: copy.id, sourceId: assignmentId } });
+  }
   return true;
 }
 

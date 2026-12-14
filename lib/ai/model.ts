@@ -211,6 +211,6 @@ function fakeDiagnosis({ system, history }: ModelRequest): unknown[] {
   return [];
 }
 
-export function createAssistantModel(env: NodeJS.ProcessEnv = process.env): AssistantModel {
-  return env.AI_PROVIDER === "fake" ? new FakeAssistantModel() : new ClaudeAssistantModel();
+export function createAssistantModel(env: NodeJS.ProcessEnv = process.env, modelId: string = assistantModelId(env)): AssistantModel {
+  return env.AI_PROVIDER === "fake" ? new FakeAssistantModel() : new ClaudeAssistantModel(modelId);
 }

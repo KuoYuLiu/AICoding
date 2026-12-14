@@ -6,6 +6,7 @@ import { loadCourseContext } from "@/lib/courses/materials";
 import { getDb } from "@/lib/db";
 import { getLanguage } from "@/lib/languages";
 import { SAFE_FALLBACK_REPLY, checkReply, correctionFor, longestCodeBlockLines } from "./guards";
+import { assistantModelFor } from "./models";
 import { createAssistantModel, REFUSAL_REPLY, type AssistantModel, type ChatTurn, type ModelReply, type ModelRequest } from "./model";
 import { buildAssistantSystemPrompt, SELF_STUDY_CODE_LINES } from "./prompts";
 import { conceptMap } from "@/lib/concepts/catalog";
@@ -51,7 +52,8 @@ export async function respond(
   attemptId: string,
   userId: string,
   rawMessage: string,
-  model: AssistantModel = createAssistantModel(),
+  /** Tests pass a model; otherwise the assignment's choice (lib/ai/models.ts) decides. */
+  givenModel?: AssistantModel,
   now: Date = new Date(),
   reviewDeps: StartReviewDeps = {},
 ): Promise<ChatOutcome> {
@@ -70,6 +72,7 @@ export async function respond(
       courseId: true,
       problemId: true,
       reviewOfId: true,
+      reviewOf: { select: { problemId: true } },
       reviewConceptId: true,
       keyPoints: true,
       problem: {
@@ -109,11 +112,23 @@ export async function respond(
     ? ((
         await db.courseProblem.findUnique({
           where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.problemId } },
-          select: { assignment: { select: { mode: true, referenceConcepts: true } } },
+          select: { assignment: { select: { mode: true, referenceConcepts: true, assistantModel: true } } },
         })
       )?.assignment ?? null)
     : null;
   const mode = assignment?.mode ?? "HOMEWORK";
+  // The teacher's model for the assignment; a self-study review problem follows its original problem's assignment.
+  const modelChoice =
+    attempt.reviewOf && attempt.courseId
+      ? ((
+          await db.courseProblem.findUnique({
+            where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.reviewOf.problemId } },
+            select: { assignment: { select: { assistantModel: true } } },
+          })
+        )?.assignment.assistantModel ?? null)
+      : (assignment?.assistantModel ?? null);
+  const modelId = assistantModelFor(modelChoice);
+  const model = givenModel ?? createAssistantModel(process.env, modelId);
   const diagnosing = mode === "HOMEWORK";
   // Self-study (homework only): the assistant may teach with longer examples and ask for review problems.
   const isReview = Boolean(attempt.reviewOfId);
@@ -150,7 +165,7 @@ export async function respond(
     checking ? SELF_STUDY_GREETING : GREETING,
   );
 
-  const { run, submit } = await latestRunViews(attemptId, language.id);
+  const { run, submit, terminal } = await latestRunViews(attemptId, language.id);
   const reviewConcept = isReview ? (conceptMap(language.id).get(attempt.reviewConceptId ?? "")?.name ?? attempt.reviewConceptId) : null;
   const system = buildAssistantSystemPrompt(
     {
@@ -185,6 +200,7 @@ export async function respond(
     languageHints: language.aiHints,
     run,
     submit,
+    terminal,
     weakConcepts: profile?.weak,
     masteredConcepts: profile?.mastered,
     // A teacher's preview (no course) has no student level to adapt to.
@@ -236,7 +252,7 @@ export async function respond(
 
   const saved = await db.$transaction(async (tx) => {
     const message = await tx.chatMessage.create({
-      data: { attemptId, role: "ASSISTANT", content: reply, stage, inputTokens: draft.inputTokens, outputTokens: draft.outputTokens, referenceId, taughtConceptId },
+      data: { attemptId, role: "ASSISTANT", content: reply, stage, inputTokens: draft.inputTokens, outputTokens: draft.outputTokens, referenceId, taughtConceptId, model: modelId },
       select: { id: true, createdAt: true },
     });
     await tx.attempt.update({

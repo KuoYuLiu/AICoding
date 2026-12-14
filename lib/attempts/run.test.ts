@@ -10,7 +10,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { RUNS_PER_MINUTE, runAttempt, toRunView, verdictOf } from "./run";
+import { RUNS_PER_MINUTE, runAttempt, TERMINAL_INPUT_CHARS, toRunView, verdictOf } from "./run";
 
 const SECRET_INPUT = "SECRET_INPUT_99999";
 const SECRET_OUTPUT = "SECRET_OUTPUT_4999950000";
@@ -72,6 +72,7 @@ describe("runAttempt", () => {
     const outcome = await runAttempt("a1", "u1", "submit", "print(1)", runner, now);
     if (!outcome.ok) throw new Error("expected success");
     expect(outcome.view).toMatchObject({ kind: "submit", passed: 1, total: 2, code: "print(1)" });
+    if (outcome.view.kind !== "submit") throw new Error("expected a submit view");
     expect(outcome.view.cases).toEqual([
       { index: 1, verdict: "accepted" },
       { index: 2, verdict: "runtime_error", error: { title: "數值錯誤", line: null } },
@@ -84,11 +85,34 @@ describe("runAttempt", () => {
     expect(JSON.stringify(stored.resultJson)).toContain(SECRET_INPUT);
   });
 
+  it("runs the terminal once with the student's own input, reading no test case", async () => {
+    const outcome = await runAttempt("a1", "u1", "terminal", "print(1)", runner, now, "4\n");
+    if (!outcome.ok || outcome.view.kind !== "terminal") throw new Error("expected a terminal view");
+    expect(outcome.view.result).toMatchObject({ input: "4\n", status: "ok", stdout: "10\n", stderr: "", explanation: null });
+    expect(outcome.view).toMatchObject({ passed: 1, total: 1, code: "print(1)" });
+    expect(outcome.reflection).toBeUndefined();
+    expect(db.testCase.findMany).not.toHaveBeenCalled();
+    expect(db.runRecord.create.mock.calls[0][0].data).toMatchObject({ kind: "terminal", passedCount: 1, totalCount: 1 });
+
+    // Errors come back with the beginner explanation, like a sample run.
+    const crashed = await runAttempt("a1", "u1", "terminal", "x", runner, now, SECRET_INPUT);
+    if (!crashed.ok || crashed.view.kind !== "terminal") throw new Error("expected a terminal view");
+    expect(crashed.view.result).toMatchObject({ status: "runtime_error", explanation: { title: "數值錯誤" } });
+    expect(crashed.view).toMatchObject({ passed: 0, total: 1 });
+  });
+
+  it("refuses terminal input over the limit before running anything", async () => {
+    expect(await runAttempt("a1", "u1", "terminal", "x", runner, now, "1".repeat(TERMINAL_INPUT_CHARS + 1))).toEqual({ ok: false, reason: "input_too_long" });
+    expect(db.runRecord.create).not.toHaveBeenCalled();
+  });
+
   it("limits runs per minute and says when to retry", async () => {
     db.runRecord.findMany.mockResolvedValue(
       Array.from({ length: RUNS_PER_MINUTE }, (_, i) => ({ createdAt: new Date(now.getTime() - 45_000 + i * 1000) })),
     );
     expect(await runAttempt("a1", "u1", "run", "x", runner, now)).toEqual({ ok: false, reason: "rate_limited", retryAfterSec: 15 });
+    // The terminal shares the same limit.
+    expect(await runAttempt("a1", "u1", "terminal", "x", runner, now, "1")).toEqual({ ok: false, reason: "rate_limited", retryAfterSec: 15 });
     expect(db.runRecord.create).not.toHaveBeenCalled();
   });
 
@@ -127,12 +151,14 @@ describe("hidden case reasons", () => {
 
   it("says the decimal places differ without returning either output", () => {
     const view = toRunView("submit", stored("97.88000000000001\n", "97.9\n"), "python-3", now);
+    if (view.kind !== "submit") throw new Error("expected a submit view");
     expect(view.cases[0]).toEqual({ index: 1, verdict: "wrong_answer", mismatch: { kind: "decimal_places", firstDiffLine: null } });
     expect(JSON.stringify(view)).not.toMatch(/97\.|SECRET/);
   });
 
   it("works on records stored before reasons existed", () => {
     const view = toRunView("submit", stored("", "SECRET_OUT\n"), "python-3", now);
+    if (view.kind !== "submit") throw new Error("expected a submit view");
     expect(view.cases[0]).toMatchObject({ mismatch: { kind: "no_output", firstDiffLine: null } });
     expect(JSON.stringify(view)).not.toContain("SECRET");
   });
