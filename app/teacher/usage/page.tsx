@@ -141,7 +141,7 @@ function PriceNote() {
   const batchPrice = priceOf(grader, true);
   return (
     <span data-testid="price-note">
-      以定價估算（每百萬 tokens，輸入／輸出）：AI 助理 {modelName(assistant)} US$ {assistantPrice.input}／{assistantPrice.output}；AI 評分 {modelName(grader)}，批次評分半價 US$ {batchPrice.input}／{batchPrice.output}，老師按立即評分或重改為一般價格。舊的評分紀錄以 Claude Opus 5.5 一般價格計算，對話則一律以目前的助理模型計算。快取讀取的價格低很多，所以真實成本會更低。
+      以定價估算（每百萬 tokens，輸入／輸出）：AI 助理預設 {modelName(assistant)} US$ {assistantPrice.input}／{assistantPrice.output}（作業選了其他模型時依該模型計算）；AI 評分 {modelName(grader)}，批次評分半價 US$ {batchPrice.input}／{batchPrice.output}，老師按立即評分或重改為一般價格。舊的評分紀錄以 Claude Opus 5.5 一般價格計算，功能上線前的對話以目前的預設助理模型計算。快取讀取的價格低很多，所以真實成本會更低。
     </span>
   );
 }

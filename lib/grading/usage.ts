@@ -121,7 +121,7 @@ export async function getUsageReport(ownerId: string): Promise<{ problems: Probl
         select: {
           status: true,
           problem: { select: { title: true } },
-          messages: { select: { role: true, content: true, inputTokens: true, outputTokens: true } },
+          messages: { select: { role: true, content: true, inputTokens: true, outputTokens: true, model: true } },
           grades: { select: { status: true, resultJson: true, auditLogs: { orderBy: { createdAt: "asc" }, select: { action: true, detailJson: true } } } },
         },
       },
@@ -140,12 +140,15 @@ export async function getUsageReport(ownerId: string): Promise<{ problems: Probl
       let graderInput = 0;
       let graderOutput = 0;
       let graderCost = 0;
+      let assistantCost = 0;
       let safeFallbacks = 0;
       for (const attempt of attempts) {
         for (const message of attempt.messages) {
           if (message.role === "STUDENT") studentTurns += 1;
           assistantInput += message.inputTokens ?? 0;
           assistantOutput += message.outputTokens ?? 0;
+          // Older messages did not record their model; they are priced at the current default.
+          assistantCost += estimateCostUsd(message.inputTokens ?? 0, message.outputTokens ?? 0, message.model ?? assistantModelId());
           if (message.role === "ASSISTANT" && message.content === SAFE_FALLBACK_REPLY) safeFallbacks += 1;
         }
         for (const grade of attempt.grades) {
@@ -163,8 +166,7 @@ export async function getUsageReport(ownerId: string): Promise<{ problems: Probl
         }
       }
       const started = attempts.length;
-      // Assistant messages do not record their model, so they are priced at the current assistant model.
-      const costUsd = estimateCostUsd(assistantInput, assistantOutput, assistantModelId()) + graderCost;
+      const costUsd = assistantCost + graderCost;
       rows.push({
         courseName: course.name,
         title,

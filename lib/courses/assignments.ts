@@ -5,6 +5,7 @@ import type { AssignmentMode } from "@/lib/generated/prisma/enums";
 import { logRoster } from "@/lib/roster/repository";
 import { parseSebConfigKey } from "@/lib/exam/seb";
 import { defaultReferenceIds, materialIds } from "@/lib/materials/builtin";
+import { isAssistantModelChoice, type AssistantModelChoice } from "@/lib/ai/models";
 
 /**
  * Assignments: a teacher groups problems of the bank into homework or an exam, with a start and an
@@ -32,6 +33,8 @@ export interface AssignmentInput {
   testWeight: number;
   /** Editor suggestions for students. */
   codeHints: boolean;
+  /** The AI assistant's model for this assignment; null: the platform default. */
+  assistantModel: AssistantModelChoice | null;
   /** Exam only: students must answer in Safe Exam Browser (lib/exam/seb.ts). */
   sebOnly: boolean;
   /** The exam's SEB Config Key (64 hex); null: only SEB's browser name is checked. */
@@ -79,6 +82,11 @@ export function parseAssignmentInput(body: unknown): Parsed {
   // Missing: on for homework, off for an exam.
   const codeHints = typeof data.codeHints === "boolean" ? data.codeHints : data.mode !== "EXAM";
 
+  if (data.assistantModel !== undefined && data.assistantModel !== null && data.assistantModel !== "" && !isAssistantModelChoice(data.assistantModel)) {
+    return { ok: false, error: "請選擇 AI 助理模型" };
+  }
+  const assistantModel = isAssistantModelChoice(data.assistantModel) ? data.assistantModel : null;
+
   if (data.sebOnly !== undefined && typeof data.sebOnly !== "boolean") return { ok: false, error: "資料格式錯誤" };
   const sebOnly = data.mode === "EXAM" && data.sebOnly === true;
   const configKey = parseSebConfigKey(data.sebConfigKey);
@@ -99,7 +107,7 @@ export function parseAssignmentInput(body: unknown): Parsed {
     if (referenceConcepts.length > ASSIGNMENT_LIMITS.references) return { ok: false, error: `參考教材最多 ${ASSIGNMENT_LIMITS.references} 份` };
   }
 
-  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, sebOnly, sebConfigKey, problemIds, referenceConcepts } };
+  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, assistantModel, sebOnly, sebConfigKey, problemIds, referenceConcepts } };
 }
 
 export type AssignmentState = "upcoming" | "open" | "closed";
@@ -123,6 +131,7 @@ export interface TeacherAssignment {
   leaveLimit: number;
   testWeight: number;
   codeHints: boolean;
+  assistantModel: AssistantModelChoice | null;
   sebOnly: boolean;
   sebConfigKey: string | null;
   /** Built-in reference materials kept for the assignment (knowledge point ids that have a material). */
@@ -160,6 +169,7 @@ export async function listAssignments(courseId: string, now: Date = new Date()):
       leaveLimit: true,
       testWeight: true,
       codeHints: true,
+      assistantModel: true,
       sebOnly: true,
       sebConfigKey: true,
       referenceConcepts: true,
@@ -169,6 +179,7 @@ export async function listAssignments(courseId: string, now: Date = new Date()):
   });
   return assignments.map(({ course, ...assignment }) => ({
     ...assignment,
+    assistantModel: isAssistantModelChoice(assignment.assistantModel) ? assignment.assistantModel : null,
     referenceConcepts: materialIds(course.languageId, assignment.referenceConcepts),
     startsAt: assignment.startsAt?.toISOString() ?? null,
     endsAt: assignment.endsAt?.toISOString() ?? null,
@@ -202,6 +213,7 @@ function settings(input: AssignmentInput, referenceConcepts: string[]) {
     leaveLimit: input.leaveLimit,
     testWeight: input.testWeight,
     codeHints: input.codeHints,
+    assistantModel: input.assistantModel,
     sebOnly: input.sebOnly,
     sebConfigKey: input.sebConfigKey,
     referenceConcepts,

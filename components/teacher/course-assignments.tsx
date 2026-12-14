@@ -12,6 +12,7 @@ import { formatAssignmentWindow } from "@/lib/format/time";
 import { LoadingProgress } from "@/components/ui/loading-progress";
 import { fetchJsonWithProgress } from "@/lib/progress/fetch";
 import { expectedMsForItems } from "@/lib/progress/progress";
+import { ASSISTANT_COST_PER_ATTEMPT_USD, ASSISTANT_MODEL_CHOICES, type AssistantModelChoice } from "@/lib/ai/models";
 import { effectiveReferences, ReferencePicker, splitReferences, type ReferenceChoice } from "@/components/teacher/reference-picker";
 
 /** About how many problems a language has in the bank, for the loading estimate before the size is known. */
@@ -28,6 +29,7 @@ interface Draft {
   leaveLimit: string;
   testWeight: string;
   codeHints: boolean;
+  assistantModel: AssistantModelChoice;
   sebOnly: boolean;
   sebConfigKey: string;
   problemIds: string[];
@@ -35,7 +37,7 @@ interface Draft {
   references: string[] | null;
 }
 
-const EMPTY: Draft = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, sebOnly: false, sebConfigKey: "", problemIds: [], references: null };
+const EMPTY: Omit<Draft, "assistantModel"> = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, sebOnly: false, sebConfigKey: "", problemIds: [], references: null };
 
 const field =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
@@ -66,10 +68,13 @@ export function CourseAssignments({
   languageId,
   assignments,
   referenceChoices = [],
+  defaultAssistantModel = "haiku",
 }: {
   courseId: string;
   languageId: string;
   assignments: TeacherAssignment[];
+  /** The platform's assistant model, preselected for a new assignment and for ones saved before the choice existed. */
+  defaultAssistantModel?: AssistantModelChoice;
   /** The language's built-in reference materials; empty when it has none yet. */
   referenceChoices?: ReferenceChoice[];
 }) {
@@ -117,6 +122,7 @@ export function CourseAssignments({
         leaveLimit: String(assignment.leaveLimit),
         testWeight: String(assignment.testWeight),
         codeHints: assignment.codeHints,
+        assistantModel: assignment.assistantModel ?? defaultAssistantModel,
         sebOnly: assignment.sebOnly,
         sebConfigKey: assignment.sebConfigKey ?? "",
         problemIds: assignment.problems.map((problem) => problem.id),
@@ -139,7 +145,7 @@ export function CourseAssignments({
               type="button"
               onClick={() => {
                 setNotice(null);
-                setEditing({ id: null, draft: EMPTY });
+                setEditing({ id: null, draft: { ...EMPTY, assistantModel: defaultAssistantModel } });
               }}
               className={primary}
             >
@@ -283,6 +289,11 @@ function AssignmentCard({
           <p data-testid="assignment-hints" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
             語法提示：{assignment.codeHints ? "開" : "關"}
           </p>
+          {assignment.assistantModel && (
+            <p data-testid="assignment-model" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+              AI 助理：{ASSISTANT_MODEL_CHOICES[assignment.assistantModel].name}
+            </p>
+          )}
           {referenceTitles.length > 0 && (
             <p data-testid="assignment-references" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
               參考教材：
@@ -445,6 +456,7 @@ function AssignmentForm({
           leaveLimit: Number(draft.leaveLimit),
           testWeight: Number(draft.testWeight),
           codeHints: draft.codeHints,
+          assistantModel: draft.assistantModel,
           sebOnly: draft.mode === "EXAM" && draft.sebOnly,
           sebConfigKey: draft.mode === "EXAM" && draft.sebOnly ? draft.sebConfigKey : "",
           problemIds: draft.problemIds,
@@ -510,6 +522,7 @@ function AssignmentForm({
           <span className="block text-xs text-zinc-500">學生打字時列出關鍵字、常用函式和自己用過的名稱，按 Tab 套用。考試預設關閉。</span>
         </span>
       </label>
+      <AssistantModelField value={draft.assistantModel} onChange={(value) => set("assistantModel", value)} />
       {draft.mode === "HOMEWORK" && (
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" checked={draft.leaveGuard} onChange={(event) => set("leaveGuard", event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" />
@@ -730,5 +743,42 @@ function AssignmentForm({
         </button>
       </div>
     </form>
+  );
+}
+
+const MODEL_NOTES: Record<AssistantModelChoice, string> = {
+  haiku: "費用低。引導大致可以，但偶爾會算錯行號、跳過或拖長學習反饋。",
+  sonnet: "引導較細緻、較能照規則收尾。費用約 Haiku 的 4 倍。",
+};
+
+const usd = (amount: number) => `US$${amount.toFixed(2)}`;
+
+/** The assistant's model for the assignment, with what each costs per student and problem. */
+function AssistantModelField({ value, onChange }: { value: AssistantModelChoice; onChange: (value: AssistantModelChoice) => void }) {
+  const choices = Object.keys(ASSISTANT_MODEL_CHOICES) as AssistantModelChoice[];
+  return (
+    <fieldset className="text-sm">
+      <legend>AI 助理模型</legend>
+      <div className="mt-1 grid gap-2 sm:grid-cols-2">
+        {choices.map((choice) => (
+          <label
+            key={choice}
+            className={`flex cursor-pointer items-start gap-2 rounded-lg border p-3 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500/40 ${
+              value === choice ? "border-indigo-500 bg-indigo-50/60 dark:border-indigo-400 dark:bg-indigo-500/10" : "border-zinc-200 dark:border-zinc-800"
+            }`}
+          >
+            <input type="radio" name="assistant-model" value={choice} checked={value === choice} onChange={() => onChange(choice)} data-testid={`assistant-model-${choice}`} className="mt-0.5 h-4 w-4 border-zinc-300 text-indigo-600" />
+            <span>
+              <span className="font-medium">{ASSISTANT_MODEL_CHOICES[choice].name}</span>
+              <span className="block text-xs text-zinc-500">{MODEL_NOTES[choice]}</span>
+              <span className="block text-xs text-zinc-500 tabular-nums">
+                每位學生每題約 {usd(ASSISTANT_COST_PER_ATTEMPT_USD[choice])}；40 人各 2 題約 {usd(ASSISTANT_COST_PER_ATTEMPT_USD[choice] * 80)}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <span className="mt-1 block text-xs text-zinc-500">費用依試辦用量估計，實際依對話長短而定，可在「AI 用量」頁查看。AI 評分固定用 Claude Opus 5.5，不受這裡影響。</span>
+    </fieldset>
   );
 }
