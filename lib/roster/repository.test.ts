@@ -8,7 +8,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { BIND_FAILURE_LIMIT, bindStudent, changeRosterEntry, generateJoinCode, importRoster, linkRosterCourses, needsBinding, normalizeJoinCode } from "./repository";
+import { BIND_FAILURE_LIMIT, bindStudent, changeRosterEntry, generateJoinCode, importRoster, joinWithCode, linkRosterCourses, needsBinding, normalizeJoinCode } from "./repository";
 
 const STUDENT = { id: "u1", email: "s@example.test" };
 const input = { joinCode: "abc 234", studentNumber: "b11200001", name: "王 小明" };
@@ -71,6 +71,59 @@ describe("bindStudent", () => {
     db.rosterEntry.findUnique.mockImplementation(async ({ where }: { where: Where }) => (where.courseId_userId ? { studentNumber: "B11200001", name: "王小明" } : null));
     expect(await bindStudent(STUDENT, { ...input, studentNumber: "B2" })).toMatchObject({ ok: true, membership: { courseId: "c1", studentNumber: "B11200001" } });
     expect(db.rosterEntry.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("joinWithCode", () => {
+  const HELD = { courseId: "c0", studentNumber: "B11200001", name: "王小明" };
+  const rosterOf = (entries: { id: string; studentNumber: string; name: string; userId: string | null }[]) =>
+    db.rosterEntry.findMany.mockImplementation(async ({ where }: { where: { userId?: string | null; courseId?: string } }) =>
+      where.userId === "u1" ? [HELD] : where.courseId === "c1" ? entries : [],
+    );
+  const whys = () => db.rosterLog.create.mock.calls.map((call) => call[0].data.detailJson.why);
+
+  it("joins with the number and name the account already holds", async () => {
+    rosterOf([{ id: "r1", studentNumber: "B11200001", name: "王 小明", userId: null }]);
+    expect(await joinWithCode(STUDENT, "abc 234")).toEqual({
+      ok: true,
+      membership: { courseId: "c1", courseName: "程式設計", term: "115-1", studentNumber: "B11200001", name: "王 小明" },
+    });
+    expect(db.rosterEntry.updateMany).toHaveBeenCalledWith({ where: { id: "r1", userId: null }, data: { userId: "u1", boundAt: expect.any(Date) } });
+    expect(db.rosterLog.create.mock.calls[0][0].data).toMatchObject({ action: "bound", courseId: "c1", studentNumber: "B11200001", detailJson: { via: "code_only" } });
+  });
+
+  it("needs the student number and name for the first course", async () => {
+    db.rosterEntry.findMany.mockResolvedValue([]);
+    expect(await joinWithCode(STUDENT, "ABC234")).toEqual({ ok: false, reason: "needs_identity" });
+    expect(await joinWithCode(STUDENT, " ")).toEqual({ ok: false, reason: "invalid_input" });
+    expect(db.rosterLog.create).not.toHaveBeenCalled();
+  });
+
+  it("returns the membership of a course already joined", async () => {
+    db.rosterEntry.findMany.mockResolvedValue([{ ...HELD, courseId: "c1" }]);
+    expect(await joinWithCode(STUDENT, "ABC234")).toMatchObject({ ok: true, membership: { courseId: "c1" } });
+    expect(db.rosterEntry.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("says what is wrong with the student's own entry and counts the failure", async () => {
+    rosterOf([]);
+    expect(await joinWithCode(STUDENT, "WRONG1")).toEqual({ ok: false, reason: "join_code" });
+    expect(await joinWithCode(STUDENT, "ABC234")).toEqual({ ok: false, reason: "not_on_roster", studentNumber: "B11200001" });
+    rosterOf([{ id: "r1", studentNumber: "B11200001", name: "王大明", userId: null }]);
+    expect(await joinWithCode(STUDENT, "ABC234")).toEqual({ ok: false, reason: "name_differs", studentNumber: "B11200001" });
+    rosterOf([{ id: "r1", studentNumber: "B11200001", name: "王小明", userId: "someone-else" }]);
+    expect(await joinWithCode(STUDENT, "ABC234")).toEqual({ ok: false, reason: "taken", studentNumber: "B11200001" });
+    expect(whys()).toEqual(["join_code", "not_on_roster", "name_differs", "taken"]);
+    expect(db.rosterEntry.updateMany).not.toHaveBeenCalled();
+
+    db.rosterLog.count.mockResolvedValueOnce(BIND_FAILURE_LIMIT);
+    expect(await joinWithCode(STUDENT, "ABC234")).toEqual({ ok: false, reason: "rate_limited" });
+  });
+
+  it("does not bind twice when another account wins the race", async () => {
+    rosterOf([{ id: "r1", studentNumber: "B11200001", name: "王小明", userId: null }]);
+    db.rosterEntry.updateMany.mockResolvedValue({ count: 0 });
+    expect(await joinWithCode(STUDENT, "ABC234")).toMatchObject({ ok: false, reason: "taken" });
   });
 });
 

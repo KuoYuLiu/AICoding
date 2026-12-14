@@ -6,11 +6,17 @@ import { useState, type FormEvent } from "react";
 const input =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
 
-/** The student joins a course: the join code picks the course, student number and name the roster entry. */
-export function JoinCourseForm({ email, first }: { email: string; first: boolean }) {
+/**
+ * The student joins a course: the join code picks the course, student number and name the roster entry.
+ * A student who has bound a number already (identity) types the code alone; the fields come back only
+ * when they choose to join under another number or name.
+ */
+export function JoinCourseForm({ email, first, identity }: { email: string; first: boolean; identity?: { studentNumber: string; name: string } }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [manual, setManual] = useState(!identity);
+  const codeOnly = Boolean(identity) && !manual;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,7 +27,7 @@ export function JoinCourseForm({ email, first }: { email: string; first: boolean
       const response = await fetch("/api/roster/bind", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ joinCode: form.get("joinCode"), studentNumber: form.get("studentNumber"), name: form.get("name") }),
+        body: JSON.stringify(codeOnly ? { joinCode: form.get("joinCode") } : { joinCode: form.get("joinCode"), studentNumber: form.get("studentNumber"), name: form.get("name") }),
       });
       if (!response.ok) {
         const data = (await response.json().catch(() => ({}))) as { error?: string };
@@ -46,14 +52,23 @@ export function JoinCourseForm({ email, first }: { email: string; first: boolean
         <input name="joinCode" required autoComplete="off" autoCapitalize="characters" className={`${input} uppercase tracking-widest`} />
         <span className="mt-1 block text-xs font-normal text-zinc-500">老師在課堂上公布的 6 碼代碼。</span>
       </label>
-      <label className="block text-sm font-medium">
-        學號
-        <input name="studentNumber" required autoComplete="off" className={input} />
-      </label>
-      <label className="block text-sm font-medium">
-        姓名
-        <input name="name" required autoComplete="name" className={input} />
-      </label>
+      {codeOnly && identity ? (
+        <p data-testid="join-identity" className="rounded-lg bg-zinc-50 px-3 py-2 text-sm text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300">
+          以學號 <span className="font-medium text-zinc-900 dark:text-zinc-100">{identity.studentNumber}</span>、姓名{" "}
+          <span className="font-medium text-zinc-900 dark:text-zinc-100">{identity.name}</span> 加入，不用再輸入。
+        </p>
+      ) : (
+        <>
+          <label className="block text-sm font-medium">
+            學號
+            <input name="studentNumber" required autoComplete="off" className={input} />
+          </label>
+          <label className="block text-sm font-medium">
+            姓名
+            <input name="name" required autoComplete="name" className={input} />
+          </label>
+        </>
+      )}
       {error && (
         <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
           {error}
@@ -66,6 +81,18 @@ export function JoinCourseForm({ email, first }: { email: string; first: boolean
       >
         {busy ? "加入中…" : "加入課程"}
       </button>
+      {identity && (
+        <button
+          type="button"
+          onClick={() => {
+            setManual(!manual);
+            setError(null);
+          }}
+          className="text-sm text-indigo-700 underline-offset-2 outline-none hover:underline focus-visible:rounded focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:text-indigo-300"
+        >
+          {manual ? "改回只輸入課程代碼" : "這門課名單上的學號或姓名不同？改用學號和姓名加入"}
+        </button>
+      )}
     </form>
   );
 
@@ -76,7 +103,7 @@ export function JoinCourseForm({ email, first }: { email: string; first: boolean
           加入其他課程
         </summary>
         <div className="max-w-md px-5 pb-5">
-          <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">名單上有你學號和姓名的課程會自動出現。課程沒出現（例如名單上的姓名不同），再用老師公布的課程代碼加入。</p>
+          <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">名單上有你學號和姓名的課程會自動出現。課程沒出現時，輸入老師公布的課程代碼加入。</p>
           {form}
         </div>
       </details>

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
   bind: vi.fn(),
+  joinWithCode: vi.fn(),
   importRoster: vi.fn(),
   change: vi.fn(),
   getCourse: vi.fn(),
@@ -10,7 +11,7 @@ const mocks = vi.hoisted(() => ({
   setJoinCode: vi.fn(),
 }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
-vi.mock("@/lib/roster/repository", () => ({ bindStudent: mocks.bind, importRoster: mocks.importRoster, changeRosterEntry: mocks.change }));
+vi.mock("@/lib/roster/repository", () => ({ bindStudent: mocks.bind, joinWithCode: mocks.joinWithCode, importRoster: mocks.importRoster, changeRosterEntry: mocks.change }));
 vi.mock("@/lib/courses/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/courses/repository")>()),
   getStaffCourse: mocks.getCourse,
@@ -52,6 +53,23 @@ describe("POST /api/roster/bind", () => {
     const ok = await bind(post({ studentNumber: "B1", name: "王小明", joinCode: "ABC234", extra: 1 }));
     expect(await ok.json()).toEqual({ courseId: "c1" });
     expect(mocks.bind).toHaveBeenLastCalledWith({ id: "s1", email: "s@example.test" }, { studentNumber: "B1", name: "王小明", joinCode: "ABC234" });
+  });
+
+  it("joins with the code alone when no student number and name are sent", async () => {
+    mocks.auth.mockResolvedValue(STUDENT);
+    mocks.joinWithCode.mockResolvedValueOnce({ ok: true, membership: { courseId: "c2" } });
+    expect(await (await bind(post({ joinCode: "ABC234", studentNumber: " ", name: "" }))).json()).toEqual({ courseId: "c2" });
+    expect(mocks.joinWithCode).toHaveBeenLastCalledWith({ id: "s1", email: "s@example.test" }, "ABC234");
+    expect(mocks.bind).not.toHaveBeenCalled();
+
+    mocks.joinWithCode.mockResolvedValueOnce({ ok: false, reason: "not_on_roster", studentNumber: "B11200001" });
+    const missing = await bind(post({ joinCode: "ABC234" }));
+    expect(missing.status).toBe(400);
+    expect(await missing.json()).toMatchObject({ reason: "not_on_roster", error: expect.stringContaining("名單上沒有你的學號 B11200001") });
+    mocks.joinWithCode.mockResolvedValueOnce({ ok: false, reason: "rate_limited" });
+    expect((await bind(post({ joinCode: "ABC234" }))).status).toBe(429);
+    mocks.joinWithCode.mockResolvedValueOnce({ ok: false, reason: "needs_identity" });
+    expect(await (await bind(post({ joinCode: "ABC234" }))).json()).toMatchObject({ reason: "needs_identity" });
   });
 });
 

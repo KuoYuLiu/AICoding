@@ -106,6 +106,61 @@ export async function bindStudent(user: { id: string; email: string }, input: Bi
   return { ok: true, membership: membership({ studentNumber, name: entry.name }) };
 }
 
+export type JoinOutcome =
+  | { ok: true; membership: Membership }
+  | { ok: false; reason: "invalid_input" | "rate_limited" | "needs_identity" | "join_code" }
+  | { ok: false; reason: "not_on_roster" | "name_differs" | "taken"; studentNumber: string };
+
+/**
+ * A student who has already bound a student number joins another course with its code alone: the
+ * roster entry is the one with the number (and name) the account already holds. Because the student is
+ * known, failures say what is wrong with their own entry; they still count towards the same limit.
+ * Several numbers (e.g. two schools) are tried in the order they were bound.
+ */
+export async function joinWithCode(user: { id: string; email: string }, rawJoinCode: string): Promise<JoinOutcome> {
+  const db = getDb();
+  const joinCode = normalizeJoinCode(rawJoinCode);
+  if (!joinCode) return { ok: false, reason: "invalid_input" };
+  const held = await db.rosterEntry.findMany({ where: { userId: user.id }, orderBy: { boundAt: "asc" }, select: { courseId: true, studentNumber: true, name: true } });
+  if (held.length === 0) return { ok: false, reason: "needs_identity" };
+
+  const since = new Date(Date.now() - BIND_FAILURE_WINDOW_MS);
+  const failures = await db.rosterLog.count({ where: { actorEmail: user.email, action: "bind_failed", createdAt: { gte: since } } });
+  if (failures >= BIND_FAILURE_LIMIT) return { ok: false, reason: "rate_limited" };
+
+  const ownNumber = held[0].studentNumber;
+  const fail = async (reason: "join_code" | "not_on_roster" | "name_differs" | "taken", courseId: string | null): Promise<JoinOutcome> => {
+    await logRoster(db, { actorEmail: user.email, action: "bind_failed", courseId, studentNumber: ownNumber, detail: { why: reason, via: "code_only" } });
+    if (reason === "join_code") return { ok: false, reason };
+    return { ok: false, reason, studentNumber: ownNumber };
+  };
+  const course = await db.course.findUnique({ where: { joinCode }, select: { id: true, name: true, term: true } });
+  if (!course) return fail("join_code", null);
+  const membership = (entry: { studentNumber: string; name: string }): Membership => ({ courseId: course.id, courseName: course.name, term: course.term, ...entry });
+
+  const own = held.find((entry) => entry.courseId === course.id);
+  if (own) return { ok: true, membership: membership(own) };
+
+  const numbers = [...new Set(held.map((entry) => entry.studentNumber))];
+  const entries = await db.rosterEntry.findMany({ where: { courseId: course.id, studentNumber: { in: numbers } }, select: { id: true, studentNumber: true, name: true, userId: true } });
+  if (entries.length === 0) return fail("not_on_roster", course.id);
+  const sameName = numbers.flatMap((number) =>
+    entries.filter((entry) => entry.studentNumber === number && held.some((mine) => mine.studentNumber === number && namesMatch(mine.name, entry.name))),
+  );
+  if (sameName.length === 0) return fail("name_differs", course.id);
+
+  for (const entry of sameName) {
+    if (entry.userId) continue;
+    const bound = await db.$transaction(async (tx) => {
+      const { count } = await tx.rosterEntry.updateMany({ where: { id: entry.id, userId: null }, data: { userId: user.id, boundAt: new Date() } });
+      if (count === 1) await logRoster(tx, { actorEmail: user.email, action: "bound", courseId: course.id, studentNumber: entry.studentNumber, detail: { via: "code_only" } });
+      return count === 1;
+    }).catch(() => false); // e.g. joined a moment ago in another tab (courseId_userId is unique)
+    if (bound) return { ok: true, membership: membership({ studentNumber: entry.studentNumber, name: entry.name }) };
+  }
+  return fail("taken", course.id);
+}
+
 /** A course the student was added to on their own, because its roster lists the same student number and name. */
 export interface LinkedCourse {
   courseId: string;
