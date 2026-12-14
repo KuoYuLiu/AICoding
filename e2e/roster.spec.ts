@@ -6,10 +6,13 @@ test.describe.configure({ mode: "serial" });
 
 const LINKED_COURSE = "e2e-roster-linked";
 const OTHER_NAME_COURSE = "e2e-roster-other-name";
+const CODE_ONLY_COURSE = "e2e-roster-code-only";
+const NOT_LISTED_COURSE = "e2e-roster-not-listed";
+const EXTRA_COURSES = [LINKED_COURSE, OTHER_NAME_COURSE, CODE_ONLY_COURSE, NOT_LISTED_COURSE];
 test.beforeAll(() =>
   withDb(async (db) => {
-    await db.query(`DELETE FROM "Course" WHERE id = ANY($1)`, [[LINKED_COURSE, OTHER_NAME_COURSE]]);
-    await db.query(`DELETE FROM "RosterLog" WHERE "courseId" = ANY($1)`, [[LINKED_COURSE, OTHER_NAME_COURSE]]);
+    await db.query(`DELETE FROM "Course" WHERE id = ANY($1)`, [EXTRA_COURSES]);
+    await db.query(`DELETE FROM "RosterLog" WHERE "courseId" = ANY($1)`, [EXTRA_COURSES]);
   }),
 );
 
@@ -103,6 +106,48 @@ test("teacher opens a course, imports the roster and a new student joins with th
   await expect(student.getByTestId("courses-linked")).toHaveCount(0);
   await expect(student.getByTestId("student-course")).toHaveCount(2);
   await expect(student.getByTestId("course-linked")).toHaveCount(0);
+
+  // Having bound a number, the student joins another course with its code alone.
+  await withDb(async (db) => {
+    for (const [id, name, joinCode] of [
+      [CODE_ONLY_COURSE, "計算機概論", "E2ECD2"],
+      [NOT_LISTED_COURSE, "網頁設計", "E2ENL3"],
+    ]) {
+      await db.query(`INSERT INTO "Course" (id, name, term, "languageId", "ownerId", "joinCode", "updatedAt") VALUES ($1, $2, '115-2', 'python-3', $3, $4, now())`, [id, name, E2E_TEACHER.id, joinCode]);
+    }
+    await db.query(`UPDATE "Course" SET "joinCode" = 'E2EON4' WHERE id = $1`, [OTHER_NAME_COURSE]);
+  });
+  const joinOther = student.getByText("加入其他課程");
+  await joinOther.click();
+  await expect(student.getByTestId("join-identity")).toContainText(`以學號 ${E2E_NEW_STUDENT_NUMBER}、姓名 ${E2E_NEW_STUDENT.name} 加入`);
+  await expect(student.getByRole("textbox", { name: "學號", exact: true })).toHaveCount(0);
+  const otherCode = student.getByRole("textbox", { name: "課程代碼" });
+  const alert = student.getByRole("alert").filter({ hasText: /\S/ });
+  await otherCode.fill("e2enl3");
+  await student.getByRole("button", { name: "加入課程" }).click();
+  await expect(alert).toContainText(`這門課的名單上沒有你的學號 ${E2E_NEW_STUDENT_NUMBER}`);
+  await student.screenshot({ path: "test-results/roster-code-only-not-listed.png", fullPage: true });
+  await otherCode.fill("E2EON4");
+  await student.getByRole("button", { name: "加入課程" }).click();
+  await expect(alert).toContainText("姓名和你綁定的姓名不同");
+  // The fields come back for a course that lists the student under another number or name.
+  await student.getByRole("button", { name: /改用學號和姓名加入/ }).click();
+  await expect(student.getByRole("textbox", { name: "學號", exact: true })).toBeVisible();
+  await expect(alert).toHaveCount(0);
+  await student.getByRole("button", { name: "改回只輸入課程代碼" }).click();
+  // The roster was imported after the page opened, so only the code adds the course.
+  await withDb((db) =>
+    db.query(`INSERT INTO "RosterEntry" (id, "courseId", "studentNumber", name, "updatedAt") VALUES ($1 || '-r', $1, $2, $3, now())`, [CODE_ONLY_COURSE, E2E_NEW_STUDENT_NUMBER, E2E_NEW_STUDENT.name]),
+  );
+  await otherCode.fill("E2ECD2");
+  await student.screenshot({ path: "test-results/roster-code-only.png", fullPage: true });
+  await student.getByRole("button", { name: "加入課程" }).click();
+  await expect(student).toHaveURL(new RegExp(`/courses/${CODE_ONLY_COURSE}/`));
+  await student.goto("/");
+  await expect(student.getByTestId("student-course").filter({ hasText: "計算機概論" })).toBeVisible();
+  const codeOnlyLog = await withDb(async (db) => (await db.query(`SELECT action, "detailJson" FROM "RosterLog" WHERE "courseId" = $1`, [CODE_ONLY_COURSE])).rows);
+  expect(codeOnlyLog).toEqual([{ action: "bound", detailJson: { via: "code_only" } }]);
+  await withDb((db) => db.query(`DELETE FROM "Course" WHERE id = ANY($1)`, [[CODE_ONLY_COURSE, NOT_LISTED_COURSE]]));
 
   // The teacher sees the binding on the course page and the course list, and can undo it.
   await teacher.reload();
