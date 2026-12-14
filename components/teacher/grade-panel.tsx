@@ -6,6 +6,7 @@ import { useState } from "react";
 import { GradeStatusBadge } from "@/components/ui/grade-status-badge";
 import { computeExamScore, computeTotal, DIMENSIONS, LEVEL_LABELS } from "@/lib/grading/rubric";
 import type { GradeVersionView, ReviewAction } from "@/lib/grading/review";
+import { heldReasons } from "@/lib/grading/auto-publish-rules";
 
 const ACTION_LABELS: Record<string, string> = {
   ai_queued: "排入 AI 批次評分",
@@ -19,6 +20,8 @@ const ACTION_LABELS: Record<string, string> = {
   exam_locked: "考試離開次數達上限，0 分鎖定",
   exam_unlocked: "老師解鎖考試",
   exam_no_answer: "考試結束時沒有作答，0 分",
+  auto_published: "直接套用 AI 評分，已公佈",
+  auto_publish_held: "直接套用 AI 評分：留給老師審核",
 };
 
 const time = formatTaipeiShort;
@@ -29,6 +32,8 @@ export function GradePanel({ grades, canPublish = true }: { grades: GradeVersion
   const current = grades[0];
   const result = current?.result ?? null;
   const editable = current?.status === "AI_GRADED" || current?.status === "TEACHER_CONFIRMED";
+  const heldFor = heldReasons(current?.audit.findLast((entry) => entry.action === "auto_publish_held")?.detail);
+  const autoPublished = current?.status === "PUBLISHED" && (current?.audit.some((entry) => entry.action === "auto_published") ?? false);
 
   const initialLevels = Object.fromEntries((result?.dimensions ?? []).map((item) => [item.name, item.level]));
   const initialComments = Object.fromEntries((result?.dimensions ?? []).map((item) => [item.name, item.comment]));
@@ -124,6 +129,22 @@ export function GradePanel({ grades, canPublish = true }: { grades: GradeVersion
             {busy === "retry" ? "評分中…" : current.queued ? "立即評分" : "重新執行 AI 評分"}
           </button>
         </div>
+      )}
+
+      {heldFor.length > 0 && current.status === "AI_GRADED" && (
+        <div role="note" data-testid="auto-publish-held" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+          <p>這份作業設定直接套用 AI 評分，這份留給你審核，原因：</p>
+          <ul className="mt-1 list-disc pl-5">
+            {heldFor.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {autoPublished && (
+        <p role="note" data-testid="auto-published" className="rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900">
+          這份成績由 AI 評分直接公佈（作業設定直接套用 AI 評分，沒有需要審核的情況）。
+        </p>
       )}
 
       {exam && (

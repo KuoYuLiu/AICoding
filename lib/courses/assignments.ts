@@ -6,6 +6,7 @@ import { logRoster } from "@/lib/roster/repository";
 import { parseSebConfigKey } from "@/lib/exam/seb";
 import { defaultReferenceIds, materialIds } from "@/lib/materials/builtin";
 import { isAssistantModelChoice, type AssistantModelChoice } from "@/lib/ai/models";
+import { AUTO_PUBLISH_DEFAULTS } from "@/lib/grading/auto-publish-rules";
 
 /**
  * Assignments: a teacher groups problems of the bank into homework or an exam, with a start and an
@@ -37,6 +38,10 @@ export interface AssignmentInput {
   codeHints: boolean;
   /** The AI assistant's model for this assignment; null: the platform default. */
   assistantModel: AssistantModelChoice | null;
+  /** Apply AI grades directly; grades at or above `autoPublishHigh`, at or below `autoPublishLow`, or with any concern stay for review (lib/grading/auto-publish.ts). */
+  autoPublish: boolean;
+  autoPublishHigh: number;
+  autoPublishLow: number;
   /** Exam only: students must answer in Safe Exam Browser (lib/exam/seb.ts). */
   sebOnly: boolean;
   /** The exam's SEB Config Key (64 hex); null: only SEB's browser name is checked. */
@@ -94,6 +99,15 @@ export function parseAssignmentInput(body: unknown): Parsed {
   }
   const assistantModel = isAssistantModelChoice(data.assistantModel) ? data.assistantModel : null;
 
+  if (data.autoPublish !== undefined && typeof data.autoPublish !== "boolean") return { ok: false, error: "資料格式錯誤" };
+  const autoPublish = data.autoPublish === true;
+  const autoPublishHigh = Number(data.autoPublishHigh ?? AUTO_PUBLISH_DEFAULTS.high);
+  const autoPublishLow = Number(data.autoPublishLow ?? AUTO_PUBLISH_DEFAULTS.low);
+  if (![autoPublishHigh, autoPublishLow].every((value) => Number.isInteger(value) && value >= 0 && value <= 100)) {
+    return { ok: false, error: "直接套用 AI 評分的分數門檻要是 0 到 100 的整數" };
+  }
+  if (autoPublishLow >= autoPublishHigh) return { ok: false, error: "直接套用 AI 評分：低分門檻要小於高分門檻" };
+
   if (data.sebOnly !== undefined && typeof data.sebOnly !== "boolean") return { ok: false, error: "資料格式錯誤" };
   const sebOnly = data.mode === "EXAM" && data.sebOnly === true;
   const configKey = parseSebConfigKey(data.sebConfigKey);
@@ -122,7 +136,7 @@ export function parseAssignmentInput(body: unknown): Parsed {
     if (applyTo.length > ASSIGNMENT_LIMITS.applyTo) return { ok: false, error: `一次最多套用到 ${ASSIGNMENT_LIMITS.applyTo} 個班級` };
   }
 
-  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, assistantModel, sebOnly, sebConfigKey, problemIds, referenceConcepts, applyTo } };
+  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, assistantModel, autoPublish, autoPublishHigh, autoPublishLow, sebOnly, sebConfigKey, problemIds, referenceConcepts, applyTo } };
 }
 
 export type AssignmentState = "upcoming" | "open" | "closed";
@@ -147,6 +161,9 @@ export interface TeacherAssignment {
   testWeight: number;
   codeHints: boolean;
   assistantModel: AssistantModelChoice | null;
+  autoPublish: boolean;
+  autoPublishHigh: number;
+  autoPublishLow: number;
   sebOnly: boolean;
   sebConfigKey: string | null;
   /** Built-in reference materials kept for the assignment (knowledge point ids that have a material). */
@@ -197,6 +214,9 @@ export async function listAssignments(courseId: string, now: Date = new Date()):
       testWeight: true,
       codeHints: true,
       assistantModel: true,
+      autoPublish: true,
+      autoPublishHigh: true,
+      autoPublishLow: true,
       sebOnly: true,
       sebConfigKey: true,
       referenceConcepts: true,
@@ -258,6 +278,9 @@ function settings(input: AssignmentInput, referenceConcepts: string[]) {
     testWeight: input.testWeight,
     codeHints: input.codeHints,
     assistantModel: input.assistantModel,
+    autoPublish: input.autoPublish,
+    autoPublishHigh: input.autoPublishHigh,
+    autoPublishLow: input.autoPublishLow,
     sebOnly: input.sebOnly,
     sebConfigKey: input.sebConfigKey,
     referenceConcepts,

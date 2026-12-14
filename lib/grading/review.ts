@@ -364,6 +364,8 @@ export const ACTION_LABELS: Record<string, string> = {
   exam_locked: "考試離開次數達上限，0 分鎖定",
   exam_unlocked: "老師解鎖考試",
   exam_no_answer: "考試結束時沒有作答，0 分",
+  auto_published: "直接套用 AI 評分，已公佈",
+  auto_publish_held: "直接套用 AI 評分：留給老師審核",
 };
 
 export const GRADE_STATUS_LABELS: Record<GradeStatus, string> = {

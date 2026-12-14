@@ -145,6 +145,9 @@ model Assignment {
   testWeight   Int             @default(30) /// 考試總分中隱藏測資占幾分（0–100），其餘給思路尺規
   codeHints    Boolean         @default(true) /// 編輯器語法提示（關鍵字、常用函式、自己的變數名稱，按 Tab 套用）
   assistantModel String? /// AI 助理模型：haiku、sonnet（lib/ai/models.ts 的 ASSISTANT_MODEL_CHOICES）；null 表示平台預設
+  autoPublish  Boolean         @default(false) /// 直接套用 AI 評分：AI 評完沒有例外（lib/grading/auto-publish.ts）就直接公佈，否則留給老師審核
+  autoPublishHigh Int          @default(90) /// 直接套用時，總分達到這個分數以上留給老師審核
+  autoPublishLow  Int          @default(50) /// 直接套用時，總分在這個分數以下留給老師審核
   referenceConcepts String[]   @default([]) /// 作業參考教材：平台預設教材（config/materials）的知識點 id；預設是題目的知識點，老師可增減
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt

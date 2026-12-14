@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Assignment" ADD COLUMN     "autoPublish" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "autoPublishHigh" INTEGER NOT NULL DEFAULT 90,
+ADD COLUMN     "autoPublishLow" INTEGER NOT NULL DEFAULT 50;
