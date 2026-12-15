@@ -19,6 +19,7 @@ import {
 } from "@/lib/grading/rubric";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { applyAutoPublish } from "@/lib/grading/auto-publish";
+import type { PublishOverride } from "@/lib/grading/auto-publish-rules";
 import { graderModelId } from "./models";
 import { applyLanguageTerms, COURSE_NAME } from "./prompts";
 
@@ -149,10 +150,10 @@ export function formatTestSummary(record: Pick<GradingRecord, "latestRun" | "lat
  * The assistant moves on once a student shows understanding, so a dimension it never asked about is not evidence of weakness.
  */
 export const CALIBRATION_RULES = `1. 學生是程式設計初學者。等級依初學者在這個階段應有的表現判斷，不以熟練的程式設計師為標準。
-2. 「沒有問到」不等於「不會」：AI 助理在學生已展現理解時會直接往下走，不會每個面向都問。某個面向在對話裡沒有直接證據時，改看最終程式碼、測資結果與編輯歷程：程式是學生一步步寫出來的（編輯歷程沒有大段程式瞬間出現），而且正確用上該面向的內容，就以「3 良好」為起點，引用程式碼作為證據。
-3. 只有看得到困難的證據才給 2 以下，例如：誤解題意、同一個錯誤反覆出現、需要直接點名語法或接近答案的提示才寫得出來、說明與程式矛盾。
+2. 依證據客觀評分：每個面向只依學生自己的回應與看得到的理解程度給級，不因程式正確就預設給高分。「題目理解」與「語法理解」要有學生自己說出的內容才能給 3 以上；對話裡沒有這類證據時最多給 2，並把信心標為「中」或「低」。「找尋解答語法」與「組合解題邏輯」可以用學生一步步寫出來的程式（編輯歷程沒有大段程式瞬間出現）作為證據，引用程式碼與行號。
+3. 看得到困難的證據時給 2 以下，例如：誤解題意、同一個錯誤反覆出現、需要直接點名語法或接近答案的提示才寫得出來、說明與程式矛盾。
 4. 接受引導是平台設計的學習方式：學生聽了提示後自己想通、自己寫出來，照尺規通常是「3 良好」，不因為問過助理就降級。
-5. 學生幾乎沒有參與時（幾乎沒和助理對話、對話敷衍或與題目無關、程式空白或幾乎沒寫），不套用第 2、4 條：程式正確不能代替說明，學習反饋以外的面向最多給 2。通過測資後學習反饋三題的回答不算參與解題：解題過程中沒有對話、只回答了反饋問題，仍算幾乎沒有參與；反饋的回答只作為「學習反饋」面向的證據。
+5. 學生幾乎沒有參與時（幾乎沒和助理對話、發言是亂碼、照抄題目或與題目無關、對話敷衍、程式空白或幾乎沒寫），不套用第 2、4 條：程式正確不能代替說明。幾乎沒和助理對話（系統也會套用），或學生解題過程中的發言是亂碼、照抄題目文字、與題目無關，看不出任何理解時，學習反饋以外的面向只給基本分 1，並用【其他】說明依據；有幾句和題目相關的發言、但很籠統敷衍，或程式空白、幾乎沒寫時，學習反饋以外的面向最多給 2。是否屬於看不出任何理解拿不準時，用【等級待確認】請老師確認。通過測資後學習反饋三題的回答不算參與解題：解題過程中沒有對話、只回答了反饋問題，仍算幾乎沒有參與；反饋的回答只作為「學習反饋」面向的證據。
 6. 給 4 不需要每一句都完美：看得到該面向「優秀」欄的主要表現就給 4。`;
 
 /** How the grader writes flags: each starts with a tag, so auto-publish can tell which ones need the teacher (lib/grading/auto-publish-rules.ts). */
@@ -428,6 +429,8 @@ export async function loadExamScoreInput(attemptId: string): Promise<ExamScoreIn
 /** `automatic`: a student finished or the deadline sent it in (not a teacher's 立即評分／重改), so the assignment's auto-publish applies. */
 export interface SaveOptions {
   automatic?: boolean;
+  /** A rules regrade with a publishing rule the teacher chose for it (scripts/regrade-unpublished.ts). */
+  publishOverride?: PublishOverride;
 }
 
 export async function gradeVersion(
@@ -501,7 +504,7 @@ export async function saveGrade(
     }),
   ]);
   if (options.automatic) {
-    await applyAutoPublish(gradeId, attemptId, stored, { ...record, edits: record.edits ?? [], teacherNote: record.teacherNote ?? null });
+    await applyAutoPublish(gradeId, attemptId, stored, { ...record, edits: record.edits ?? [], teacherNote: record.teacherNote ?? null }, options.publishOverride);
   }
   return stored;
 }

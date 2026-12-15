@@ -7,6 +7,9 @@
  *   npx tsx scripts/regrade-unpublished.ts                      # list only (read-only)
  *   npx tsx scripts/regrade-unpublished.ts --apply              # regrade (calls the grader model, full price)
  *   options: --course <courseId>  --include-confirmed  --include-edited  --limit <n>
+ *   --publish-max <n>: instead of each assignment's auto-publish setting, publish every regraded grade at or
+ *     below n (exams included); add --hold-integrity to keep 疑似抄襲／疑似貼上／離開畫面／AI 信心低 for the
+ *     teacher, and --hold-exams to keep every exam grade.
  *
  * Skipped by default: TEACHER_CONFIRMED grades and versions a teacher edited or asked for with a
  * note (teacher work), PENDING grades waiting in a batch (they get the current rules anyway), locked
@@ -28,6 +31,9 @@ const flag = (name: string) => process.argv.includes(`--${name}`);
 const apply = flag("apply");
 const courseId = arg("course");
 const limit = Number(arg("limit") ?? Infinity);
+const publishMax = arg("publish-max");
+const publishOverride = publishMax === undefined ? undefined : { max: Number(publishMax), holdIntegrity: flag("hold-integrity"), holdExams: flag("hold-exams") };
+if (publishOverride && !Number.isFinite(publishOverride.max)) throw new Error("--publish-max 要是數字");
 const options = { includeConfirmed: flag("include-confirmed"), includeEdited: flag("include-edited") };
 
 const SKIP_LABELS: Record<SkipReason, string> = {
@@ -93,6 +99,8 @@ async function main() {
   console.log(`# 用目前評分規則重評未公佈的成績（${apply ? "執行" : "只列出"}，${new Date().toISOString().slice(0, 16)}Z）\n`);
   console.log(`要重評 ${todo.length} 份：`);
   for (const [label, count] of byLabel) console.log(`- ${label}：${count} 份`);
+  if (publishOverride)
+    console.log(`\n公佈規則（這次重評用，取代各作業設定）：${publishOverride.max} 分以下直接公佈${publishOverride.holdIntegrity ? "，疑似抄襲／貼上／離開畫面／AI 信心低留審" : ""}${publishOverride.holdExams ? "，考試全部留審" : ""}`);
   console.log(`\n略過：${[...skipped].map(([reason, count]) => `${SKIP_LABELS[reason]} ${count}`).join("、") || "無"}`);
   if (!apply) return;
 
@@ -100,7 +108,7 @@ async function main() {
   console.log(`\n| 作答 | 課程｜作業｜題目｜公佈方式 | 原總分 | 新總分 | 結果 |\n| --- | --- | --- | --- | --- |`);
   const counts = { published: 0, held: 0, off: 0, failed: 0 };
   for (const [index, item] of selected.entries()) {
-    const result = await regradeWithCurrentRules(item.candidate, item.action);
+    const result = await regradeWithCurrentRules(item.candidate, item.action, undefined, publishOverride);
     const outcome = !result.ok ? "失敗" : result.autoPublish === "published" ? "已自動公佈" : result.autoPublish === "held" ? "留給老師審核（例外）" : "AI 已評，待老師審核";
     if (!result.ok) counts.failed += 1;
     else counts[result.autoPublish === "unknown" ? "off" : result.autoPublish] += 1;

@@ -16,6 +16,8 @@ interface FinishDialogProps {
   onSubmitNow: () => void;
   /** A self-study review problem: not graded on its own, it counts toward the original problem. */
   review?: boolean;
+  /** Reflection questions not answered yet (lib/attempts/finish-check.ts); warned about once the tests passed. */
+  reflectionLeft?: number;
 }
 
 interface DialogText {
@@ -24,7 +26,7 @@ interface DialogText {
   confirm: string;
 }
 
-function dialogText(check: FinishCheck, lastPassed: boolean, review: boolean): DialogText {
+function dialogText(check: FinishCheck, lastPassed: boolean, review: boolean, reflectionLeft: number): DialogText {
   // What finishing now records: the latest submission decides, whatever the editor holds.
   const willPass = lastPassed && check !== "none";
   const incomplete = review
@@ -52,6 +54,15 @@ function dialogText(check: FinishCheck, lastPassed: boolean, review: boolean): D
         ? { title: "複習題還沒通過，確定要離開嗎？", body: [incomplete], confirm: "仍要離開" }
         : { title: "測資還沒全部通過，確定要結束嗎？", body: [incomplete], confirm: "仍要結束" };
     case "passed":
+      if (!review && reflectionLeft > 0)
+        return {
+          title: `還有 ${reflectionLeft} 個回顧問題沒回答`,
+          body: [
+            "AI 助理的回顧問題會計入「學習反饋」分數，沒回答的問題會讓這個面向分數比較低。",
+            "確定要現在結束嗎？結束後就不能再和 AI 助理對話。",
+          ],
+          confirm: "結束並送交",
+        };
       return review
         ? { title: "完成複習，回到原來的題目？", body: ["複習的過程會一起算進原來那一題的「語法理解」與「學習反饋」。"], confirm: "完成複習" }
         : {
@@ -66,12 +77,13 @@ function dialogText(check: FinishCheck, lastPassed: boolean, review: boolean): D
  * Confirms ending the attempt. Ending locks the editor and sends the work to grading; before that it warns
  * when 提交測試 was not done (or not redone after an edit), since finishing goes by the latest submission.
  */
-export function FinishDialog({ open, check, lastPassed, attemptId, onClose, onFinished, onSubmitNow, review = false }: FinishDialogProps) {
+export function FinishDialog({ open, check, lastPassed, attemptId, onClose, onFinished, onSubmitNow, review = false, reflectionLeft = 0 }: FinishDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const text = dialogText(check, lastPassed, review);
-  const ok = check === "passed";
+  const text = dialogText(check, lastPassed, review, reflectionLeft);
+  const reflecting = check === "passed" && !review && reflectionLeft > 0;
+  const ok = check === "passed" && !reflecting;
   // Offer to submit first whenever the current code has no submission result yet.
   const offerSubmit = check === "none" || check === "outdated";
 
@@ -142,7 +154,7 @@ export function FinishDialog({ open, check, lastPassed, attemptId, onClose, onFi
           onClick={onClose}
           className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
         >
-          繼續作答
+          {reflecting ? "回去回答" : "繼續作答"}
         </button>
         <button
           type="button"
