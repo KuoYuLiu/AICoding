@@ -15,7 +15,7 @@
  */
 import { config } from "dotenv";
 import { getDb } from "@/lib/db";
-import { planRegrade, regradeWithCurrentRules, type RegradeCandidate, type SkipReason } from "@/lib/grading/rules-regrade";
+import { latestPerAttempt, planRegrade, regradeWithCurrentRules, type RegradeCandidate, type SkipReason } from "@/lib/grading/rules-regrade";
 
 config({ path: ".env.local", quiet: true });
 config({ quiet: true });
@@ -56,7 +56,7 @@ async function main() {
       attempt: { select: { status: true, courseId: true, problemId: true, course: { select: { name: true } }, problem: { select: { title: true } } } },
     },
   });
-  const latest = [...new Map(grades.map((grade) => [grade.attemptId, grade])).values()];
+  const latest = latestPerAttempt(grades);
   const rows = await db.courseProblem.findMany({
     where: { courseId: { in: [...new Set(latest.map((grade) => grade.attempt.courseId as string))] } },
     select: { courseId: true, problemId: true, assignment: { select: { title: true, mode: true, autoPublish: true, autoPublishHigh: true, autoPublishLow: true } } },

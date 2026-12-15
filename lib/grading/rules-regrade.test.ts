@@ -13,7 +13,7 @@ const gradeVersion = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 vi.mock("@/lib/ai/grader", () => ({ gradeVersion, createGraderModel: () => ({}) }));
 
-import { planRegrade, regradeWithCurrentRules, RULES_REGRADE_ACTION, type RegradeCandidate } from "./rules-regrade";
+import { latestPerAttempt, planRegrade, regradeWithCurrentRules, RULES_REGRADE_ACTION, type RegradeCandidate } from "./rules-regrade";
 
 const base: RegradeCandidate = {
   gradeId: "g1",
@@ -48,6 +48,19 @@ describe("planRegrade", () => {
     expect(planRegrade({ ...base, teacherEdited: true })).toEqual({ action: "skip", reason: "edited" });
     expect(planRegrade({ ...base, teacherRequested: true })).toEqual({ action: "skip", reason: "edited" });
     expect(planRegrade({ ...base, teacherEdited: true }, { includeEdited: true })).toEqual({ action: "regrade" });
+  });
+});
+
+describe("latestPerAttempt", () => {
+  it("keeps each attempt's newest version in any order", () => {
+    const rows = [
+      { attemptId: "a", version: 2, id: "a2" },
+      { attemptId: "a", version: 1, id: "a1" },
+      { attemptId: "b", version: 1, id: "b1" },
+      { attemptId: "b", version: 3, id: "b3" },
+      { attemptId: "b", version: 2, id: "b2" },
+    ];
+    expect(latestPerAttempt(rows).map((row) => row.id)).toEqual(["a2", "b3"]);
   });
 });
 
