@@ -2,6 +2,7 @@ import type { GradeStatus } from "@/lib/generated/prisma/enums";
 import { getDb } from "@/lib/db";
 import { createGraderModel, gradeVersion, type GraderModel } from "@/lib/ai/grader";
 import type { AutoPublishOutcome } from "./auto-publish";
+import type { PublishOverride } from "./auto-publish-rules";
 
 /**
  * Re-grades unpublished grades with the platform's current grading rules (grader prompt, calibration,
@@ -75,6 +76,7 @@ export async function regradeWithCurrentRules(
   candidate: Pick<RegradeCandidate, "gradeId" | "attemptId" | "version">,
   action: "regrade" | "retry",
   model: GraderModel = createGraderModel(),
+  publishOverride?: PublishOverride,
 ): Promise<RegradeResult> {
   const db = getDb();
   let gradeId = candidate.gradeId;
@@ -92,7 +94,7 @@ export async function regradeWithCurrentRules(
     if (!created) return { ok: false, gradeId, total: null, status: null, autoPublish: "unknown" };
     gradeId = created.id;
   }
-  const stored = await gradeVersion(gradeId, model, null, { automatic: true });
+  const stored = await gradeVersion(gradeId, model, null, { automatic: true, publishOverride });
   const after = await db.grade.findUnique({ where: { id: gradeId }, select: { status: true, total: true } });
   const held = await db.gradeAuditLog.findFirst({ where: { gradeId, action: { in: ["auto_published", "auto_publish_held"] } }, select: { action: true } });
   return {

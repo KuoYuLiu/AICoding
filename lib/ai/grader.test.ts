@@ -106,6 +106,13 @@ describe("course grader prompt", () => {
     expect(prompt.indexOf("# 評分基準")).toBeGreaterThan(prompt.indexOf("# 平台評分規則"));
   });
 
+  it("tells the grader to give only the base level for gibberish, copied or unrelated messages", () => {
+    const rule = CALIBRATION_RULES.split("\n").find((line) => line.startsWith("5."));
+    expect(rule).toContain("亂碼、照抄題目文字、與題目無關");
+    expect(rule).toContain("只給基本分 1");
+    expect(rule).toContain("【等級待確認】");
+  });
+
   it("appends the flag tags even to a course prompt, so auto-publish can tell flags apart", () => {
     const prompt = buildGraderPrompt({ ...record, graderPrompt: "flags 隨意寫。\n{{評量尺規}}\n{{對話紀錄}}" });
     expect(prompt).toContain(FLAG_RULES);
@@ -169,7 +176,7 @@ describe("gradeVersion", () => {
     });
   });
 
-  it("caps all but 學習反饋 at 2 when the student barely talked", async () => {
+  it("gives all but 學習反饋 only the base level 1 when the student barely talked", async () => {
     db.attempt.findUniqueOrThrow.mockResolvedValueOnce({
       code: record.finalCode,
       status: "COMPLETED",
@@ -181,8 +188,8 @@ describe("gradeVersion", () => {
       runs: [],
     });
     const stored = await gradeVersion("g1", new FakeGraderModel());
-    // 學習反饋 (15) at 3, the other 85 at 2: 15 × 0.75 + 85 × 0.5 = 53.75, shown to one decimal.
-    expect(stored?.total).toBe(53.8);
+    // 學習反饋 (15) at 3, the other 85 at 1: 15 × 0.75 + 85 × 0.25 = 32.5.
+    expect(stored?.total).toBe(32.5);
     expect(stored?.dimensions.find((dimension) => dimension.name === "題目理解")?.comment).toContain("幾乎沒有和 AI 助理對話");
   });
 
