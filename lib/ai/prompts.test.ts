@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PLATFORM_SAFETY_RULES } from "./guards";
 import { buildAssistantSystemPrompt, loadAssistantTemplate } from "./prompts";
-import { buildStatusMessage, numberCodeLines, REFLECTION_REMINDER } from "./status";
+import { buildStatusMessage, numberCodeLines, REFLECTION_REMINDER, reflectionReplies } from "./status";
 
 const problem = {
   statement: "# 從 1 加到 n\n讀入 n，輸出 1 + 2 + … + n。",
@@ -27,7 +27,9 @@ describe("buildAssistantSystemPrompt", () => {
     expect(main).toContain("不要再追問同一件事的細節");
     // Hand-calculating a sample is only for students whose explanation is still unclear.
     expect(main).toContain("說得清楚就不必再手算");
-    expect(main).toContain("學生先前在對話中已經回答過的問題就跳過");
+    // All three reflection questions are asked, and finishing is not mentioned before the third.
+    expect(main).toContain("三題都要問");
+    expect(main).toContain("三題都問過之前不要提「結束作答」");
     // Samples passing means "submit now", not edge case questions or an early reflection.
     expect(main).toContain("請學生按「提交測試」，不要先問邊界情況");
     expect(buildAssistantSystemPrompt(problem)).toContain("已經理解的觀念不補強");
@@ -95,6 +97,22 @@ describe("buildStatusMessage", () => {
   it("reminds the assistant to ask each reflection question once and wrap up, only in stage 5", () => {
     expect(buildStatusMessage({ stage: 5, code: "", languageHints: "", run: null, submit: null })).toContain(REFLECTION_REMINDER);
     expect(buildStatusMessage({ stage: 4, code: "", languageHints: "", run: null, submit: null })).not.toContain(REFLECTION_REMINDER);
+  });
+
+  it("counts the student's reflection replies so the assistant does not end after one or two", () => {
+    const opener = "第一個問題";
+    expect(reflectionReplies([{ role: "user", content: "hi" }], opener)).toBeUndefined();
+    const earlier = [
+      { role: "user" as const, content: "解題時的說明" },
+      { role: "assistant" as const, content: opener },
+      { role: "user" as const, content: "我用公式" },
+      { role: "assistant" as const, content: "第二題" },
+    ];
+    expect(reflectionReplies(earlier, opener)).toBe(2);
+    const status = buildStatusMessage({ stage: 5, code: "", languageHints: "", run: null, submit: null, reflectionReplies: 2 });
+    expect(status).toContain("回覆了 2 則");
+    expect(status).toContain("三題都要問");
+    expect(buildStatusMessage({ stage: 5, code: "", languageHints: "", run: null, submit: null })).not.toContain("學習反饋進度");
   });
 
   const run = {

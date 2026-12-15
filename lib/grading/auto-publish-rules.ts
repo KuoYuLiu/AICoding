@@ -67,6 +67,32 @@ export function autoPublishHolds(facts: AutoPublishFacts, settings: AutoPublishS
   return holds;
 }
 
+/**
+ * A one-off publishing rule a teacher chose for a rules regrade (scripts/regrade-unpublished.ts), in place of
+ * each assignment's own setting: publish every grade at or below `max`, except, when asked, signs of cheating or
+ * an unsure AI, and exams.
+ */
+export interface PublishOverride {
+  max: number;
+  holdIntegrity: boolean;
+  holdExams: boolean;
+}
+
+export function overridePublishHolds(facts: AutoPublishFacts & { exam: boolean }, policy: PublishOverride): string[] {
+  const holds: string[] = [];
+  if (facts.teacherNote) holds.push("老師要求重改");
+  if (facts.total > policy.max) holds.push(`總分 ${facts.total}，超過 ${policy.max} 分`);
+  if (policy.holdExams && facts.exam) holds.push("考試留給老師審核");
+  if (policy.holdIntegrity) {
+    if (facts.confidence === "低") holds.push("AI 評分信心低");
+    const cheating = facts.flags.filter((flag) => flagKind(flag) === "疑似抄襲");
+    if (cheating.length > 0) holds.push(`AI 提醒：${cheating.join("；")}`);
+    if (facts.pastedCount > 0) holds.push(`疑似貼上 ${facts.pastedCount} 次`);
+    if (facts.violationCount > 0) holds.push(`離開畫面或防弊紀錄 ${facts.violationCount} 次`);
+  }
+  return holds;
+}
+
 /** The reasons stored on an "auto_publish_held" audit entry. */
 export function heldReasons(detail: unknown): string[] {
   if (typeof detail !== "object" || detail === null) return [];

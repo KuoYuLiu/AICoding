@@ -11,12 +11,12 @@ import { createAssistantModel, REFUSAL_REPLY, type AssistantModel, type ChatTurn
 import { buildAssistantSystemPrompt, SELF_STUDY_CODE_LINES } from "./prompts";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { formatReviewStatus, listReviews, startReview, type ReviewLink, type StartReviewDeps } from "@/lib/self-study/reviews";
-import { buildStatusMessage } from "./status";
+import { buildStatusMessage, reflectionReplies } from "./status";
 import { materialsFor } from "@/lib/materials/builtin";
 import { referenceIdsFor } from "@/lib/materials/references";
 import { formatKeyPointStatus, mergeKeyPoints, parseKeyPoints, type KeyPoint } from "@/lib/self-study/key-points";
 import { cleanTaughtConcept, countLessons, formatTeachingStatus, referenceForReply } from "@/lib/self-study/teaching";
-import { GREETING, MAX_MESSAGE_CHARS, SELF_STUDY_GREETING, type ChatMessageView } from "./chat-constants";
+import { GREETING, MAX_MESSAGE_CHARS, REFLECTION_OPENER, SELF_STUDY_GREETING, type ChatMessageView } from "./chat-constants";
 
 export { GREETING, MAX_MESSAGE_CHARS, SELF_STUDY_GREETING, type ChatMessageView };
 
@@ -159,8 +159,9 @@ export async function respond(
   });
   await db.chatMessage.create({ data: { attemptId, role: "STUDENT", content: message, stage: attempt.stage } });
 
+  const earlierTurns = earlier.reverse().map((row) => ({ role: row.role === "STUDENT" ? ("user" as const) : ("assistant" as const), content: row.content }));
   const history = buildChatHistory(
-    earlier.reverse().map((row) => ({ role: row.role === "STUDENT" ? ("user" as const) : ("assistant" as const), content: row.content })),
+    earlierTurns,
     message,
     checking ? SELF_STUDY_GREETING : GREETING,
   );
@@ -204,6 +205,7 @@ export async function respond(
     weakConcepts: profile?.weak,
     masteredConcepts: profile?.mastered,
     // A teacher's preview (no course) has no student level to adapt to.
+    reflectionReplies: attempt.stage >= 5 ? reflectionReplies(earlierTurns, REFLECTION_OPENER) : undefined,
     startingLevel: profile && attempt.courseId ? placementStatusLine(profile.placement) : undefined,
     reviews: selfStudy && !isReview ? formatReviewStatus(await listReviews(attemptId)) : undefined,
     keyPoints: checking ? formatKeyPointStatus(keyPoints, attempt.stage >= 5) : undefined,

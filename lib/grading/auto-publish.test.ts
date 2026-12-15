@@ -9,7 +9,7 @@ const db = vi.hoisted(() => ({
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
 import { applyAutoPublish } from "./auto-publish";
-import { autoPublishHolds, flagKind, heldReasons, holdingFlags, type AutoPublishFacts } from "./auto-publish-rules";
+import { autoPublishHolds, flagKind, heldReasons, holdingFlags, overridePublishHolds, type AutoPublishFacts } from "./auto-publish-rules";
 import { toStoredGrade, DIMENSION_NAMES } from "./rubric";
 
 const clean: AutoPublishFacts = {
@@ -135,5 +135,31 @@ describe("applyAutoPublish", () => {
     db.grade.updateMany.mockResolvedValue({ count: 0 });
     expect(await applyAutoPublish("g1", "a1", stored(3), record)).toBe("held");
     expect(db.gradeAuditLog.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("overridePublishHolds (a one-off rule for a rules regrade)", () => {
+  const strict = { max: 85, holdIntegrity: true, holdExams: false };
+  const homework = { ...clean, exam: false };
+
+  it("publishes low, incomplete and barely-talking grades at or below the maximum", () => {
+    expect(overridePublishHolds({ ...homework, total: 25, lowEngagement: true, incomplete: true }, strict)).toEqual([]);
+    expect(overridePublishHolds({ ...homework, total: 85 }, strict)).toEqual([]);
+    expect(overridePublishHolds({ ...homework, flags: ["【等級待確認】介於 2 與 3", "【其他】沒回答反饋"] }, strict)).toEqual([]);
+  });
+
+  it("holds grades above the maximum", () => {
+    expect(overridePublishHolds({ ...homework, total: 85.1 }, strict)).toEqual(["總分 85.1，超過 85 分"]);
+  });
+
+  it("holds signs of cheating and an unsure AI only when asked", () => {
+    const suspicious = { ...homework, confidence: "低", flags: ["【疑似抄襲】大段程式瞬間出現"], pastedCount: 1, violationCount: 2 };
+    expect(overridePublishHolds(suspicious, strict)).toHaveLength(4);
+    expect(overridePublishHolds(suspicious, { ...strict, holdIntegrity: false })).toEqual([]);
+  });
+
+  it("holds exams when asked", () => {
+    expect(overridePublishHolds({ ...clean, exam: true }, { ...strict, holdExams: true })).toEqual(["考試留給老師審核"]);
+    expect(overridePublishHolds({ ...clean, exam: true }, strict)).toEqual([]);
   });
 });
