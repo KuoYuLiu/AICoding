@@ -6,12 +6,12 @@ export const AUTO_PUBLISH_DEFAULTS = { high: 90, low: 50 } as const;
 
 /**
  * The grader starts every flag with one of these tags (the platform appends the format to the grader
- * prompt). Only the kinds in HOLDING_FLAG_KINDS keep a grade for the teacher; 其他 is shown on the
+ * prompt). Only the kinds in HOLDING_FLAG_KINDS keep a grade for the teacher; 助理回應問題 and 其他 are shown on the
  * review page but does not stop publishing. A flag without a known tag (older grades) holds, to be safe.
  */
 export const FLAG_KINDS = ["等級待確認", "助理回應問題", "疑似抄襲", "其他"] as const;
 export type FlagKind = (typeof FLAG_KINDS)[number];
-export const HOLDING_FLAG_KINDS: readonly FlagKind[] = ["等級待確認", "助理回應問題", "疑似抄襲"];
+export const HOLDING_FLAG_KINDS: readonly FlagKind[] = ["等級待確認", "疑似抄襲"];
 
 export function flagKind(flag: string): FlagKind | null {
   const match = /^\s*[【\[]([^】\]]+)[】\]]/.exec(flag);
