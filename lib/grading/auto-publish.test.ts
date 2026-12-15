@@ -33,12 +33,12 @@ describe("flag kinds", () => {
     expect(flagKind("大段程式瞬間出現")).toBeNull();
     expect(flagKind("【別的】內容")).toBeNull();
   });
-  it("holds on level, assistant and copying flags, and on untagged ones", () => {
+  it("holds on level and copying flags, and on untagged ones", () => {
     const flags = ["【其他】沒有回答學習反饋問題", "【等級待確認】a", "【助理回應問題】b", "【疑似抄襲】c", "舊格式的提醒"];
-    expect(holdingFlags(flags)).toEqual(["【等級待確認】a", "【助理回應問題】b", "【疑似抄襲】c", "舊格式的提醒"]);
+    expect(holdingFlags(flags)).toEqual(["【等級待確認】a", "【疑似抄襲】c", "舊格式的提醒"]);
   });
-  it("publishes a grade whose only flags are 其他", () => {
-    expect(autoPublishHolds({ ...clean, flags: ["【其他】沒有回答學習反饋問題"] }, settings)).toEqual([]);
+  it("publishes a grade whose only flags are 其他 or about the assistant", () => {
+    expect(autoPublishHolds({ ...clean, flags: ["【其他】沒有回答學習反饋問題", "【助理回應問題】學生答錯卻被稱讚"] }, settings)).toEqual([]);
     expect(autoPublishHolds({ ...clean, flags: ["【其他】x", "【等級待確認】y"] }, settings)).toEqual(["AI 提醒：【等級待確認】y"]);
   });
 });
