@@ -133,8 +133,9 @@ export function validateGradeResult(value: unknown): { ok: true; result: GradeRe
  */
 export const LOW_ENGAGEMENT_MAX_TURNS = 1;
 export const LOW_ENGAGEMENT_MIN_CHARS = 20;
-export const LOW_ENGAGEMENT_DIMENSIONS: DimensionName[] = ["題目理解", "找尋解答語法", "組合解題邏輯", "語法理解"];
-export const LOW_ENGAGEMENT_MAX_LEVEL = 2;
+/** Almost no conversation: every dimension gets the base level, so the rubric total is the base score (2026-12-15 使用者要求). */
+export const LOW_ENGAGEMENT_DIMENSIONS: DimensionName[] = [...DIMENSION_NAMES];
+export const LOW_ENGAGEMENT_MAX_LEVEL = 1;
 
 /** The stage of the learning-reflection questions; see `lib/ai/stages.ts`. */
 export const REFLECTION_STAGE = 5;
@@ -150,7 +151,7 @@ export function applyLowEngagementRule(result: GradeResult): GradeResult {
     ...result,
     dimensions: result.dimensions.map((dimension) =>
       LOW_ENGAGEMENT_DIMENSIONS.includes(dimension.name) && dimension.level > LOW_ENGAGEMENT_MAX_LEVEL
-        ? { ...dimension, level: LOW_ENGAGEMENT_MAX_LEVEL, comment: `${dimension.comment}（解題過程中幾乎沒有和 AI 助理對話，依規則最多 ${LOW_ENGAGEMENT_MAX_LEVEL} 級。）`.trim() }
+        ? { ...dimension, level: LOW_ENGAGEMENT_MAX_LEVEL, comment: `${dimension.comment}（解題過程中幾乎沒有和 AI 助理對話，依規則只給基本分 ${LOW_ENGAGEMENT_MAX_LEVEL} 級。）`.trim() }
         : dimension,
     ),
   };
