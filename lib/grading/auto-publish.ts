@@ -2,7 +2,7 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { LEAVE_KINDS } from "@/lib/exam/repository";
 import { isLowEngagement, type StoredGrade } from "./rubric";
-import { autoPublishHolds } from "./auto-publish-rules";
+import { autoPublishHolds, overridePublishHolds, type PublishOverride } from "./auto-publish-rules";
 
 export const AUTO_PUBLISH_AI_ACTOR = "ai-grader";
 
@@ -21,7 +21,13 @@ export type AutoPublishOutcome = "off" | "published" | "held";
  * when the attempt's assignment applies AI grades directly, publish it or record why it is held.
  * Grades a teacher asked for (立即評分、重改) never come here.
  */
-export async function applyAutoPublish(gradeId: string, attemptId: string, stored: StoredGrade, record: AutoPublishRecord): Promise<AutoPublishOutcome> {
+export async function applyAutoPublish(
+  gradeId: string,
+  attemptId: string,
+  stored: StoredGrade,
+  record: AutoPublishRecord,
+  override?: PublishOverride,
+): Promise<AutoPublishOutcome> {
   const db = getDb();
   const attempt = await db.attempt.findUnique({
     where: { id: attemptId },
@@ -35,13 +41,12 @@ export async function applyAutoPublish(gradeId: string, attemptId: string, store
   if (!attempt?.courseId) return "off";
   const row = await db.courseProblem.findUnique({
     where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.problemId } },
-    select: { assignment: { select: { autoPublish: true, autoPublishHigh: true, autoPublishLow: true } } },
+    select: { assignment: { select: { autoPublish: true, autoPublishHigh: true, autoPublishLow: true, mode: true } } },
   });
   const assignment = row?.assignment;
-  if (!assignment?.autoPublish) return "off";
+  if (!assignment || (!override && !assignment.autoPublish)) return "off";
 
-  const holds = autoPublishHolds(
-    {
+  const facts = {
       total: stored.total,
       confidence: stored.confidence,
       flags: stored.flags,
@@ -51,18 +56,20 @@ export async function applyAutoPublish(gradeId: string, attemptId: string, store
       incomplete: record.incomplete,
       unfinishedReview: (record.reviews ?? []).some((review) => !review.completed),
       teacherNote: Boolean(record.teacherNote?.trim()),
-    },
-    { high: assignment.autoPublishHigh, low: assignment.autoPublishLow },
-  );
+    };
+  const holds = override
+    ? overridePublishHolds({ ...facts, exam: assignment.mode === "EXAM" }, override)
+    : autoPublishHolds(facts, { high: assignment.autoPublishHigh, low: assignment.autoPublishLow });
+  const policy = override ? { policy: "regrade_override", max: override.max } : {};
 
   const log = (action: string, detail: Prisma.InputJsonValue) => db.gradeAuditLog.create({ data: { gradeId, actorEmail: AUTO_PUBLISH_AI_ACTOR, action, detailJson: detail } });
   if (holds.length > 0) {
-    await log("auto_publish_held", { reasons: holds, total: stored.total });
+    await log("auto_publish_held", { reasons: holds, total: stored.total, ...policy });
     return "held";
   }
   // Only a grade still AI_GRADED moves: a teacher may have acted on it in the meantime.
   const moved = await db.grade.updateMany({ where: { id: gradeId, status: "AI_GRADED" }, data: { status: "PUBLISHED" } });
   if (moved.count !== 1) return "held";
-  await log("auto_published", { total: stored.total });
+  await log("auto_published", { total: stored.total, ...policy });
   return "published";
 }

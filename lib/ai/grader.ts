@@ -19,6 +19,7 @@ import {
 } from "@/lib/grading/rubric";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { applyAutoPublish } from "@/lib/grading/auto-publish";
+import type { PublishOverride } from "@/lib/grading/auto-publish-rules";
 import { graderModelId } from "./models";
 import { applyLanguageTerms, COURSE_NAME } from "./prompts";
 
@@ -428,6 +429,8 @@ export async function loadExamScoreInput(attemptId: string): Promise<ExamScoreIn
 /** `automatic`: a student finished or the deadline sent it in (not a teacher's 立即評分／重改), so the assignment's auto-publish applies. */
 export interface SaveOptions {
   automatic?: boolean;
+  /** A rules regrade with a publishing rule the teacher chose for it (scripts/regrade-unpublished.ts). */
+  publishOverride?: PublishOverride;
 }
 
 export async function gradeVersion(
@@ -501,7 +504,7 @@ export async function saveGrade(
     }),
   ]);
   if (options.automatic) {
-    await applyAutoPublish(gradeId, attemptId, stored, { ...record, edits: record.edits ?? [], teacherNote: record.teacherNote ?? null });
+    await applyAutoPublish(gradeId, attemptId, stored, { ...record, edits: record.edits ?? [], teacherNote: record.teacherNote ?? null }, options.publishOverride);
   }
   return stored;
 }
