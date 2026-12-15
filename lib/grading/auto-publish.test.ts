@@ -9,7 +9,7 @@ const db = vi.hoisted(() => ({
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
 import { applyAutoPublish } from "./auto-publish";
-import { autoPublishHolds, heldReasons, type AutoPublishFacts } from "./auto-publish-rules";
+import { autoPublishHolds, flagKind, heldReasons, holdingFlags, type AutoPublishFacts } from "./auto-publish-rules";
 import { toStoredGrade, DIMENSION_NAMES } from "./rubric";
 
 const clean: AutoPublishFacts = {
@@ -24,6 +24,24 @@ const clean: AutoPublishFacts = {
   teacherNote: false,
 };
 const settings = { high: 90, low: 50 };
+
+describe("flag kinds", () => {
+  it("reads the tag the grader puts first", () => {
+    expect(flagKind("【等級待確認】題目理解介於 2 與 3")).toBe("等級待確認");
+    expect(flagKind(" [助理回應問題] 學生答錯卻被稱讚")).toBe("助理回應問題");
+    expect(flagKind("【其他】沒有回答學習反饋問題")).toBe("其他");
+    expect(flagKind("大段程式瞬間出現")).toBeNull();
+    expect(flagKind("【別的】內容")).toBeNull();
+  });
+  it("holds on level, assistant and copying flags, and on untagged ones", () => {
+    const flags = ["【其他】沒有回答學習反饋問題", "【等級待確認】a", "【助理回應問題】b", "【疑似抄襲】c", "舊格式的提醒"];
+    expect(holdingFlags(flags)).toEqual(["【等級待確認】a", "【助理回應問題】b", "【疑似抄襲】c", "舊格式的提醒"]);
+  });
+  it("publishes a grade whose only flags are 其他", () => {
+    expect(autoPublishHolds({ ...clean, flags: ["【其他】沒有回答學習反饋問題"] }, settings)).toEqual([]);
+    expect(autoPublishHolds({ ...clean, flags: ["【其他】x", "【等級待確認】y"] }, settings)).toEqual(["AI 提醒：【等級待確認】y"]);
+  });
+});
 
 describe("autoPublishHolds", () => {
   it("publishes an ordinary grade", () => {
