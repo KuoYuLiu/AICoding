@@ -4,6 +4,29 @@
  */
 export const AUTO_PUBLISH_DEFAULTS = { high: 90, low: 50 } as const;
 
+/**
+ * The grader starts every flag with one of these tags (the platform appends the format to the grader
+ * prompt). Only the kinds in HOLDING_FLAG_KINDS keep a grade for the teacher; 其他 is shown on the
+ * review page but does not stop publishing. A flag without a known tag (older grades) holds, to be safe.
+ */
+export const FLAG_KINDS = ["等級待確認", "助理回應問題", "疑似抄襲", "其他"] as const;
+export type FlagKind = (typeof FLAG_KINDS)[number];
+export const HOLDING_FLAG_KINDS: readonly FlagKind[] = ["等級待確認", "助理回應問題", "疑似抄襲"];
+
+export function flagKind(flag: string): FlagKind | null {
+  const match = /^\s*[【\[]([^】\]]+)[】\]]/.exec(flag);
+  const tag = match?.[1].trim();
+  return FLAG_KINDS.find((kind) => kind === tag) ?? null;
+}
+
+/** The flags that keep a grade for the teacher. */
+export function holdingFlags(flags: string[]): string[] {
+  return flags.filter((flag) => {
+    const kind = flagKind(flag);
+    return kind === null || HOLDING_FLAG_KINDS.includes(kind);
+  });
+}
+
 /** What the rules look at, gathered from the grade and the attempt. */
 export interface AutoPublishFacts {
   total: number;
@@ -34,7 +57,8 @@ export function autoPublishHolds(facts: AutoPublishFacts, settings: AutoPublishS
   if (facts.total >= settings.high) holds.push(`總分 ${facts.total}，達 ${settings.high} 分以上`);
   if (facts.total <= settings.low) holds.push(`總分 ${facts.total}，在 ${settings.low} 分以下`);
   if (facts.confidence === "低") holds.push("AI 評分信心低");
-  if (facts.flags.length > 0) holds.push(`AI 提醒：${facts.flags.join("；")}`);
+  const flags = holdingFlags(facts.flags);
+  if (flags.length > 0) holds.push(`AI 提醒：${flags.join("；")}`);
   if (facts.pastedCount > 0) holds.push(`疑似貼上 ${facts.pastedCount} 次`);
   if (facts.violationCount > 0) holds.push(`離開畫面或防弊紀錄 ${facts.violationCount} 次`);
   if (facts.lowEngagement) holds.push("解題過程幾乎沒有和 AI 助理對話");
