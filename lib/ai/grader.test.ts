@@ -106,6 +106,13 @@ describe("course grader prompt", () => {
     expect(prompt.indexOf("# 評分基準")).toBeGreaterThan(prompt.indexOf("# 平台評分規則"));
   });
 
+  it("tells the grader to give only the base level for gibberish, copied or unrelated messages", () => {
+    const rule = CALIBRATION_RULES.split("\n").find((line) => line.startsWith("5."));
+    expect(rule).toContain("亂碼、照抄題目文字、與題目無關");
+    expect(rule).toContain("只給基本分 1");
+    expect(rule).toContain("【等級待確認】");
+  });
+
   it("appends the flag tags even to a course prompt, so auto-publish can tell flags apart", () => {
     const prompt = buildGraderPrompt({ ...record, graderPrompt: "flags 隨意寫。\n{{評量尺規}}\n{{對話紀錄}}" });
     expect(prompt).toContain(FLAG_RULES);
@@ -169,7 +176,7 @@ describe("gradeVersion", () => {
     });
   });
 
-  it("gives all but 學習反饋 only the base level when the student barely talked", async () => {
+  it("gives all but 學習反饋 only the base level 1 when the student barely talked", async () => {
     db.attempt.findUniqueOrThrow.mockResolvedValueOnce({
       code: record.finalCode,
       status: "COMPLETED",

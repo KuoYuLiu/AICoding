@@ -127,15 +127,15 @@ export function validateGradeResult(value: unknown): { ok: true; result: GradeRe
 /**
  * Almost no conversation: at most one student message, or under 20 characters in all.
  * The rubric grades thinking; without any talk a correct program alone does not show it, so every
- * dimension but reflection (already 1 when the student skipped it) is capped.
+ * dimension but reflection (already 1 when the student skipped it) gets only the base score, level 1
+ * (2026-12-15 user decision; it was capped at 2 before).
  * Answers to the learning-reflection questions (stage 5, asked by the platform after every hidden
  * test passes) do not count: they come after the problem is solved, so they don't show how it was solved.
  */
 export const LOW_ENGAGEMENT_MAX_TURNS = 1;
 export const LOW_ENGAGEMENT_MIN_CHARS = 20;
-/** Almost no conversation: all but 學習反饋 get the base level 1 (2026-12-15 使用者要求; 學習反饋 is graded as usual). */
 export const LOW_ENGAGEMENT_DIMENSIONS: DimensionName[] = ["題目理解", "找尋解答語法", "組合解題邏輯", "語法理解"];
-export const LOW_ENGAGEMENT_MAX_LEVEL = 1;
+export const LOW_ENGAGEMENT_LEVEL = 1;
 
 /** The stage of the learning-reflection questions; see `lib/ai/stages.ts`. */
 export const REFLECTION_STAGE = 5;
@@ -150,8 +150,8 @@ export function applyLowEngagementRule(result: GradeResult): GradeResult {
   return {
     ...result,
     dimensions: result.dimensions.map((dimension) =>
-      LOW_ENGAGEMENT_DIMENSIONS.includes(dimension.name) && dimension.level > LOW_ENGAGEMENT_MAX_LEVEL
-        ? { ...dimension, level: LOW_ENGAGEMENT_MAX_LEVEL, comment: `${dimension.comment}（解題過程中幾乎沒有和 AI 助理對話，依規則只給基本分 ${LOW_ENGAGEMENT_MAX_LEVEL} 級。）`.trim() }
+      LOW_ENGAGEMENT_DIMENSIONS.includes(dimension.name) && dimension.level > LOW_ENGAGEMENT_LEVEL
+        ? { ...dimension, level: LOW_ENGAGEMENT_LEVEL, comment: `${dimension.comment}（解題過程中幾乎沒有和 AI 助理對話，依規則只給基本分 ${LOW_ENGAGEMENT_LEVEL} 級。）`.trim() }
         : dimension,
     ),
   };
