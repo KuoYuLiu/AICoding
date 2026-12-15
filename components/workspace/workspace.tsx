@@ -8,7 +8,7 @@ import type { LatestRunViews, RunKind } from "@/lib/attempts/run";
 import type { EditSample } from "@/lib/attempts/edit-history";
 import type { Suspect } from "@/lib/attempts/paste-detect";
 import { isProbe } from "@/lib/attempts/integrity-probe";
-import type { ChatMessageView } from "@/lib/ai/chat-constants";
+import { REFLECTION_OPENER, type ChatMessageView } from "@/lib/ai/chat-constants";
 import type { MaterialView } from "@/lib/courses/materials";
 import type { BuiltinMaterial } from "@/lib/materials/source";
 import { MaterialDialog } from "./material-dialog";
@@ -22,7 +22,7 @@ import { anomalyStart, SnapshotHistory } from "@/lib/attempts/revert";
 import type { CompletionEntry } from "@/lib/languages";
 import { CodeEditor, type BlockedInput } from "./code-editor";
 import { FinishDialog } from "./finish-dialog";
-import { finishCheck, submitPassed } from "@/lib/attempts/finish-check";
+import { finishCheck, reflectionRemaining, submitPassed } from "@/lib/attempts/finish-check";
 import { OutputPane } from "./output-pane";
 import { ProblemPane } from "./problem-pane";
 import { ReviewBanner } from "./review-banner";
@@ -388,6 +388,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
           startRun("submit");
         }}
         review={Boolean(reviewOf)}
+        reflectionLeft={reflectionRemaining(chat.messages, REFLECTION_OPENER)}
         onFinished={() => {
           setFinishOpen(false);
           if (reviewOf) {

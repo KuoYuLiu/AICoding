@@ -21,3 +21,17 @@ export function finishCheck(submit: RunView | null, outdated: boolean, running: 
 export function submitPassed(submit: RunView | null): boolean {
   return Boolean(submit && submit.total > 0 && submit.passed === submit.total);
 }
+
+/** The three 學習反饋 questions asked after the hidden tests pass (prompts/assistant.md 階段 5). */
+export const REFLECTION_QUESTIONS = 3;
+
+/**
+ * How many reflection questions the student has not answered yet: each student message after the platform's
+ * opening question counts as one answer. 0 before the opener (tests not passed yet) or once three were answered.
+ */
+export function reflectionRemaining(messages: readonly { role: "student" | "assistant"; content: string }[], opener: string): number {
+  const start = messages.findIndex((message) => message.role === "assistant" && message.content === opener);
+  if (start < 0) return 0;
+  const answers = messages.slice(start + 1).filter((message) => message.role === "student").length;
+  return Math.max(0, REFLECTION_QUESTIONS - answers);
+}
