@@ -13,6 +13,7 @@ import { applyPlatformRules, buildGraderPrompt, ClaudeGraderModel, loadGradingRe
 import { getDb } from "@/lib/db";
 import { computeTotal, DIMENSION_NAMES, isLowEngagement, REFLECTION_STAGE, type StoredGrade } from "@/lib/grading/rubric";
 import { aiLevelsOf } from "@/lib/grading/usage";
+import { latestPerAttempt } from "@/lib/grading/rules-regrade";
 
 config({ path: ".env.local", quiet: true });
 config({ quiet: true });
@@ -59,7 +60,7 @@ async function main() {
     select: { id: true, attemptId: true, version: true, resultJson: true, auditLogs: { orderBy: { createdAt: "asc" }, select: { action: true, detailJson: true } } },
   });
   // Latest grade version per attempt, newest attempts first.
-  const latest = [...new Map(grades.map((grade) => [grade.attemptId, grade])).values()].reverse().slice(0, limit);
+  const latest = latestPerAttempt(grades).reverse().slice(0, limit);
   const model = new ClaudeGraderModel();
   const rows: Row[] = [];
 

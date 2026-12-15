@@ -49,6 +49,16 @@ export function planRegrade(candidate: RegradeCandidate, options: SelectOptions 
   return { action: "regrade" };
 }
 
+/** Each attempt's newest grade version, whatever order the rows come in. */
+export function latestPerAttempt<T extends { attemptId: string; version: number }>(grades: T[]): T[] {
+  const latest = new Map<string, T>();
+  for (const grade of grades) {
+    const seen = latest.get(grade.attemptId);
+    if (!seen || grade.version > seen.version) latest.set(grade.attemptId, grade);
+  }
+  return [...latest.values()];
+}
+
 export interface RegradeResult {
   ok: boolean;
   gradeId: string;
