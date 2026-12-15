@@ -12,6 +12,7 @@ import { DIMENSION_NAMES } from "@/lib/grading/rubric";
 import {
   buildGraderPrompt,
   CALIBRATION_RULES,
+  FLAG_RULES,
   FakeGraderModel,
   formatEditSummary,
   formatTranscript,
@@ -103,6 +104,12 @@ describe("course grader prompt", () => {
     expect(prompt).toContain("# 評分基準");
     expect(prompt).toContain(CALIBRATION_RULES);
     expect(prompt.indexOf("# 評分基準")).toBeGreaterThan(prompt.indexOf("# 平台評分規則"));
+  });
+
+  it("appends the flag tags even to a course prompt, so auto-publish can tell flags apart", () => {
+    const prompt = buildGraderPrompt({ ...record, graderPrompt: "flags 隨意寫。\n{{評量尺規}}\n{{對話紀錄}}" });
+    expect(prompt).toContain(FLAG_RULES);
+    for (const kind of ["【等級待確認】", "【助理回應問題】", "【疑似抄襲】", "【其他】"]) expect(FLAG_RULES).toContain(kind);
   });
 });
 
