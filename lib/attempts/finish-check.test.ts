@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RunView } from "@/lib/attempts/run";
-import { finishCheck, submitPassed } from "./finish-check";
+import { finishCheck, reflectionRemaining, submitPassed } from "./finish-check";
 
 const submit = (passed: number, total: number): RunView => ({ kind: "submit", passed, total, createdAt: "2026-12-12T00:00:00.000Z", cases: [] });
 
@@ -35,5 +35,21 @@ describe("submitPassed", () => {
     expect(submitPassed(null)).toBe(false);
     expect(submitPassed(submit(3, 3))).toBe(true);
     expect(submitPassed(submit(2, 3))).toBe(false);
+  });
+});
+
+describe("reflectionRemaining", () => {
+  const opener = "第一個問題：請用三句話說明";
+  const student = (content: string) => ({ role: "student" as const, content });
+  const assistant = (content: string) => ({ role: "assistant" as const, content });
+
+  it("is 0 before the reflection starts", () => {
+    expect(reflectionRemaining([student("hi"), assistant("嗨")], opener)).toBe(0);
+  });
+
+  it("counts the student's answers after the opener only", () => {
+    expect(reflectionRemaining([student("早先的說明"), assistant(opener)], opener)).toBe(3);
+    expect(reflectionRemaining([assistant(opener), student("我用迴圈"), assistant("第二題")], opener)).toBe(2);
+    expect(reflectionRemaining([assistant(opener), student("a"), assistant("b"), student("c"), assistant("d"), student("e")], opener)).toBe(0);
   });
 });

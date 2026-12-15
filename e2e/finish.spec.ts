@@ -34,9 +34,19 @@ test("passing every hidden test opens reflection, and finishing sends the work t
   await expect(page.getByTestId("reflection-banner")).toBeVisible();
 
   await page.getByTestId("reflection-banner").getByRole("button", { name: "結束作答" }).click();
-  const dialog = page.getByRole("dialog", { name: "結束作答並送交評分？" });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "結束並送交" }).click();
+  // None of the three reflection questions answered yet: the dialog says so and offers to go back.
+  const dialog = page.getByRole("dialog", { name: "還有 3 個回顧問題沒回答" });
+  await expect(dialog).toContainText("學習反饋");
+  await dialog.getByRole("button", { name: "回去回答" }).click();
+  await expect(dialog).toBeHidden();
+
+  const box = page.getByRole("textbox", { name: "輸入訊息給 AI 助理" });
+  await box.fill("先讀入 n，再用公式算出總和並印出來。");
+  await box.press("Enter");
+  await expect(page.getByTestId("chat-assistant")).toHaveCount(3, { timeout: 15_000 });
+  await page.getByTestId("reflection-banner").getByRole("button", { name: "結束作答" }).click();
+  await expect(page.getByRole("dialog", { name: "還有 2 個回顧問題沒回答" })).toBeVisible();
+  await page.getByRole("dialog", { name: "還有 2 個回顧問題沒回答" }).getByRole("button", { name: "結束並送交" }).click();
 
   await expect(page.getByTestId("closed-notice")).toContainText("已完成");
   await expect(page.getByRole("button", { name: "執行" })).toBeDisabled();
@@ -92,7 +102,7 @@ test("finishing without 提交測試 offers to submit first, and an edit after s
   await expect(page.getByRole("button", { name: "提交測試" })).toBeEnabled({ timeout: 30_000 });
 
   await page.getByTestId("reflection-banner").getByRole("button", { name: "結束作答" }).click();
-  const ready = page.getByRole("dialog", { name: "結束作答並送交評分？" });
+  const ready = page.getByRole("dialog", { name: "還有 3 個回顧問題沒回答" });
   await ready.getByRole("button", { name: "結束並送交" }).click();
   await expect(page.getByTestId("closed-notice")).toContainText("已完成");
 });
