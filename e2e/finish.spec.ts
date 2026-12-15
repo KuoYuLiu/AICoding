@@ -63,8 +63,8 @@ test("finishing early warns first and ends as incomplete", async ({ signedIn: pa
   await dialog.getByRole("button", { name: "仍要結束" }).click();
   await expect(page.getByTestId("closed-notice")).toContainText("未完成");
 
-  // Incomplete: reflection is forced to 1; no conversation caps the other four at 2: 85 × 0.5 + 15 × 0.25 = 46.25.
-  await expect.poll(async () => (await latestGrade())?.total, { timeout: 15_000 }).toBe(46.3);
+  // No conversation: every dimension gets the base level 1, so the rubric total is 25.
+  await expect.poll(async () => (await latestGrade())?.total, { timeout: 15_000 }).toBe(25);
 });
 
 test("finishing without 提交測試 offers to submit first, and an edit after submitting asks to submit again", async ({ signedIn: page }) => {
