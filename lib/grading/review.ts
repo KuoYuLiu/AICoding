@@ -359,6 +359,7 @@ export const ACTION_LABELS: Record<string, string> = {
   ai_failed: "AI 評分失敗",
   edited: "老師修改",
   regrade_requested: "老師請 AI 重改",
+  rules_regrade: "平台評分規則更新，AI 依新規則重評",
   confirmed: "老師確認",
   published: "已公佈",
   exam_locked: "考試離開次數達上限，0 分鎖定",
