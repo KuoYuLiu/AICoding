@@ -63,7 +63,7 @@ test("finishing early warns first and ends as incomplete", async ({ signedIn: pa
   await dialog.getByRole("button", { name: "仍要結束" }).click();
   await expect(page.getByTestId("closed-notice")).toContainText("未完成");
 
-  // No conversation: every dimension gets the base level 1, so the rubric total is 25.
+  // Incomplete forces 學習反饋 to 1, and no conversation gives the other four the base level 1: total 25.
   await expect.poll(async () => (await latestGrade())?.total, { timeout: 15_000 }).toBe(25);
 });
 

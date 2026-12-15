@@ -133,8 +133,8 @@ export function validateGradeResult(value: unknown): { ok: true; result: GradeRe
  */
 export const LOW_ENGAGEMENT_MAX_TURNS = 1;
 export const LOW_ENGAGEMENT_MIN_CHARS = 20;
-/** Almost no conversation: every dimension gets the base level, so the rubric total is the base score (2026-12-15 使用者要求). */
-export const LOW_ENGAGEMENT_DIMENSIONS: DimensionName[] = [...DIMENSION_NAMES];
+/** Almost no conversation: all but 學習反饋 get the base level 1 (2026-12-15 使用者要求; 學習反饋 is graded as usual). */
+export const LOW_ENGAGEMENT_DIMENSIONS: DimensionName[] = ["題目理解", "找尋解答語法", "組合解題邏輯", "語法理解"];
 export const LOW_ENGAGEMENT_MAX_LEVEL = 1;
 
 /** The stage of the learning-reflection questions; see `lib/ai/stages.ts`. */

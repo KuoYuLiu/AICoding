@@ -115,11 +115,12 @@ describe("low engagement", () => {
     expect(isLowEngagement([{ ...student("輸入是一個整數 n"), stage: 1 }, { ...student("用迴圈從 1 加到 n"), stage: 3 }, ...onlyReflection])).toBe(false);
   });
 
-  it("gives every dimension the base level 1", () => {
+  it("gives all but 學習反饋 the base level 1", () => {
     const capped = applyLowEngagementRule(levels3);
-    expect(capped.dimensions.map((dimension) => dimension.level)).toEqual([1, 1, 1, 1, 1]);
-    expect(capped.dimensions[0].comment).toContain("幾乎沒有和 AI 助理對話");
-    expect(capped.dimensions[4].comment).toContain("基本分");
-    expect(computeTotal(capped.dimensions)).toBe(25);
+    expect(capped.dimensions.map((dimension) => dimension.level)).toEqual([1, 1, 1, 1, 3]);
+    expect(capped.dimensions[0].comment).toContain("基本分");
+    expect(capped.dimensions[4].comment).not.toContain("基本分");
+    // 85 × 0.25 + 15 × 0.75 = 32.5
+    expect(computeTotal(capped.dimensions)).toBe(32.5);
   });
 });
