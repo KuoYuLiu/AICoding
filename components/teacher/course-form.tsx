@@ -187,9 +187,9 @@ export function CourseForm({
           className="mt-0.5 size-4 shrink-0 rounded border-zinc-300 accent-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
         />
         <span>
-          <span className="font-medium">自學模式</span>
+          <span className="font-medium">新作業預設開啟自學模式</span>
           <span id="self-study-help" className="mt-1 block text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-            AI 助理可以講解觀念並示範與題目無關的範例（6 行以內），確認學生懂了才回到題目；學生在某個知識點講解後仍卡住，會自動出一題較簡單的複習題（每題作答最多 2 題，題庫沒有合適的由 AI 出題並驗證測資，存進題庫標「AI 出題・待審」）。複習的表現算進原題的「語法理解」與「學習反饋」。考試不套用，可隨時開關。
+            是否開啟自學模式由每份作業決定（作業表單裡的「自學模式」）；這裡只決定新增作業時預設勾選與否，改了不影響已建立的作業。自學模式下 AI 助理也會講解觀念、示範與題目無關的範例，學生講解後仍卡住會自動出複習題。考試不套用。
           </span>
         </span>
       </label>

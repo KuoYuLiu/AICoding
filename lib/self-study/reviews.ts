@@ -50,17 +50,18 @@ export async function startReview(parentAttemptId: string, conceptId: string, de
       courseId: true,
       reviewOfId: true,
       problemId: true,
-      course: { select: { selfStudy: true, ownerId: true } },
+      course: { select: { ownerId: true } },
       problem: { select: { title: true, languageId: true, difficulty: true } },
       reviews: { select: { status: true } },
     },
   });
-  if (!parent || !parent.courseId || !parent.course?.selfStudy || parent.reviewOfId || parent.status !== "IN_PROGRESS") return { ok: false, reason: "not_allowed" };
+  if (!parent || !parent.courseId || !parent.course || parent.reviewOfId || parent.status !== "IN_PROGRESS") return { ok: false, reason: "not_allowed" };
   const placement = await db.courseProblem.findUnique({
     where: { courseId_problemId: { courseId: parent.courseId, problemId: parent.problemId } },
-    select: { assignment: { select: { mode: true } } },
+    select: { assignment: { select: { mode: true, selfStudy: true } } },
   });
-  if (placement?.assignment.mode === "EXAM") return { ok: false, reason: "not_allowed" };
+  // Only homework with self-study on gives review problems.
+  if (!placement || placement.assignment.mode === "EXAM" || !placement.assignment.selfStudy) return { ok: false, reason: "not_allowed" };
   if (parent.reviews.some((review) => review.status === "IN_PROGRESS")) return { ok: false, reason: "busy" };
   if (parent.reviews.length >= MAX_REVIEWS_PER_ATTEMPT) return { ok: false, reason: "limit" };
   const languageId = parent.problem.languageId;
@@ -172,9 +173,4 @@ export async function getReviewAttempt(attemptId: string, userId: string): Promi
   };
 }
 
-/** Whether a course has self-study turned on. */
-export async function courseSelfStudy(courseId: string | null): Promise<boolean> {
-  if (!courseId) return false;
-  const course = await getDb().course.findUnique({ where: { id: courseId }, select: { selfStudy: true } });
-  return course?.selfStudy ?? false;
-}
+

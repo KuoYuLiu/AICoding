@@ -93,7 +93,7 @@ model Course {
   reportsPublishedAt DateTime? /// 老師公佈學習報告的時間；null 表示學生還看不到
   assistantPrompt    String? /// 老師自訂的 AI 助理主 prompt；null 用 prompts/assistant.md 的預設
   graderPrompt       String? /// 老師自訂的 AI 評分員 prompt；null 用 prompts/grader.md 的預設
-  selfStudy          Boolean          @default(false) /// 自學模式：AI 助理可講解示範，學生卡住時自動出知識點複習題（考試不套用）
+  selfStudy          Boolean          @default(false) /// 新增作業時「自學模式」的預設值；是否開啟由各份作業決定（Assignment.selfStudy）
   ownerId            String
   owner              User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   createdAt          DateTime         @default(now())
@@ -131,30 +131,31 @@ model CourseMaterial {
 /// 指派給課程的題目；學生只看得到自己課程裡的題目
 /// 老師在課程裡建立的作業或考試：一組題目，加上開始與截止時間。
 model Assignment {
-  id           String          @id @default(cuid())
-  courseId     String
-  course       Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  title        String
-  mode         AssignmentMode  @default(HOMEWORK)
-  startsAt     DateTime? /// 開始時間；之前學生看不到題目，null 表示建立後就開放
-  endsAt       DateTime? /// 截止時間；時間到自動送出仍在作答的學生，null 表示不截止
-  sebOnly      Boolean         @default(false) /// 考試只允許用 Safe Exam Browser 作答
-  sebConfigKey String? /// SEB 設定檔的 Config Key（64 字元 hex）；空白時只檢查瀏覽器名稱
-  leaveGuard   Boolean         @default(false) /// 一般作業也限制離開作答畫面（全螢幕、計違規次數）；考試一律限制
-  leaveLimit   Int             @default(3) /// 可違規（離開作答畫面、疑似貼上）的次數；達到即 0 分鎖定
-  testWeight   Int             @default(30) /// 考試總分中隱藏測資占幾分（0–100），其餘給思路尺規
-  codeHints    Boolean         @default(true) /// 編輯器語法提示（關鍵字、常用函式、自己的變數名稱，按 Tab 套用）
-  assistantModel String? /// AI 助理模型：haiku、sonnet（lib/ai/models.ts 的 ASSISTANT_MODEL_CHOICES）；null 表示平台預設
-  autoPublish  Boolean         @default(false) /// 直接套用 AI 評分：AI 評完沒有例外（lib/grading/auto-publish.ts）就直接公佈，否則留給老師審核
-  autoPublishHigh Int          @default(90) /// 直接套用時，總分達到這個分數以上留給老師審核
-  autoPublishLow  Int          @default(50) /// 直接套用時，總分在這個分數以下留給老師審核
-  referenceConcepts String[]   @default([]) /// 作業參考教材：平台預設教材（config/materials）的知識點 id；預設是題目的知識點，老師可增減
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
-  problems     CourseProblem[]
-  sourceId     String? /// 由其他班級套用來的作業：原作業 id。內容與時間跟著原作業同步，本班老師不能編輯（可移出本班）
-  source       Assignment?     @relation("AssignmentCopies", fields: [sourceId], references: [id], onDelete: Cascade)
-  copies       Assignment[]    @relation("AssignmentCopies")
+  id                String          @id @default(cuid())
+  courseId          String
+  course            Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title             String
+  mode              AssignmentMode  @default(HOMEWORK)
+  startsAt          DateTime? /// 開始時間；之前學生看不到題目，null 表示建立後就開放
+  endsAt            DateTime? /// 截止時間；時間到自動送出仍在作答的學生，null 表示不截止
+  sebOnly           Boolean         @default(false) /// 考試只允許用 Safe Exam Browser 作答
+  sebConfigKey      String? /// SEB 設定檔的 Config Key（64 字元 hex）；空白時只檢查瀏覽器名稱
+  leaveGuard        Boolean         @default(false) /// 一般作業也限制離開作答畫面（全螢幕、計違規次數）；考試一律限制
+  leaveLimit        Int             @default(3) /// 可違規（離開作答畫面、疑似貼上）的次數；達到即 0 分鎖定
+  testWeight        Int             @default(30) /// 考試總分中隱藏測資占幾分（0–100），其餘給思路尺規
+  codeHints         Boolean         @default(true) /// 編輯器語法提示（關鍵字、常用函式、自己的變數名稱，按 Tab 套用）
+  selfStudy         Boolean         @default(false) /// 自學模式：AI 助理可講解示範，學生卡住時自動出知識點複習題（只用於一般作業，考試一律關）
+  assistantModel    String? /// AI 助理模型：haiku、sonnet（lib/ai/models.ts 的 ASSISTANT_MODEL_CHOICES）；null 表示平台預設
+  autoPublish       Boolean         @default(false) /// 直接套用 AI 評分：AI 評完沒有例外（lib/grading/auto-publish.ts）就直接公佈，否則留給老師審核
+  autoPublishHigh   Int             @default(90) /// 直接套用時，總分達到這個分數以上留給老師審核
+  autoPublishLow    Int             @default(50) /// 直接套用時，總分在這個分數以下留給老師審核
+  referenceConcepts String[]        @default([]) /// 作業參考教材：平台預設教材（config/materials）的知識點 id；預設是題目的知識點，老師可增減
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  problems          CourseProblem[]
+  sourceId          String? /// 由其他班級套用來的作業：原作業 id。內容與時間跟著原作業同步，本班老師不能編輯（可移出本班）
+  source            Assignment?     @relation("AssignmentCopies", fields: [sourceId], references: [id], onDelete: Cascade)
+  copies            Assignment[]    @relation("AssignmentCopies")
 
   @@unique([sourceId, courseId])
   @@index([courseId])

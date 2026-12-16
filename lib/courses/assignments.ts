@@ -36,6 +36,8 @@ export interface AssignmentInput {
   testWeight: number;
   /** Editor suggestions for students. */
   codeHints: boolean;
+  /** Homework only: self-study, where the AI assistant teaches and gives review problems (lib/self-study). */
+  selfStudy: boolean;
   /** The AI assistant's model for this assignment; null: the platform default. */
   assistantModel: AssistantModelChoice | null;
   /** Apply AI grades directly; grades at or above `autoPublishHigh`, at or below `autoPublishLow`, or with any concern stay for review (lib/grading/auto-publish.ts). */
@@ -93,6 +95,9 @@ export function parseAssignmentInput(body: unknown): Parsed {
   const leaveGuard = data.mode === "EXAM" || data.leaveGuard === true;
   // Missing: on for homework, off for an exam.
   const codeHints = typeof data.codeHints === "boolean" ? data.codeHints : data.mode !== "EXAM";
+  if (data.selfStudy !== undefined && typeof data.selfStudy !== "boolean") return { ok: false, error: "資料格式錯誤" };
+  // Exams never use self-study.
+  const selfStudy = data.mode !== "EXAM" && data.selfStudy === true;
 
   if (data.assistantModel !== undefined && data.assistantModel !== null && data.assistantModel !== "" && !isAssistantModelChoice(data.assistantModel)) {
     return { ok: false, error: "請選擇 AI 助理模型" };
@@ -136,7 +141,7 @@ export function parseAssignmentInput(body: unknown): Parsed {
     if (applyTo.length > ASSIGNMENT_LIMITS.applyTo) return { ok: false, error: `一次最多套用到 ${ASSIGNMENT_LIMITS.applyTo} 個班級` };
   }
 
-  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, assistantModel, autoPublish, autoPublishHigh, autoPublishLow, sebOnly, sebConfigKey, problemIds, referenceConcepts, applyTo } };
+  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, selfStudy, assistantModel, autoPublish, autoPublishHigh, autoPublishLow, sebOnly, sebConfigKey, problemIds, referenceConcepts, applyTo } };
 }
 
 export type AssignmentState = "upcoming" | "open" | "closed";
@@ -160,6 +165,7 @@ export interface TeacherAssignment {
   leaveLimit: number;
   testWeight: number;
   codeHints: boolean;
+  selfStudy: boolean;
   assistantModel: AssistantModelChoice | null;
   autoPublish: boolean;
   autoPublishHigh: number;
@@ -213,6 +219,7 @@ export async function listAssignments(courseId: string, now: Date = new Date()):
       leaveLimit: true,
       testWeight: true,
       codeHints: true,
+      selfStudy: true,
       assistantModel: true,
       autoPublish: true,
       autoPublishHigh: true,
@@ -277,6 +284,7 @@ function settings(input: AssignmentInput, referenceConcepts: string[]) {
     leaveLimit: input.leaveLimit,
     testWeight: input.testWeight,
     codeHints: input.codeHints,
+    selfStudy: input.selfStudy,
     assistantModel: input.assistantModel,
     autoPublish: input.autoPublish,
     autoPublishHigh: input.autoPublishHigh,
@@ -432,6 +440,19 @@ export async function codeHintsFor(courseId: string | null, problemId: string): 
     select: { assignment: { select: { codeHints: true } } },
   });
   return row?.assignment.codeHints ?? true;
+}
+
+/**
+ * Whether self-study is on for this problem: the homework assignment holding it decides (exams never). A review
+ * problem (another attempt of the same course) follows the assignment of the problem it reviews.
+ */
+export async function selfStudyFor(courseId: string | null, problemId: string): Promise<boolean> {
+  if (!courseId) return false;
+  const row = await getDb().courseProblem.findUnique({
+    where: { courseId_problemId: { courseId, problemId } },
+    select: { assignment: { select: { selfStudy: true, mode: true } } },
+  });
+  return Boolean(row && row.assignment.mode !== "EXAM" && row.assignment.selfStudy);
 }
 
 /** When the assignment holding this problem ends; null when it has no end time or the problem is not in the course. */

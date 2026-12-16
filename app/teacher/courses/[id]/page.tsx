@@ -96,7 +96,7 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
       label: "作業",
       badge: String(counts.assignments),
       size: counts.assignments,
-      content: when("assignments", () => assignments && <CourseAssignments courseId={course.id} languageId={course.languageId} assignments={assignments} referenceChoices={referenceChoices} defaultAssistantModel={defaultAssistantChoice() ?? "haiku"} />),
+      content: when("assignments", () => assignments && <CourseAssignments courseId={course.id} languageId={course.languageId} assignments={assignments} referenceChoices={referenceChoices} defaultAssistantModel={defaultAssistantChoice() ?? "haiku"} defaultSelfStudy={course.selfStudy} />),
     },
     reviewTab,
     { id: "roster", label: "名單", badge: `${course.bound}/${course.students}`, size: course.students, content: entries && <RosterManager courseId={course.id} entries={entries} joinCode={course.joinCode} /> },
@@ -158,11 +158,6 @@ async function Course({ params, searchParams }: { params: Promise<{ id: string }
             <div>
               <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">
                 {course.name}
-                {course.selfStudy && (
-                  <span data-testid="self-study-badge" className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">
-                    自學模式
-                  </span>
-                )}
               </h1>
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{[course.term, getLanguage(course.languageId).name, course.ownerId === user.id ? null : `開課老師 ${course.ownerName}`].filter(Boolean).join(" · ")}</p>
             </div>

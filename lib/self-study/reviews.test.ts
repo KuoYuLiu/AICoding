@@ -21,7 +21,7 @@ function parent(overrides: Record<string, unknown> = {}) {
     courseId: "c1",
     reviewOfId: null,
     problemId: "p1",
-    course: { selfStudy: true, ownerId: "t1" },
+    course: { ownerId: "t1" },
     problem: { title: "1 加到 n", languageId: "python-3", difficulty: 3 },
     reviews: [],
     ...overrides,
@@ -33,7 +33,7 @@ const deps = { writer: { write: vi.fn() }, runner: { run: vi.fn() } };
 beforeEach(() => {
   vi.clearAllMocks();
   db.attempt.findUnique.mockResolvedValue(parent());
-  db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK" } });
+  db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK", selfStudy: true } });
   db.problem.findMany.mockResolvedValue([]);
   db.attempt.count.mockResolvedValue(0);
   db.attempt.create.mockResolvedValue({ id: "r1" });
@@ -75,13 +75,13 @@ describe("startReview", () => {
   });
 
   it("refuses outside self-study homework, on a review, with one open, past the limit or for an unknown point", async () => {
-    db.attempt.findUnique.mockResolvedValueOnce(parent({ course: { selfStudy: false, ownerId: "t1" } }));
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "HOMEWORK", selfStudy: false } });
     expect(await startReview("a1", "for-range", deps)).toEqual({ ok: false, reason: "not_allowed" });
     db.attempt.findUnique.mockResolvedValueOnce(parent({ reviewOfId: "a0" }));
     expect(await startReview("a1", "for-range", deps)).toEqual({ ok: false, reason: "not_allowed" });
     db.attempt.findUnique.mockResolvedValueOnce(parent({ status: "COMPLETED" }));
     expect(await startReview("a1", "for-range", deps)).toEqual({ ok: false, reason: "not_allowed" });
-    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "EXAM" } });
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "EXAM", selfStudy: true } });
     expect(await startReview("a1", "for-range", deps)).toEqual({ ok: false, reason: "not_allowed" });
     db.attempt.findUnique.mockResolvedValueOnce(parent({ reviews: [{ status: "IN_PROGRESS" }] }));
     expect(await startReview("a1", "for-range", deps)).toEqual({ ok: false, reason: "busy" });

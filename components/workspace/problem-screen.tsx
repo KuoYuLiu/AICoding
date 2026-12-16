@@ -5,7 +5,7 @@ import { Brand } from "@/components/brand";
 import { UserMenu, ViewAsBanner, type MenuViewer } from "@/components/user-menu";
 import { Workspace } from "@/components/workspace/workspace";
 import { getAttemptView, getOrCreateAttempt } from "@/lib/attempts/repository";
-import { courseSelfStudy, listReviews, type ReviewAttemptContext } from "@/lib/self-study/reviews";
+import { listReviews, type ReviewAttemptContext } from "@/lib/self-study/reviews";
 import { listMaterials } from "@/lib/courses/materials";
 import { loadAttemptReferences } from "@/lib/materials/references";
 import { getGuardSettings } from "@/lib/exam/repository";
@@ -14,7 +14,7 @@ import { createSebToken } from "@/lib/exam/seb";
 import { sebSecret } from "@/lib/exam/seb-request";
 import { latestRunViews } from "@/lib/attempts/run";
 import { getPublishedGrade } from "@/lib/grading/student";
-import { assignmentEndsAt, codeHintsFor } from "@/lib/courses/assignments";
+import { assignmentEndsAt, codeHintsFor, selfStudyFor } from "@/lib/courses/assignments";
 import { getLanguage } from "@/lib/languages";
 import { canTeach } from "@/lib/auth/roles";
 import { findProblemId, getPublicProblem } from "@/lib/problems/repository";
@@ -57,7 +57,7 @@ export async function ProblemScreen({
     course ? listMaterials(course.id) : [],
     review ? null : getGuardSettings(course?.id ?? null, problemId),
     review ? true : codeHintsFor(course?.id ?? null, problemId),
-    review ? false : courseSelfStudy(course?.id ?? null),
+    review ? false : selfStudyFor(course?.id ?? null, problemId),
     course && deadlineProblemId ? assignmentEndsAt(course.id, deadlineProblemId) : null,
     loadAttemptReferences(attempt.id),
   ]);
