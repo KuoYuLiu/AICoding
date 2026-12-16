@@ -70,7 +70,18 @@ test("a teacher creates an assignment that opens at its start time and closes at
   await teacher.keyboard.press("Escape");
   await expect(preview).toBeHidden();
   await expect(form.getByRole("textbox", { name: "作業名稱" })).toHaveValue("第二週 迴圈");
+  // Two columns: search the bank on the left, the picked problems are listed on the right.
+  const picked = form.getByTestId("picker-selected");
+  await expect(picked).toContainText("還沒有選題目");
+  await form.getByTestId("picker-search").fill("加到");
+  await expect(form.getByTestId("picker-count")).toContainText("符合");
   await form.getByRole("checkbox", { name: "從 1 加到 n" }).check();
+  await expect(picked.getByRole("listitem")).toHaveCount(1);
+  await expect(picked).toContainText("從 1 加到 n");
+  await picked.getByRole("button", { name: "移除「從 1 加到 n」" }).click();
+  await expect(form.getByRole("checkbox", { name: "從 1 加到 n" })).not.toBeChecked();
+  await form.getByRole("checkbox", { name: "從 1 加到 n" }).check();
+  await form.getByTestId("picker-search").fill("");
   await form.getByRole("button", { name: "儲存作業" }).click();
   await expect(teacher.getByRole("status").filter({ hasText: "已建立「第二週 迴圈」，共 1 題" })).toBeVisible();
   const card = teacher.getByTestId("assignment-card").filter({ hasText: "第二週 迴圈" });
