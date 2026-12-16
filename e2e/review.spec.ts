@@ -196,7 +196,14 @@ test("the usage page shows cost and agreement after a published grade", async ({
 
   await teacher.getByRole("link", { name: "用量與一致率" }).click();
   await expect(teacher.getByRole("heading", { level: 1, name: "用量與一致率" })).toBeVisible();
-  await expect(teacher.getByTestId("usage-row").filter({ hasText: "從 1 加到 n" })).toBeVisible();
+  // Grouped by course; the only course opens by default, assignments open on click.
+  const course = teacher.getByTestId("usage-course").filter({ hasText: E2E_COURSE.name });
+  await expect(course).toHaveAttribute("open", "");
+  await expect(course.getByTestId("course-figures")).toContainText("100%");
+  const assignment = course.getByTestId("usage-assignment").first();
+  await expect(assignment.getByTestId("usage-row")).toBeHidden();
+  await assignment.locator("summary").click();
+  await expect(assignment.getByTestId("usage-row").filter({ hasText: "從 1 加到 n" })).toBeVisible();
   await expect(teacher.getByTestId("total-cost")).toContainText("US$");
   // Published without edits: the teacher agreed with every level.
   await expect(teacher.getByTestId("exact-rate")).toHaveText("100%");
