@@ -25,22 +25,6 @@ export function graderEntryCostUsd(detail: unknown): number {
 /** Audit actions whose detail holds grader token counts. */
 const GRADER_TOKEN_ACTIONS = new Set(["ai_graded", "ai_failed", "ai_retried"]);
 
-export interface ProblemUsage {
-  courseName: string;
-  title: string;
-  started: number;
-  finished: number;
-  studentTurns: number;
-  avgTurns: number;
-  assistantInput: number;
-  assistantOutput: number;
-  graderInput: number;
-  graderOutput: number;
-  costUsd: number;
-  costPerAttemptUsd: number;
-  safeFallbacks: number;
-}
-
 export interface Agreement {
   /** Published grades compared. */
   graded: number;
@@ -109,80 +93,261 @@ export function computeAgreement(published: { result: StoredGrade; audit: AuditE
   };
 }
 
-/** Usage per course and problem, and grading agreement, over the teacher's own courses. */
-export async function getUsageReport(ownerId: string): Promise<{ problems: ProblemUsage[]; agreement: Agreement }> {
-  const courses = await getDb().course.findMany({
+/** One attempt's usage, already priced. Review attempts (self-study) are folded into their original. */
+export interface AttemptUsage {
+  finished: boolean;
+  /** Self-study review attempts that belong to this attempt. */
+  reviews: number;
+  studentTurns: number;
+  assistantInput: number;
+  assistantOutput: number;
+  assistantCostUsd: number;
+  graderInput: number;
+  graderOutput: number;
+  graderCostUsd: number;
+  safeFallbacks: number;
+  published: { result: StoredGrade; audit: AuditEntry[] }[];
+}
+
+/** Totals over a group of attempts: a problem, an assignment, a course or everything. */
+export interface UsageStats {
+  started: number;
+  finished: number;
+  reviews: number;
+  studentTurns: number;
+  avgTurns: number;
+  assistantInput: number;
+  assistantOutput: number;
+  graderInput: number;
+  graderOutput: number;
+  costUsd: number;
+  costPerAttemptUsd: number;
+  safeFallbacks: number;
+  agreement: Agreement;
+}
+
+export interface ProblemUsage extends UsageStats {
+  problemId: string;
+  title: string;
+}
+
+export interface AssignmentUsage extends UsageStats {
+  /** null groups attempts at problems no longer in any assignment of the course. */
+  id: string | null;
+  title: string;
+  mode: "HOMEWORK" | "EXAM" | null;
+  problemCount: number;
+  problems: ProblemUsage[];
+}
+
+export interface CourseUsage extends UsageStats {
+  id: string;
+  name: string;
+  term: string | null;
+  assignments: AssignmentUsage[];
+}
+
+export interface UsageReport extends UsageStats {
+  courses: CourseUsage[];
+}
+
+export function summarizeUsage(attempts: AttemptUsage[]): UsageStats {
+  const sum = (pick: (attempt: AttemptUsage) => number) => attempts.reduce((total, attempt) => total + pick(attempt), 0);
+  const started = attempts.length;
+  const studentTurns = sum((attempt) => attempt.studentTurns);
+  const costUsd = sum((attempt) => attempt.assistantCostUsd + attempt.graderCostUsd);
+  return {
+    started,
+    finished: attempts.filter((attempt) => attempt.finished).length,
+    reviews: sum((attempt) => attempt.reviews),
+    studentTurns,
+    avgTurns: started === 0 ? 0 : Math.round((studentTurns / started) * 10) / 10,
+    assistantInput: sum((attempt) => attempt.assistantInput),
+    assistantOutput: sum((attempt) => attempt.assistantOutput),
+    graderInput: sum((attempt) => attempt.graderInput),
+    graderOutput: sum((attempt) => attempt.graderOutput),
+    costUsd,
+    costPerAttemptUsd: started === 0 ? 0 : costUsd / started,
+    safeFallbacks: sum((attempt) => attempt.safeFallbacks),
+    agreement: computeAgreement(attempts.flatMap((attempt) => attempt.published)),
+  };
+}
+
+export interface UsageCourseInput {
+  id: string;
+  name: string;
+  term: string | null;
+  /** Assignments with their problems in order. */
+  assignments: { id: string; title: string; mode: "HOMEWORK" | "EXAM"; startsAt: Date | null; createdAt: Date; problems: { problemId: string; title: string }[] }[];
+  /** The course's (non-review) attempts, priced, with the problem they answer. */
+  attempts: { problemId: string; problemTitle: string; usage: AttemptUsage }[];
+}
+
+/**
+ * Groups priced attempts by course, assignment and problem. Assignments run newest first (by start time,
+ * else creation), problems in assignment order; attempts at problems no longer in an assignment go last.
+ * Problems nobody attempted are left out, and so are assignments with no attempts.
+ */
+export function buildUsageReport(courses: UsageCourseInput[]): UsageReport {
+  const all: AttemptUsage[] = [];
+  const result: CourseUsage[] = courses.map((course) => {
+    const byProblem = new Map<string, { title: string; usage: AttemptUsage[] }>();
+    for (const attempt of course.attempts) {
+      const entry = byProblem.get(attempt.problemId) ?? { title: attempt.problemTitle, usage: [] };
+      entry.usage.push(attempt.usage);
+      byProblem.set(attempt.problemId, entry);
+      all.push(attempt.usage);
+    }
+    const placed = new Set<string>();
+    const problemRow = (problemId: string, title: string): ProblemUsage | null => {
+      const entry = byProblem.get(problemId);
+      if (!entry) return null;
+      placed.add(problemId);
+      return { problemId, title, ...summarizeUsage(entry.usage) };
+    };
+    const assignments: AssignmentUsage[] = [...course.assignments]
+      .sort((a, b) => (b.startsAt ?? b.createdAt).getTime() - (a.startsAt ?? a.createdAt).getTime())
+      .map((assignment) => {
+        const problems = assignment.problems.map((problem) => problemRow(problem.problemId, problem.title)).filter((row): row is ProblemUsage => row !== null);
+        const usage = problems.flatMap((problem) => byProblem.get(problem.problemId)?.usage ?? []);
+        return { id: assignment.id, title: assignment.title, mode: assignment.mode, problemCount: assignment.problems.length, problems, ...summarizeUsage(usage) };
+      })
+      .filter((assignment) => assignment.started > 0);
+    const orphans = [...byProblem.keys()].filter((problemId) => !placed.has(problemId));
+    if (orphans.length > 0) {
+      const problems = orphans.map((problemId) => problemRow(problemId, byProblem.get(problemId)?.title ?? "")).filter((row): row is ProblemUsage => row !== null);
+      const usage = orphans.flatMap((problemId) => byProblem.get(problemId)?.usage ?? []);
+      assignments.push({ id: null, title: "已移出課程的題目", mode: null, problemCount: problems.length, problems, ...summarizeUsage(usage) });
+    }
+    return { id: course.id, name: course.name, term: course.term, assignments, ...summarizeUsage(course.attempts.map((attempt) => attempt.usage)) };
+  });
+  return { courses: result, ...summarizeUsage(all) };
+}
+
+/**
+ * Usage and grading agreement over the teacher's own courses, by course, assignment and problem.
+ * Chat tokens are summed in the database (grouped by attempt, role and model) so message text is not loaded.
+ */
+export async function getUsageReport(ownerId: string): Promise<UsageReport> {
+  const db = getDb();
+  const courses = await db.course.findMany({
     where: { ownerId },
     orderBy: { createdAt: "asc" },
     select: {
+      id: true,
       name: true,
-      attempts: {
-        orderBy: { startedAt: "asc" },
+      term: true,
+      assignments: {
         select: {
+          id: true,
+          title: true,
+          mode: true,
+          startsAt: true,
+          createdAt: true,
+          problems: { orderBy: { order: "asc" }, select: { problemId: true, problem: { select: { title: true } } } },
+        },
+      },
+      attempts: {
+        select: {
+          id: true,
           status: true,
+          problemId: true,
+          reviewOfId: true,
           problem: { select: { title: true } },
-          messages: { select: { role: true, content: true, inputTokens: true, outputTokens: true, model: true } },
           grades: { select: { status: true, resultJson: true, auditLogs: { orderBy: { createdAt: "asc" }, select: { action: true, detailJson: true } } } },
         },
       },
     },
   });
+  const courseIds = courses.map((course) => course.id);
+  const [messageSums, fallbackCounts] = courseIds.length === 0
+    ? [[], []]
+    : await Promise.all([
+        db.chatMessage.groupBy({
+          by: ["attemptId", "role", "model"],
+          where: { attempt: { courseId: { in: courseIds } } },
+          _count: { _all: true },
+          _sum: { inputTokens: true, outputTokens: true },
+        }),
+        db.chatMessage.groupBy({
+          by: ["attemptId"],
+          where: { attempt: { courseId: { in: courseIds } }, role: "ASSISTANT", content: SAFE_FALLBACK_REPLY },
+          _count: { _all: true },
+        }),
+      ]);
+  const messagesOf = new Map<string, typeof messageSums>();
+  for (const row of messageSums) messagesOf.set(row.attemptId, [...(messagesOf.get(row.attemptId) ?? []), row]);
+  const fallbacksOf = new Map(fallbackCounts.map((row) => [row.attemptId, row._count._all]));
 
-  const published: { result: StoredGrade; audit: AuditEntry[] }[] = [];
-  const rows: ProblemUsage[] = [];
-  for (const course of courses) {
-    const byProblem = new Map<string, (typeof course.attempts)[number][]>();
-    for (const attempt of course.attempts) byProblem.set(attempt.problem.title, [...(byProblem.get(attempt.problem.title) ?? []), attempt]);
-    for (const [title, attempts] of byProblem) {
-      let studentTurns = 0;
-      let assistantInput = 0;
-      let assistantOutput = 0;
-      let graderInput = 0;
-      let graderOutput = 0;
-      let graderCost = 0;
-      let assistantCost = 0;
-      let safeFallbacks = 0;
-      for (const attempt of attempts) {
-        for (const message of attempt.messages) {
-          if (message.role === "STUDENT") studentTurns += 1;
-          assistantInput += message.inputTokens ?? 0;
-          assistantOutput += message.outputTokens ?? 0;
-          // Older messages did not record their model; they are priced at the current default.
-          assistantCost += estimateCostUsd(message.inputTokens ?? 0, message.outputTokens ?? 0, message.model ?? assistantModelId());
-          if (message.role === "ASSISTANT" && message.content === SAFE_FALLBACK_REPLY) safeFallbacks += 1;
-        }
-        for (const grade of attempt.grades) {
-          for (const entry of grade.auditLogs) {
-            if (GRADER_TOKEN_ACTIONS.has(entry.action)) {
-              const tokens = tokensOf(entry.detailJson);
-              graderInput += tokens.input;
-              graderOutput += tokens.output;
-              graderCost += graderEntryCostUsd(entry.detailJson);
-            }
-          }
-          if (grade.status === "PUBLISHED" && grade.resultJson) {
-            published.push({ result: grade.resultJson as unknown as StoredGrade, audit: grade.auditLogs });
-          }
-        }
+  const input: UsageCourseInput[] = courses.map((course) => {
+    const usageOf = new Map<string, AttemptUsage>();
+    const priced = (attempt: (typeof course.attempts)[number]): AttemptUsage => {
+      const usage: AttemptUsage = {
+        finished: attempt.status !== "IN_PROGRESS",
+        reviews: 0,
+        studentTurns: 0,
+        assistantInput: 0,
+        assistantOutput: 0,
+        assistantCostUsd: 0,
+        graderInput: 0,
+        graderOutput: 0,
+        graderCostUsd: 0,
+        safeFallbacks: fallbacksOf.get(attempt.id) ?? 0,
+        published: [],
+      };
+      for (const row of messagesOf.get(attempt.id) ?? []) {
+        const inputTokens = row._sum.inputTokens ?? 0;
+        const outputTokens = row._sum.outputTokens ?? 0;
+        if (row.role === "STUDENT") usage.studentTurns += row._count._all;
+        usage.assistantInput += inputTokens;
+        usage.assistantOutput += outputTokens;
+        // Older messages did not record their model; they are priced at the current default.
+        usage.assistantCostUsd += estimateCostUsd(inputTokens, outputTokens, row.model ?? assistantModelId());
       }
-      const started = attempts.length;
-      const costUsd = assistantCost + graderCost;
-      rows.push({
-        courseName: course.name,
-        title,
-        started,
-        finished: attempts.filter((attempt) => attempt.status !== "IN_PROGRESS").length,
-        studentTurns,
-        avgTurns: started === 0 ? 0 : Math.round((studentTurns / started) * 10) / 10,
-        assistantInput,
-        assistantOutput,
-        graderInput,
-        graderOutput,
-        costUsd,
-        costPerAttemptUsd: started === 0 ? 0 : costUsd / started,
-        safeFallbacks,
-      });
+      for (const grade of attempt.grades) {
+        for (const entry of grade.auditLogs) {
+          if (!GRADER_TOKEN_ACTIONS.has(entry.action)) continue;
+          const tokens = tokensOf(entry.detailJson);
+          usage.graderInput += tokens.input;
+          usage.graderOutput += tokens.output;
+          usage.graderCostUsd += graderEntryCostUsd(entry.detailJson);
+        }
+        if (grade.status === "PUBLISHED" && grade.resultJson) usage.published.push({ result: grade.resultJson as unknown as StoredGrade, audit: grade.auditLogs });
+      }
+      return usage;
+    };
+    const originals = course.attempts.filter((attempt) => attempt.reviewOfId === null);
+    for (const attempt of originals) usageOf.set(attempt.id, priced(attempt));
+    // A self-study review attempt is part of its original attempt's cost.
+    for (const review of course.attempts) {
+      if (review.reviewOfId === null) continue;
+      const original = usageOf.get(review.reviewOfId);
+      if (!original) continue;
+      const usage = priced(review);
+      original.reviews += 1;
+      original.studentTurns += usage.studentTurns;
+      original.assistantInput += usage.assistantInput;
+      original.assistantOutput += usage.assistantOutput;
+      original.assistantCostUsd += usage.assistantCostUsd;
+      original.graderInput += usage.graderInput;
+      original.graderOutput += usage.graderOutput;
+      original.graderCostUsd += usage.graderCostUsd;
+      original.safeFallbacks += usage.safeFallbacks;
     }
-  }
-  return { problems: rows, agreement: computeAgreement(published) };
+    return {
+      id: course.id,
+      name: course.name,
+      term: course.term,
+      assignments: course.assignments.map((assignment) => ({
+        id: assignment.id,
+        title: assignment.title,
+        mode: assignment.mode,
+        startsAt: assignment.startsAt,
+        createdAt: assignment.createdAt,
+        problems: assignment.problems.map((problem) => ({ problemId: problem.problemId, title: problem.problem.title })),
+      })),
+      attempts: originals.map((attempt) => ({ problemId: attempt.problemId, problemTitle: attempt.problem.title, usage: usageOf.get(attempt.id) as AttemptUsage })),
+    };
+  });
+  return buildUsageReport(input);
 }
