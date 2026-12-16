@@ -5,7 +5,7 @@ import { Brand } from "@/components/brand";
 import { UserMenu, ViewAsBanner, type MenuViewer } from "@/components/user-menu";
 import { Workspace } from "@/components/workspace/workspace";
 import { getAttemptView, getOrCreateAttempt } from "@/lib/attempts/repository";
-import { courseSelfStudy, listReviews, type ReviewAttemptContext } from "@/lib/self-study/reviews";
+import { assignmentSelfStudy, listReviews, type ReviewAttemptContext } from "@/lib/self-study/reviews";
 import { listMaterials } from "@/lib/courses/materials";
 import { loadAttemptReferences } from "@/lib/materials/references";
 import { getGuardSettings } from "@/lib/exam/repository";
@@ -57,7 +57,7 @@ export async function ProblemScreen({
     course ? listMaterials(course.id) : [],
     review ? null : getGuardSettings(course?.id ?? null, problemId),
     review ? true : codeHintsFor(course?.id ?? null, problemId),
-    review ? false : courseSelfStudy(course?.id ?? null),
+    review ? false : assignmentSelfStudy(course?.id ?? null, problemId),
     course && deadlineProblemId ? assignmentEndsAt(course.id, deadlineProblemId) : null,
     loadAttemptReferences(attempt.id),
   ]);

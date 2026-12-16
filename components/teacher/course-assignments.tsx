@@ -30,6 +30,7 @@ interface Draft {
   leaveLimit: string;
   testWeight: string;
   codeHints: boolean;
+  selfStudy: boolean;
   assistantModel: AssistantModelChoice;
   autoPublish: boolean;
   autoPublishHigh: string;
@@ -43,7 +44,7 @@ interface Draft {
   references: string[] | null;
 }
 
-const EMPTY: Omit<Draft, "assistantModel"> = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, autoPublish: false, autoPublishHigh: String(AUTO_PUBLISH_DEFAULTS.high), autoPublishLow: String(AUTO_PUBLISH_DEFAULTS.low), sebOnly: false, sebConfigKey: "", problemIds: [], applyTo: [], references: null };
+const EMPTY: Omit<Draft, "assistantModel" | "selfStudy"> = { title: "", mode: "HOMEWORK", startsAt: "", endsAt: "", leaveGuard: false, leaveLimit: "3", testWeight: "30", codeHints: true, autoPublish: false, autoPublishHigh: String(AUTO_PUBLISH_DEFAULTS.high), autoPublishLow: String(AUTO_PUBLISH_DEFAULTS.low), sebOnly: false, sebConfigKey: "", problemIds: [], applyTo: [], references: null };
 
 const field =
   "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-950";
@@ -75,12 +76,15 @@ export function CourseAssignments({
   assignments,
   referenceChoices = [],
   defaultAssistantModel = "haiku",
+  defaultSelfStudy = false,
 }: {
   courseId: string;
   languageId: string;
   assignments: TeacherAssignment[];
   /** The platform's assistant model, preselected for a new assignment and for ones saved before the choice existed. */
   defaultAssistantModel?: AssistantModelChoice;
+  /** The course's default for a new assignment's self-study checkbox. */
+  defaultSelfStudy?: boolean;
   /** The language's built-in reference materials; empty when it has none yet. */
   referenceChoices?: ReferenceChoice[];
 }) {
@@ -131,6 +135,7 @@ export function CourseAssignments({
         leaveLimit: String(assignment.leaveLimit),
         testWeight: String(assignment.testWeight),
         codeHints: assignment.codeHints,
+        selfStudy: assignment.selfStudy,
         assistantModel: assignment.assistantModel ?? defaultAssistantModel,
         autoPublish: assignment.autoPublish,
         autoPublishHigh: String(assignment.autoPublishHigh),
@@ -158,7 +163,7 @@ export function CourseAssignments({
               type="button"
               onClick={() => {
                 setNotice(null);
-                setEditing({ id: null, draft: { ...EMPTY, assistantModel: defaultAssistantModel } });
+                setEditing({ id: null, draft: { ...EMPTY, assistantModel: defaultAssistantModel, selfStudy: defaultSelfStudy } });
               }}
               className={primary}
             >
@@ -313,6 +318,11 @@ function AssignmentCard({
           <p data-testid="assignment-hints" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
             語法提示：{assignment.codeHints ? "開" : "關"}
           </p>
+          {assignment.selfStudy && assignment.mode === "HOMEWORK" && (
+            <p data-testid="assignment-self-study" className="mt-0.5 text-sm text-sky-800 dark:text-sky-300">
+              自學模式：開
+            </p>
+          )}
           {assignment.autoPublish && (
             <p data-testid="assignment-auto-publish" className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
               直接套用 AI 評分（{assignment.autoPublishHigh} 分以上、{assignment.autoPublishLow} 分以下或有疑慮的留給老師審核）
@@ -495,6 +505,7 @@ function AssignmentForm({
           leaveLimit: Number(draft.leaveLimit),
           testWeight: Number(draft.testWeight),
           codeHints: draft.codeHints,
+          selfStudy: draft.mode === "HOMEWORK" && draft.selfStudy,
           assistantModel: draft.assistantModel,
           autoPublish: draft.autoPublish,
           autoPublishHigh: Number(draft.autoPublishHigh),
@@ -566,6 +577,23 @@ function AssignmentForm({
           <span className="block text-xs text-zinc-500">學生打字時列出關鍵字、常用函式和自己用過的名稱，按 Tab 套用。考試預設關閉。</span>
         </span>
       </label>
+      {draft.mode === "HOMEWORK" && (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.selfStudy}
+            onChange={(event) => set("selfStudy", event.target.checked)}
+            data-testid="assignment-self-study-toggle"
+            className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          />
+          <span>
+            自學模式
+            <span className="block text-xs text-zinc-500">
+              AI 助理除了提問引導，也負責教學：開始解題前先整理解題重點並逐一確認，學生不會的觀念會講解並示範與本題無關的例子，同一觀念講解兩次仍卡住時出一題複習題（計入語法理解與學習反饋）。考試不能開。
+            </span>
+          </span>
+        </label>
+      )}
       <AssistantModelField value={draft.assistantModel} onChange={(value) => set("assistantModel", value)} />
       <div data-testid="auto-publish-box" className="space-y-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
         <label className="flex items-start gap-2 text-sm">

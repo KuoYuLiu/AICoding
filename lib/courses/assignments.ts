@@ -36,6 +36,8 @@ export interface AssignmentInput {
   testWeight: number;
   /** Editor suggestions for students. */
   codeHints: boolean;
+  /** Homework only: self-study mode (key points checked first, lessons, review problems; lib/self-study). */
+  selfStudy: boolean;
   /** The AI assistant's model for this assignment; null: the platform default. */
   assistantModel: AssistantModelChoice | null;
   /** Apply AI grades directly; grades at or above `autoPublishHigh`, at or below `autoPublishLow`, or with any concern stay for review (lib/grading/auto-publish.ts). */
@@ -88,6 +90,9 @@ export function parseAssignmentInput(body: unknown): Parsed {
   if (!Number.isInteger(testWeight) || testWeight < 0 || testWeight > 100) return { ok: false, error: "測資比例要是 0 到 100 的整數" };
 
   if (data.codeHints !== undefined && typeof data.codeHints !== "boolean") return { ok: false, error: "資料格式錯誤" };
+  if (data.selfStudy !== undefined && typeof data.selfStudy !== "boolean") return { ok: false, error: "資料格式錯誤" };
+  // An exam never uses self-study.
+  const selfStudy = data.mode === "HOMEWORK" && data.selfStudy === true;
   if (data.leaveGuard !== undefined && typeof data.leaveGuard !== "boolean") return { ok: false, error: "資料格式錯誤" };
   // An exam always limits leaving; homework only when the teacher turns it on.
   const leaveGuard = data.mode === "EXAM" || data.leaveGuard === true;
@@ -136,7 +141,7 @@ export function parseAssignmentInput(body: unknown): Parsed {
     if (applyTo.length > ASSIGNMENT_LIMITS.applyTo) return { ok: false, error: `一次最多套用到 ${ASSIGNMENT_LIMITS.applyTo} 個班級` };
   }
 
-  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, assistantModel, autoPublish, autoPublishHigh, autoPublishLow, sebOnly, sebConfigKey, problemIds, referenceConcepts, applyTo } };
+  return { ok: true, value: { title, mode: data.mode, startsAt, endsAt, leaveGuard, leaveLimit, testWeight, codeHints, selfStudy, assistantModel, autoPublish, autoPublishHigh, autoPublishLow, sebOnly, sebConfigKey, problemIds, referenceConcepts, applyTo } };
 }
 
 export type AssignmentState = "upcoming" | "open" | "closed";
@@ -160,6 +165,7 @@ export interface TeacherAssignment {
   leaveLimit: number;
   testWeight: number;
   codeHints: boolean;
+  selfStudy: boolean;
   assistantModel: AssistantModelChoice | null;
   autoPublish: boolean;
   autoPublishHigh: number;
@@ -213,6 +219,7 @@ export async function listAssignments(courseId: string, now: Date = new Date()):
       leaveLimit: true,
       testWeight: true,
       codeHints: true,
+      selfStudy: true,
       assistantModel: true,
       autoPublish: true,
       autoPublishHigh: true,
@@ -277,6 +284,7 @@ function settings(input: AssignmentInput, referenceConcepts: string[]) {
     leaveLimit: input.leaveLimit,
     testWeight: input.testWeight,
     codeHints: input.codeHints,
+    selfStudy: input.selfStudy,
     assistantModel: input.assistantModel,
     autoPublish: input.autoPublish,
     autoPublishHigh: input.autoPublishHigh,

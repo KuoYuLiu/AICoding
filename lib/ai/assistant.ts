@@ -112,27 +112,28 @@ export async function respond(
     ? ((
         await db.courseProblem.findUnique({
           where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.problemId } },
-          select: { assignment: { select: { mode: true, referenceConcepts: true, assistantModel: true } } },
+          select: { assignment: { select: { mode: true, referenceConcepts: true, assistantModel: true, selfStudy: true } } },
         })
       )?.assignment ?? null)
     : null;
   const mode = assignment?.mode ?? "HOMEWORK";
-  // The teacher's model for the assignment; a self-study review problem follows its original problem's assignment.
-  const modelChoice =
+  // A self-study review problem follows its original problem's assignment (model and self-study).
+  const parentAssignment =
     attempt.reviewOf && attempt.courseId
       ? ((
           await db.courseProblem.findUnique({
             where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.reviewOf.problemId } },
-            select: { assignment: { select: { assistantModel: true } } },
+            select: { assignment: { select: { assistantModel: true, selfStudy: true } } },
           })
-        )?.assignment.assistantModel ?? null)
-      : (assignment?.assistantModel ?? null);
+        )?.assignment ?? null)
+      : null;
+  const modelChoice = attempt.reviewOf ? (parentAssignment?.assistantModel ?? null) : (assignment?.assistantModel ?? null);
   const modelId = assistantModelFor(modelChoice);
   const model = givenModel ?? createAssistantModel(process.env, modelId);
   const diagnosing = mode === "HOMEWORK";
   // Self-study (homework only): the assistant may teach with longer examples and ask for review problems.
   const isReview = Boolean(attempt.reviewOfId);
-  const selfStudy = diagnosing && course.selfStudy;
+  const selfStudy = diagnosing && Boolean(isReview ? parentAssignment?.selfStudy : assignment?.selfStudy);
   // Homework: the assignment's reference materials the assistant may point the student to. Exams do not.
   const references = diagnosing
     ? materialsFor(

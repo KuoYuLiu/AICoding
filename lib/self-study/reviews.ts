@@ -50,17 +50,17 @@ export async function startReview(parentAttemptId: string, conceptId: string, de
       courseId: true,
       reviewOfId: true,
       problemId: true,
-      course: { select: { selfStudy: true, ownerId: true } },
+      course: { select: { ownerId: true } },
       problem: { select: { title: true, languageId: true, difficulty: true } },
       reviews: { select: { status: true } },
     },
   });
-  if (!parent || !parent.courseId || !parent.course?.selfStudy || parent.reviewOfId || parent.status !== "IN_PROGRESS") return { ok: false, reason: "not_allowed" };
+  if (!parent || !parent.courseId || !parent.course || parent.reviewOfId || parent.status !== "IN_PROGRESS") return { ok: false, reason: "not_allowed" };
   const placement = await db.courseProblem.findUnique({
     where: { courseId_problemId: { courseId: parent.courseId, problemId: parent.problemId } },
-    select: { assignment: { select: { mode: true } } },
+    select: { assignment: { select: { mode: true, selfStudy: true } } },
   });
-  if (placement?.assignment.mode === "EXAM") return { ok: false, reason: "not_allowed" };
+  if (!placement || placement.assignment.mode === "EXAM" || !placement.assignment.selfStudy) return { ok: false, reason: "not_allowed" };
   if (parent.reviews.some((review) => review.status === "IN_PROGRESS")) return { ok: false, reason: "busy" };
   if (parent.reviews.length >= MAX_REVIEWS_PER_ATTEMPT) return { ok: false, reason: "limit" };
   const languageId = parent.problem.languageId;
@@ -172,9 +172,15 @@ export async function getReviewAttempt(attemptId: string, userId: string): Promi
   };
 }
 
-/** Whether a course has self-study turned on. */
-export async function courseSelfStudy(courseId: string | null): Promise<boolean> {
+/**
+ * Whether the homework holding this problem in the course has self-study on (the assignment decides;
+ * an exam never does). A teacher's preview outside any course has none.
+ */
+export async function assignmentSelfStudy(courseId: string | null, problemId: string): Promise<boolean> {
   if (!courseId) return false;
-  const course = await getDb().course.findUnique({ where: { id: courseId }, select: { selfStudy: true } });
-  return course?.selfStudy ?? false;
+  const row = await getDb().courseProblem.findUnique({
+    where: { courseId_problemId: { courseId, problemId } },
+    select: { assignment: { select: { selfStudy: true, mode: true } } },
+  });
+  return Boolean(row && row.assignment.selfStudy && row.assignment.mode === "HOMEWORK");
 }

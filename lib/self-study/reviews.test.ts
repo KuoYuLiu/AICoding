@@ -12,7 +12,7 @@ vi.mock("@/lib/problems/authoring", async (original) => ({ ...(await original<ty
 const writer = vi.hoisted(() => ({ writeVerifiedProblem: vi.fn() }));
 vi.mock("./writer", async (original) => ({ ...(await original<typeof import("./writer")>()), ...writer }));
 
-import { closeOpenReviews, formatReviewStatus, startReview } from "./reviews";
+import { assignmentSelfStudy, closeOpenReviews, formatReviewStatus, startReview } from "./reviews";
 
 function parent(overrides: Record<string, unknown> = {}) {
   return {
@@ -21,7 +21,7 @@ function parent(overrides: Record<string, unknown> = {}) {
     courseId: "c1",
     reviewOfId: null,
     problemId: "p1",
-    course: { selfStudy: true, ownerId: "t1" },
+    course: { ownerId: "t1" },
     problem: { title: "1 加到 n", languageId: "python-3", difficulty: 3 },
     reviews: [],
     ...overrides,
@@ -33,7 +33,7 @@ const deps = { writer: { write: vi.fn() }, runner: { run: vi.fn() } };
 beforeEach(() => {
   vi.clearAllMocks();
   db.attempt.findUnique.mockResolvedValue(parent());
-  db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK" } });
+  db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "HOMEWORK", selfStudy: true } });
   db.problem.findMany.mockResolvedValue([]);
   db.attempt.count.mockResolvedValue(0);
   db.attempt.create.mockResolvedValue({ id: "r1" });
@@ -75,13 +75,13 @@ describe("startReview", () => {
   });
 
   it("refuses outside self-study homework, on a review, with one open, past the limit or for an unknown point", async () => {
-    db.attempt.findUnique.mockResolvedValueOnce(parent({ course: { selfStudy: false, ownerId: "t1" } }));
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "HOMEWORK", selfStudy: false } });
     expect(await startReview("a1", "for-range", deps)).toEqual({ ok: false, reason: "not_allowed" });
     db.attempt.findUnique.mockResolvedValueOnce(parent({ reviewOfId: "a0" }));
     expect(await startReview("a1", "for-range", deps)).toEqual({ ok: false, reason: "not_allowed" });
     db.attempt.findUnique.mockResolvedValueOnce(parent({ status: "COMPLETED" }));
     expect(await startReview("a1", "for-range", deps)).toEqual({ ok: false, reason: "not_allowed" });
-    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "EXAM" } });
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "EXAM", selfStudy: true } });
     expect(await startReview("a1", "for-range", deps)).toEqual({ ok: false, reason: "not_allowed" });
     db.attempt.findUnique.mockResolvedValueOnce(parent({ reviews: [{ status: "IN_PROGRESS" }] }));
     expect(await startReview("a1", "for-range", deps)).toEqual({ ok: false, reason: "busy" });
@@ -110,5 +110,20 @@ describe("formatReviewStatus and closeOpenReviews", () => {
     const at = new Date("2026-12-05T08:00:00Z");
     await closeOpenReviews(db as never, "a1", at);
     expect(db.attempt.updateMany).toHaveBeenCalledWith({ where: { reviewOfId: "a1", status: "IN_PROGRESS" }, data: { status: "INCOMPLETE", finishedAt: at } });
+  });
+});
+
+describe("assignmentSelfStudy", () => {
+  it("follows the homework holding the problem, never an exam or a preview", async () => {
+    expect(await assignmentSelfStudy(null, "p1")).toBe(false);
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "HOMEWORK", selfStudy: true } });
+    expect(await assignmentSelfStudy("c1", "p1")).toBe(true);
+    expect(db.courseProblem.findUnique.mock.calls.at(-1)?.[0].where).toEqual({ courseId_problemId: { courseId: "c1", problemId: "p1" } });
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "HOMEWORK", selfStudy: false } });
+    expect(await assignmentSelfStudy("c1", "p1")).toBe(false);
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "EXAM", selfStudy: true } });
+    expect(await assignmentSelfStudy("c1", "p1")).toBe(false);
+    db.courseProblem.findUnique.mockResolvedValueOnce(null);
+    expect(await assignmentSelfStudy("c1", "p1")).toBe(false);
   });
 });

@@ -2,17 +2,41 @@ import { resetStudentAttempts, withDb } from "./db";
 import { expect, focusEditor, openCourseTab, test } from "./fixtures";
 import { E2E_COURSE, E2E_STUDENT, E2E_TEACHER, STUDENT_PROBLEM_URL } from "./users";
 
-// AI_PROVIDER=fake: in a self-study course, 「還是不懂」 makes the assistant ask for a review problem on the
+// AI_PROVIDER=fake: in a self-study assignment, 「還是不懂」 makes the assistant ask for a review problem on the
 // problem's first knowledge point (sum-to-n: 輸出 print, 1 star), which the bank has.
 test.describe.configure({ mode: "serial" });
+
+/** Self-study is set on the assignment that holds sum-to-n in the e2e course. */
+async function setSelfStudy(on: boolean) {
+  await withDb((db) =>
+    db.query(
+      `UPDATE "Assignment" a SET "selfStudy" = $2 FROM "CourseProblem" cp JOIN "Problem" p ON p.id = cp."problemId"
+       WHERE cp."assignmentId" = a.id AND a."courseId" = $1 AND p.slug = 'sum-to-n'`,
+      [E2E_COURSE.id, on],
+    ),
+  );
+}
+
+async function selfStudyAssignment(): Promise<{ title: string; selfStudy: boolean }> {
+  return withDb(async (db) =>
+    (
+      await db.query<{ title: string; selfStudy: boolean }>(
+        `SELECT a.title, a."selfStudy" FROM "Assignment" a JOIN "CourseProblem" cp ON cp."assignmentId" = a.id JOIN "Problem" p ON p.id = cp."problemId"
+         WHERE a."courseId" = $1 AND p.slug = 'sum-to-n'`,
+        [E2E_COURSE.id],
+      )
+    ).rows[0],
+  );
+}
+
 test.beforeEach(async () => {
   await resetStudentAttempts(E2E_STUDENT.id);
-  await withDb((db) => db.query(`UPDATE "Course" SET "selfStudy" = true WHERE id = $1`, [E2E_COURSE.id]));
+  await setSelfStudy(true);
 });
 test.afterAll(async () => {
   await resetStudentAttempts(E2E_STUDENT.id);
+  await setSelfStudy(false);
   await withDb(async (db) => {
-    await db.query(`UPDATE "Course" SET "selfStudy" = false WHERE id = $1`, [E2E_COURSE.id]);
     await db.query(`DELETE FROM "Problem" WHERE slug = 't-e2e-ai-review'`);
   });
 });
@@ -157,22 +181,33 @@ async function reviewTitle(attemptId: string): Promise<string | null> {
   return withDb(async (db) => (await db.query(`SELECT p.title FROM "Attempt" a JOIN "Problem" p ON p.id = a."problemId" WHERE a.id = $1`, [attemptId])).rows[0]?.title ?? null);
 }
 
-test("the teacher turns self-study on in the course settings and sees AI problems marked in the bank", async ({ teacher }) => {
-  await withDb((db) => db.query(`UPDATE "Course" SET "selfStudy" = false WHERE id = $1`, [E2E_COURSE.id]));
+test("the teacher turns self-study on for an assignment and sees AI problems marked in the bank", async ({ teacher }) => {
+  await setSelfStudy(false);
   await teacher.setViewportSize({ width: 1440, height: 900 });
   await teacher.goto(`/teacher/courses/${E2E_COURSE.id}`);
-  await expect(teacher.getByTestId("self-study-badge")).toHaveCount(0);
-  await openCourseTab(teacher, "課程設定");
-  const settings = teacher.getByRole("region", { name: "課程設定" });
-  const toggle = settings.getByRole("checkbox", { name: /自學模式/ });
+  const { title } = await selfStudyAssignment();
+  await openCourseTab(teacher, "作業");
+  const card = teacher.getByTestId("assignment-card").filter({ hasText: title });
+  await expect(card.getByTestId("assignment-self-study")).toHaveCount(0);
+  await card.getByRole("button", { name: `編輯「${title}」` }).click();
+  const form = teacher.getByRole("form", { name: "編輯作業" });
+  const toggle = form.getByRole("checkbox", { name: /^自學模式/ });
   await expect(toggle).not.toBeChecked();
+  // An exam cannot use self-study: the checkbox is not offered.
+  await form.getByRole("combobox", { name: "類型" }).selectOption("EXAM");
+  await expect(toggle).toHaveCount(0);
+  await form.getByRole("combobox", { name: "類型" }).selectOption("HOMEWORK");
   await toggle.check();
   await toggle.scrollIntoViewIfNeeded();
-  await teacher.screenshot({ path: "test-results/self-study/05-course-setting.png" });
-  await settings.getByRole("button", { name: "儲存" }).click();
-  await expect(settings.getByRole("status")).toHaveText("已儲存。");
-  await expect(teacher.getByTestId("self-study-badge")).toBeVisible();
-  expect(await withDb(async (db) => (await db.query(`SELECT "selfStudy" FROM "Course" WHERE id = $1`, [E2E_COURSE.id])).rows[0].selfStudy)).toBe(true);
+  await teacher.screenshot({ path: "test-results/self-study/05-assignment-setting.png" });
+  await form.getByRole("button", { name: "儲存作業" }).click();
+  await expect(teacher.getByRole("status").filter({ hasText: `已更新「${title}」` })).toBeVisible();
+  await expect(card.getByTestId("assignment-self-study")).toHaveText("自學模式：開");
+  expect((await selfStudyAssignment()).selfStudy).toBe(true);
+
+  // The course setting is only the default for a new assignment's checkbox.
+  await openCourseTab(teacher, "課程設定");
+  await expect(teacher.getByRole("region", { name: "課程設定" }).getByRole("checkbox", { name: /新作業預設開啟自學模式/ })).toBeVisible();
 
   await withDb(async (db) => {
     await db.query(`DELETE FROM "Problem" WHERE slug = 't-e2e-ai-review'`);
@@ -247,7 +282,7 @@ test("the assistant lists the key points first and checks each one before guidin
 });
 
 test("without self-study the assistant opens with the usual greeting and no key points", async ({ signedIn: student }) => {
-  await withDb((db) => db.query(`UPDATE "Course" SET "selfStudy" = false WHERE id = $1`, [E2E_COURSE.id]));
+  await setSelfStudy(false);
   await student.goto(STUDENT_PROBLEM_URL);
   const input = student.getByRole("textbox", { name: "輸入訊息給 AI 助理" });
   await input.fill("準備好了");

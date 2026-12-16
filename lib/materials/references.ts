@@ -17,7 +17,7 @@ export function referenceIdsFor(input: {
   reviewConceptId: string | null;
   /** The assignment holding the problem in the course; null when the problem is not in one. */
   assignment: { referenceConcepts: string[]; mode?: "HOMEWORK" | "EXAM" } | null;
-  /** The course has self-study on. */
+  /** The assignment has self-study on. */
   selfStudy?: boolean;
 }): string[] {
   if (input.reviewConceptId) return materialIds(input.languageId, [input.reviewConceptId]);
@@ -35,7 +35,6 @@ export async function loadAttemptReferences(attemptId: string): Promise<BuiltinM
       courseId: true,
       problemId: true,
       reviewConceptId: true,
-      course: { select: { selfStudy: true } },
       problem: { select: { concepts: true, languageId: true } },
     },
   });
@@ -44,7 +43,7 @@ export async function loadAttemptReferences(attemptId: string): Promise<BuiltinM
     attempt.courseId && !attempt.reviewConceptId
       ? await db.courseProblem.findUnique({
           where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.problemId } },
-          select: { assignment: { select: { referenceConcepts: true, mode: true } } },
+          select: { assignment: { select: { referenceConcepts: true, mode: true, selfStudy: true } } },
         })
       : null;
   const ids = referenceIdsFor({
@@ -53,7 +52,7 @@ export async function loadAttemptReferences(attemptId: string): Promise<BuiltinM
     problemConcepts: attempt.problem.concepts,
     reviewConceptId: attempt.reviewConceptId,
     assignment: row?.assignment ?? null,
-    selfStudy: attempt.course?.selfStudy ?? false,
+    selfStudy: row?.assignment.selfStudy ?? false,
   });
   return materialsFor(attempt.problem.languageId, ids);
 }

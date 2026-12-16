@@ -15,7 +15,7 @@ import { assignmentState, COPY_LOCKED, deleteAssignment, listAssignments, listBa
 const COURSE = { id: "c1", languageId: "python-3" };
 const START = "2026-12-03T01:00:00.000Z";
 const END = "2026-12-10T15:59:00.000Z";
-const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, assistantModel: null, autoPublish: false, autoPublishHigh: 90, autoPublishLow: 50, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"], referenceConcepts: null, applyTo: null };
+const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, selfStudy: false, assistantModel: null, autoPublish: false, autoPublishHigh: 90, autoPublishLow: 50, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"], referenceConcepts: null, applyTo: null };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -49,6 +49,13 @@ describe("parseAssignmentInput", () => {
     expect(parseAssignmentInput(body)).toMatchObject({ ok: true, value: { assistantModel: null } });
     expect(parseAssignmentInput({ ...body, assistantModel: "sonnet" })).toMatchObject({ ok: true, value: { assistantModel: "sonnet" } });
     expect(parseAssignmentInput({ ...body, assistantModel: "gpt" })).toEqual({ ok: false, error: "請選擇 AI 助理模型" });
+  });
+
+  it("keeps self-study for homework only", () => {
+    expect(parseAssignmentInput({ ...body, selfStudy: true })).toMatchObject({ ok: true, value: { selfStudy: true } });
+    expect(parseAssignmentInput({ ...body, mode: "EXAM", selfStudy: true })).toMatchObject({ ok: true, value: { selfStudy: false } });
+    expect(parseAssignmentInput(body)).toMatchObject({ ok: true, value: { selfStudy: false } });
+    expect(parseAssignmentInput({ ...body, selfStudy: "on" })).toEqual({ ok: false, error: "資料格式錯誤" });
   });
 
   it("limits leaving the screen in every exam, and in homework only when asked", () => {
