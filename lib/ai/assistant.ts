@@ -3,6 +3,7 @@ import { cleanDiagnosis, latestSignals } from "@/lib/concepts/diagnosis";
 import { loadLearnerProfile } from "@/lib/concepts/learner-profile";
 import { placementStatusLine } from "@/lib/placement/record";
 import { loadCourseContext } from "@/lib/courses/materials";
+import { selfStudyFor } from "@/lib/courses/assignments";
 import { getDb } from "@/lib/db";
 import { getLanguage } from "@/lib/languages";
 import { SAFE_FALLBACK_REPLY, checkReply, correctionFor, longestCodeBlockLines } from "./guards";
@@ -112,7 +113,7 @@ export async function respond(
     ? ((
         await db.courseProblem.findUnique({
           where: { courseId_problemId: { courseId: attempt.courseId, problemId: attempt.problemId } },
-          select: { assignment: { select: { mode: true, referenceConcepts: true, assistantModel: true } } },
+          select: { assignment: { select: { mode: true, referenceConcepts: true, assistantModel: true, selfStudy: true } } },
         })
       )?.assignment ?? null)
     : null;
@@ -132,7 +133,8 @@ export async function respond(
   const diagnosing = mode === "HOMEWORK";
   // Self-study (homework only): the assistant may teach with longer examples and ask for review problems.
   const isReview = Boolean(attempt.reviewOfId);
-  const selfStudy = diagnosing && course.selfStudy;
+  // The homework assignment decides; a review problem follows the assignment of the problem it reviews.
+  const selfStudy = diagnosing && (attempt.reviewOf ? await selfStudyFor(attempt.courseId, attempt.reviewOf.problemId) : Boolean(assignment?.selfStudy));
   // Homework: the assignment's reference materials the assistant may point the student to. Exams do not.
   const references = diagnosing
     ? materialsFor(

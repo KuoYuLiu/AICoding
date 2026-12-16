@@ -70,7 +70,26 @@ test("a teacher creates an assignment that opens at its start time and closes at
   await teacher.keyboard.press("Escape");
   await expect(preview).toBeHidden();
   await expect(form.getByRole("textbox", { name: "作業名稱" })).toHaveValue("第二週 迴圈");
-  await form.getByRole("checkbox", { name: "從 1 加到 n" }).check();
+  // Two columns: search the bank on the left, drag (or add) a problem to the right; it leaves the left list.
+  const bankList = form.getByTestId("picker-bank");
+  const picked = form.getByTestId("picker-selected");
+  await expect(picked).toContainText("把左邊的題目拖曳到這裡");
+  await form.getByTestId("picker-search").fill("加到");
+  await expect(form.getByTestId("picker-count")).toContainText("符合");
+  await bankList.getByTestId("picker-bank-item").filter({ hasText: "從 1 加到 n" }).dragTo(picked);
+  await expect(picked.getByTestId("picker-selected-item")).toHaveCount(1);
+  await expect(picked).toContainText("從 1 加到 n");
+  await expect(bankList.getByRole("button", { name: "加入「從 1 加到 n」" })).toHaveCount(0);
+  // Dragging it back to the bank removes it.
+  await picked.getByTestId("picker-selected-item").filter({ hasText: "從 1 加到 n" }).dragTo(bankList);
+  await expect(picked.getByTestId("picker-selected-item")).toHaveCount(0);
+  await expect(bankList.getByRole("button", { name: "加入「從 1 加到 n」" })).toBeVisible();
+  // The buttons do the same without a mouse.
+  await bankList.getByRole("button", { name: "加入「從 1 加到 n」" }).click();
+  await picked.getByRole("button", { name: "移除「從 1 加到 n」" }).click();
+  await bankList.getByRole("button", { name: "加入「從 1 加到 n」" }).click();
+  await expect(picked.getByTestId("picker-selected-item")).toHaveCount(1);
+  await form.getByTestId("picker-search").fill("");
   await form.getByRole("button", { name: "儲存作業" }).click();
   await expect(teacher.getByRole("status").filter({ hasText: "已建立「第二週 迴圈」，共 1 題" })).toBeVisible();
   const card = teacher.getByTestId("assignment-card").filter({ hasText: "第二週 迴圈" });
@@ -85,7 +104,8 @@ test("a teacher creates an assignment that opens at its start time and closes at
 
   // A problem sits in one assignment per course: a second assignment cannot take it.
   await teacher.getByRole("button", { name: "＋ 建立作業" }).click();
-  await expect(teacher.getByRole("checkbox", { name: "從 1 加到 n" })).toBeDisabled();
+  await expect(teacher.getByTestId("picker-bank-item").filter({ hasText: "從 1 加到 n" })).toBeVisible();
+  await expect(teacher.getByRole("button", { name: "加入「從 1 加到 n」" })).toHaveCount(0);
   await expect(teacher.getByRole("form", { name: "建立作業" })).toContainText("已在「第二週 迴圈」");
   await teacher.getByRole("button", { name: "取消" }).click();
 

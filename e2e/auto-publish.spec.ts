@@ -91,7 +91,7 @@ test("a teacher turns on applying AI grades directly in the assignment form", as
   await form.getByTestId("auto-publish").check();
   await expect(form.getByRole("spinbutton", { name: "高分門檻（含）" })).toHaveValue("90");
   await expect(form.getByRole("spinbutton", { name: "低分門檻（含）" })).toHaveValue("50");
-  await form.getByRole("checkbox", { name: "從 1 加到 n" }).check();
+  await form.getByRole("button", { name: "加入「從 1 加到 n」" }).click();
   if (SHOTS) {
     const box = form.getByTestId("auto-publish-box");
     await box.screenshot({ path: `${SHOTS}/auto-publish-form.png` });

@@ -4,18 +4,18 @@ const db = vi.hoisted(() => ({
   assignment: { findFirst: vi.fn(), findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), deleteMany: vi.fn() },
   course: { findMany: vi.fn() },
   problem: { findMany: vi.fn() },
-  courseProblem: { findMany: vi.fn(), deleteMany: vi.fn(), upsert: vi.fn() },
+  courseProblem: { findMany: vi.fn(), findUnique: vi.fn(), deleteMany: vi.fn(), upsert: vi.fn() },
   rosterLog: { create: vi.fn() },
   $transaction: vi.fn(),
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { assignmentState, COPY_LOCKED, deleteAssignment, listAssignments, listBankChoices, parseAssignmentInput, saveAssignment, type AssignmentInput } from "./assignments";
+import { assignmentState, COPY_LOCKED, deleteAssignment, listAssignments, listBankChoices, parseAssignmentInput, saveAssignment, selfStudyFor, type AssignmentInput } from "./assignments";
 
 const COURSE = { id: "c1", languageId: "python-3" };
 const START = "2026-12-03T01:00:00.000Z";
 const END = "2026-12-10T15:59:00.000Z";
-const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, assistantModel: null, autoPublish: false, autoPublishHigh: 90, autoPublishLow: 50, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"], referenceConcepts: null, applyTo: null };
+const input: AssignmentInput = { title: "第一週", mode: "HOMEWORK", startsAt: new Date(START), endsAt: new Date(END), leaveGuard: false, leaveLimit: 3, testWeight: 30, codeHints: true, selfStudy: false, assistantModel: null, autoPublish: false, autoPublishHigh: 90, autoPublishLow: 50, sebOnly: false, sebConfigKey: null, problemIds: ["p1", "p2"], referenceConcepts: null, applyTo: null };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -39,6 +39,13 @@ describe("parseAssignmentInput", () => {
   it("trims the name, drops repeated problems and fills exam defaults", () => {
     expect(parseAssignmentInput(body)).toEqual({ ok: true, value: input });
     expect(parseAssignmentInput({ ...body, startsAt: "", endsAt: null })).toMatchObject({ ok: true, value: { startsAt: null, endsAt: null } });
+  });
+
+  it("keeps self-study off unless the teacher turns it on, and always off for an exam", () => {
+    expect(parseAssignmentInput(body)).toMatchObject({ ok: true, value: { selfStudy: false } });
+    expect(parseAssignmentInput({ ...body, selfStudy: true })).toMatchObject({ ok: true, value: { selfStudy: true } });
+    expect(parseAssignmentInput({ ...body, mode: "EXAM", selfStudy: true })).toMatchObject({ ok: true, value: { selfStudy: false } });
+    expect(parseAssignmentInput({ ...body, selfStudy: "on" })).toEqual({ ok: false, error: "資料格式錯誤" });
   });
 
   it("turns editor suggestions on for homework and off for exams unless the teacher says otherwise", () => {
@@ -233,5 +240,19 @@ describe("deleteAssignment, listAssignments and listBankChoices", () => {
     // Knowledge points come with their names in catalog order; ids no longer in the catalog are dropped.
     expect(result.bank[0].concepts.map((concept) => concept.id)).toEqual(["for-range", "accumulator"]);
     expect(result.bank[0].concepts[0].name).toBeTruthy();
+  });
+});
+
+describe("selfStudyFor", () => {
+  it("follows the homework assignment holding the problem, never an exam or a problem outside the course", async () => {
+    expect(await selfStudyFor(null, "p1")).toBe(false);
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "HOMEWORK", selfStudy: true } });
+    expect(await selfStudyFor("c1", "p1")).toBe(true);
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "HOMEWORK", selfStudy: false } });
+    expect(await selfStudyFor("c1", "p1")).toBe(false);
+    db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { mode: "EXAM", selfStudy: true } });
+    expect(await selfStudyFor("c1", "p1")).toBe(false);
+    db.courseProblem.findUnique.mockResolvedValueOnce(null);
+    expect(await selfStudyFor("c1", "p1")).toBe(false);
   });
 });

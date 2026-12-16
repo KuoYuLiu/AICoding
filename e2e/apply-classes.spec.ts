@@ -57,7 +57,7 @@ test("a teacher applies an exam to another teacher's class: it stays in step, th
   await expect(apply).toContainText("乙班老師");
   await apply.getByRole("checkbox", { name: /計概 乙班/ }).check();
   await expect(apply).toContainText("已選 1 班");
-  await form.getByRole("checkbox", { name: "從 1 加到 n" }).check();
+  await form.getByRole("button", { name: "加入「從 1 加到 n」" }).click();
   if (SHOTS) await form.screenshot({ path: `${SHOTS}/apply-form.png` });
   await form.getByRole("button", { name: "儲存作業" }).click();
   await expect(teacher.getByRole("status").filter({ hasText: "已建立「期中考」，共 1 題，並套用到 1 個班級" })).toBeVisible();
