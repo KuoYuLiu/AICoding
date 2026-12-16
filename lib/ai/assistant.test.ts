@@ -309,7 +309,13 @@ describe("respond", () => {
 });
 
 describe("self-study", () => {
-  const selfStudyCourse = () => db.course.findUnique.mockResolvedValueOnce({ name: "程式設計", assistantPrompt: null, selfStudy: true, materials: [] } as never);
+  // Self-study is the assignment's setting; a review problem follows the assignment of the problem it reviews.
+  // One reply by default; `always` keeps it on for every lookup (a review problem also reads its original problem's assignment).
+  const selfStudyCourse = (always = false) => {
+    const row = { assignment: { mode: "HOMEWORK", referenceConcepts: [], selfStudy: true } } as never;
+    if (always) db.courseProblem.findUnique.mockResolvedValue(row);
+    else db.courseProblem.findUnique.mockResolvedValueOnce(row);
+  };
   const link = { attemptId: "r1", href: "/courses/c1/practice/r1", title: "練習：for 迴圈", conceptName: "for 迴圈", status: "IN_PROGRESS" as const };
   const demo = "我們看一個例子：\n```python\nfor day in range(3):\n    print(day)\nfor c in 'ab':\n    print(c)\nprint('done')\n```\n你猜會印出什麼？";
 
@@ -340,8 +346,8 @@ describe("self-study", () => {
     await respond("a1", "u1", "還是不懂", model, now);
     expect(calls).toHaveLength(2);
     expect(calls[0].system).not.toContain("自學模式：講解與複習題");
-    selfStudyCourse();
-    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "EXAM" } });
+    // An exam never teaches, even if its row says self-study.
+    db.courseProblem.findUnique.mockResolvedValue({ assignment: { mode: "EXAM", selfStudy: true } });
     const exam = scripted({ reply: "你覺得呢？", review: "for-range" });
     await respond("a1", "u1", "還是不懂", exam.model, now);
     expect(exam.calls[0].system).not.toContain("自學模式");
@@ -468,7 +474,7 @@ describe("self-study", () => {
   });
 
   it("uses the review block on a review problem and never opens another review from it", async () => {
-    selfStudyCourse();
+    selfStudyCourse(true);
     db.attempt.findUnique.mockResolvedValueOnce(attemptRow({ reviewOfId: "a0", reviewConceptId: "for-range" }));
     const { model, calls } = scripted({ reply: demo, review: "for-range" });
     await respond("r1", "u1", "這是什麼", model, now);
