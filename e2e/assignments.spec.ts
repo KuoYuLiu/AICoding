@@ -137,3 +137,47 @@ test("a teacher creates an assignment that opens at its start time and closes at
   expect(attempts).toBe(1);
   await context.close();
 });
+
+test("a teacher finds problems by name, orders the picked ones and removes one", async ({ teacher }) => {
+  await teacher.goto(`/teacher/courses/${COURSE}`);
+  await openCourseTab(teacher, "作業");
+  await teacher.getByRole("button", { name: "＋ 建立作業" }).click();
+  const form = teacher.getByRole("form", { name: "建立作業" });
+  await form.getByRole("textbox", { name: "作業名稱" }).fill("挑題測試");
+  const bank = form.getByTestId("picker-bank");
+  const picked = form.getByTestId("picked-problem");
+  await expect(form.getByTestId("picker-selected")).toContainText("還沒有選題目");
+
+  // Searching narrows the bank (從 1 加到 n is already in another assignment); picks stay when the search changes.
+  const search = form.getByRole("searchbox", { name: "搜尋題目" });
+  await search.fill("加到 n");
+  await expect(bank.getByTestId("picker-count")).toContainText("符合");
+  await bank.getByRole("checkbox", { name: /^1 加到 n 的偶數/ }).check();
+  await search.fill("總和");
+  await bank.getByRole("checkbox", { name: /^n 個數的總和/ }).check();
+  await search.fill("連乘積");
+  await bank.getByRole("checkbox", { name: /^連乘積/ }).check();
+  await expect(picked).toHaveCount(3);
+  await expect(picked.nth(0)).toContainText("1 加到 n 的偶數");
+
+  // The right pane decides the order: move the last one to the top, then remove the first pick.
+  await picked.nth(2).getByRole("button", { name: "上移「連乘積」" }).click();
+  await picked.nth(1).getByRole("button", { name: "上移「連乘積」" }).click();
+  await expect(picked.nth(0)).toContainText("連乘積");
+  await form.getByRole("button", { name: "移除「1 加到 n 的偶數」" }).click();
+  await expect(picked).toHaveCount(2);
+  await search.fill("加到 n");
+  await expect(bank.getByRole("checkbox", { name: /^1 加到 n 的偶數/ })).not.toBeChecked();
+
+  await form.getByRole("button", { name: "儲存作業" }).click();
+  await expect(teacher.getByRole("status").filter({ hasText: "已建立「挑題測試」，共 2 題" })).toBeVisible();
+  const order = await withDb(async (db) =>
+    (
+      await db.query(
+        `SELECT p.title FROM "CourseProblem" cp JOIN "Problem" p ON p.id = cp."problemId" JOIN "Assignment" a ON a.id = cp."assignmentId" WHERE cp."courseId" = $1 AND a.title = '挑題測試' ORDER BY cp."order"`,
+        [COURSE],
+      )
+    ).rows.map((row: { title: string }) => row.title),
+  );
+  expect(order).toEqual(["連乘積", "n 個數的總和"]);
+});
