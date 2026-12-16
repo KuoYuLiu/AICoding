@@ -1,6 +1,8 @@
 import { SAFE_FALLBACK_REPLY } from "@/lib/ai/guards";
 import { assistantModelId, graderModelId, priceOf } from "@/lib/ai/models";
 import { getDb } from "@/lib/db";
+import { AUTO_PUBLISH_AI_ACTOR } from "./auto-publish";
+import { RULES_REGRADE_ACTOR } from "./rules-regrade";
 import { DIMENSION_NAMES, type StoredGrade } from "./rubric";
 
 /**
@@ -40,6 +42,18 @@ export interface Agreement {
 interface AuditEntry {
   action: string;
   detailJson: unknown;
+  actorEmail?: string;
+}
+
+/** Actors that publish without a teacher looking at the grade: applying AI grades directly, and the rules regrade. */
+const AUTOMATIC_PUBLISHERS = new Set([AUTO_PUBLISH_AI_ACTOR, RULES_REGRADE_ACTOR]);
+
+/**
+ * Whether a teacher looked at this grade version: they edited it or published it themselves. A grade published
+ * automatically and never touched compares the AI with itself, so agreement leaves it out.
+ */
+export function teacherReviewed(audit: AuditEntry[]): boolean {
+  return audit.some((entry) => entry.action === "edited" || (entry.action === "published" && !AUTOMATIC_PUBLISHERS.has(entry.actorEmail ?? "")));
 }
 
 const tokensOf = (detail: unknown) => {
@@ -106,7 +120,10 @@ export interface AttemptUsage {
   graderOutput: number;
   graderCostUsd: number;
   safeFallbacks: number;
+  /** Published grade versions a teacher reviewed (see teacherReviewed). */
   published: { result: StoredGrade; audit: AuditEntry[] }[];
+  /** Published grade versions no teacher looked at, left out of the agreement. */
+  unreviewed: number;
 }
 
 /** Totals over a group of attempts: a problem, an assignment, a course or everything. */
@@ -124,6 +141,8 @@ export interface UsageStats {
   costPerAttemptUsd: number;
   safeFallbacks: number;
   agreement: Agreement;
+  /** Published grades left out of the agreement because no teacher reviewed them. */
+  unreviewedPublished: number;
 }
 
 export interface ProblemUsage extends UsageStats {
@@ -170,6 +189,7 @@ export function summarizeUsage(attempts: AttemptUsage[]): UsageStats {
     costPerAttemptUsd: started === 0 ? 0 : costUsd / started,
     safeFallbacks: sum((attempt) => attempt.safeFallbacks),
     agreement: computeAgreement(attempts.flatMap((attempt) => attempt.published)),
+    unreviewedPublished: sum((attempt) => attempt.unreviewed),
   };
 }
 
@@ -254,7 +274,7 @@ export async function getUsageReport(ownerId: string): Promise<UsageReport> {
           problemId: true,
           reviewOfId: true,
           problem: { select: { title: true } },
-          grades: { select: { status: true, resultJson: true, auditLogs: { orderBy: { createdAt: "asc" }, select: { action: true, detailJson: true } } } },
+          grades: { select: { status: true, resultJson: true, auditLogs: { orderBy: { createdAt: "asc" }, select: { action: true, detailJson: true, actorEmail: true } } } },
         },
       },
     },
@@ -294,6 +314,7 @@ export async function getUsageReport(ownerId: string): Promise<UsageReport> {
         graderCostUsd: 0,
         safeFallbacks: fallbacksOf.get(attempt.id) ?? 0,
         published: [],
+        unreviewed: 0,
       };
       for (const row of messagesOf.get(attempt.id) ?? []) {
         const inputTokens = row._sum.inputTokens ?? 0;
@@ -312,7 +333,9 @@ export async function getUsageReport(ownerId: string): Promise<UsageReport> {
           usage.graderOutput += tokens.output;
           usage.graderCostUsd += graderEntryCostUsd(entry.detailJson);
         }
-        if (grade.status === "PUBLISHED" && grade.resultJson) usage.published.push({ result: grade.resultJson as unknown as StoredGrade, audit: grade.auditLogs });
+        if (grade.status !== "PUBLISHED" || !grade.resultJson) continue;
+        if (teacherReviewed(grade.auditLogs)) usage.published.push({ result: grade.resultJson as unknown as StoredGrade, audit: grade.auditLogs });
+        else usage.unreviewed += 1;
       }
       return usage;
     };

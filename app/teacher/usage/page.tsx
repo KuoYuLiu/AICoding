@@ -56,7 +56,7 @@ async function UsageReport() {
         <section aria-labelledby="by-course" className="space-y-3">
           <div>
             <h2 id="by-course" className="text-sm font-semibold">各課程用量與一致率</h2>
-            <p className="mt-1 text-xs text-zinc-500">點課程展開各作業，再點作業看各題。一致率比較已公佈成績中 AI 給的等級與老師最後公佈的等級。</p>
+            <p className="mt-1 text-xs text-zinc-500">點課程展開各作業，再點作業看各題。一致率只算老師看過（改過分數或親自公佈）的成績，自動公佈的不列入。</p>
           </div>
           {report.courses.length === 0 && <p className="rounded-xl border border-dashed border-zinc-300 px-4 py-6 text-center text-sm text-zinc-500 dark:border-zinc-700">還沒有開設課程</p>}
           <div className="space-y-3">
@@ -71,7 +71,10 @@ async function UsageReport() {
 
         <section aria-labelledby="agreement" className="space-y-3">
           <h2 id="agreement" className="text-sm font-semibold">全部課程：AI 與老師評分一致率</h2>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">比較每份已公佈成績中，AI 給的等級與老師最後公佈的等級。共 {agreement.graded} 份。</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400" data-testid="agreement-note">
+            比較老師看過（改過分數或親自公佈）的成績中，AI 給的等級與老師最後公佈的等級。共 {agreement.graded} 份
+            {report.unreviewedPublished > 0 ? `；另有 ${report.unreviewedPublished} 份由「直接套用 AI 評分」或規則重評自動公佈、老師沒看過，不列入` : ""}。
+          </p>
           <div className="grid gap-3 sm:grid-cols-3">
             <Stat label="等級完全一致" value={percent(agreement.exactRate)} testId="exact-rate" />
             <Stat label="相差一級以內" value={percent(agreement.withinOneRate)} />
@@ -153,7 +156,7 @@ function CourseBlock({ course, open }: { course: CourseUsage; open: boolean }) {
         {course.agreement.graded > 0 && (
           <div className="space-y-2">
             <p className="text-xs text-zinc-500">
-              本課已公佈 {course.agreement.graded} 份：相差一級以內 {percent(course.agreement.withinOneRate)}、總分平均差距 {course.agreement.meanTotalDiff ?? "—"} 分。各面向等級一致率：
+              本課老師看過的已公佈成績 {course.agreement.graded} 份{course.unreviewedPublished ? `（自動公佈 ${course.unreviewedPublished} 份不列入）` : ""}：相差一級以內 {percent(course.agreement.withinOneRate)}、總分平均差距 {course.agreement.meanTotalDiff ?? "—"} 分。各面向等級一致率：
             </p>
             <DimensionRates agreement={course.agreement} />
           </div>

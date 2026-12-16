@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DIMENSION_NAMES, toStoredGrade } from "./rubric";
-import { aiLevelsOf, buildUsageReport, computeAgreement, estimateCostUsd, graderEntryCostUsd, type AttemptUsage } from "./usage";
+import { aiLevelsOf, buildUsageReport, teacherReviewed, computeAgreement, estimateCostUsd, graderEntryCostUsd, type AttemptUsage } from "./usage";
 
 const grade = (level: number) =>
   toStoredGrade({
@@ -71,6 +71,7 @@ describe("buildUsageReport", () => {
     graderCostUsd: 0.02,
     safeFallbacks: 0,
     published: [],
+    unreviewed: 0,
     ...over,
   });
   const day = (n: number) => new Date(Date.UTC(2026, 11, n));
@@ -89,7 +90,7 @@ describe("buildUsageReport", () => {
         attempts: [
           { problemId: "p1", problemTitle: "加總", usage: attempt({ published: [{ result: grade(3), audit: [] }] }) },
           { problemId: "p1", problemTitle: "加總", usage: attempt({ finished: false, reviews: 1, safeFallbacks: 1 }) },
-          { problemId: "p3", problemTitle: "最大值", usage: attempt({ studentTurns: 2 }) },
+          { problemId: "p3", problemTitle: "最大值", usage: attempt({ studentTurns: 2, unreviewed: 2 }) },
           { problemId: "gone", problemTitle: "移除的題目", usage: attempt() },
         ],
       },
@@ -97,6 +98,7 @@ describe("buildUsageReport", () => {
     expect(report.started).toBe(4);
     expect(report.costUsd).toBeCloseTo(0.12);
     expect(report.agreement.graded).toBe(1);
+    expect(report.unreviewedPublished).toBe(2);
     const [course] = report.courses;
     expect(course.started).toBe(4);
     expect(course.reviews).toBe(1);
@@ -113,5 +115,15 @@ describe("buildUsageReport", () => {
   it("is empty without courses", () => {
     const report = buildUsageReport([]);
     expect(report).toMatchObject({ started: 0, costUsd: 0, costPerAttemptUsd: 0, courses: [] });
+  });
+});
+
+describe("teacherReviewed", () => {
+  it("counts a teacher's edit or publish, not an automatic publish", () => {
+    expect(teacherReviewed([{ action: "ai_graded", detailJson: {}, actorEmail: "ai-grader" }, { action: "published", detailJson: {}, actorEmail: "t@example.test" }])).toBe(true);
+    expect(teacherReviewed([{ action: "edited", detailJson: {}, actorEmail: "t@example.test" }, { action: "auto_published", detailJson: {}, actorEmail: "ai-grader" }])).toBe(true);
+    expect(teacherReviewed([{ action: "ai_graded", detailJson: {}, actorEmail: "ai-grader" }, { action: "auto_published", detailJson: {}, actorEmail: "ai-grader" }])).toBe(false);
+    expect(teacherReviewed([{ action: "published", detailJson: {}, actorEmail: "platform-rules" }])).toBe(false);
+    expect(teacherReviewed([])).toBe(false);
   });
 });
