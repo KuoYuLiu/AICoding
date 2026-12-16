@@ -54,8 +54,8 @@ test("a teacher opens a C course, adds a C problem and runs C code in the editor
   await teacher.goto(courseUrl);
   await openCourseTab(teacher, "作業");
   await teacher.getByRole("button", { name: "＋ 建立作業" }).click();
-  await expect(teacher.getByRole("checkbox", { name: TITLE })).toBeVisible();
-  await expect(teacher.getByRole("checkbox", { name: "從 1 加到 n" })).toHaveCount(0);
+  await expect(teacher.getByRole("button", { name: `加入「${TITLE}」` })).toBeVisible();
+  await expect(teacher.getByRole("button", { name: "加入「從 1 加到 n」" })).toHaveCount(0);
 
   // In the editor, a compile error is explained, and a correct program passes the sample.
   await teacher.goto("/teacher/problems");

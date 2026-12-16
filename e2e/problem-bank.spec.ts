@@ -53,7 +53,7 @@ test("a teacher adds a problem to the bank only once the reference solution pass
   await teacher.goto(`/teacher/courses/${E2E_COURSE.id}`);
   await openCourseTab(teacher, "作業");
   await teacher.getByRole("button", { name: "＋ 建立作業" }).click();
-  await expect(teacher.getByRole("checkbox", { name: TITLE })).toBeVisible();
+  await expect(teacher.getByRole("button", { name: `加入「${TITLE}」` })).toBeVisible();
 
   // The author edits it; the reference solution is checked again.
   await teacher.goto("/teacher/problems");

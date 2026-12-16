@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_PICKER_FILTER, filterBank, isNarrowed, moveId, toggleId, type PickerProblem } from "./picker";
+import { EMPTY_PICKER_FILTER, filterBank, isNarrowed, moveId, placeId, toggleId, type PickerProblem } from "./picker";
 
 const bank: PickerProblem[] = [
   { id: "a", slug: "sum-to-n", title: "從 1 加到 n", concepts: [{ id: "loop", name: "for 迴圈與 range" }], primaryConceptId: "loop", difficulty: 1 },
@@ -48,5 +48,20 @@ describe("moveId and toggleId", () => {
   it("adds at the end and removes", () => {
     expect(toggleId(["a"], "b")).toEqual(["a", "b"]);
     expect(toggleId(["a", "b"], "a")).toEqual(["b"]);
+  });
+});
+
+describe("placeId", () => {
+  it("adds a dragged problem before the row it is dropped on, or at the end", () => {
+    expect(placeId(["a", "b"], "x", "b")).toEqual(["a", "x", "b"]);
+    expect(placeId(["a", "b"], "x", null)).toEqual(["a", "b", "x"]);
+    expect(placeId(["a", "b"], "x", "missing")).toEqual(["a", "b", "x"]);
+  });
+
+  it("moves a picked problem without duplicating it", () => {
+    expect(placeId(["a", "b", "c"], "c", "a")).toEqual(["c", "a", "b"]);
+    expect(placeId(["a", "b", "c"], "a", "c")).toEqual(["b", "a", "c"]);
+    expect(placeId(["a", "b", "c"], "a", null)).toEqual(["b", "c", "a"]);
+    expect(placeId(["a", "b", "c"], "b", "b")).toEqual(["a", "b", "c"]);
   });
 });

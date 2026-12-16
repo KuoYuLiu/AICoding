@@ -104,15 +104,15 @@ test("a teacher picks a problem's knowledge points, then filters the bank and th
   await teacher.goto(`/teacher/courses/${E2E_COURSE.id}`);
   await openCourseTab(teacher, "作業");
   await teacher.getByRole("button", { name: "＋ 建立作業" }).click();
-  await expect(teacher.getByRole("checkbox", { name: /從 1 加到 n/ })).toBeVisible();
+  await expect(teacher.getByTestId("picker-bank-item").filter({ hasText: "從 1 加到 n" })).toBeVisible();
   await teacher.getByRole("checkbox", { name: "篩選知識點：除錯與邊界情況" }).check({ force: true });
-  await expect(teacher.getByRole("checkbox", { name: /從 1 加到 n/ })).toHaveCount(0);
-  await expect(teacher.getByRole("checkbox", { name: new RegExp(TITLE) })).toBeVisible();
+  await expect(teacher.getByTestId("picker-bank-item").filter({ hasText: "從 1 加到 n" })).toHaveCount(0);
+  await expect(teacher.getByTestId("picker-bank-item").filter({ hasText: TITLE })).toBeVisible();
   await expect(teacher.getByTestId("picker-count")).toContainText(`符合 ${debuggingCount} 題`);
   await teacher.getByRole("checkbox", { name: "篩選知識點：除錯與邊界情況" }).uncheck({ force: true });
   await teacher.getByRole("combobox", { name: "難易度" }).selectOption("1");
-  await expect(teacher.getByRole("checkbox", { name: /從 1 加到 n/ })).toBeVisible();
-  await expect(teacher.getByRole("checkbox", { name: new RegExp(TITLE) })).toHaveCount(0);
+  await expect(teacher.getByTestId("picker-bank-item").filter({ hasText: "從 1 加到 n" })).toBeVisible();
+  await expect(teacher.getByTestId("picker-bank-item").filter({ hasText: TITLE })).toHaveCount(0);
 });
 
 test("the server refuses knowledge points from another language's catalog", async ({ teacher }) => {

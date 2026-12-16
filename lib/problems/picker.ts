@@ -59,3 +59,15 @@ export function moveId(ids: string[], id: string, delta: -1 | 1): string[] {
 export function toggleId(ids: string[], id: string): string[] {
   return ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
 }
+
+/**
+ * Puts `id` right before `beforeId` (or at the end when null), adding it if it is not picked yet
+ * and moving it if it is. Dropping it on itself leaves the order as it is.
+ */
+export function placeId(ids: string[], id: string, beforeId: string | null): string[] {
+  if (id === beforeId) return ids;
+  const rest = ids.filter((other) => other !== id);
+  const at = beforeId === null ? -1 : rest.indexOf(beforeId);
+  if (at < 0) return [...rest, id];
+  return [...rest.slice(0, at), id, ...rest.slice(at)];
+}

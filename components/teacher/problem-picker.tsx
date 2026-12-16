@@ -1,22 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useState, type DragEvent } from "react";
 import { DifficultyStars } from "@/components/difficulty-stars";
 import type { PreviewTarget } from "@/components/teacher/problem-preview-dialog";
 import { getConceptCatalog, getConceptUnits } from "@/lib/concepts/catalog";
 import type { BankChoice } from "@/lib/courses/assignments";
 import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from "@/lib/problems/difficulty";
-import { EMPTY_PICKER_FILTER, filterBank, isNarrowed, moveId, toggleId, type PickerFilter } from "@/lib/problems/picker";
+import { EMPTY_PICKER_FILTER, filterBank, isNarrowed, moveId, placeId, toggleId, type PickerFilter } from "@/lib/problems/picker";
 
 const SELECT_CLASS =
   "rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200";
 const SMALL_BUTTON =
   "shrink-0 rounded-md px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800";
 
+type Column = "bank" | "picked";
+
 /**
  * Two columns: the bank (search and filters) on the left, the picked problems in order on the right.
- * Problems already picked stay picked when a filter hides them; the right column always lists them.
+ * Drag a problem across (or use 加入／移除), drag within the right column to reorder.
+ * A picked problem leaves the bank list; the right column always lists every picked one, whatever the filter.
  */
 export function ProblemPicker({
   bank,
@@ -46,6 +49,49 @@ export function ProblemPicker({
   const narrowed = isNarrowed(filter);
   const byId = new Map(bank.map((problem) => [problem.id, problem]));
   const picked = new Set(value);
+  // Picked problems leave the bank list, so a problem shows up in one column only.
+  const available = visible.filter((problem) => !picked.has(problem.id));
+
+  // Native drag and drop: bank → picked adds, picked → bank removes, within picked reorders.
+  const [drag, setDrag] = useState<{ id: string; from: Column } | null>(null);
+  const [over, setOver] = useState<Column | null>(null);
+  const [before, setBefore] = useState<string | null>(null);
+  function startDrag(event: DragEvent, id: string, from: Column) {
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", id);
+    setDrag({ id, from });
+  }
+  function endDrag() {
+    setDrag(null);
+    setOver(null);
+    setBefore(null);
+  }
+  /** Lets the column take the drop; a drop onto the column it came from only counts for reordering picked problems. */
+  function allowDrop(event: DragEvent, column: Column): boolean {
+    if (!drag || (column === "bank" && drag.from === "bank")) return false;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    if (over !== column) setOver(column);
+    return true;
+  }
+  function leave(event: DragEvent, column: Column) {
+    if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+    if (over === column) setOver(null);
+    if (column === "picked") setBefore(null);
+  }
+  function dropOnPicked(event: DragEvent, beforeId: string | null) {
+    if (!drag) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onChange(placeId(value, drag.id, beforeId));
+    endDrag();
+  }
+  function dropOnBank(event: DragEvent) {
+    if (!drag || drag.from !== "picked") return;
+    event.preventDefault();
+    onChange(value.filter((other) => other !== drag.id));
+    endDrag();
+  }
 
   return (
     <fieldset>
@@ -63,7 +109,16 @@ export function ProblemPicker({
         </p>
       ) : (
         <div className="mt-2 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <section aria-labelledby={`${ids}-bank`} className="flex min-w-0 flex-col rounded-lg border border-zinc-200 dark:border-zinc-800" data-testid="picker-bank">
+          <section
+            aria-labelledby={`${ids}-bank`}
+            className={`flex min-w-0 flex-col rounded-lg border transition ${
+              over === "bank" ? "border-rose-400 ring-2 ring-rose-400/30" : "border-zinc-200 dark:border-zinc-800"
+            }`}
+            onDragOver={(event) => allowDrop(event, "bank")}
+            onDragLeave={(event) => leave(event, "bank")}
+            onDrop={dropOnBank}
+            data-testid="picker-bank"
+          >
             <div className="space-y-2 border-b border-zinc-200 p-3 dark:border-zinc-800">
               <h3 id={`${ids}-bank`} className="text-sm font-semibold">
                 題庫
@@ -155,23 +210,29 @@ export function ProblemPicker({
                 </div>
               )}
             </div>
-            {visible.length === 0 ? (
-              <p className="p-3 text-sm text-zinc-500">沒有符合篩選的題目。</p>
+            {available.length === 0 ? (
+              <p className="p-3 text-sm text-zinc-500">{visible.length === 0 ? "沒有符合篩選的題目。" : "符合篩選的題目都已選入右邊。"}</p>
             ) : (
               <ul className="max-h-[28rem] divide-y divide-zinc-100 overflow-auto dark:divide-zinc-800">
-                {visible.map((problem) => {
+                {available.map((problem) => {
                   const elsewhere = problem.assignmentId !== null && problem.assignmentId !== assignmentId ? titleOf(problem.assignmentId) : undefined;
-                  const checked = picked.has(problem.id);
                   return (
-                    <li key={problem.id} className={`flex items-center justify-between gap-3 px-3 py-2 ${checked ? "bg-indigo-50/60 dark:bg-indigo-500/10" : ""}`}>
-                      <label className={`flex min-w-0 items-center gap-3 text-sm ${elsewhere ? "text-zinc-400" : "cursor-pointer"}`}>
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          disabled={elsewhere !== undefined}
-                          onChange={() => onChange(toggleId(value, problem.id))}
-                          className="size-4 shrink-0 rounded border-zinc-300 accent-indigo-600"
-                        />
+                    <li
+                      key={problem.id}
+                      draggable={elsewhere === undefined}
+                      onDragStart={(event) => startDrag(event, problem.id, "bank")}
+                      onDragEnd={endDrag}
+                      className={`flex items-center justify-between gap-3 px-3 py-2 ${elsewhere ? "text-zinc-400" : "cursor-grab active:cursor-grabbing"} ${
+                        drag?.id === problem.id ? "opacity-40" : ""
+                      }`}
+                      data-testid="picker-bank-item"
+                    >
+                      <span className="flex min-w-0 items-center gap-2 text-sm">
+                        {elsewhere === undefined && (
+                          <span aria-hidden className="shrink-0 select-none text-zinc-400">
+                            ⠿
+                          </span>
+                        )}
                         <span className="min-w-0">
                           <span className="font-medium">{problem.title}</span>
                           {problem.difficulty !== null && (
@@ -184,15 +245,22 @@ export function ProblemPicker({
                             <span className="mt-0.5 block truncate text-xs text-zinc-500">{problem.concepts.map((concept) => concept.name).join("、")}</span>
                           )}
                         </span>
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => onPreview({ slug: problem.slug, title: problem.title })}
-                        className={SMALL_BUTTON}
-                        aria-label={`預覽「${problem.title}」`}
-                      >
-                        預覽
-                      </button>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1">
+                        <button type="button" onClick={() => onPreview({ slug: problem.slug, title: problem.title })} className={SMALL_BUTTON} aria-label={`預覽「${problem.title}」`}>
+                          預覽
+                        </button>
+                        {elsewhere === undefined && (
+                          <button
+                            type="button"
+                            onClick={() => onChange([...value, problem.id])}
+                            className={`${SMALL_BUTTON} font-medium text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-500/10`}
+                            aria-label={`加入「${problem.title}」`}
+                          >
+                            加入 →
+                          </button>
+                        )}
+                      </span>
                     </li>
                   );
                 })}
@@ -200,7 +268,16 @@ export function ProblemPicker({
             )}
           </section>
 
-          <section aria-labelledby={`${ids}-picked`} className="flex min-w-0 flex-col rounded-lg border border-zinc-200 dark:border-zinc-800" data-testid="picker-selected">
+          <section
+            aria-labelledby={`${ids}-picked`}
+            className={`flex min-w-0 flex-col rounded-lg border transition ${
+              over === "picked" ? "border-indigo-500 ring-2 ring-indigo-500/30" : "border-zinc-200 dark:border-zinc-800"
+            }`}
+            onDragOver={(event) => allowDrop(event, "picked")}
+            onDragLeave={(event) => leave(event, "picked")}
+            onDrop={(event) => dropOnPicked(event, null)}
+            data-testid="picker-selected"
+          >
             <div className="flex items-center justify-between gap-2 border-b border-zinc-200 p-3 dark:border-zinc-800">
               <h3 id={`${ids}-picked`} className="text-sm font-semibold">
                 已選題目
@@ -213,14 +290,32 @@ export function ProblemPicker({
               )}
             </div>
             {value.length === 0 ? (
-              <p className="p-3 text-sm text-zinc-500">還沒有選題目。在左邊題庫勾選要放進這份作業的題目。</p>
+              <p className="flex flex-1 items-center justify-center p-6 text-center text-sm text-zinc-500">
+                把左邊的題目拖曳到這裡，或按「加入」。
+              </p>
             ) : (
-              <ol className="max-h-[28rem] divide-y divide-zinc-100 overflow-auto dark:divide-zinc-800">
+              <ol className="max-h-[28rem] flex-1 divide-y divide-zinc-100 overflow-auto dark:divide-zinc-800">
                 {value.map((id, index) => {
                   const problem = byId.get(id);
                   const title = problem?.title ?? "（題目已不在題庫）";
                   return (
-                    <li key={id} className="flex items-center gap-2 px-3 py-2 text-sm">
+                    <li
+                      key={id}
+                      draggable
+                      onDragStart={(event) => startDrag(event, id, "picked")}
+                      onDragEnd={endDrag}
+                      onDragOver={(event) => {
+                        if (allowDrop(event, "picked")) setBefore(id);
+                      }}
+                      onDrop={(event) => dropOnPicked(event, id)}
+                      className={`flex cursor-grab items-center gap-2 px-3 py-2 text-sm active:cursor-grabbing ${drag?.id === id ? "opacity-40" : ""} ${
+                        before === id && drag?.id !== id ? "shadow-[inset_0_2px_0_0_rgb(99_102_241)]" : ""
+                      }`}
+                      data-testid="picker-selected-item"
+                    >
+                      <span aria-hidden className="shrink-0 select-none text-zinc-400">
+                        ⠿
+                      </span>
                       <span className="w-5 shrink-0 text-right text-xs tabular-nums text-zinc-500">{index + 1}.</span>
                       <span className="min-w-0 flex-1">
                         <span className="font-medium">{title}</span>
@@ -253,7 +348,7 @@ export function ProblemPicker({
                         className={`${SMALL_BUTTON} text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/10`}
                         aria-label={`移除「${title}」`}
                       >
-                        移除
+                        ← 移除
                       </button>
                     </li>
                   );
