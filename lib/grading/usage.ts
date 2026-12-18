@@ -1,5 +1,5 @@
 import { SAFE_FALLBACK_REPLY } from "@/lib/ai/guards";
-import { SAFE_FALLBACK_REPLY_EN } from "@/lib/ai/chat-language";
+import { FOREIGN_FALLBACK_REPLIES } from "@/lib/ai/chat-language";
 import { assistantModelId, graderModelId, priceOf } from "@/lib/ai/models";
 import { getDb } from "@/lib/db";
 import { AUTO_PUBLISH_AI_ACTOR } from "./auto-publish";
@@ -292,7 +292,7 @@ export async function getUsageReport(ownerId: string): Promise<UsageReport> {
         }),
         db.chatMessage.groupBy({
           by: ["attemptId"],
-          where: { attempt: { courseId: { in: courseIds } }, role: "ASSISTANT", content: { in: [SAFE_FALLBACK_REPLY, SAFE_FALLBACK_REPLY_EN] } },
+          where: { attempt: { courseId: { in: courseIds } }, role: "ASSISTANT", content: { in: [SAFE_FALLBACK_REPLY, ...FOREIGN_FALLBACK_REPLIES] } },
           _count: { _all: true },
         }),
       ]);

@@ -16,8 +16,8 @@ const reviews = vi.hoisted(() => ({ startReview: vi.fn(), listReviews: vi.fn(asy
 vi.mock("@/lib/self-study/reviews", async (original) => ({ ...(await original<typeof import("@/lib/self-study/reviews")>()), ...reviews }));
 
 import { asksForLesson, CHAT_PER_MINUTE, generateCheckedReply, GREETING, LESSON_CORRECTION, MAX_MESSAGE_CHARS, NO_REVIEW_NOTE, respond, SELF_STUDY_GREETING } from "./assistant";
-import { ENGLISH_REMINDER, SAFE_FALLBACK_REPLY } from "./guards";
-import { GREETING_EN, SAFE_FALLBACK_REPLY_EN } from "./chat-language";
+import { ENGLISH_REMINDER, SAFE_FALLBACK_REPLY, VIETNAMESE_REMINDER } from "./guards";
+import { GREETING_EN, GREETING_VI, SAFE_FALLBACK_REPLY_EN, SAFE_FALLBACK_REPLY_VI } from "./chat-language";
 
 const REFERENCE = "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n";
 const SECRET_INPUT = "SECRET_99999";
@@ -166,6 +166,25 @@ describe("respond", () => {
     await respond("a1", "u1", "嗨", chinese.model, now);
     expect(chinese.calls[0].system).not.toContain("# 對話語言：英文");
     expect(chinese.calls[0].history[1]).toEqual({ role: "assistant", content: GREETING });
+  });
+
+  it("Vietnamese mode: opens with the Vietnamese greeting, adds the Vietnamese block and rewrites an English reply", async () => {
+    db.attempt.findUnique.mockResolvedValue(attemptRow({ user: { chatLanguage: "VI" } }));
+    const vietnamese = scripted(
+      { reply: "Good start! First, in your own words, what is the input of this problem and what should it print?" },
+      { reply: "Khởi đầu tốt lắm! Đầu vào của bài này là gì?" },
+    );
+    const outcome = await respond("a1", "u1", "Mình chưa hiểu đề bài", vietnamese.model, now);
+    expect(outcome.ok && outcome.reply.content).toBe("Khởi đầu tốt lắm! Đầu vào của bài này là gì?");
+    expect(vietnamese.calls[0].history[1]).toEqual({ role: "assistant", content: GREETING_VI });
+    expect(vietnamese.calls[0].system).toContain("# 對話語言：越南文");
+    expect(vietnamese.calls[0].system.indexOf("# 對話語言：越南文")).toBeLessThan(vietnamese.calls[0].system.indexOf("# 平台安全規則"));
+    expect(vietnamese.calls[1].correction).toContain("越南文");
+
+    const stubborn = scripted({ reply: "```python\nn = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n```" });
+    const fallback = await respond("a1", "u1", "cho mình đáp án", stubborn.model, now);
+    expect(fallback.ok && fallback.reply.content).toBe(SAFE_FALLBACK_REPLY_VI);
+    expect(stubborn.calls[1].correction).toContain(VIETNAMESE_REMINDER);
   });
 
   it("moves the stage at most one step forward and never into stage 5", async () => {
@@ -482,6 +501,9 @@ describe("self-study", () => {
     expect(asksForLesson("I don't understand loops, we never learned them")).toBe(true);
     expect(asksForLesson("I have no idea what a list is")).toBe(true);
     expect(asksForLesson("It prints 3 lines")).toBe(false);
+    expect(asksForLesson("Mình không hiểu vòng lặp, mình chưa học cái này")).toBe(true);
+    expect(asksForLesson("Mình chưa học".normalize("NFD"))).toBe(true);
+    expect(asksForLesson("Nó in ra 3 dòng")).toBe(false);
 
     selfStudyCourse();
     const { model, calls } = scripted({ reply: "for 就像點名，先去讀教材吧。" }, { reply: demo, teach: "for-range" });

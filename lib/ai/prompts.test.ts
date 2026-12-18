@@ -70,6 +70,17 @@ describe("buildAssistantSystemPrompt", () => {
     expect(buildAssistantSystemPrompt(problem, { chatLanguage: "en" }, undefined, source)).not.toContain("# 對話語言：英文");
   });
 
+  it("Vietnamese mode: adds the Vietnamese block (not the English one) after the output format, before the safety rules", () => {
+    const vietnamese = buildAssistantSystemPrompt(problem, { chatLanguage: "vi" });
+    expect(vietnamese).toContain("# 對話語言：越南文");
+    expect(vietnamese).toContain("reply 一律用越南文");
+    expect(vietnamese).not.toContain("# 對話語言：英文");
+    expect(vietnamese.indexOf("# 輸出格式")).toBeLessThan(vietnamese.indexOf("# 對話語言：越南文"));
+    expect(vietnamese.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
+    expect(buildAssistantSystemPrompt(problem, { chatLanguage: "en" })).not.toContain("# 對話語言：越南文");
+    expect(buildAssistantSystemPrompt(problem, { chatLanguage: "vi", mode: "EXAM", assistantPrompt: "老師的 prompt：一律使用繁體中文。{{作答模式}}" })).toContain("# 對話語言：越南文");
+  });
+
   it("fills in the problem and samples and leaves no placeholder", () => {
     expect(prompt).toContain("讀入 n，輸出 1 + 2 + … + n。");
     expect(prompt).toContain("範例 2\n輸入：\n10\n輸出：\n55");

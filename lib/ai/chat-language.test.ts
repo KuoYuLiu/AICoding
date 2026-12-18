@@ -11,13 +11,22 @@ import {
   reviewOpenerFor,
   SELF_STUDY_GREETING_EN,
   GREETING_EN,
+  GREETING_VI,
+  SELF_STUDY_GREETING_VI,
+  REFLECTION_OPENER_VI,
+  FOREIGN_TEXT,
 } from "./chat-language";
-import { notInEnglish } from "./guards";
+import { notInEnglish, notInVietnamese } from "./guards";
 import { reflectionRemaining } from "@/lib/attempts/finish-check";
 import { reflectionReplies } from "./status";
 
 describe("chat language", () => {
-  it("accepts only zh and en, and maps the database enum both ways", () => {
+  it("accepts zh, en and vi, and maps the database enum both ways", () => {
+    expect(isChatLanguage("vi")).toBe(true);
+    expect(isChatLanguage("VI")).toBe(false);
+    expect(chatLanguageFromDb("VI")).toBe("vi");
+    expect(chatLanguageToDb("vi")).toBe("VI");
+    expect(chatLanguageFromDb("XX")).toBe("zh");
     expect(isChatLanguage("en")).toBe(true);
     expect(isChatLanguage("zh")).toBe(true);
     expect(isChatLanguage("EN")).toBe(false);
@@ -37,10 +46,20 @@ describe("chat language", () => {
     expect(reflectionOpenerFor("en")).toBe(REFLECTION_OPENER_EN);
     expect(reflectionOpenerFor("zh")).toBe(REFLECTION_OPENER);
     expect(reviewOpenerFor("en", "for 迴圈")).toContain('"for 迴圈"');
+    expect(greetingFor("vi", false)).toBe(GREETING_VI);
+    expect(greetingFor("vi", true)).toBe(SELF_STUDY_GREETING_VI);
+    expect(reflectionOpenerFor("vi")).toBe(REFLECTION_OPENER_VI);
+    expect(reviewOpenerFor("vi", "for 迴圈")).toContain('"for 迴圈"');
   });
 
   it("writes every English fixed message in English", () => {
     for (const text of [GREETING_EN, SELF_STUDY_GREETING_EN, REFLECTION_OPENER_EN, reviewOpenerFor("en", "迴圈")]) expect(notInEnglish(text)).toBe(false);
+  });
+
+  it("writes every Vietnamese fixed message in Vietnamese", () => {
+    const vi = FOREIGN_TEXT.vi;
+    for (const text of [vi.greeting, vi.selfStudyGreeting, vi.reflectionOpener, vi.reviewOpener("迴圈"), vi.safeFallback, vi.refusal, vi.noReviewNote]) expect(notInVietnamese(text)).toBe(false);
+    expect(REFLECTION_OPENERS).toContain(REFLECTION_OPENER_VI);
   });
 
   it("counts reflection answers after either language's opener (a student may switch mid-attempt)", () => {

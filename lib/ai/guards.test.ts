@@ -11,6 +11,8 @@ import {
   longestBareCodeLines,
   correctionFor,
   ENGLISH_REMINDER,
+  VIETNAMESE_REMINDER,
+  notInVietnamese,
   notInEnglish,
 } from "./guards";
 
@@ -63,7 +65,7 @@ describe("reply check", () => {
   });
 
   it("has a correction for each problem", () => {
-    expect(Object.keys(CORRECTIONS).sort()).toEqual(["not_english", "resembles_solution", "simplified_chinese", "too_much_code"]);
+    expect(Object.keys(CORRECTIONS).sort()).toEqual(["not_english", "not_vietnamese", "resembles_solution", "simplified_chinese", "too_much_code"]);
   });
 
   it("asks for a rewrite of a reply written in Simplified Chinese", () => {
@@ -107,6 +109,25 @@ describe("code outside code blocks", () => {
     expect(correctionFor("too_much_code", 3, "en")).toContain(ENGLISH_REMINDER);
     expect(correctionFor("not_english", 3, "en")).not.toContain(ENGLISH_REMINDER);
     expect(correctionFor("too_much_code")).not.toContain(ENGLISH_REMINDER);
+  });
+
+  it("Vietnamese mode: asks for a rewrite of a reply in Chinese or English, but not for Vietnamese with code or quoted output", () => {
+    const reference = "n = int(input())\nprint(n * 2)";
+    expect(checkReply("Khởi đầu tốt lắm! Trước tiên, hãy nói bằng lời của bạn: đầu vào của bài này là gì?", reference, "", 3, "vi")).toBeNull();
+    expect(checkReply("Bài yêu cầu in 「總和是」 trước con số. Theo bạn, `range(1, n + 1)` tạo ra những số nào?", reference, "", 3, "vi")).toBeNull();
+    expect(checkReply("我們先看看題目要你做什麼：你覺得輸入是什麼？輸出又應該是什麼樣子呢？", reference, "", 3, "vi")).toBe("not_vietnamese");
+    expect(checkReply("Good start! First, in your own words, what is the input of this problem and what should it print?", reference, "", 3, "vi")).toBe("not_vietnamese");
+    // Without tone marks it is not proper Vietnamese either.
+    expect(notInVietnamese("Khoi dau tot lam! Truoc tien, hay noi bang loi cua ban: dau vao cua bai nay la gi va can in ra gi?")).toBe(true);
+    // Decomposed tone marks (NFD) count too, and a short English word or two does not.
+    expect(notInVietnamese("Vòng lặp (loop) của bạn chạy mấy lần?".normalize("NFD"))).toBe(false);
+    expect(notInVietnamese("OK!")).toBe(false);
+  });
+
+  it("Vietnamese mode: a rewrite request reminds the model to stay in Vietnamese", () => {
+    expect(correctionFor("resembles_solution", 3, "vi")).toContain(VIETNAMESE_REMINDER);
+    expect(correctionFor("not_vietnamese", 3, "vi")).not.toContain(VIETNAMESE_REMINDER);
+    expect(correctionFor("resembles_solution", 3, "vi")).not.toContain(ENGLISH_REMINDER);
   });
 
   it("does not count an English question as a line of code", () => {
