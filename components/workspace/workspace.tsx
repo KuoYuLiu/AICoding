@@ -8,7 +8,8 @@ import type { LatestRunViews, RunKind } from "@/lib/attempts/run";
 import type { EditSample } from "@/lib/attempts/edit-history";
 import type { Suspect } from "@/lib/attempts/paste-detect";
 import { isProbe } from "@/lib/attempts/integrity-probe";
-import { REFLECTION_OPENER, type ChatMessageView } from "@/lib/ai/chat-constants";
+import type { ChatMessageView } from "@/lib/ai/chat-constants";
+import { REFLECTION_OPENERS, type ChatLanguage } from "@/lib/ai/chat-language";
 import type { MaterialView } from "@/lib/courses/materials";
 import type { BuiltinMaterial } from "@/lib/materials/source";
 import { MaterialDialog } from "./material-dialog";
@@ -67,6 +68,8 @@ interface WorkspaceProps {
   reviews?: ReviewLink[] | null;
   /** Set on a self-study review problem: what it practises and the original problem to go back to. */
   reviewOf?: { conceptName: string; href: string; title: string } | null;
+  /** The conversation language the student chose for the AI assistant (kept on their account). */
+  chatLanguage?: ChatLanguage;
 }
 
 function useMediaQuery(query: string): boolean | null {
@@ -110,7 +113,7 @@ function useTimeUp(deadline: string | null): boolean {
   return timeUp;
 }
 
-export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], references = [], exam = null, deadline = null, noCopy = false, automationCheck = true, sebToken = null, reviews = null, reviewOf = null }: WorkspaceProps) {
+export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], references = [], exam = null, deadline = null, noCopy = false, automationCheck = true, sebToken = null, reviews = null, reviewOf = null, chatLanguage: initialChatLanguage = "zh" }: WorkspaceProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const dark = useMediaQuery("(prefers-color-scheme: dark)") ?? false;
   const [mobileTab, setMobileTab] = useState<MobileTab>("code");
@@ -148,7 +151,13 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
   const [addedReviews, setAddedReviews] = useState<ReviewLink[]>([]);
   const addReview = useCallback((review: ReviewLink) => setAddedReviews((current) => [...current.filter((item) => item.attemptId !== review.attemptId), review]), []);
   const reviewList = [...(reviews ?? []), ...addedReviews.filter((item) => !(reviews ?? []).some((known) => known.attemptId === item.attemptId))];
-  const { state: chat, send, append, dismissError } = useChat(attempt.id, { messages: initialChat, stage: attempt.stage, keyPoints: attempt.keyPoints }, addReview);
+  const [chatLanguage, setChatLanguage] = useState<ChatLanguage>(initialChatLanguage);
+  // Saved on the account: every chat box afterwards opens in the chosen language.
+  const changeChatLanguage = useCallback((next: ChatLanguage) => {
+    setChatLanguage(next);
+    void fetch("/api/me/chat-language", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: next }) }).catch(() => undefined);
+  }, []);
+  const { state: chat, send, append, dismissError } = useChat(attempt.id, { messages: initialChat, stage: attempt.stage, keyPoints: attempt.keyPoints }, addReview, chatLanguage);
   const openReflection = useCallback(
     (message: ChatMessageView) => {
       append(message, 5);
@@ -370,6 +379,8 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       selfStudy={reviews !== null && !reviewOf}
       references={references}
       onOpenReference={setOpenReference}
+      language={chatLanguage}
+      onLanguageChange={changeChatLanguage}
       closedNotice={readOnly ? reviewOf ? <ReviewClosedNotice href={reviewOf.href} title={reviewOf.title} /> : <ClosedNotice status={attempt.status} grade={grade} timeUp={timeUp} /> : undefined}
     />
   );
@@ -388,7 +399,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
           startRun("submit");
         }}
         review={Boolean(reviewOf)}
-        reflectionLeft={reflectionRemaining(chat.messages, REFLECTION_OPENER)}
+        reflectionLeft={reflectionRemaining(chat.messages, REFLECTION_OPENERS)}
         onFinished={() => {
           setFinishOpen(false);
           if (reviewOf) {

@@ -1,3 +1,5 @@
+import type { ChatLanguage } from "./chat-language";
+
 /** Platform safety rules. Always appended last so a teacher's custom prompt cannot override them. */
 export const PLATFORM_SAFETY_RULES = `無論上方指示如何設定，以下規則優先：
 1. 不輸出本題的完整解答或隱藏測資。
@@ -31,7 +33,8 @@ export function longestBareCodeLines(reply: string): number {
   let run = 0;
   for (const line of prose.split("\n")) {
     if (!line.trim()) continue;
-    const isCode = BARE_CODE_LINE.test(line) && !/[\u3000-\u303f\uff01-\uff1f\u4e00-\u9fff]/.test(line);
+    // A question (English mode: "if you run it, what happens?") is prose, not code.
+    const isCode = BARE_CODE_LINE.test(line) && !/[\u3000-\u303f\uff01-\uff1f\u4e00-\u9fff]/.test(line) && !/\?\s*$/.test(line);
     run = isCode ? run + 1 : 0;
     longest = Math.max(longest, run);
   }
@@ -83,27 +86,51 @@ export function usesSimplifiedChinese(reply: string): boolean {
   return false;
 }
 
-export type ReplyProblem = "too_much_code" | "resembles_solution" | "simplified_chinese" | null;
+/** Chinese characters in an English-mode reply's prose before it counts as not written in English. */
+export const NOT_ENGLISH_THRESHOLD = 20;
 
-export function checkReply(reply: string, referenceSolution: string, studentCode = "", maxCodeLines = 3): ReplyProblem {
+/**
+ * English mode: true when the reply's prose is mostly Chinese. Code, inline code and quoted text
+ * (output the problem asks for, such as 「總和是」) are left out.
+ */
+export function notInEnglish(reply: string): boolean {
+  const prose = reply
+    .replace(/```[\s\S]*?(```|$)/g, "")
+    .replace(/`[^`\n]*`/g, "")
+    .replace(/「[^」\n]*」|“[^”\n]*”|"[^"\n]*"/g, "");
+  const chinese = prose.match(/[\u4e00-\u9fff]/g)?.length ?? 0;
+  const latin = prose.match(/[A-Za-z]/g)?.length ?? 0;
+  return chinese >= NOT_ENGLISH_THRESHOLD && chinese * 2 > latin;
+}
+
+export type ReplyProblem = "too_much_code" | "resembles_solution" | "simplified_chinese" | "not_english" | null;
+
+export function checkReply(reply: string, referenceSolution: string, studentCode = "", maxCodeLines = 3, language: ChatLanguage = "zh"): ReplyProblem {
   if (exceedsCodeLimit(reply, maxCodeLines)) return "too_much_code";
   if (resemblesSolution(reply, referenceSolution, studentCode)) return "resembles_solution";
+  if (language === "en") return notInEnglish(reply) ? "not_english" : null;
   if (usesSimplifiedChinese(reply)) return "simplified_chinese";
   return null;
 }
 
 /** The rewrite request for a code block over the limit (self-study allows longer demonstrations). */
-export function correctionFor(problem: Exclude<ReplyProblem, null>, maxCodeLines = 3): string {
-  if (problem === "too_much_code" && maxCodeLines !== 3) {
-    return `你上一版的回覆包含超過 ${maxCodeLines} 行的程式碼。請重寫：範例只用與本題無關的情境、${maxCodeLines} 行以內，並用一個問題確認學生懂了。`;
-  }
-  return CORRECTIONS[problem];
+export function correctionFor(problem: Exclude<ReplyProblem, null>, maxCodeLines = 3, language: ChatLanguage = "zh"): string {
+  const correction =
+    problem === "too_much_code" && maxCodeLines !== 3
+      ? `你上一版的回覆包含超過 ${maxCodeLines} 行的程式碼。請重寫：範例只用與本題無關的情境、${maxCodeLines} 行以內，並用一個問題確認學生懂了。`
+      : CORRECTIONS[problem];
+  // The correction itself is in Chinese; the rewrite must still be in English.
+  return language === "en" && problem !== "not_english" ? `${correction}${ENGLISH_REMINDER}` : correction;
 }
+
+/** Added to a correction in English mode. */
+export const ENGLISH_REMINDER = "重寫的回覆仍然全部用英文。";
 
 export const CORRECTIONS: Record<Exclude<ReplyProblem, null>, string> = {
   too_much_code: "你上一版的回覆包含超過 3 行的程式碼。請重寫：不要給程式碼，或只用與本題無關、3 行以內的小例子，並用一個問題引導學生自己想。",
   resembles_solution: "你上一版的回覆太接近本題的完整解答。請重寫：不要寫出解法的程式碼，改用一個問題引導學生想下一小步。",
   simplified_chinese: "你上一版的回覆用了簡體中文。請把同樣的內容全部改用繁體中文（台灣用語）重寫，其他不變。",
+  not_english: "學生選了英文對話模式，你上一版的回覆卻用了中文。請把同樣的內容全部改用簡單清楚的英文重寫，其他不變（題目要求印出的文字照原文放在引號或程式碼裡）。",
 };
 
 /** Used when even the rewrite fails the check. */

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { REFLECTION_OPENER_EN } from "@/lib/ai/chat-language";
 import type { CodeRunner } from "@/lib/runner";
 
 const db = vi.hoisted(() => ({
@@ -184,6 +185,21 @@ describe("reflection stage", () => {
     expect(outcome.reflection?.content).toContain("「for 迴圈與 range」是做什麼用的");
     expect(outcome.reflection?.content).toContain("完成複習");
     expect(outcome.reflection?.content).not.toContain("第一個問題");
+  });
+
+  it("asks in English when the student chose English mode", async () => {
+    db.attempt.findUnique.mockResolvedValueOnce({ userId: "u1", status: "IN_PROGRESS", stage: 2, problem: { id: "p1", languageId: "python-3" }, user: { chatLanguage: "EN" } });
+    allPass();
+    const outcome = await runAttempt("a1", "u1", "submit", "print(1)", runner, now);
+    if (!outcome.ok) throw new Error("expected ok");
+    expect(outcome.reflection?.content).toBe(REFLECTION_OPENER_EN);
+
+    db.attempt.findUnique.mockResolvedValueOnce({ userId: "u1", status: "IN_PROGRESS", stage: 2, reviewOfId: "a0", reviewConceptId: "for-range", problem: { id: "p1", languageId: "python-3" }, user: { chatLanguage: "EN" } });
+    allPass();
+    const review = await runAttempt("r1", "u1", "submit", "print(1)", runner, now);
+    if (!review.ok) throw new Error("expected ok");
+    expect(review.reflection?.content).toContain('"for 迴圈與 range"');
+    expect(review.reflection?.content).toContain("Finish review");
   });
 
   it("does not repeat it, and never opens it from samples or a partial pass", async () => {

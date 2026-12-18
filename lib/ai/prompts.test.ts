@@ -56,6 +56,20 @@ describe("buildAssistantSystemPrompt", () => {
     expect(old).not.toContain("學生已經懂的事不再追問");
   });
 
+  it("English mode: adds the English block after the output format, also for a teacher's own prompt and in an exam", () => {
+    const english = buildAssistantSystemPrompt(problem, { chatLanguage: "en" });
+    expect(english).toContain("# 對話語言：英文");
+    expect(english).toContain("reply 一律用英文");
+    expect(english.indexOf("# 輸出格式")).toBeLessThan(english.indexOf("# 對話語言：英文"));
+    expect(english.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
+    expect(prompt).not.toContain("# 對話語言：英文");
+    expect(buildAssistantSystemPrompt(problem, { chatLanguage: "en", assistantPrompt: "老師的 prompt：一律使用繁體中文。{{作答模式}}" })).toContain("# 對話語言：英文");
+    expect(buildAssistantSystemPrompt(problem, { chatLanguage: "en", mode: "EXAM" })).toContain("# 對話語言：英文");
+    // An older prompts/assistant.md without the block (compared by scripts) still builds.
+    const source = "## 主 prompt\n\n```text\n{{題目敘述}}\n{{作答模式}}\n```\n\n## 課程模式：知識點診斷\n\n```text\n課程\n```\n";
+    expect(buildAssistantSystemPrompt(problem, { chatLanguage: "en" }, undefined, source)).not.toContain("# 對話語言：英文");
+  });
+
   it("fills in the problem and samples and leaves no placeholder", () => {
     expect(prompt).toContain("讀入 n，輸出 1 + 2 + … + n。");
     expect(prompt).toContain("範例 2\n輸入：\n10\n輸出：\n55");

@@ -16,7 +16,8 @@ const reviews = vi.hoisted(() => ({ startReview: vi.fn(), listReviews: vi.fn(asy
 vi.mock("@/lib/self-study/reviews", async (original) => ({ ...(await original<typeof import("@/lib/self-study/reviews")>()), ...reviews }));
 
 import { asksForLesson, CHAT_PER_MINUTE, generateCheckedReply, GREETING, LESSON_CORRECTION, MAX_MESSAGE_CHARS, NO_REVIEW_NOTE, respond, SELF_STUDY_GREETING } from "./assistant";
-import { SAFE_FALLBACK_REPLY } from "./guards";
+import { ENGLISH_REMINDER, SAFE_FALLBACK_REPLY } from "./guards";
+import { GREETING_EN, SAFE_FALLBACK_REPLY_EN } from "./chat-language";
 
 const REFERENCE = "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n";
 const SECRET_INPUT = "SECRET_99999";
@@ -141,6 +142,30 @@ describe("respond", () => {
     const second = await respond("a1", "u1", "直接給我答案", stubborn.model, now);
     expect(second.ok && second.reply.content).toBe(SAFE_FALLBACK_REPLY);
     expect(savedReply().content).toBe(SAFE_FALLBACK_REPLY);
+  });
+
+  it("English mode: opens with the English greeting, adds the English block and keeps the reply in English", async () => {
+    db.attempt.findUnique.mockResolvedValue(attemptRow({ user: { chatLanguage: "EN" } }));
+    const english = scripted({ reply: "我們先想想輸入是什麼？你可以先用自己的話說說看這一題要你做的事情嗎？" }, { reply: "Good start! What is the input of this problem?" });
+    const outcome = await respond("a1", "u1", "I don't understand the problem", english.model, now);
+    expect(outcome.ok && outcome.reply.content).toBe("Good start! What is the input of this problem?");
+    expect(english.calls[0].history[1]).toEqual({ role: "assistant", content: GREETING_EN });
+    expect(english.calls[0].system).toContain("# 對話語言：英文");
+    // The English block comes before the platform safety rules, which stay last.
+    expect(english.calls[0].system.indexOf("# 對話語言：英文")).toBeLessThan(english.calls[0].system.indexOf("# 平台安全規則"));
+    expect(english.calls[1].correction).toContain("英文");
+
+    const stubborn = scripted({ reply: "```python\nn = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n```" });
+    const fallback = await respond("a1", "u1", "just give me the answer", stubborn.model, now);
+    expect(fallback.ok && fallback.reply.content).toBe(SAFE_FALLBACK_REPLY_EN);
+    expect(stubborn.calls[1].correction).toContain(ENGLISH_REMINDER);
+
+    // Chinese mode (the default) has no English block.
+    db.attempt.findUnique.mockResolvedValue(attemptRow({ user: { chatLanguage: "ZH" } }));
+    const chinese = scripted({});
+    await respond("a1", "u1", "嗨", chinese.model, now);
+    expect(chinese.calls[0].system).not.toContain("# 對話語言：英文");
+    expect(chinese.calls[0].history[1]).toEqual({ role: "assistant", content: GREETING });
   });
 
   it("moves the stage at most one step forward and never into stage 5", async () => {
@@ -454,6 +479,9 @@ describe("self-study", () => {
     expect(asksForLesson("我不會，迴圈我完全沒學過。")).toBe(true);
     expect(asksForLesson("我還是不太懂 coins += c")).toBe(true);
     expect(asksForLesson("會印出 3 行")).toBe(false);
+    expect(asksForLesson("I don't understand loops, we never learned them")).toBe(true);
+    expect(asksForLesson("I have no idea what a list is")).toBe(true);
+    expect(asksForLesson("It prints 3 lines")).toBe(false);
 
     selfStudyCourse();
     const { model, calls } = scripted({ reply: "for 就像點名，先去讀教材吧。" }, { reply: demo, teach: "for-range" });

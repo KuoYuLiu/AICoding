@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { GREETING, MAX_MESSAGE_CHARS as MAX_CHARS, SELF_STUDY_GREETING, type ChatMessageView } from "@/lib/ai/chat-constants";
+import { MAX_MESSAGE_CHARS as MAX_CHARS, type ChatMessageView } from "@/lib/ai/chat-constants";
+import { greetingFor, type ChatLanguage } from "@/lib/ai/chat-language";
 import type { KeyPoint } from "@/lib/self-study/key-points";
 import { STAGES } from "./stages";
 import type { ChatState } from "./use-chat";
@@ -13,7 +14,57 @@ import { insertedText, TypingMonitor, type Suspect } from "@/lib/attempts/paste-
 import { anomalyStart, SnapshotHistory } from "@/lib/attempts/revert";
 import type { BuiltinMaterial } from "@/lib/materials/source";
 
-const STARTERS = ["我不太懂這題要做什麼", "我不知道要用什麼語法", "我的程式跑出錯誤了"];
+const STARTERS: Record<ChatLanguage, string[]> = {
+  zh: ["我不太懂這題要做什麼", "我不知道要用什麼語法", "我的程式跑出錯誤了"],
+  en: ["I don't understand what this problem asks", "I don't know which syntax to use", "My program shows an error"],
+};
+
+/** The chat box's own words in English mode; the rest of the screen stays in Chinese. */
+const TEXT = {
+  zh: {
+    title: "AI 助理",
+    stage: "階段",
+    stagesLabel: "解題階段",
+    currentStage: "（目前階段）",
+    log: "對話紀錄",
+    starters: "建議的開場",
+    passed: "測資全部通過！",
+    reflectThenFinish: "回答完 AI 的回顧問題後，就可以結束作答。",
+    reflectThenBack: (label: string) => `回答完 AI 的問題後，按「${label}」回到原來的題目。`,
+    inputLabel: "輸入訊息給 AI 助理",
+    placeholder: "說說你的想法或卡住的地方…",
+    ended: "作答已結束",
+    help: "Enter 送出，Shift + Enter 換行，不能貼上",
+    send: "送出",
+    dismiss: "關閉錯誤訊息",
+    speaker: "AI 助理：",
+    thinking: "AI 助理正在思考…",
+    reference: "參考教材，點開閱讀",
+  },
+  en: {
+    title: "AI Assistant",
+    stage: "Stage",
+    stagesLabel: "Solving stages",
+    currentStage: " (current stage)",
+    log: "Conversation",
+    starters: "Suggested openers",
+    passed: "All tests passed!",
+    reflectThenFinish: "Answer the AI's reflection questions, then you can finish.",
+    reflectThenBack: (label: string) => `Answer the AI's question, then press "${label}" to go back to the original problem.`,
+    inputLabel: "Message to the AI assistant",
+    placeholder: "Share your idea or where you're stuck…",
+    ended: "This attempt has ended",
+    help: "Enter to send, Shift + Enter for a new line, no pasting",
+    send: "Send",
+    dismiss: "Dismiss error",
+    speaker: "AI assistant:",
+    thinking: "The AI assistant is thinking…",
+    reference: "Reference material, open to read",
+  },
+} as const;
+
+/** The finish button in English mode. */
+const FINISH_EN: Record<string, string> = { 結束作答: "Finish", 完成複習: "Finish review" };
 
 interface AssistantPaneProps {
   chat: ChatState;
@@ -35,6 +86,10 @@ interface AssistantPaneProps {
   /** The assignment's reference materials: a reply that points to one shows a button that opens it. */
   references?: BuiltinMaterial[];
   onOpenReference?: (material: BuiltinMaterial) => void;
+  /** The conversation language the student chose (kept on their account). */
+  language?: ChatLanguage;
+  /** Switches the conversation language; left out, the switch is not shown. */
+  onLanguageChange?: (language: ChatLanguage) => void;
 }
 
 export function AssistantPane({
@@ -50,7 +105,12 @@ export function AssistantPane({
   selfStudy = false,
   references = [],
   onOpenReference,
+  language = "zh",
+  onLanguageChange,
 }: AssistantPaneProps) {
+  const text = TEXT[language];
+  const english = language === "en";
+  const finishText = english ? (FINISH_EN[finishLabel] ?? finishLabel) : finishLabel;
   const referenceOf = (id: string | null | undefined) => (id ? references.find((material) => material.conceptId === id) : undefined);
   const current = STAGES.find((item) => item.id === chat.stage) ?? STAGES[0];
   const [draft, setDraft] = useState("");
@@ -169,11 +229,12 @@ export function AssistantPane({
             <span aria-hidden className="grid size-6 place-items-center rounded-full bg-indigo-600 text-[11px] font-bold text-white">
               AI
             </span>
-            AI 助理
+            {text.title}
           </h2>
           <div className="flex items-center gap-3">
+            {onLanguageChange && !closedNotice && <LanguageSwitch language={language} onChange={onLanguageChange} />}
             <span className="text-xs text-zinc-500" data-testid="stage-label">
-              階段 {current.id} / {STAGES.length}
+              {text.stage} {current.id} / {STAGES.length}
             </span>
             {onFinish && chat.stage < 5 && (
               <button
@@ -181,14 +242,14 @@ export function AssistantPane({
                 onClick={onFinish}
                 className="rounded-md px-2 py-1 text-xs font-medium text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
               >
-                {finishLabel}
+                {finishText}
               </button>
             )}
           </div>
         </div>
-        <ol className="mt-3 flex gap-1" aria-label="解題階段">
+        <ol className="mt-3 flex gap-1" aria-label={text.stagesLabel}>
           {STAGES.map((item) => (
-            <li key={item.id} className="flex-1" title={`${item.id}. ${item.name}`}>
+            <li key={item.id} className="flex-1" title={`${item.id}. ${english ? item.nameEn : item.name}`}>
               <span
                 className={`block h-1.5 rounded-full transition-colors duration-500 ${
                   item.id < current.id
@@ -199,27 +260,28 @@ export function AssistantPane({
                 }`}
               />
               <span className="sr-only">
-                {item.name}
-                {item.id === current.id ? "（目前階段）" : ""}
+                {english ? item.nameEn : item.name}
+                {item.id === current.id ? text.currentStage : ""}
               </span>
             </li>
           ))}
         </ol>
         <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
-          <span className="font-medium text-zinc-800 dark:text-zinc-200">{current.name}</span>：{current.hint}
+          <span className="font-medium text-zinc-800 dark:text-zinc-200">{english ? current.nameEn : current.name}</span>
+          {english ? `: ${current.hintEn}` : `：${current.hint}`}
         </p>
-        {selfStudy && chat.keyPoints && <KeyPointList points={chat.keyPoints} />}
+        {selfStudy && chat.keyPoints && <KeyPointList points={chat.keyPoints} english={english} />}
       </div>
 
-      <div ref={listRef} role="log" aria-label="對話紀錄" aria-live="polite" className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
-        <Bubble role="assistant" content={selfStudy ? SELF_STUDY_GREETING : GREETING} />
+      <div ref={listRef} role="log" aria-label={text.log} aria-live="polite" className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
+        <Bubble role="assistant" content={greetingFor(language, selfStudy)} text={text} />
         {chat.messages.map((message) => (
-          <Bubble key={message.id} role={message.role} content={message.content} reference={referenceOf(message.referenceId)} onOpenReference={onOpenReference} />
+          <Bubble key={message.id} role={message.role} content={message.content} reference={referenceOf(message.referenceId)} onOpenReference={onOpenReference} text={text} />
         ))}
-        {chat.sending && <TypingIndicator />}
+        {chat.sending && <TypingIndicator label={text.thinking} />}
         {chat.messages.length === 0 && !chat.sending && !disabled && (
-          <div className="flex flex-wrap gap-2 pl-8" aria-label="建議的開場">
-            {STARTERS.map((starter) => (
+          <div className="flex flex-wrap gap-2 pl-8" aria-label={text.starters}>
+            {STARTERS[language].map((starter) => (
               <button
                 key={starter}
                 type="button"
@@ -239,15 +301,16 @@ export function AssistantPane({
           className="mx-3 mb-2 flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm dark:border-emerald-500/30 dark:bg-emerald-500/10"
         >
           <p className="flex-1 text-emerald-900 dark:text-emerald-100">
-            <span className="font-medium">測資全部通過！</span>
-            {finishLabel === "結束作答" ? "回答完 AI 的回顧問題後，就可以結束作答。" : `回答完 AI 的問題後，按「${finishLabel}」回到原來的題目。`}
+            <span className="font-medium">{text.passed}</span>
+            {english ? " " : ""}
+            {finishLabel === "結束作答" ? text.reflectThenFinish : text.reflectThenBack(finishText)}
           </p>
           <button
             type="button"
             onClick={onFinish}
             className="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500"
           >
-            {finishLabel}
+            {finishText}
           </button>
         </div>
       )}
@@ -258,7 +321,7 @@ export function AssistantPane({
           className="mx-3 mb-2 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
         >
           <span className="flex-1">{chat.error}</span>
-          <button type="button" onClick={onDismissError} aria-label="關閉錯誤訊息" className="rounded px-1 text-rose-500 hover:text-rose-700 dark:hover:text-rose-100">
+          <button type="button" onClick={onDismissError} aria-label={text.dismiss} className="rounded px-1 text-rose-500 hover:text-rose-700 dark:hover:text-rose-100">
             ✕
           </button>
         </div>
@@ -275,7 +338,7 @@ export function AssistantPane({
         }}
       >
         <label htmlFor="assistant-input" className="sr-only">
-          輸入訊息給 AI 助理
+          {text.inputLabel}
         </label>
         <div
           className={`flex items-end gap-2 rounded-xl border bg-white px-3 py-2 transition focus-within:ring-2 dark:bg-zinc-900 ${
@@ -295,14 +358,14 @@ export function AssistantPane({
             onPaste={refusePaste}
             onDrop={refuseDrop}
             onDragOver={refuseDrag}
-            placeholder={disabled ? "作答已結束" : "說說你的想法或卡住的地方…"}
+            placeholder={disabled ? text.ended : text.placeholder}
             aria-describedby="assistant-input-help"
             className="max-h-36 min-w-0 flex-1 resize-none bg-transparent py-1 text-sm leading-6 outline-none placeholder:text-zinc-400 disabled:cursor-not-allowed"
           />
           <button
             type="submit"
             disabled={!canSend}
-            aria-label="送出"
+            aria-label={text.send}
             className="grid size-8 shrink-0 place-items-center rounded-lg bg-indigo-600 text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <svg aria-hidden viewBox="0 0 20 20" fill="currentColor" className="size-4">
@@ -311,7 +374,7 @@ export function AssistantPane({
           </button>
         </div>
         <p id="assistant-input-help" className="mt-1.5 flex justify-between text-[11px] text-zinc-400">
-          <span>Enter 送出，Shift + Enter 換行，不能貼上</span>
+          <span>{text.help}</span>
           {draft.length > MAX_CHARS * 0.8 && (
             <span className={tooLong ? "font-medium text-rose-500" : ""}>
               {draft.length} / {MAX_CHARS}
@@ -329,11 +392,13 @@ function Bubble({
   content,
   reference,
   onOpenReference,
+  text,
 }: {
   role: ChatMessageView["role"];
   content: string;
   reference?: BuiltinMaterial;
   onOpenReference?: (material: BuiltinMaterial) => void;
+  text: (typeof TEXT)[ChatLanguage];
 }) {
   if (role === "student") {
     return (
@@ -350,7 +415,7 @@ function Bubble({
         AI
       </span>
       <div className="prose prose-sm prose-zinc min-w-0 max-w-[85%] rounded-2xl rounded-tl-md bg-zinc-100 px-3.5 py-2 leading-relaxed dark:prose-invert prose-p:my-1 prose-pre:my-2 prose-pre:bg-zinc-900 prose-pre:text-zinc-100 prose-ul:my-1 prose-ol:my-1 prose-code:before:content-none prose-code:after:content-none dark:bg-zinc-800/70">
-        <span className="sr-only">AI 助理：</span>
+        <span className="sr-only">{text.speaker}</span>
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
         {reference && onOpenReference && (
           <button
@@ -361,7 +426,7 @@ function Bubble({
           >
             <span aria-hidden>📖</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-xs text-indigo-600 dark:text-indigo-300">參考教材，點開閱讀</span>
+              <span className="block text-xs text-indigo-600 dark:text-indigo-300">{text.reference}</span>
               <span className="block font-medium">{reference.title}</span>
             </span>
             <span aria-hidden className="text-indigo-400">›</span>
@@ -372,14 +437,14 @@ function Bubble({
   );
 }
 
-function TypingIndicator() {
+function TypingIndicator({ label }: { label: string }) {
   return (
     <div className="flex gap-2" data-testid="chat-typing">
       <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
         AI
       </span>
       <div className="flex items-center gap-1 rounded-2xl rounded-tl-md bg-zinc-100 px-3.5 py-3 dark:bg-zinc-800/70">
-        <span className="sr-only">AI 助理正在思考…</span>
+        <span className="sr-only">{label}</span>
         {[0, 150, 300].map((delay) => (
           <span key={delay} aria-hidden className="size-1.5 animate-bounce rounded-full bg-zinc-400" style={{ animationDelay: `${delay}ms` }} />
         ))}
@@ -389,7 +454,7 @@ function TypingIndicator() {
 }
 
 /** Self-study: the problem's key points and which ones the student has shown they know. */
-function KeyPointList({ points }: { points: KeyPoint[] }) {
+function KeyPointList({ points, english }: { points: KeyPoint[]; english: boolean }) {
   const passed = points.filter((point) => point.passed).length;
   const done = passed === points.length;
   return (
@@ -400,8 +465,10 @@ function KeyPointList({ points }: { points: KeyPoint[] }) {
       className="mt-3 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-xs dark:border-amber-500/30 dark:bg-amber-500/10"
     >
       <summary className="cursor-pointer rounded font-medium text-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:text-amber-200">
-        解題重點 {passed} / {points.length}
-        <span className="font-normal text-amber-800/80 dark:text-amber-300/80">{done ? "：都確認了，開始解題" : "：逐一確認後開始解題"}</span>
+        {english ? "Key points" : "解題重點"} {passed} / {points.length}
+        <span className="font-normal text-amber-800/80 dark:text-amber-300/80">
+          {english ? (done ? ": all checked, start solving" : ": check each one, then start solving") : done ? "：都確認了，開始解題" : "：逐一確認後開始解題"}
+        </span>
       </summary>
       <ol className="mt-2 space-y-1">
         {points.map((point, index) => (
@@ -416,11 +483,39 @@ function KeyPointList({ points }: { points: KeyPoint[] }) {
             </span>
             <span className={point.passed ? "text-zinc-500 dark:text-zinc-400" : undefined}>
               {point.text}
-              <span className="sr-only">{point.passed ? "（已確認）" : "（待確認）"}</span>
+              <span className="sr-only">{english ? (point.passed ? " (checked)" : " (not checked yet)") : point.passed ? "（已確認）" : "（待確認）"}</span>
             </span>
           </li>
         ))}
       </ol>
     </details>
+  );
+}
+
+/** 中文／English: the student's conversation language, kept on their account for every chat box. */
+function LanguageSwitch({ language, onChange }: { language: ChatLanguage; onChange: (language: ChatLanguage) => void }) {
+  const options: { id: ChatLanguage; label: string; title: string }[] = [
+    { id: "zh", label: "中文", title: "用中文和 AI 助理對話" },
+    { id: "en", label: "EN", title: "English mode: the AI assistant replies in English" },
+  ];
+  return (
+    <div role="group" aria-label="對話語言 Conversation language" data-testid="chat-language" className="flex rounded-md border border-zinc-200 p-0.5 text-[11px] dark:border-zinc-700">
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          aria-pressed={language === option.id}
+          title={option.title}
+          onClick={() => language !== option.id && onChange(option.id)}
+          className={`rounded px-1.5 py-0.5 font-medium transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 ${
+            language === option.id
+              ? "bg-indigo-600 text-white"
+              : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
   );
 }

@@ -6,6 +6,7 @@ import { formatReferencesForPrompt } from "@/lib/materials/builtin";
 import type { BuiltinMaterial } from "@/lib/materials/source";
 import { getLanguage, type LanguageConfig } from "@/lib/languages";
 import { composeSystemPrompt } from "./guards";
+import type { ChatLanguage } from "./chat-language";
 
 /** Course name for a teacher's preview outside any course. */
 export const COURSE_NAME = process.env.COURSE_NAME || "程式設計";
@@ -69,6 +70,17 @@ export function loadReferenceTemplate(source?: string): string | null {
   // An older prompts/assistant.md (compared by scripts) may not have the block yet.
   return markdown.includes("## 參考教材（課程模式附加）") ? textBlockUnder(markdown, "參考教材（課程模式附加）") : null;
 }
+
+/**
+ * English mode (the student chose it in the chat box): added by the platform after the output format,
+ * so it wins over a main prompt's (or a teacher's own prompt's) "一律使用繁體中文". Null for an older
+ * prompts/assistant.md without the block.
+ */
+export function loadEnglishTemplate(source?: string): string | null {
+  const markdown = assistantMarkdown(source);
+  return markdown.includes(`## ${ENGLISH_HEADING}`) ? textBlockUnder(markdown, ENGLISH_HEADING) : null;
+}
+const ENGLISH_HEADING = "英文對話模式（學生選擇時由平台附加）";
 
 /** Review problems one attempt may get. */
 export const MAX_REVIEWS_PER_ATTEMPT = 2;
@@ -147,6 +159,8 @@ export interface CourseForPrompt {
   reviewConcept?: string | null;
   /** Homework: the assignment's platform reference materials the assistant may point to. */
   references?: Pick<BuiltinMaterial, "conceptId" | "title" | "summary">[];
+  /** The conversation language the student chose; "en" adds the English mode block. */
+  chatLanguage?: ChatLanguage;
 }
 
 /** `source`: another version of prompts/assistant.md (scripts compare it with the current one); the mode block comes from it too. */
@@ -192,5 +206,8 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
   const main = course.assistantPrompt || template || loadAssistantTemplate(source);
   const withMode = main.includes("{{作答模式}}") ? main : `${main.trim()}\n\n{{作答模式}}`;
   const filled = applyLanguageTerms(withMode, languageId).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
-  return composeSystemPrompt(`${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}\n${REVIEW_FORMAT[selfStudy ? "on" : "off"]}\n${REFERENCE_FORMAT[references.length > 0 ? "on" : "off"]}`);
+  const english = course.chatLanguage === "en" ? loadEnglishTemplate(source) : null;
+  return composeSystemPrompt(
+    `${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}\n${REVIEW_FORMAT[selfStudy ? "on" : "off"]}\n${REFERENCE_FORMAT[references.length > 0 ? "on" : "off"]}${english ? `\n\n${english.trim()}` : ""}`,
+  );
 }
