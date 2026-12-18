@@ -6,7 +6,7 @@ import { loadCourseContext } from "@/lib/courses/materials";
 import { selfStudyFor } from "@/lib/courses/assignments";
 import { getDb } from "@/lib/db";
 import { getLanguage } from "@/lib/languages";
-import { SAFE_FALLBACK_REPLY, checkReply, correctionFor, longestCodeBlockLines } from "./guards";
+import { ENGLISH_REMINDER, SAFE_FALLBACK_REPLY, checkReply, correctionFor, longestCodeBlockLines } from "./guards";
 import { assistantModelFor } from "./models";
 import { createAssistantModel, REFUSAL_REPLY, type AssistantModel, type ChatTurn, type ModelReply, type ModelRequest } from "./model";
 import { buildAssistantSystemPrompt, SELF_STUDY_CODE_LINES } from "./prompts";
@@ -17,7 +17,8 @@ import { materialsFor } from "@/lib/materials/builtin";
 import { referenceIdsFor } from "@/lib/materials/references";
 import { formatKeyPointStatus, mergeKeyPoints, parseKeyPoints, type KeyPoint } from "@/lib/self-study/key-points";
 import { cleanTaughtConcept, countLessons, formatTeachingStatus, referenceForReply } from "@/lib/self-study/teaching";
-import { GREETING, MAX_MESSAGE_CHARS, REFLECTION_OPENER, SELF_STUDY_GREETING, type ChatMessageView } from "./chat-constants";
+import { GREETING, MAX_MESSAGE_CHARS, SELF_STUDY_GREETING, type ChatMessageView } from "./chat-constants";
+import { chatLanguageFromDb, greetingFor, NO_REVIEW_NOTE_EN, REFLECTION_OPENERS, REFUSAL_REPLY_EN, SAFE_FALLBACK_REPLY_EN, type ChatLanguage } from "./chat-language";
 
 export { GREETING, MAX_MESSAGE_CHARS, SELF_STUDY_GREETING, type ChatMessageView };
 
@@ -76,6 +77,7 @@ export async function respond(
       reviewOf: { select: { problemId: true } },
       reviewConceptId: true,
       keyPoints: true,
+      user: { select: { chatLanguage: true } },
       problem: {
         select: {
           statement: true,
@@ -106,6 +108,8 @@ export async function respond(
   }
 
   const language = getLanguage(attempt.problem.languageId);
+  // The student's own choice in the chat box: English mode for international students.
+  const chatLanguage = chatLanguageFromDb(attempt.user?.chatLanguage);
   // Decided before the history is built: a self-study attempt opens with its own greeting.
   const course = await loadCourseContext(attempt.courseId);
   // Exams only guide toward a solution; homework (and a teacher's preview) also diagnoses knowledge points.
@@ -165,7 +169,7 @@ export async function respond(
   const history = buildChatHistory(
     earlierTurns,
     message,
-    checking ? SELF_STUDY_GREETING : GREETING,
+    greetingFor(chatLanguage, checking),
   );
 
   const { run, submit, terminal } = await latestRunViews(attemptId, language.id);
@@ -178,7 +182,7 @@ export async function respond(
       languageId: language.id,
       concepts: attempt.problem.concepts,
     },
-    { ...course, mode, languageId: language.id, selfStudy, reviewConcept, references },
+    { ...course, mode, languageId: language.id, selfStudy, reviewConcept, references, chatLanguage },
   );
   // Homework only: what the student showed in earlier attempts of this course, so the assistant skips what they know.
   const profile = !diagnosing
@@ -207,7 +211,7 @@ export async function respond(
     weakConcepts: profile?.weak,
     masteredConcepts: profile?.mastered,
     // A teacher's preview (no course) has no student level to adapt to.
-    reflectionReplies: attempt.stage >= 5 ? reflectionReplies(earlierTurns, REFLECTION_OPENER) : undefined,
+    reflectionReplies: attempt.stage >= 5 ? reflectionReplies(earlierTurns, REFLECTION_OPENERS) : undefined,
     startingLevel: profile && attempt.courseId ? placementStatusLine(profile.placement) : undefined,
     reviews: selfStudy && !isReview ? formatReviewStatus(await listReviews(attemptId)) : undefined,
     keyPoints: checking ? formatKeyPointStatus(keyPoints, attempt.stage >= 5) : undefined,
@@ -222,6 +226,7 @@ export async function respond(
     attempt.code,
     selfStudy ? SELF_STUDY_CODE_LINES : undefined,
     checking && asksForLesson(message),
+    chatLanguage,
   );
   // The assistant asked for a review problem: give one now (from the bank, or written by AI and verified).
   let review: ReviewLink | undefined;
@@ -229,7 +234,7 @@ export async function respond(
   if (selfStudy && !isReview && draft.review.trim()) {
     const started = await startReview(attemptId, draft.review.trim(), reviewDeps);
     if (started.ok) review = started.review;
-    else if (started.reason === "no_problem") reply = `${reply}\n\n${NO_REVIEW_NOTE}`;
+    else if (started.reason === "no_problem") reply = `${reply}\n\n${chatLanguage === "en" ? NO_REVIEW_NOTE_EN : NO_REVIEW_NOTE}`;
   }
   const observations = diagnosing
     ? cleanDiagnosis(
@@ -302,7 +307,10 @@ export interface CheckedReply {
 
 /** Self-study: the student says they have not learned or do not know something. */
 export function asksForLesson(message: string): boolean {
-  return /沒(有)?學過|沒(有)?教過|沒看過|不會|不太?懂|看不懂|聽不懂/.test(message);
+  return (
+    /沒(有)?學過|沒(有)?教過|沒看過|不會|不太?懂|看不懂|聽不懂/.test(message) ||
+    /\b(?:don'?t|do not|didn'?t|never|haven'?t|have not)\s+(?:know|understand|get it|learn(?:ed|t)?|been taught|seen)\b|\bno idea\b|\bnot sure how\b/i.test(message)
+  );
 }
 
 /** Asked once when a self-study student does not know a concept and the reply has no example. */
@@ -323,30 +331,34 @@ export async function generateCheckedReply(
   maxCodeLines = 3,
   /** Self-study: the student said they do not know a concept, so the reply should teach it with an example. */
   lessonWanted = false,
+  /** The conversation language the student chose; English mode checks that the reply is in English. */
+  language: ChatLanguage = "zh",
 ): Promise<CheckedReply> {
   let draft = await model.generate(request);
   let inputTokens = draft.inputTokens;
   let outputTokens = draft.outputTokens;
-  let problem = checkReply(draft.reply, referenceSolution, studentCode, maxCodeLines);
+  let problem = checkReply(draft.reply, referenceSolution, studentCode, maxCodeLines, language);
   const rewritten = problem !== null;
   if (problem) {
-    draft = await model.generate({ ...request, correction: correctionFor(problem, maxCodeLines) });
+    draft = await model.generate({ ...request, correction: correctionFor(problem, maxCodeLines, language) });
     inputTokens += draft.inputTokens;
     outputTokens += draft.outputTokens;
-    problem = checkReply(draft.reply, referenceSolution, studentCode, maxCodeLines);
+    problem = checkReply(draft.reply, referenceSolution, studentCode, maxCodeLines, language);
   }
   // A safe reply that skipped the lesson gets one more try; the lesson is kept only if it passes the check too.
   let lessonRequested = false;
   if (!problem && lessonWanted && !(draft.review ?? "").trim() && missesLesson(draft)) {
     lessonRequested = true;
-    const lesson = await model.generate({ ...request, correction: LESSON_CORRECTION });
+    const lesson = await model.generate({ ...request, correction: language === "en" ? `${LESSON_CORRECTION}${ENGLISH_REMINDER}` : LESSON_CORRECTION });
     inputTokens += lesson.inputTokens;
     outputTokens += lesson.outputTokens;
-    if (lesson.reply.trim() && !checkReply(lesson.reply, referenceSolution, studentCode, maxCodeLines)) draft = lesson;
+    if (lesson.reply.trim() && !checkReply(lesson.reply, referenceSolution, studentCode, maxCodeLines, language)) draft = lesson;
   }
   const fellBack = problem !== null;
+  const english = language === "en";
+  const text = draft.reply.trim();
   return {
-    reply: fellBack ? SAFE_FALLBACK_REPLY : draft.reply.trim() || REFUSAL_REPLY,
+    reply: fellBack ? (english ? SAFE_FALLBACK_REPLY_EN : SAFE_FALLBACK_REPLY) : !text || text === REFUSAL_REPLY ? (english ? REFUSAL_REPLY_EN : REFUSAL_REPLY) : text,
     stage: draft.stage,
     diagnosis: draft.diagnosis,
     // A reply that fell back asks for nothing.

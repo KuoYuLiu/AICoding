@@ -61,8 +61,9 @@ export const REFLECTION_REMINDER =
   "學習反饋提醒：三個學習反饋問題依序問，一次一題，三題都要問，不能因為學生解題時說過類似的話就跳過。學生針對問題回答了（即使很簡短）就肯定一句、換下一題，不要延伸追問。學生說「沒有卡住」也算回答了第 2 題，接著問第 3 題。回答是亂碼、照抄題目、與問題無關或只有「不知道」這類一兩個字時，不要說好或稱讚，請他針對問題再回答一次；同一題最多請一次，第二次仍然沒有好好回答就換下一題。三題都問過之前，不要提「結束作答」，也不要說回顧結束。三題都問完後，給一句具體的肯定並提醒學生按「結束作答」，之後不要再提出新問題。";
 
 /** The student's replies since the platform's opening reflection question, counting the message being answered. */
-export function reflectionReplies(earlier: readonly { role: "user" | "assistant"; content: string }[], opener: string): number | undefined {
-  const start = earlier.findIndex((message) => message.role === "assistant" && message.content === opener);
+export function reflectionReplies(earlier: readonly { role: "user" | "assistant"; content: string }[], opener: string | readonly string[]): number | undefined {
+  const openers: readonly string[] = typeof opener === "string" ? [opener] : opener;
+  const start = earlier.findIndex((message) => message.role === "assistant" && openers.includes(message.content));
   if (start < 0) return undefined;
   return earlier.slice(start + 1).filter((message) => message.role === "user").length + 1;
 }

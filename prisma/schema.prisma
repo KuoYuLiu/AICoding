@@ -42,6 +42,12 @@ enum ChatRole {
   ASSISTANT
 }
 
+/// AI 助理的對話語言：學生在對話框自己切換
+enum ChatLanguage {
+  ZH
+  EN
+}
+
 model User {
   id           String          @id @default(cuid())
   email        String          @unique
@@ -49,6 +55,7 @@ model User {
   image        String?
   role         Role            @default(STUDENT)
   lastSignInAt DateTime? /// 最近一次 Google 登入；null 表示匯入後還沒登入過
+  chatLanguage ChatLanguage    @default(ZH) /// 學生在 AI 助理對話框選的對話語言（EN：英文對話模式）
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
   attempts     Attempt[]
