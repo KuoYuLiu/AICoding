@@ -5,7 +5,7 @@ import { createRunner, runTestCases, type CodeRunner, type RunStatus, type TestC
 import { explainRunError, type ErrorExplanation } from "@/lib/runner/explain";
 import { diagnoseMismatch, type MismatchKind } from "@/lib/runner/diagnose";
 import type { ChatMessageView } from "@/lib/ai/chat-constants";
-import { chatLanguageFromDb, reflectionOpenerFor, reviewOpenerFor } from "@/lib/ai/chat-language";
+import { chatLanguageFromDb, FOREIGN_TEXT, reflectionOpenerFor, reviewOpenerFor } from "@/lib/ai/chat-language";
 import { conceptMap } from "@/lib/concepts/catalog";
 import { MAX_CODE_CHARS } from "./edit-history";
 import { TERMINAL_INPUT_CHARS } from "./terminal";
@@ -203,10 +203,10 @@ export async function runAttempt(
   // All hidden tests pass: the assistant opens stage 5 (learning reflection) with its first question.
   if (kind === "submit" && view.total > 0 && view.passed === view.total && attempt.stage < 5) {
     // A self-study review problem asks one question about its knowledge point instead of the three reflection questions.
-    // In the student's chosen conversation language (English mode for international students).
+    // In the student's chosen conversation language (English or Vietnamese mode for international students).
     const chatLanguage = chatLanguageFromDb(attempt.user?.chatLanguage);
     const opener = attempt.reviewOfId
-      ? reviewOpenerFor(chatLanguage, conceptMap(language.id).get(attempt.reviewConceptId ?? "")?.name ?? (chatLanguage === "en" ? "this concept" : "這個觀念"))
+      ? reviewOpenerFor(chatLanguage, conceptMap(language.id).get(attempt.reviewConceptId ?? "")?.name ?? (chatLanguage === "zh" ? "這個觀念" : FOREIGN_TEXT[chatLanguage].thisConcept))
       : reflectionOpenerFor(chatLanguage);
     const [message] = await db.$transaction([
       db.chatMessage.create({
