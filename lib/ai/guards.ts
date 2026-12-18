@@ -86,29 +86,50 @@ export function usesSimplifiedChinese(reply: string): boolean {
   return false;
 }
 
-/** Chinese characters in an English-mode reply's prose before it counts as not written in English. */
+/** Chinese characters in an English／Vietnamese-mode reply's prose before it counts as not written in that language. */
 export const NOT_ENGLISH_THRESHOLD = 20;
 
-/**
- * English mode: true when the reply's prose is mostly Chinese. Code, inline code and quoted text
- * (output the problem asks for, such as 「總和是」) are left out.
- */
-export function notInEnglish(reply: string): boolean {
-  const prose = reply
+/** A reply's prose: code, inline code and quoted text (output the problem asks for, such as 「總和是」) are left out. */
+function proseOf(reply: string): string {
+  return reply
     .replace(/```[\s\S]*?(```|$)/g, "")
     .replace(/`[^`\n]*`/g, "")
     .replace(/「[^」\n]*」|“[^”\n]*”|"[^"\n]*"/g, "");
+}
+
+function mostlyChinese(prose: string): boolean {
   const chinese = prose.match(/[\u4e00-\u9fff]/g)?.length ?? 0;
-  const latin = prose.match(/[A-Za-z]/g)?.length ?? 0;
+  const latin = prose.match(/[A-Za-z\u00c0-\u024f\u1e00-\u1eff]/g)?.length ?? 0;
   return chinese >= NOT_ENGLISH_THRESHOLD && chinese * 2 > latin;
 }
 
-export type ReplyProblem = "too_much_code" | "resembles_solution" | "simplified_chinese" | "not_english" | null;
+/** English mode: true when the reply's prose is mostly Chinese. */
+export function notInEnglish(reply: string): boolean {
+  return mostlyChinese(proseOf(reply));
+}
+
+/** Vietnamese letters with diacritics (đ, ơ, ư, tone marks…), which nearly every Vietnamese sentence has. */
+const VIETNAMESE_LETTER = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/giu;
+
+/** Latin words in a Vietnamese-mode reply before one with no Vietnamese letters counts as English. */
+export const NOT_VIETNAMESE_WORDS = 12;
+
+/** Vietnamese mode: true when the reply's prose is mostly Chinese, or is a run of Latin words without Vietnamese letters (English). */
+export function notInVietnamese(reply: string): boolean {
+  const prose = proseOf(reply).normalize("NFC");
+  if (mostlyChinese(prose)) return true;
+  const words = prose.match(/[A-Za-z\u00c0-\u024f\u1e00-\u1eff]+/g)?.length ?? 0;
+  const vietnamese = prose.match(VIETNAMESE_LETTER)?.length ?? 0;
+  return words >= NOT_VIETNAMESE_WORDS && vietnamese * 10 < words;
+}
+
+export type ReplyProblem = "too_much_code" | "resembles_solution" | "simplified_chinese" | "not_english" | "not_vietnamese" | null;
 
 export function checkReply(reply: string, referenceSolution: string, studentCode = "", maxCodeLines = 3, language: ChatLanguage = "zh"): ReplyProblem {
   if (exceedsCodeLimit(reply, maxCodeLines)) return "too_much_code";
   if (resemblesSolution(reply, referenceSolution, studentCode)) return "resembles_solution";
   if (language === "en") return notInEnglish(reply) ? "not_english" : null;
+  if (language === "vi") return notInVietnamese(reply) ? "not_vietnamese" : null;
   if (usesSimplifiedChinese(reply)) return "simplified_chinese";
   return null;
 }
@@ -119,18 +140,26 @@ export function correctionFor(problem: Exclude<ReplyProblem, null>, maxCodeLines
     problem === "too_much_code" && maxCodeLines !== 3
       ? `你上一版的回覆包含超過 ${maxCodeLines} 行的程式碼。請重寫：範例只用與本題無關的情境、${maxCodeLines} 行以內，並用一個問題確認學生懂了。`
       : CORRECTIONS[problem];
-  // The correction itself is in Chinese; the rewrite must still be in English.
-  return language === "en" && problem !== "not_english" ? `${correction}${ENGLISH_REMINDER}` : correction;
+  // The correction itself is in Chinese; the rewrite must still be in the student's language.
+  return problem === "not_english" || problem === "not_vietnamese" ? correction : `${correction}${languageReminder(language)}`;
 }
 
 /** Added to a correction in English mode. */
 export const ENGLISH_REMINDER = "重寫的回覆仍然全部用英文。";
+/** Added to a correction in Vietnamese mode. */
+export const VIETNAMESE_REMINDER = "重寫的回覆仍然全部用越南文。";
+
+/** What a correction adds so the rewrite stays in the student's language (nothing in Chinese mode). */
+export function languageReminder(language: ChatLanguage): string {
+  return language === "en" ? ENGLISH_REMINDER : language === "vi" ? VIETNAMESE_REMINDER : "";
+}
 
 export const CORRECTIONS: Record<Exclude<ReplyProblem, null>, string> = {
   too_much_code: "你上一版的回覆包含超過 3 行的程式碼。請重寫：不要給程式碼，或只用與本題無關、3 行以內的小例子，並用一個問題引導學生自己想。",
   resembles_solution: "你上一版的回覆太接近本題的完整解答。請重寫：不要寫出解法的程式碼，改用一個問題引導學生想下一小步。",
   simplified_chinese: "你上一版的回覆用了簡體中文。請把同樣的內容全部改用繁體中文（台灣用語）重寫，其他不變。",
   not_english: "學生選了英文對話模式，你上一版的回覆卻用了中文。請把同樣的內容全部改用簡單清楚的英文重寫，其他不變（題目要求印出的文字照原文放在引號或程式碼裡）。",
+  not_vietnamese: "學生選了越南文對話模式，你上一版的回覆卻沒有用越南文。請把同樣的內容全部改用簡單清楚、有完整聲調符號的越南文重寫，其他不變（題目要求印出的文字照原文放在引號或程式碼裡）。",
 };
 
 /** Used when even the rewrite fails the check. */

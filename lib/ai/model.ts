@@ -40,7 +40,7 @@ export interface AssistantModel {
 const REPLY_SCHEMA = {
   type: "object",
   properties: {
-    reply: { type: "string", description: "給學生看的回覆（繁體中文；英文對話模式用英文）" },
+    reply: { type: "string", description: "給學生看的回覆（繁體中文；英文／越南文對話模式用該語言）" },
     stage: { type: "integer", enum: [1, 2, 3, 4], description: "學生目前所在的引導階段" },
     diagnosis: {
       type: "array",
@@ -130,8 +130,9 @@ export class ClaudeAssistantModel implements AssistantModel {
  * When the assignment has reference materials, 「不懂」 or 「不太懂」 also points to the first one listed.
  * In self-study, 「不會」 or 「不懂」 reports teaching the problem's first concept.
  */
-/** The heading of the English mode block (prompts/assistant.md); the fake model answers in English under it. */
+/** The headings of the English／Vietnamese mode blocks (prompts/assistant.md); the fake model answers in that language under them. */
 const ENGLISH_MODE_MARKER = "# 對話語言：英文";
+const VIETNAMESE_MODE_MARKER = "# 對話語言：越南文";
 
 export class FakeAssistantModel implements AssistantModel {
   async generate(request: ModelRequest): Promise<ModelReply> {
@@ -142,6 +143,7 @@ export class FakeAssistantModel implements AssistantModel {
 
   private async draft({ system, history, correction }: ModelRequest): Promise<ModelReply> {
     const english = system.includes(ENGLISH_MODE_MARKER);
+    const vietnamese = system.includes(VIETNAMESE_MODE_MARKER);
     const last = history.at(-1)?.content ?? "";
     const studentTurns = history.filter((turn) => turn.role === "user").length;
     const stage = Math.min(4, 1 + Math.floor(studentTurns / 2));
@@ -152,6 +154,12 @@ export class FakeAssistantModel implements AssistantModel {
         inputTokens: 10,
         outputTokens: 10,
       };
+    }
+    if (vietnamese) {
+      const reply = /錯誤|error|lỗi/i.test(last)
+        ? "Mình cùng xem lỗi này nhé. Dòng cuối của thông báo lỗi nói gì? Theo bạn, nó chỉ vào dòng nào?"
+        : "Khởi đầu tốt lắm! Trước tiên, hãy nói bằng lời của bạn: đầu vào của bài này là gì?";
+      return { reply, stage, inputTokens: 10, outputTokens: 10 };
     }
     if (english) {
       const reply = /錯誤|error/i.test(last)

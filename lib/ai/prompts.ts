@@ -6,7 +6,7 @@ import { formatReferencesForPrompt } from "@/lib/materials/builtin";
 import type { BuiltinMaterial } from "@/lib/materials/source";
 import { getLanguage, type LanguageConfig } from "@/lib/languages";
 import { composeSystemPrompt } from "./guards";
-import type { ChatLanguage } from "./chat-language";
+import type { ChatLanguage, ForeignChatLanguage } from "./chat-language";
 
 /** Course name for a teacher's preview outside any course. */
 export const COURSE_NAME = process.env.COURSE_NAME || "程式設計";
@@ -77,10 +77,20 @@ export function loadReferenceTemplate(source?: string): string | null {
  * prompts/assistant.md without the block.
  */
 export function loadEnglishTemplate(source?: string): string | null {
-  const markdown = assistantMarkdown(source);
-  return markdown.includes(`## ${ENGLISH_HEADING}`) ? textBlockUnder(markdown, ENGLISH_HEADING) : null;
+  return loadChatLanguageTemplate("en", source);
 }
-const ENGLISH_HEADING = "英文對話模式（學生選擇時由平台附加）";
+
+/** The block of a conversation language other than Chinese (English, Vietnamese); null for Chinese or an older file. */
+export function loadChatLanguageTemplate(language: ChatLanguage, source?: string): string | null {
+  if (language === "zh") return null;
+  const heading = CHAT_LANGUAGE_HEADINGS[language];
+  const markdown = assistantMarkdown(source);
+  return markdown.includes(`## ${heading}`) ? textBlockUnder(markdown, heading) : null;
+}
+const CHAT_LANGUAGE_HEADINGS: Record<ForeignChatLanguage, string> = {
+  en: "英文對話模式（學生選擇時由平台附加）",
+  vi: "越南文對話模式（學生選擇時由平台附加）",
+};
 
 /** Review problems one attempt may get. */
 export const MAX_REVIEWS_PER_ATTEMPT = 2;
@@ -159,7 +169,7 @@ export interface CourseForPrompt {
   reviewConcept?: string | null;
   /** Homework: the assignment's platform reference materials the assistant may point to. */
   references?: Pick<BuiltinMaterial, "conceptId" | "title" | "summary">[];
-  /** The conversation language the student chose; "en" adds the English mode block. */
+  /** The conversation language the student chose; "en"／"vi" adds that language's block. */
   chatLanguage?: ChatLanguage;
 }
 
@@ -206,8 +216,8 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
   const main = course.assistantPrompt || template || loadAssistantTemplate(source);
   const withMode = main.includes("{{作答模式}}") ? main : `${main.trim()}\n\n{{作答模式}}`;
   const filled = applyLanguageTerms(withMode, languageId).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
-  const english = course.chatLanguage === "en" ? loadEnglishTemplate(source) : null;
+  const languageBlock = loadChatLanguageTemplate(course.chatLanguage ?? "zh", source);
   return composeSystemPrompt(
-    `${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}\n${REVIEW_FORMAT[selfStudy ? "on" : "off"]}\n${REFERENCE_FORMAT[references.length > 0 ? "on" : "off"]}${english ? `\n\n${english.trim()}` : ""}`,
+    `${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}\n${REVIEW_FORMAT[selfStudy ? "on" : "off"]}\n${REFERENCE_FORMAT[references.length > 0 ? "on" : "off"]}${languageBlock ? `\n\n${languageBlock.trim()}` : ""}`,
   );
 }

@@ -6,7 +6,7 @@ import { loadCourseContext } from "@/lib/courses/materials";
 import { selfStudyFor } from "@/lib/courses/assignments";
 import { getDb } from "@/lib/db";
 import { getLanguage } from "@/lib/languages";
-import { ENGLISH_REMINDER, SAFE_FALLBACK_REPLY, checkReply, correctionFor, longestCodeBlockLines } from "./guards";
+import { languageReminder, SAFE_FALLBACK_REPLY, checkReply, correctionFor, longestCodeBlockLines } from "./guards";
 import { assistantModelFor } from "./models";
 import { createAssistantModel, REFUSAL_REPLY, type AssistantModel, type ChatTurn, type ModelReply, type ModelRequest } from "./model";
 import { buildAssistantSystemPrompt, SELF_STUDY_CODE_LINES } from "./prompts";
@@ -18,7 +18,7 @@ import { referenceIdsFor } from "@/lib/materials/references";
 import { formatKeyPointStatus, mergeKeyPoints, parseKeyPoints, type KeyPoint } from "@/lib/self-study/key-points";
 import { cleanTaughtConcept, countLessons, formatTeachingStatus, referenceForReply } from "@/lib/self-study/teaching";
 import { GREETING, MAX_MESSAGE_CHARS, SELF_STUDY_GREETING, type ChatMessageView } from "./chat-constants";
-import { chatLanguageFromDb, greetingFor, NO_REVIEW_NOTE_EN, REFLECTION_OPENERS, REFUSAL_REPLY_EN, SAFE_FALLBACK_REPLY_EN, type ChatLanguage } from "./chat-language";
+import { chatLanguageFromDb, FOREIGN_TEXT, greetingFor, REFLECTION_OPENERS, type ChatLanguage } from "./chat-language";
 
 export { GREETING, MAX_MESSAGE_CHARS, SELF_STUDY_GREETING, type ChatMessageView };
 
@@ -108,7 +108,7 @@ export async function respond(
   }
 
   const language = getLanguage(attempt.problem.languageId);
-  // The student's own choice in the chat box: English mode for international students.
+  // The student's own choice in the chat box: English or Vietnamese mode for international students.
   const chatLanguage = chatLanguageFromDb(attempt.user?.chatLanguage);
   // Decided before the history is built: a self-study attempt opens with its own greeting.
   const course = await loadCourseContext(attempt.courseId);
@@ -234,7 +234,7 @@ export async function respond(
   if (selfStudy && !isReview && draft.review.trim()) {
     const started = await startReview(attemptId, draft.review.trim(), reviewDeps);
     if (started.ok) review = started.review;
-    else if (started.reason === "no_problem") reply = `${reply}\n\n${chatLanguage === "en" ? NO_REVIEW_NOTE_EN : NO_REVIEW_NOTE}`;
+    else if (started.reason === "no_problem") reply = `${reply}\n\n${chatLanguage === "zh" ? NO_REVIEW_NOTE : FOREIGN_TEXT[chatLanguage].noReviewNote}`;
   }
   const observations = diagnosing
     ? cleanDiagnosis(
@@ -309,7 +309,8 @@ export interface CheckedReply {
 export function asksForLesson(message: string): boolean {
   return (
     /沒(有)?學過|沒(有)?教過|沒看過|不會|不太?懂|看不懂|聽不懂/.test(message) ||
-    /\b(?:don'?t|do not|didn'?t|never|haven'?t|have not)\s+(?:know|understand|get it|learn(?:ed|t)?|been taught|seen)\b|\bno idea\b|\bnot sure how\b/i.test(message)
+    /\b(?:don'?t|do not|didn'?t|never|haven'?t|have not)\s+(?:know|understand|get it|learn(?:ed|t)?|been taught|seen)\b|\bno idea\b|\bnot sure how\b/i.test(message) ||
+    /không (?:biết|hiểu|rõ)|chưa (?:học|hiểu|biết|được dạy|thấy)|không có ý tưởng/i.test(message.normalize("NFC"))
   );
 }
 
@@ -331,7 +332,7 @@ export async function generateCheckedReply(
   maxCodeLines = 3,
   /** Self-study: the student said they do not know a concept, so the reply should teach it with an example. */
   lessonWanted = false,
-  /** The conversation language the student chose; English mode checks that the reply is in English. */
+  /** The conversation language the student chose; English／Vietnamese mode checks that the reply is in it. */
   language: ChatLanguage = "zh",
 ): Promise<CheckedReply> {
   let draft = await model.generate(request);
@@ -349,16 +350,16 @@ export async function generateCheckedReply(
   let lessonRequested = false;
   if (!problem && lessonWanted && !(draft.review ?? "").trim() && missesLesson(draft)) {
     lessonRequested = true;
-    const lesson = await model.generate({ ...request, correction: language === "en" ? `${LESSON_CORRECTION}${ENGLISH_REMINDER}` : LESSON_CORRECTION });
+    const lesson = await model.generate({ ...request, correction: `${LESSON_CORRECTION}${languageReminder(language)}` });
     inputTokens += lesson.inputTokens;
     outputTokens += lesson.outputTokens;
     if (lesson.reply.trim() && !checkReply(lesson.reply, referenceSolution, studentCode, maxCodeLines, language)) draft = lesson;
   }
   const fellBack = problem !== null;
-  const english = language === "en";
+  const foreign = language === "zh" ? null : FOREIGN_TEXT[language];
   const text = draft.reply.trim();
   return {
-    reply: fellBack ? (english ? SAFE_FALLBACK_REPLY_EN : SAFE_FALLBACK_REPLY) : !text || text === REFUSAL_REPLY ? (english ? REFUSAL_REPLY_EN : REFUSAL_REPLY) : text,
+    reply: fellBack ? (foreign?.safeFallback ?? SAFE_FALLBACK_REPLY) : !text || text === REFUSAL_REPLY ? (foreign?.refusal ?? REFUSAL_REPLY) : text,
     stage: draft.stage,
     diagnosis: draft.diagnosis,
     // A reply that fell back asks for nothing.
