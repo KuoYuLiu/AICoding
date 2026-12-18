@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import type { ChatMessageView } from "@/lib/ai/chat-constants";
 import type { ReviewLink } from "@/lib/self-study/reviews";
 import type { KeyPoint } from "@/lib/self-study/key-points";
+import type { ChatLanguage } from "@/lib/ai/chat-language";
 
 export interface ChatState {
   messages: ChatMessageView[];
@@ -15,7 +16,13 @@ export interface ChatState {
 }
 
 /** Chat with the AI assistant. The student's message shows at once; the reply follows. */
-export function useChat(attemptId: string, initial: { messages: ChatMessageView[]; stage: number; keyPoints?: KeyPoint[] | null }, onReview?: (review: ReviewLink) => void) {
+export function useChat(
+  attemptId: string,
+  initial: { messages: ChatMessageView[]; stage: number; keyPoints?: KeyPoint[] | null },
+  onReview?: (review: ReviewLink) => void,
+  /** Sent with each message, so a switch made just before sending already applies. */
+  language: ChatLanguage = "zh",
+) {
   const [state, setState] = useState<ChatState>({ ...initial, keyPoints: initial.keyPoints ?? null, sending: false, error: null });
   const busy = useRef(false);
 
@@ -31,7 +38,7 @@ export function useChat(attemptId: string, initial: { messages: ChatMessageView[
         const response = await fetch(`/api/attempts/${attemptId}/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message }),
+          body: JSON.stringify({ message, language }),
         });
         const data = (await response.json().catch(() => ({}))) as { reply?: ChatMessageView; stage?: number; error?: string; review?: ReviewLink; keyPoints?: KeyPoint[] | null };
         if (!response.ok || !data.reply) {
@@ -67,7 +74,7 @@ export function useChat(attemptId: string, initial: { messages: ChatMessageView[
         busy.current = false;
       }
     },
-    [attemptId, onReview],
+    [attemptId, onReview, language],
   );
 
   /** Adds a message the server created on its own (the reflection opener). */

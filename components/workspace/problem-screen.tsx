@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listChat } from "@/lib/ai/assistant";
+import { getChatLanguage } from "@/lib/ai/chat-language-store";
 import { Brand } from "@/components/brand";
 import { UserMenu, ViewAsBanner, type MenuViewer } from "@/components/user-menu";
 import { Workspace } from "@/components/workspace/workspace";
@@ -49,7 +50,7 @@ export async function ProblemScreen({
   if (course && !review && (await closeEndedAssignmentsAndGrade({ attemptId: attempt.id })) > 0) attempt = await getOrCreateAttempt(user.id, problemId, course.id);
   const language = getLanguage(problem.languageId);
   const deadlineProblemId = review ? await findProblemId(review.parent.slug) : problemId;
-  const [initialResults, initialChat, grade, materials, exam, hints, selfStudy, endsAt, references] = await Promise.all([
+  const [initialResults, initialChat, grade, materials, exam, hints, selfStudy, endsAt, references, chatLanguage] = await Promise.all([
     latestRunViews(attempt.id, language.id),
     listChat(attempt.id),
     // A review problem has no grade of its own.
@@ -60,6 +61,7 @@ export async function ProblemScreen({
     review ? false : selfStudyFor(course?.id ?? null, problemId),
     course && deadlineProblemId ? assignmentEndsAt(course.id, deadlineProblemId) : null,
     loadAttemptReferences(attempt.id),
+    getChatLanguage(user.id),
   ]);
   // Self-study homework: the review problems given so far, so the student can go back to an open one.
   const reviews = selfStudy && !exam?.exam ? await listReviews(attempt.id) : null;
@@ -115,6 +117,7 @@ export async function ProblemScreen({
         deadline={endsAt?.toISOString() ?? null}
         reviews={reviews}
         reviewOf={review ? { conceptName: review.conceptName, href: review.parent.href, title: review.parent.title } : null}
+        chatLanguage={chatLanguage}
       />
     </div>
   );

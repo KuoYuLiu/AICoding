@@ -1,6 +1,8 @@
 import { auth } from "@/auth";
 import { checkSebRequest } from "@/lib/exam/seb-request";
 import { respond } from "@/lib/ai/assistant";
+import { isChatLanguage } from "@/lib/ai/chat-language";
+import { setChatLanguage } from "@/lib/ai/chat-language-store";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
 // A turn can include one rewrite of the reply, and in self-study an AI-written review problem verified on the runner.
@@ -14,8 +16,9 @@ export async function POST(request: Request, context: RouteContext<"/api/attempt
   }
 
   let message: unknown;
+  let language: unknown;
   try {
-    message = ((await request.json()) as { message?: unknown }).message;
+    ({ message, language } = (await request.json()) as { message?: unknown; language?: unknown });
   } catch {
     message = undefined;
   }
@@ -29,6 +32,8 @@ export async function POST(request: Request, context: RouteContext<"/api/attempt
   if (seb) return seb;
   // An exam whose time is up is finished before anything else happens.
   await closeEndedAssignmentsAndGrade({ attemptId: id });
+  // The chat box's language switch (English mode), saved on the account before the reply is written.
+  if (isChatLanguage(language)) await setChatLanguage(session.user.id, language);
   let outcome;
   try {
     outcome = await respond(id, session.user.id, message);

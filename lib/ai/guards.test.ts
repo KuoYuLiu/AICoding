@@ -9,6 +9,9 @@ import {
   resemblesSolution,
   usesSimplifiedChinese,
   longestBareCodeLines,
+  correctionFor,
+  ENGLISH_REMINDER,
+  notInEnglish,
 } from "./guards";
 
 describe("composeSystemPrompt", () => {
@@ -60,7 +63,7 @@ describe("reply check", () => {
   });
 
   it("has a correction for each problem", () => {
-    expect(Object.keys(CORRECTIONS).sort()).toEqual(["resembles_solution", "simplified_chinese", "too_much_code"]);
+    expect(Object.keys(CORRECTIONS).sort()).toEqual(["not_english", "resembles_solution", "simplified_chinese", "too_much_code"]);
   });
 
   it("asks for a rewrite of a reply written in Simplified Chinese", () => {
@@ -88,5 +91,25 @@ describe("code outside code blocks", () => {
     expect(exceedsCodeLimit(bare, 6)).toBe(false);
     expect(longestBareCodeLines("```python\na = 1\nb = 2\nc = 3\nd = 4\n```\n你覺得呢？")).toBe(0);
     expect(longestBareCodeLines("很好！for 迴圈會重複做事。\n你覺得 range(3) 會產生哪些數？\n試試看寫一行 print。")).toBe(0);
+  });
+
+  it("English mode: asks for a rewrite of a reply written in Chinese, but not for quoted output or code", () => {
+    const reference = "n = int(input())\nprint(n * 2)";
+    expect(checkReply("我們先看看題目要你做什麼：你覺得輸入是什麼？輸出又應該是什麼樣子呢？", reference, "", 3, "en")).toBe("not_english");
+    expect(checkReply("Good start! The problem asks you to print 「總和是」 before the number. What is the input?", reference, "", 3, "en")).toBeNull();
+    expect(checkReply("Look at line 2:\n```python\nprint(\"總和是幾呢這是一段很長的中文字串測試用的\")\n```\nWhat does it print?", reference, "", 3, "en")).toBeNull();
+    // Simplified Chinese is only checked in Chinese mode.
+    expect(checkReply("没关系，我们把 coins += c 拆开看。", reference, "", 3, "en")).toBeNull();
+    expect(notInEnglish("What does your loop do on its first run?")).toBe(false);
+  });
+
+  it("English mode: a rewrite request reminds the model to stay in English", () => {
+    expect(correctionFor("too_much_code", 3, "en")).toContain(ENGLISH_REMINDER);
+    expect(correctionFor("not_english", 3, "en")).not.toContain(ENGLISH_REMINDER);
+    expect(correctionFor("too_much_code")).not.toContain(ENGLISH_REMINDER);
+  });
+
+  it("does not count an English question as a line of code", () => {
+    expect(longestBareCodeLines("if you run it, what happens?\nfor n = 3, what is the total?\nwhile it runs, which line repeats?\nelse what?")).toBe(0);
   });
 });
