@@ -61,7 +61,7 @@ function LegalFooter() {
   return (
     <footer className="border-t border-zinc-200 py-6 text-xs text-zinc-500 dark:border-zinc-800">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 sm:px-6">
-        <p>© AICoding</p>
+        <p>© 程式問思・AI 問思學院</p>
         <LegalLinks />
       </div>
     </footer>

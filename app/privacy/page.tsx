@@ -3,14 +3,14 @@ import Link from "next/link";
 import { LegalList, LegalPage, LegalSection } from "@/components/legal-page";
 import { contactEmail } from "@/lib/legal/contact";
 
-export const metadata: Metadata = { title: "隱私權政策 · AICoding" };
+export const metadata: Metadata = { title: "隱私權政策 · 程式問思" };
 
 export default function PrivacyPage() {
   const email = contactEmail();
   return (
     <LegalPage title="隱私權政策">
       <p>
-        AICoding（以下稱「本平台」）是給程式設計初學者的 AI 輔助學習平台，由開課老師用於課程教學。本政策說明本平台蒐集哪些資料、如何使用、交給哪些服務處理，以及你可以如何查詢或要求刪除。
+        程式問思（AI 問思學院旗下平台，以下稱「本平台」）是給程式設計初學者的 AI 輔助學習平台，由開課老師用於課程教學。本政策說明本平台蒐集哪些資料、如何使用、交給哪些服務處理，以及你可以如何查詢或要求刪除。
       </p>
 
       <LegalSection title="一、我們蒐集的資料">

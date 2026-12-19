@@ -124,7 +124,7 @@ export function Landing() {
 
       <footer className="border-t border-zinc-200 py-8 text-xs text-zinc-500 dark:border-zinc-800">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© AICoding · 給程式設計初學者的 AI 輔助學習平台</p>
+          <p>© 程式問思・AI 問思學院 · 給程式設計初學者的 AI 輔助學習平台</p>
           <p>登入即表示你同意平台記錄作答過程（程式碼編輯與 AI 對話），供老師評量學習使用。</p>
           <LegalLinks />
         </div>
