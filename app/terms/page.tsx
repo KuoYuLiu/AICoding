@@ -3,14 +3,14 @@ import Link from "next/link";
 import { LegalList, LegalPage, LegalSection } from "@/components/legal-page";
 import { contactEmail } from "@/lib/legal/contact";
 
-export const metadata: Metadata = { title: "服務條款 · AICoding" };
+export const metadata: Metadata = { title: "服務條款 · 程式問思" };
 
 export default function TermsPage() {
   const email = contactEmail();
   return (
     <LegalPage title="服務條款">
       <p>
-        歡迎使用 AICoding（以下稱「本平台」）。登入或使用本平台，即表示你同意本條款與
+        歡迎使用程式問思（以下稱「本平台」）。登入或使用本平台，即表示你同意本條款與
         <Link href="/privacy" className="text-indigo-600 underline underline-offset-4 dark:text-indigo-400">隱私權政策</Link>。
       </p>
 

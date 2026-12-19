@@ -15,8 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AICoding",
+  title: "程式問思｜AI 問思學院",
   description: "給程式設計初學者的 AI 輔助學習平台",
+  icons: { icon: "/coding-icon.svg" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
