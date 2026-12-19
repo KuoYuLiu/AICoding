@@ -50,3 +50,34 @@ body {
     animation: toast-in 160ms ease-out;
   }
 }
+
+/* AI 問思學院 portal (app/portal): the family's navy, cream and coral. */
+.askwise {
+  --aw-bg: #fbf8f3;
+  --aw-panel: #ffffff;
+  --aw-ink: #1e2a44;
+  --aw-muted: #55607a;
+  --aw-line: #e6dfd3;
+  --aw-navy: #23345c;
+  --aw-coral: #c2462d;
+  --aw-coral-bg: #c2462d;
+  --aw-soft: #f4eee4;
+  --aw-chip: #eee7db;
+  --aw-mark: #23345c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .askwise {
+    --aw-bg: #10172a;
+    --aw-panel: #18223a;
+    --aw-ink: #f3eee6;
+    --aw-muted: #aeb6cb;
+    --aw-line: #2b3854;
+    --aw-navy: #3d5ba9;
+    --aw-coral: #ff8a72;
+    --aw-coral-bg: #c8442f;
+    --aw-soft: #141d33;
+    --aw-chip: #24304d;
+    --aw-mark: #fff6ec;
+  }
+}

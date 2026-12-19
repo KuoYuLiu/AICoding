@@ -424,3 +424,20 @@ model PlacementTest {
 
   @@unique([userId, languageId])
 }
+
+/// 入口網（ai-learning.com.tw）的學校試用申請。只有系統管理者在「試用申請」頁看得到；不寄信、不送給 AI。
+model TrialRequest {
+  id           String   @id @default(cuid())
+  school       String
+  department   String?
+  contactName  String
+  jobTitle     String?
+  email        String
+  platform     String /// coding／logic／both
+  studentCount String /// under50／50to200／over200
+  message      String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([email, createdAt])
+}
