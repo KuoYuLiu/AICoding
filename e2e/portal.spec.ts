@@ -29,7 +29,7 @@ test.describe("AI 問思學院 portal", () => {
   test("a school sends a trial request and an administrator sees it", async ({ page, baseURL }) => {
     await page.goto("/portal");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("讓 AI 陪學生思考");
-    const platforms = page.getByRole("region", { name: "一條學習路徑，三個平台" });
+    const platforms = page.getByRole("region", { name: "問思學院的學習平台" });
     await expect(platforms.getByRole("link", { name: /思辨問思.*AI 素養與倫理・think\.ai-learning\.com\.tw/ })).toHaveAttribute(
       "href",
       "https://think.ai-learning.com.tw",

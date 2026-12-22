@@ -2,7 +2,8 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { AskWiseMark, CodingMark, LogicMark, ThinkMark } from "@/components/askwise-marks";
 import { TrialForm } from "@/components/portal/trial-form";
-import { APP_ORIGIN, LOGIC_ORIGIN, THINK_ORIGIN } from "@/lib/site";
+import { COMPARE_ROWS, PLATFORMS, type Platform } from "@/lib/portal/platforms";
+import { APP_ORIGIN } from "@/lib/site";
 
 const SERIF = "font-[family-name:var(--font-askwise-serif)] font-black";
 const LATIN = "font-[family-name:var(--font-askwise-latin)]";
@@ -32,110 +33,39 @@ function Heading({ kicker, title, lead }: { kicker?: string; title: string; lead
   );
 }
 
-type Platform = {
-  id: string;
-  step: string;
-  href: string;
-  mark: ReactNode;
-  color: string;
-  name: string;
-  en: string;
-  subtitle: string;
-  stage: string;
-  audience: string;
-  body: string;
-  stats: { value: string; label: string }[];
-  tags: string[];
-  art: ReactNode;
+/** Each platform's mark, by id; a platform without one shows the 問思學院 mark. */
+const MARKS: Record<string, (props: { size: number; label: string }) => ReactNode> = {
+  think: ThinkMark,
+  logic: LogicMark,
+  coding: CodingMark,
 };
 
-const PLATFORMS: Platform[] = [
-  {
-    id: "think",
-    step: "01",
-    href: THINK_ORIGIN,
-    mark: <ThinkMark size={52} label="思辨問思標誌" />,
-    color: "#2446E0",
-    name: "思辨問思",
-    en: "ThinkWise",
-    subtitle: "AI 素養與倫理・think.ai-learning.com.tw",
-    stage: "先學會和 AI 相處",
-    audience: "高中生與大一新生",
-    body: "「思考不外包 THINK QUEST」：用手機闖關打怪，在情境題裡練習不外包作業、查證 AI、保護個資與誠實引用，再進一步看穿偏見與深偽、負責任地使用 AI。",
-    stats: [
-      { value: "4", label: "章" },
-      { value: "16", label: "關魔王" },
-      { value: "160", label: "道情境題" },
-    ],
-    tags: ["對應 UNESCO 學生 AI 能力框架", "掃碼加入，只填暱稱", "全班即時闖關"],
-    art: (
+function Mark({ platform, size }: { platform: Platform; size: number }) {
+  const Component = MARKS[platform.id] ?? AskWiseMark;
+  return <Component size={size} label={`${platform.name}標誌`} />;
+}
+
+function Art({ platform, sizes }: { platform: Platform; sizes: string }) {
+  const art = platform.art;
+  if (art.kind === "code") return <CodeArt />;
+  return (
+    <div className="relative size-full" style={{ background: art.background }}>
       <Image
-        src="/portal/think-scene.webp"
+        src={art.src}
         alt=""
-        width={880}
-        height={586}
-        sizes="(min-width: 1024px) 380px, 100vw"
-        className="size-full object-cover"
+        width={art.width}
+        height={art.height}
+        sizes={sizes}
+        className={`size-full ${art.fit === "cover" ? "object-cover" : "object-contain p-[4%]"}`}
       />
-    ),
-  },
-  {
-    id: "logic",
-    step: "02",
-    href: LOGIC_ORIGIN,
-    mark: <LogicMark size={52} label="邏輯問思標誌" />,
-    color: "#A86A0C",
-    name: "邏輯問思",
-    en: "LogicWise",
-    subtitle: "邏輯思維・logic.ai-learning.com.tw",
-    stage: "再學會電腦怎麼想",
-    audience: "還沒學過程式的學生",
-    body: "「宜境・邏輯召喚師」：不用先會寫程式。學生和召喚獸夥伴一起闖關，同一段程式用積木、虛擬碼與 Python 並排，逐步執行看清楚電腦做了什麼。",
-    stats: [
-      { value: "9", label: "章主線" },
-      { value: "8", label: "關一章" },
-      { value: "14", label: "週走完" },
-    ],
-    tags: ["積木・虛擬碼・Python", "逐步執行", "教師後台"],
-    art: (
-      <div className="relative size-full bg-[radial-gradient(circle_at_50%_60%,#3a3f7a_0%,#1a1d42_70%)]">
-        <Image
-          src="/portal/logic-mascot.webp"
-          alt=""
-          width={440}
-          height={467}
-          sizes="220px"
-          className="absolute inset-x-0 bottom-0 mx-auto h-[92%] w-auto"
-        />
-      </div>
-    ),
-  },
-  {
-    id: "coding",
-    step: "03",
-    href: APP_ORIGIN,
-    mark: <CodingMark size={52} label="程式問思標誌" />,
-    color: "#14865F",
-    name: "程式問思",
-    en: "CodeWise",
-    subtitle: "程式設計・coding.ai-learning.com.tw",
-    stage: "最後自己寫出程式",
-    audience: "程式設計課的學生",
-    body: "學生在網頁上寫程式解題，AI 助理用提問引導、不給答案；作答結束後 AI 依五個面向評量思考過程，老師確認後公佈。支援作業、考試、自學模式與知識點學習地圖。",
-    stats: [
-      { value: "5", label: "種程式語言" },
-      { value: "5", label: "個評量面向" },
-      { value: "3", label: "種對話語言" },
-    ],
-    tags: ["Python・C・C++・Java・C#", "內建分級練習題庫", "考試與防弊"],
-    art: <CodeArt />,
-  },
-];
+    </div>
+  );
+}
 
 const PRINCIPLES = [
   {
     title: "先提問，不給答案",
-    body: "三個平台都讓學生自己想：思辨問思在情境裡做判斷，邏輯問思一步步推演，程式問思的 AI 助理只提問與提示。",
+    body: "每個平台都讓學生自己想：思辨問思在情境裡做判斷，邏輯問思一步步推演，程式問思的 AI 助理只提問與提示。",
   },
   {
     title: "老師看得到過程",
@@ -145,14 +75,6 @@ const PRINCIPLES = [
     title: "學生資料越少越好",
     body: "思辨問思不需要帳號，也不收姓名或學號；程式問思送給 AI 的內容不含學生姓名、學號與 Email。",
   },
-];
-
-const COMPARE: { label: string; values: [string, string, string] }[] = [
-  { label: "適合對象", values: ["高中生與大一新生", "還沒學過程式的學生", "程式設計課的學生"] },
-  { label: "學什麼", values: ["AI 素養與 AI 倫理", "邏輯與計算思維", "寫程式解題"] },
-  { label: "上課方式", values: ["老師開場次，全班用手機闖關", "學生與夥伴一起闖關", "作業、考試與自學"] },
-  { label: "學生怎麼加入", values: ["掃碼輸入場次代碼，只填暱稱", "Google 帳號登入", "Google 帳號＋課程代碼"] },
-  { label: "建議時數", values: ["一章約 50 分鐘", "一學期 14 週", "依課程安排"] },
 ];
 
 const ADMIN_FEATURES = [
@@ -180,7 +102,7 @@ const STEPS = [
 ];
 
 const FAQ = [
-  { q: "三個平台要一起用嗎？", a: "不用。三個平台各自獨立，可以只用其中一個，也可以依「思辨 → 邏輯 → 程式」的順序串成一條學習路徑。" },
+  { q: "這些平台要一起用嗎？", a: "不用。每個平台各自獨立，可以只用其中一個，也可以依「思辨 → 邏輯 → 程式」的順序串成一條學習路徑。" },
   { q: "思辨問思需要學生帳號嗎？", a: "不需要。老師在後台開場次，學生用手機掃 QR Code 或輸入 4 位數代碼加入，只填暱稱。" },
   { q: "學生會不會從 AI 助理拿到答案？", a: "程式問思的 AI 助理只提問與提示。回覆送出前會檢查是否有過長的程式碼，或與參考解答太接近，有的話要求重寫。" },
   { q: "AI 評分可以直接當成績嗎？", a: "預設要老師確認才公佈。老師也可以為作業開啟直接套用，遇到分數過高或過低、疑似貼上等情況仍會留給老師審核。" },
@@ -189,7 +111,7 @@ const FAQ = [
 ];
 
 const NAV = [
-  { href: "#platforms", label: "三個平台" },
+  { href: "#platforms", label: "平台" },
   { href: "#compare", label: "怎麼選" },
   { href: "#schools", label: "學校管理" },
   { href: "#trust", label: "資料與安全" },
@@ -244,7 +166,7 @@ export function PortalPage() {
                 不替學生寫答案
               </h1>
               <p className="max-w-[34em] text-[17px] leading-[1.9] text-[#dcdcec]">
-                從認識 AI、學會邏輯，到自己寫出程式：三個平台都用提問引導學生自己想，老師看得到學生怎麼想、在哪裡卡住。
+                從認識 AI、學會邏輯，到自己寫出程式：每個平台都用提問引導學生自己想，老師看得到學生怎麼想、在哪裡卡住。
               </p>
               <div className="mt-1 flex flex-wrap gap-3">
                 <a href="#apply" className="inline-flex min-h-12 items-center rounded-xl bg-[#FFCC1F] px-6 text-base font-bold text-[#1e2a44] hover:brightness-105">
@@ -254,7 +176,7 @@ export function PortalPage() {
                   href="#platforms"
                   className="inline-flex min-h-12 items-center rounded-xl border-[1.5px] border-white/30 px-6 text-base font-bold hover:bg-white/10"
                 >
-                  認識三個平台
+                  認識各平台
                 </a>
               </div>
             </div>
@@ -265,7 +187,7 @@ export function PortalPage() {
         <section aria-label="重點" className={`${WRAP} relative z-10 -mt-8 pb-4`}>
           <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {[
-              { title: "三個平台、一套方法", body: "AI 素養、邏輯思維、程式設計" },
+              { title: "一套方法，多個平台", body: PLATFORMS.map((platform) => platform.name).join("、") },
               { title: "老師確認才公佈", body: "AI 評分是建議，不是定案" },
               { title: "學生個資不送 AI", body: "姓名、學號、Email 都不送" },
               { title: "大學課堂試辦中", body: "大一程式設計與邏輯課程" },
@@ -278,16 +200,16 @@ export function PortalPage() {
           </ul>
         </section>
 
-        <Section id="platforms" label="一條學習路徑，三個平台">
+        <Section id="platforms" label="問思學院的學習平台">
           <Heading
-            kicker="Three platforms"
-            title="一條學習路徑，三個平台"
-            lead="先學會和 AI 相處，再學會電腦怎麼想，最後自己寫出程式。三個平台可以單獨使用，也可以依序串成一門課的學習路徑。"
+            kicker="Platforms"
+            title="一條學習路徑，多個學習平台"
+            lead="先學會和 AI 相處，再學會電腦怎麼想，最後自己寫出程式。每個平台可以單獨使用，也可以依序串成一門課的學習路徑。"
           />
-          <ol className="grid gap-6 lg:grid-cols-3">
-            {PLATFORMS.map((platform) => (
+          <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {PLATFORMS.map((platform, index) => (
               <li key={platform.id} className="flex">
-                <PlatformCard platform={platform} />
+                <PlatformCard platform={platform} step={index + 1} />
               </li>
             ))}
           </ol>
@@ -296,11 +218,11 @@ export function PortalPage() {
         <Section id="compare" soft>
           <Heading kicker="Compare" title="怎麼選平台" lead="依學生的程度與課程目標挑選，也可以向我們說明需求，一起規劃。" />
           <div className={`${CARD} overflow-x-auto`}>
-            <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
-              <caption className="sr-only">三個平台比較</caption>
+            <table className="w-full border-collapse text-left text-[15px]" style={{ minWidth: 160 + PLATFORMS.length * 200 }}>
+              <caption className="sr-only">平台比較</caption>
               <thead>
                 <tr className="border-b border-[var(--aw-line)]">
-                  <th scope="col" className={`w-[16%] px-5 py-4 text-sm font-bold ${MUTED}`}>
+                  <th scope="col" className={`w-[160px] px-5 py-4 text-sm font-bold ${MUTED}`}>
                     <span className="sr-only">項目</span>
                   </th>
                   {PLATFORMS.map((platform) => (
@@ -314,14 +236,14 @@ export function PortalPage() {
                 </tr>
               </thead>
               <tbody>
-                {COMPARE.map((row) => (
-                  <tr key={row.label} className="border-b border-[var(--aw-line)] last:border-b-0">
+                {COMPARE_ROWS.map((row) => (
+                  <tr key={row.key} className="border-b border-[var(--aw-line)] last:border-b-0">
                     <th scope="row" className={`px-5 py-4 text-sm font-bold ${MUTED}`}>
                       {row.label}
                     </th>
-                    {row.values.map((value, index) => (
-                      <td key={PLATFORMS[index].id} className="px-5 py-4 leading-relaxed">
-                        {value}
+                    {PLATFORMS.map((platform) => (
+                      <td key={platform.id} className="px-5 py-4 leading-relaxed">
+                        {platform.compare[row.key]}
                       </td>
                     ))}
                   </tr>
@@ -436,26 +358,34 @@ export function PortalPage() {
   );
 }
 
-/** The hero's three tiles: each platform's picture, linking to it. */
+/**
+ * The hero's tiles, one per platform, two to a row. With an odd count the first tile takes a whole
+ * row, so three platforms read as one wide tile over two, and four as a two-by-two grid.
+ */
 function HeroTiles() {
-  const [think, logic, coding] = PLATFORMS;
+  const wideFirst = PLATFORMS.length % 2 === 1;
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4">
-      <HeroTile platform={think} className="col-span-2 aspect-[16/8]" />
-      <HeroTile platform={logic} className="aspect-square" />
-      <HeroTile platform={coding} className="aspect-square" />
+      {PLATFORMS.map((platform, index) => (
+        <HeroTile
+          key={platform.id}
+          platform={platform}
+          className={index === 0 && wideFirst ? "col-span-2 aspect-[16/8]" : PLATFORMS.length > 4 ? "aspect-[4/3]" : "aspect-square"}
+          sizes={index === 0 && wideFirst ? "(min-width: 1024px) 560px, 100vw" : "(min-width: 1024px) 280px, 50vw"}
+        />
+      ))}
     </div>
   );
 }
 
-function HeroTile({ platform, className }: { platform: Platform; className: string }) {
+function HeroTile({ platform, className, sizes }: { platform: Platform; className: string; sizes: string }) {
   return (
     <a
       href={platform.href}
       aria-label={`${platform.name} ${platform.en}`}
       className={`group relative overflow-hidden rounded-[20px] border-2 border-white/15 shadow-[0_18px_40px_rgba(0,0,0,0.35)] transition-transform hover:-translate-y-1 ${className}`}
     >
-      {platform.art}
+      <Art platform={platform} sizes={sizes} />
       <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/75 to-transparent px-4 pt-10 pb-3 text-[#fff6ec]">
         <span className={`${LATIN} rounded-[5px] px-[5px] py-[3px] text-[10px] font-black leading-none text-white`} style={{ background: platform.color }}>
           AI
@@ -467,7 +397,7 @@ function HeroTile({ platform, className }: { platform: Platform; className: stri
   );
 }
 
-function PlatformCard({ platform }: { platform: Platform }) {
+function PlatformCard({ platform, step }: { platform: Platform; step: number }) {
   return (
     <a
       href={platform.href}
@@ -475,14 +405,16 @@ function PlatformCard({ platform }: { platform: Platform }) {
       style={{ borderTop: `5px solid ${platform.color}` }}
     >
       <div aria-hidden className="relative aspect-[16/9] overflow-hidden">
-        {platform.art}
+        <Art platform={platform} sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw" />
         <span className={`${LATIN} absolute top-3 left-3 rounded-full bg-black/55 px-3 py-1 text-xs font-black tracking-[0.15em] text-white`}>
-          STEP {platform.step}
+          STEP {String(step).padStart(2, "0")}
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-4 p-6">
         <div className="flex items-center gap-3">
-          <span className="grid size-[52px] flex-none place-items-center rounded-[14px] bg-[#FFF6EC] text-[#23345C]">{platform.mark}</span>
+          <span className="grid size-[52px] flex-none place-items-center rounded-[14px] bg-[#FFF6EC] text-[#23345C]">
+            <Mark platform={platform} size={52} />
+          </span>
           <div className="flex min-w-0 flex-col gap-0.5">
             <div className="flex flex-wrap items-center gap-1.5 text-[22px] font-black">
               <span className={`${LATIN} rounded-[5px] px-[5px] py-[3px] text-[11px] font-black leading-none text-white`} style={{ background: platform.color }}>
@@ -496,7 +428,7 @@ function PlatformCard({ platform }: { platform: Platform }) {
         </div>
         <p className="flex items-center gap-2 text-[15px] font-bold">
           <span aria-hidden className="size-2.5 flex-none rounded-full" style={{ background: platform.color }} />
-          {platform.stage}・{platform.audience}
+          {platform.stage}・{platform.compare.audience}
         </p>
         <p className="text-[15px] leading-[1.85]">{platform.body}</p>
         <dl className="grid grid-cols-3 gap-2">
