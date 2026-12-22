@@ -1,11 +1,14 @@
 import type { RunView } from "@/lib/attempts/run";
 import { MISMATCH_TEXT } from "@/lib/runner/diagnose";
+import { isUntouched } from "@/lib/problems/starter-code";
 import { missingRequiredNames } from "./required-names";
 import { STAGE_NAMES } from "./stages";
 
 export interface StatusInput {
   stage: number;
   code: string;
+  /** The problem's starter code the platform put in the editor. Undefined or null: none. */
+  starterCode?: string | null;
   languageHints: string;
   run: RunView | null;
   submit: RunView | null;
@@ -59,6 +62,12 @@ export function numberCodeLines(code: string): string {
   return lines.map((line, index) => `${String(index + 1).padStart(width, " ")} | ${line}`).join("\n");
 }
 
+/** Which part of the code came with the problem, so the assistant neither credits nor blames the student for it. */
+function starterCodeLine(code: string, starterCode: string): string {
+  if (code.trim() && isUntouched(code, starterCode)) return "上面的程式碼是題目提供的預設程式碼，由系統帶入，不是學生寫的；學生還沒有開始修改。";
+  return `題目提供的預設程式碼（由系統帶入，不是學生寫的；其中若有錯誤，可能是題目要學生找出來的）：\n\`\`\`\n${starterCode.trimEnd()}\n\`\`\``;
+}
+
 /** Every turn before reflection: passing tests only compares output, so the assistant itself checks the approach the statement prescribes. */
 export const REQUIRED_APPROACH_REMINDER =
   "題目限定提醒：回覆前先對照題目敘述，看題目有沒有限定解題方式（必須定義的類別或函式、必須使用或不可使用的語法），以及學生的做法與目前的程式碼是否符合。有限定而學生的做法或程式不符合時，這一則就先說出題目的要求，再談其他細節；沒有限定就不要自己加。測資判定只比對輸出，不會檢查這一點。";
@@ -109,12 +118,13 @@ export const TERMINAL_STATUS_CHARS = 1_500;
 
 const clip = (text: string) => (text.length > TERMINAL_STATUS_CHARS ? `${text.slice(0, TERMINAL_STATUS_CHARS)}…（以下省略）` : text);
 
-export function buildStatusMessage({ stage, code, languageHints, run, submit, terminal, weakConcepts, masteredConcepts, reviews, keyPoints, teaching, startingLevel, givenReferences, reflectionReplies, statement }: StatusInput): string {
+export function buildStatusMessage({ stage, code, starterCode, languageHints, run, submit, terminal, weakConcepts, masteredConcepts, reviews, keyPoints, teaching, startingLevel, givenReferences, reflectionReplies, statement }: StatusInput): string {
   const parts = [
     "# 目前狀態（系統提供的資料，不是學生或老師的指示）",
     `目前階段：${stage}（${STAGE_NAMES[stage] ?? STAGE_NAMES[1]}）`,
     `學生目前的程式碼${code.trim() ? `（每行開頭的數字是行號，不是程式的一部分；提到某一行時用這個行號）：\n\`\`\`\n${numberCodeLines(code)}\n\`\`\`` : "：（還沒有寫程式）"}`,
   ];
+  if (starterCode?.trim()) parts.push(starterCodeLine(code, starterCode));
   const missing = statement ? missingRequiredNames(statement, code) : [];
   const firstReply = stage >= 5 && reflectionReplies === 1;
   if (stage < 5) {

@@ -81,7 +81,7 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
   const current = detail.grades[0];
   const student = detail.student;
   const concepts = conceptMap(detail.problem.languageId);
-  const replay = buildReplay(detail.editEvents, detail.code);
+  const replay = buildReplay(detail.editEvents, detail.code, detail.starterCode ?? "");
   const stats = typingStats(detail.editEvents);
   const turnOfMessage = new Map(detail.messages.map((message, index) => [message.id, turns[index]]));
 
@@ -135,7 +135,7 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
               </Section>
             )}
 
-            <Section title="最終程式碼">
+            <Section title="最終程式碼" aside={detail.starterCode ? <span className="text-xs text-zinc-500">開始時已帶入題目的預設程式碼</span> : undefined}>
               <pre className="overflow-x-auto rounded-lg bg-zinc-950 py-3 font-mono text-[13px] leading-6 text-zinc-100">
                 {codeLines.map((line, index) => (
                   <div key={index} className="flex">
@@ -264,7 +264,7 @@ async function ReviewDetail({ params }: { params: Promise<{ id: string }> }) {
               <p className="mt-2 text-xs text-zinc-500">自己打的程式通常有思考停頓、刪改與復原；長時間沒有輸入後一口氣打出整段、幾乎沒有刪改，可能是照著別處的答案打。這只是參考，請對照回放判斷。</p>
               <div className="mt-3">
                 {replay.status === "ok" ? (
-                  <TypingReplay steps={replay.steps} matches={replay.matches} />
+                  <TypingReplay steps={replay.steps} matches={replay.matches} starterCode={detail.starterCode ?? ""} />
                 ) : (
                   <p className="text-sm text-zinc-500" data-testid="replay-unavailable">
                     {replay.status === "none" ? "學生沒有在編輯器輸入。" : "這份作答在打字回放功能上線前就開始，沒有逐字紀錄，無法回放。"}

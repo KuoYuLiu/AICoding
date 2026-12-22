@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { detectConcepts, getConceptCatalog } from "@/lib/concepts/catalog";
 import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS, isDifficulty } from "@/lib/problems/difficulty";
+import { starterFromStatement } from "@/lib/problems/starter-code";
 import { formatStatement } from "@/lib/problems/statement-format";
 
 type Case = { input: string; output: string };
@@ -15,6 +16,8 @@ export interface ProblemFormValues {
   statement: string;
   variationHint: string | null;
   referenceSolution: string;
+  /** What the student's editor starts with; null: taken from the statement. */
+  starterCode: string | null;
   samples: Case[];
   hidden: Case[];
   /** Knowledge points (config/concepts ids). */
@@ -48,6 +51,7 @@ const EMPTY: ProblemFormValues = {
   statement: "",
   variationHint: null,
   referenceSolution: "",
+  starterCode: null,
   samples: [{ input: "", output: "" }],
   hidden: [{ input: "", output: "" }],
   concepts: [],
@@ -291,6 +295,8 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
   const concepts = autoConcepts ? detectConcepts(values.languageId, values.referenceSolution) : values.concepts;
   const languageName = languages.find((language) => language.id === values.languageId)?.name ?? "";
 
+  const starterCode = values.starterCode ?? starterFromStatement(values.statement, values.languageId);
+
   function toggleConcept(id: string) {
     const next = concepts.includes(id) ? concepts.filter((item) => item !== id) : [...concepts, id];
     const order = getConceptCatalog(values.languageId).map((concept) => concept.id);
@@ -338,7 +344,7 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
         <ZipImport
           onDraft={(draft) => {
             setAutoConcepts(true);
-            setValues({ ...draft, concepts: [], difficulty: null, languageId: languages.some((language) => language.id === draft.languageId) ? draft.languageId : (languages[0]?.id ?? "") });
+            setValues({ ...draft, starterCode: null, concepts: [], difficulty: null, languageId: languages.some((language) => language.id === draft.languageId) ? draft.languageId : (languages[0]?.id ?? "") });
             setError(null);
             setResults(null);
           }}
@@ -401,6 +407,31 @@ export function ProblemForm({ problemId, initial, languages, attempts = 0 }: { p
           變化題提示（選填）
           <input value={values.variationHint ?? ""} onChange={(event) => set("variationHint", event.target.value || null)} maxLength={300} className={field} placeholder="學習反饋階段 AI 會用它出一個小變化，例如：只加總偶數" />
         </label>
+      </section>
+
+      <section aria-labelledby="problem-starter" className={card}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="problem-starter" className="text-sm font-semibold">預設程式碼（選填）</h2>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">學生打開題目時，程式編輯區會先放好這段程式。留空就是空白的編輯區。</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => set("starterCode", null)}
+            disabled={values.starterCode === null}
+            className={`${smallButton} border border-zinc-300 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800`}
+          >
+            依題目說明重新帶入
+          </button>
+        </div>
+        <p data-testid="starter-mode" aria-live="polite" className={`mt-3 rounded-lg px-3 py-2 text-xs ${values.starterCode === null ? "bg-indigo-50 text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200" : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"}`}>
+          {values.starterCode !== null
+            ? "手動：儲存你填的內容，不再跟著題目說明更新。"
+            : starterCode
+              ? "自動：取自題目說明裡的程式碼，修改說明會跟著更新。直接編輯下面的內容就改成你自己寫的。"
+              : "自動：題目說明裡沒有找到程式碼。在說明中用 ``` 框起來的程式碼會自動帶入，也可以直接寫在下面。"}
+        </p>
+        <textarea value={starterCode} onChange={(event) => set("starterCode", event.target.value)} rows={6} maxLength={5000} spellCheck={false} aria-label="預設程式碼" className={`${mono} mt-3`} />
       </section>
 
       <section aria-labelledby="problem-tests" className={card}>

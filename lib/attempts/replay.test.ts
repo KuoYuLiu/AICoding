@@ -24,6 +24,15 @@ describe("buildReplay", () => {
     expect(buildReplay(typing, "print(n)\n")).toMatchObject({ status: "ok", matches: false });
   });
 
+  it("starts from the problem's starter code", () => {
+    const replay = buildReplay([edit(0, 4, 1, "2")], "x = 2\n", "x = 1\n");
+    expect(replay).toMatchObject({ status: "ok", matches: true });
+    if (replay.status !== "ok") return;
+    const marks = checkpoints(replay.steps, 200, "x = 1\n");
+    expect(codeAt(replay.steps, marks, 0)).toBe("x = 1\n");
+    expect(codeAt(replay.steps, marks, 1)).toBe("x = 2\n");
+  });
+
   it("applies several changes of one moment in the saved order (end of the code first)", () => {
     const multi = [edit(0, 0, 0, "a\nb"), edit(1, 3, 0, "!"), edit(1, 1, 0, "!")];
     expect(buildReplay(multi, "a!\nb!")).toMatchObject({ status: "ok", matches: true });
