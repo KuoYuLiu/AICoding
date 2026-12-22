@@ -17,6 +17,7 @@ describe("siteRoute", () => {
     expect(siteRoute("ai-learning.com.tw", "/askwise-icon.svg")).toBeNull();
     expect(siteRoute("ai-learning.com.tw", "/api/trial-requests")).toBeNull();
     expect(siteRoute("ai-learning.com.tw", "/_next/static/chunks/a.js")).toBeNull();
+    expect(siteRoute("ai-learning.com.tw", "/portal/think-scene.webp")).toBeNull();
     expect(siteRoute("ai-learning.com.tw", "/api/cron/grade-batches")).toBeNull();
   });
 

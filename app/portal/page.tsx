@@ -9,7 +9,7 @@ const latin = Nunito({ weight: ["800", "900"], subsets: ["latin"], variable: "--
 
 export const metadata: Metadata = {
   title: "AI 問思學院 AskWise｜給學校與老師的 AI 提問式學習平台",
-  description: "AI 一步步提問引導學生，而不是直接給答案；老師看得到學生的思考過程，成績由老師把關。旗下平台：程式問思、邏輯問思。",
+  description: "AI 一步步提問引導學生，而不是直接給答案；老師看得到學生的思考過程，成績由老師把關。旗下平台：思辨問思（AI 素養與倫理）、邏輯問思（邏輯思維）、程式問思（程式設計）。",
   icons: { icon: "/askwise-icon.svg" },
   alternates: { canonical: `${PORTAL_ORIGIN}/` },
 };
