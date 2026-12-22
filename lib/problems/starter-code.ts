@@ -2,8 +2,10 @@
  * The code a problem hands out, put in the student's editor when they open it. An author can write it
  * in the problem form (`Problem.starterCode`); otherwise it is read from the statement: its code
  * blocks in the problem's language, or else the declarations it gives inline (`struct Point {…}`,
- * `int square(int x)`). Pure functions, also used in the browser by the problem form.
+ * `int square(int x)`) and the data it spells out (a code table, a price list; starter-data.ts). Pure functions, also used in the browser by the problem form.
  */
+
+import { dataDefinitions, wrapInMain } from "./starter-data";
 
 const FENCE_TAGS: Record<string, string[]> = {
   "python-3": ["python", "python3", "py"],
@@ -65,19 +67,21 @@ function declaration(span: string, languageId: string): { kind: "type" | "functi
   return isC && C_FUNCTION.test(signature) && !/\bmain\s*\(/.test(signature) ? { kind: "function", code: `${signature} {\n    \n}` } : null;
 }
 
-function inlineDeclarations(text: string, languageId: string): string[] {
-  const prose = text.replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[ \t]*$/gm, "");
+function inlineDeclarations(prose: string, languageId: string): string[] {
   const found = [...prose.matchAll(/`([^`\n]+)`/g)].flatMap((match) => declaration(match[1].trim(), languageId) ?? []);
   // Types first: the functions may use them.
-  const ordered = [...found.filter((item) => item.kind === "type"), ...found.filter((item) => item.kind === "function")];
-  return [...new Set(ordered.map((item) => item.code))];
+  const codes = (kind: "type" | "function") => found.filter((item) => item.kind === kind).map((item) => item.code);
+  const data = dataDefinitions(prose, languageId);
+  const wrapped = data.length > 0 && (languageId === "java" || languageId === "csharp");
+  const given = wrapped ? [wrapInMain(data, languageId)] : data.length > 0 ? [data.join("\n")] : [];
+  return [...new Set([...codes("type"), ...given, ...codes("function")])];
 }
 
 /** The code or declarations the statement gives; "" when it gives none. */
 export function starterFromStatement(statement: string, languageId: string): string {
   const text = usableText(statement);
   const blocks = fencedCode(text, languageId);
-  const parts = blocks.length > 0 ? blocks : inlineDeclarations(text, languageId);
+  const parts = blocks.length > 0 ? blocks : inlineDeclarations(text.replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[ \t]*$/gm, ""), languageId);
   return parts.length > 0 ? `${parts.join("\n\n")}\n` : "";
 }
 
