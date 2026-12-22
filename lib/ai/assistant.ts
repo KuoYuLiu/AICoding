@@ -71,6 +71,7 @@ export async function respond(
       status: true,
       stage: true,
       code: true,
+      starterCode: true,
       courseId: true,
       problemId: true,
       reviewOfId: true,
@@ -204,6 +205,7 @@ export async function respond(
   const status = buildStatusMessage({
     stage: attempt.stage,
     code: attempt.code,
+    starterCode: attempt.starterCode,
     languageHints: language.aiHints,
     run,
     submit,

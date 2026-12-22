@@ -51,6 +51,12 @@ describe("closeEndedAssignments", () => {
     expect(db.gradeAuditLog.create.mock.calls[0][0].data).toMatchObject({ gradeId: "g0", action: "exam_no_answer" });
   });
 
+  it("gives 0 when the editor still holds only the problem's starter code", async () => {
+    db.attempt.findMany.mockResolvedValueOnce([{ id: "a4", courseId: "c1", problemId: "p1", code: "x = 1\n", starterCode: "x = 1\n", _count: { runs: 0 } }]);
+    expect(await closeEndedAssignments({}, NOW)).toEqual({ closed: 1, pending: [] });
+    expect(finishAttempt).not.toHaveBeenCalled();
+  });
+
   it("treats a submission as an answer even when the code was cleared", async () => {
     db.attempt.findMany.mockResolvedValueOnce([{ id: "a3", courseId: "c1", problemId: "p1", code: "", _count: { runs: 1 } }]);
     finishAttempt.mockResolvedValueOnce({ ok: true, status: "INCOMPLETE", gradeId: "g3" });

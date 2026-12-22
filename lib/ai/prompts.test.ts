@@ -116,6 +116,15 @@ describe("buildStatusMessage", () => {
     expect(buildStatusMessage({ stage: 2, code: "  ", languageHints: "", run: null, submit: null })).toContain("學生目前的程式碼：（還沒有寫程式）");
   });
 
+  it("says which code came with the problem", () => {
+    const base = { stage: 2, languageHints: "", run: null, submit: null };
+    expect(buildStatusMessage({ ...base, code: "print(1)", starterCode: "print(1)\n" })).toContain("學生還沒有開始修改");
+    const changed = buildStatusMessage({ ...base, code: "print(2)", starterCode: "print(1)\n" });
+    expect(changed).toContain("題目提供的預設程式碼");
+    expect(changed).toContain("```\nprint(1)\n```");
+    expect(buildStatusMessage({ ...base, code: "print(2)" })).not.toContain("預設程式碼");
+  });
+
   it("includes the latest terminal run: the student's own input, output and error", () => {
     const terminal = {
       kind: "terminal" as const,

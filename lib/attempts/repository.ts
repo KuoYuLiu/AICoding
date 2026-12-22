@@ -1,6 +1,7 @@
 import { parseKeyPoints, type KeyPoint } from "@/lib/self-study/key-points";
 import { getDb } from "@/lib/db";
 import type { AttemptStatus } from "@/lib/generated/prisma/enums";
+import { starterFor } from "@/lib/problems/starter-code";
 import { clampEditTime, isFlaggedEdit, type AutosavePayload } from "./edit-history";
 import { SNIPPET_CHARS, type SuspectKind } from "./paste-detect";
 
@@ -27,13 +28,32 @@ export async function getOrCreateAttempt(userId: string, problemId: string, cour
     orderBy: { startedAt: "desc" },
   });
   const attempt = existing ?? (await db.attempt.create({ data: { userId, problemId, courseId } }));
-  return toAttemptView(attempt);
+  return toAttemptView(await syncStarterCode(attempt));
 }
 
 /** One attempt by id, for a self-study review problem (created when the assistant asked for it). */
 export async function getAttemptView(attemptId: string): Promise<AttemptView | null> {
   const attempt = await getDb().attempt.findUnique({ where: { id: attemptId } });
-  return attempt ? toAttemptView(attempt) : null;
+  return attempt ? toAttemptView(await syncStarterCode(attempt)) : null;
+}
+
+/**
+ * Puts the problem's starter code in the editor of an attempt the student has not worked on yet (also one
+ * opened before the problem had any, or before its author changed it). Never replaces the student's own
+ * code: any edit or run, even one that emptied the editor, leaves the attempt as it is.
+ */
+async function syncStarterCode<T extends { id: string; problemId: string; status: AttemptStatus; code: string; starterCode: string | null }>(attempt: T): Promise<T> {
+  if (attempt.status !== "IN_PROGRESS" || attempt.code !== (attempt.starterCode ?? "")) return attempt;
+  const db = getDb();
+  const problem = await db.problem.findUnique({ where: { id: attempt.problemId }, select: { starterCode: true, statement: true, languageId: true } });
+  const starter = problem ? starterFor(problem) : "";
+  if (!problem || starter === attempt.code) return attempt;
+  const starterCode = starter || null;
+  const updated = await db.attempt.updateMany({
+    where: { id: attempt.id, status: "IN_PROGRESS", code: attempt.code, editEvents: { none: { source: "editor" } }, runs: { none: {} } },
+    data: { code: starter, starterCode },
+  });
+  return updated.count > 0 ? { ...attempt, code: starter, starterCode } : attempt;
 }
 
 function toAttemptView(attempt: { id: string; status: AttemptStatus; code: string; stage: number; updatedAt: Date; leaveCount: number; keyPoints: unknown }): AttemptView {

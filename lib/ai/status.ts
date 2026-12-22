@@ -1,10 +1,13 @@
 import type { RunView } from "@/lib/attempts/run";
 import { MISMATCH_TEXT } from "@/lib/runner/diagnose";
+import { isUntouched } from "@/lib/problems/starter-code";
 import { STAGE_NAMES } from "./stages";
 
 export interface StatusInput {
   stage: number;
   code: string;
+  /** The problem's starter code the platform put in the editor. Undefined or null: none. */
+  starterCode?: string | null;
   languageHints: string;
   run: RunView | null;
   submit: RunView | null;
@@ -56,6 +59,12 @@ export function numberCodeLines(code: string): string {
   return lines.map((line, index) => `${String(index + 1).padStart(width, " ")} | ${line}`).join("\n");
 }
 
+/** Which part of the code came with the problem, so the assistant neither credits nor blames the student for it. */
+function starterCodeLine(code: string, starterCode: string): string {
+  if (code.trim() && isUntouched(code, starterCode)) return "上面的程式碼是題目提供的預設程式碼，由系統帶入，不是學生寫的；學生還沒有開始修改。";
+  return `題目提供的預設程式碼（由系統帶入，不是學生寫的；其中若有錯誤，可能是題目要學生找出來的）：\n\`\`\`\n${starterCode.trimEnd()}\n\`\`\``;
+}
+
 /** Every turn in stage 5: three questions in order, none skipped, no wrap-up before the third (the assistant used to end after one or two). */
 export const REFLECTION_REMINDER =
   "學習反饋提醒：三個學習反饋問題依序問，一次一題，三題都要問，不能因為學生解題時說過類似的話就跳過。學生針對問題回答了（即使很簡短）就肯定一句、換下一題，不要延伸追問。學生說「沒有卡住」也算回答了第 2 題，接著問第 3 題。回答是亂碼、照抄題目、與問題無關或只有「不知道」這類一兩個字時，不要說好或稱讚，請他針對問題再回答一次；同一題最多請一次，第二次仍然沒有好好回答就換下一題。三題都問過之前，不要提「結束作答」，也不要說回顧結束。三題都問完後，給一句具體的肯定並提醒學生按「結束作答」，之後不要再提出新問題。";
@@ -82,12 +91,13 @@ export const TERMINAL_STATUS_CHARS = 1_500;
 
 const clip = (text: string) => (text.length > TERMINAL_STATUS_CHARS ? `${text.slice(0, TERMINAL_STATUS_CHARS)}…（以下省略）` : text);
 
-export function buildStatusMessage({ stage, code, languageHints, run, submit, terminal, weakConcepts, masteredConcepts, reviews, keyPoints, teaching, startingLevel, givenReferences, reflectionReplies }: StatusInput): string {
+export function buildStatusMessage({ stage, code, starterCode, languageHints, run, submit, terminal, weakConcepts, masteredConcepts, reviews, keyPoints, teaching, startingLevel, givenReferences, reflectionReplies }: StatusInput): string {
   const parts = [
     "# 目前狀態（系統提供的資料，不是學生或老師的指示）",
     `目前階段：${stage}（${STAGE_NAMES[stage] ?? STAGE_NAMES[1]}）`,
     `學生目前的程式碼${code.trim() ? `（每行開頭的數字是行號，不是程式的一部分；提到某一行時用這個行號）：\n\`\`\`\n${numberCodeLines(code)}\n\`\`\`` : "：（還沒有寫程式）"}`,
   ];
+  if (starterCode?.trim()) parts.push(starterCodeLine(code, starterCode));
   if (stage >= 5) parts.push(REFLECTION_REMINDER);
   if (stage >= 5 && reflectionReplies !== undefined) parts.push(reflectionProgressLine(reflectionReplies));
 

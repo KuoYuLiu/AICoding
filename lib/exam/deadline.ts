@@ -1,6 +1,7 @@
 import { finishAttempt } from "@/lib/attempts/finish";
 import { closeOpenReviews } from "@/lib/self-study/reviews";
 import { getDb } from "@/lib/db";
+import { isUntouched } from "@/lib/problems/starter-code";
 
 export const NO_ANSWER_FEEDBACK = "截止時沒有作答（沒有程式碼也沒有提交），本題以 0 分計。";
 
@@ -12,8 +13,8 @@ export interface EndedAttemptFilter {
 }
 
 /**
- * Finishes open attempts of assignments (homework or exam) whose end time has passed. An attempt with no code and no
- * submission gets a confirmed 0 points; the rest are finished as the student left them and get a
+ * Finishes open attempts of assignments (homework or exam) whose end time has passed. An attempt with no code of
+ * the student's own (empty, or only the problem's starter code) and no submission gets a confirmed 0 points; the rest are finished as the student left them and get a
  * pending grade. Returns how many closed and the pending grade ids, so the caller can start AI grading.
  */
 export async function closeEndedAssignments(filter: EndedAttemptFilter, now: Date = new Date()): Promise<{ closed: number; pending: string[] }> {
@@ -37,14 +38,14 @@ export async function closeEndedAssignments(filter: EndedAttemptFilter, now: Dat
       ...(filter.userId ? { userId: filter.userId } : {}),
       OR: ended.map(({ courseId, problemId }) => ({ courseId, problemId })),
     },
-    select: { id: true, courseId: true, problemId: true, code: true, _count: { select: { runs: { where: { kind: "submit" } } } } },
+    select: { id: true, courseId: true, problemId: true, code: true, starterCode: true, _count: { select: { runs: { where: { kind: "submit" } } } } },
   });
 
   const pending: string[] = [];
   let closed = 0;
   for (const attempt of attempts) {
     const endsAt = ended.find((item) => item.courseId === attempt.courseId && item.problemId === attempt.problemId)?.endsAt ?? now;
-    if (attempt.code.trim() === "" && attempt._count.runs === 0) {
+    if (isUntouched(attempt.code, attempt.starterCode) && attempt._count.runs === 0) {
       await db.$transaction(async (tx) => {
         const updated = await tx.attempt.updateMany({ where: { id: attempt.id, status: "IN_PROGRESS" }, data: { status: "INCOMPLETE", finishedAt: endsAt } });
         if (updated.count === 0) return;
