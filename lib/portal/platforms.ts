@@ -70,21 +70,14 @@ export const PLATFORMS: Platform[] = [
     en: "LogicWise",
     subtitle: "邏輯思維・logic.ai-learning.com.tw",
     stage: "再學會電腦怎麼想",
-    body: "「宜境・邏輯召喚師」：不用先會寫程式。學生帶著召喚獸夥伴走遍世界地圖一關關闖關，同一段程式用積木、虛擬碼與 Python 並排，逐步執行看清楚電腦做了什麼。",
+    body: "「宜境・邏輯召喚師」：不用先會寫程式。學生帶著召喚獸夥伴在世界地圖上一章章闖關、打倒關主；同一段程式用積木、虛擬碼與 Python 並排，逐步執行看清楚電腦做了什麼。",
     stats: [
       { value: "9", label: "章主線" },
       { value: "8", label: "關一章" },
       { value: "14", label: "週走完" },
     ],
     tags: ["積木・虛擬碼・Python", "逐步執行", "教師後台"],
-    art: {
-      kind: "image",
-      src: "/portal/logic-map.webp",
-      width: 900,
-      height: 792,
-      fit: "contain",
-      background: "radial-gradient(circle at 50% 45%, #3a5d9a 0%, #1a1d42 75%)",
-    },
+    art: { kind: "image", src: "/portal/logic-map.webp", width: 1000, height: 886, fit: "cover", background: "#100f26" },
     compare: {
       audience: "還沒學過程式的學生",
       subject: "邏輯與計算思維",
