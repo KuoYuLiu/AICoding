@@ -230,6 +230,7 @@ model Problem {
   authorId          String? /// 在網站上新增題目的老師；null 表示由 problems/ 目錄 seed
   aiGenerated       Boolean         @default(false) /// 自學模式由 AI 出的複習題（作者記為該課開課老師）
   aiReviewPending   Boolean         @default(false) /// AI 出題還沒經老師檢查；老師在題庫存檔後清除
+  editedAt          DateTime? /// 內建題目由系統管理者在網站上修改的時間；有值時 seed 不再覆蓋
   author            User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt

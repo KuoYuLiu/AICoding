@@ -1,12 +1,16 @@
 import { conceptMap, conceptNames, detectConcepts, getConceptUnits, orderConceptIds, type UnitId } from "@/lib/concepts/catalog";
 import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
+import type { Role } from "@/lib/generated/prisma/enums";
 import { getLanguage, listLanguages } from "@/lib/languages";
 import { primaryConcept } from "./bank-sort";
 import { parseDifficulty, type Difficulty } from "./difficulty";
 import { runTestCases, type CodeRunner, type RunStatus, type TestCase } from "@/lib/runner";
 
-/** Problems teachers add on the site: any teacher may add one; only its author may change or delete it. */
+/**
+ * Problems teachers add on the site: any teacher may add one; its author may change or delete it.
+ * An administrator may change every problem, the built-in ones included.
+ */
 export const PROBLEM_LIMITS = {
   title: 80,
   statement: 20_000,
@@ -174,11 +178,36 @@ export async function createProblem(input: ProblemInput, authorId: string, optio
 
 type Change = { ok: true } | { ok: false; reason: "not_found" | "in_use" };
 
-/** Replaces the author's problem and its tests. Earlier attempts keep their recorded results. Saving an AI problem marks it checked. */
-export async function updateProblem(id: string, input: ProblemInput, authorId: string): Promise<Change> {
+/** Who is editing: the signed-in account with the role it acts in (an administrator viewing as a teacher is a teacher). */
+export interface ProblemEditor {
+  id: string;
+  role: Role;
+}
+
+/** An administrator may edit every problem; a teacher only their own. Built-in problems have no author. */
+export function canEditProblem(problem: { authorId: string | null }, editor: ProblemEditor): boolean {
+  return editor.role === "ADMIN" || problem.authorId === editor.id;
+}
+
+/** The form sends knowledge points in catalog order; the problem's main one (the first) stays first while it is still chosen. */
+function keepMainConcept(before: string[], after: string[]): string[] {
+  const main = before[0];
+  return main && after.includes(main) ? [main, ...after.filter((id) => id !== main)] : after;
+}
+
+/**
+ * Replaces a problem and its tests. Earlier attempts keep their recorded results. Saving an AI problem marks it checked;
+ * saving a built-in problem sets `editedAt`, so seed leaves it alone from then on.
+ */
+export async function updateProblem(id: string, input: ProblemInput, editor: ProblemEditor): Promise<Change> {
   return getDb().$transaction(async (tx) => {
-    const updated = await tx.problem.updateMany({ where: { id, authorId }, data: { ...problemData(input), aiReviewPending: false } });
-    if (updated.count === 0) return { ok: false, reason: "not_found" } as const;
+    const current = await tx.problem.findUnique({ where: { id }, select: { authorId: true, slug: true, concepts: true } });
+    if (!current || !canEditProblem(current, editor)) return { ok: false, reason: "not_found" } as const;
+    const data = problemData(input);
+    await tx.problem.update({
+      where: { id },
+      data: { ...data, concepts: keepMainConcept(current.concepts, data.concepts), aiReviewPending: false, ...(isBuiltIn(current) ? { editedAt: new Date() } : {}) },
+    });
     await tx.testCase.deleteMany({ where: { problemId: id } });
     await tx.testCase.createMany({ data: toTestCases(input).map((testCase, order) => ({ problemId: id, order, ...testCase })) });
     return { ok: true } as const;
@@ -195,6 +224,11 @@ export async function deleteProblem(id: string, authorId: string): Promise<Chang
   return { ok: true };
 }
 
+/** Seeded from problems/. A teacher's problem whose author's account is gone has no author either, but keeps its "t-" slug. */
+export function isBuiltIn(problem: { authorId: string | null; slug: string }): boolean {
+  return problem.authorId === null && !problem.slug.startsWith("t-");
+}
+
 export interface BankProblem {
   id: string;
   slug: string;
@@ -208,6 +242,9 @@ export interface BankProblem {
   difficulty: Difficulty | null;
   authorName: string | null;
   mine: boolean;
+  canEdit: boolean;
+  /** A built-in problem an administrator changed on the site. */
+  edited: boolean;
   /** Written by AI for a self-study review; `aiReviewPending` until its author saves it from the edit form. */
   aiGenerated: boolean;
   aiReviewPending: boolean;
@@ -267,8 +304,8 @@ export function filterBank<T extends { languageId: string; concepts: { id: strin
   });
 }
 
-/** Every problem in the bank (newest first; the page orders it with groupBank), marking the ones this teacher wrote. */
-export async function listBank(teacherId: string): Promise<BankProblem[]> {
+/** Every problem in the bank (newest first; the page orders it with groupBank), marking the ones this teacher wrote and may edit. */
+export async function listBank(viewer: ProblemEditor): Promise<BankProblem[]> {
   const problems = await getDb().problem.findMany({
     orderBy: { createdAt: "desc" },
     select: {
@@ -279,6 +316,7 @@ export async function listBank(teacherId: string): Promise<BankProblem[]> {
       concepts: true,
       difficulty: true,
       authorId: true,
+      editedAt: true,
       aiGenerated: true,
       aiReviewPending: true,
       updatedAt: true,
@@ -298,7 +336,9 @@ export async function listBank(teacherId: string): Promise<BankProblem[]> {
     primaryConceptId: primaryConcept(problem.languageId, problem.concepts),
     difficulty: asDifficulty(problem.difficulty),
     authorName: problem.author ? (problem.author.name ?? problem.author.email) : null,
-    mine: problem.authorId === teacherId,
+    mine: problem.authorId === viewer.id,
+    canEdit: canEditProblem(problem, viewer),
+    edited: problem.editedAt !== null,
     aiGenerated: problem.aiGenerated,
     aiReviewPending: problem.aiReviewPending,
     courses: problem._count.courses,
@@ -310,12 +350,13 @@ export async function listBank(teacherId: string): Promise<BankProblem[]> {
   }));
 }
 
-/** The full problem, reference solution and hidden tests included, for its author's edit form. */
-export async function getEditableProblem(id: string, authorId: string): Promise<(ProblemInput & { id: string; slug: string; attempts: number }) | null> {
-  const problem = await getDb().problem.findFirst({
-    where: { id, authorId },
+/** The full problem, reference solution and hidden tests included, for the edit form of its author or an administrator. */
+export async function getEditableProblem(id: string, editor: ProblemEditor): Promise<(ProblemInput & { id: string; slug: string; attempts: number; mine: boolean; builtIn: boolean }) | null> {
+  const problem = await getDb().problem.findUnique({
+    where: { id },
     select: {
       id: true,
+      authorId: true,
       slug: true,
       title: true,
       languageId: true,
@@ -329,7 +370,7 @@ export async function getEditableProblem(id: string, authorId: string): Promise<
       _count: { select: { attempts: STUDENT_ATTEMPTS } },
     },
   });
-  if (!problem) return null;
+  if (!problem || !canEditProblem(problem, editor)) return null;
   const cases = (hidden: boolean) => problem.testCases.filter((item) => item.hidden === hidden).map((item) => ({ input: item.input, output: item.expectedOutput }));
   return {
     id: problem.id,
@@ -345,5 +386,7 @@ export async function getEditableProblem(id: string, authorId: string): Promise<
     concepts: orderConceptIds(problem.languageId, problem.concepts),
     difficulty: asDifficulty(problem.difficulty),
     attempts: problem._count.attempts,
+    mine: problem.authorId === editor.id,
+    builtIn: isBuiltIn(problem),
   };
 }

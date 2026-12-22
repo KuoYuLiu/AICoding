@@ -1,6 +1,6 @@
 import { withDb } from "./db";
-import { expect, openCourseTab, test } from "./fixtures";
-import { E2E_COURSE, E2E_TEACHER } from "./users";
+import { expect, openCourseTab, signIn, test } from "./fixtures";
+import { E2E_ADMIN, E2E_COURSE, E2E_TEACHER } from "./users";
 
 const TITLE = "E2E 兩倍";
 const clean = () => withDb((db) => db.query(`DELETE FROM "Problem" WHERE "authorId" = $1`, [E2E_TEACHER.id]));
@@ -79,6 +79,43 @@ test("other teachers' and seeded problems cannot be edited or deleted", async ({
   expect((await teacher.request.put(`/api/teacher/problems/${seeded}`, { data: {} })).status()).toBe(404);
   await teacher.goto(`/teacher/problems/${seeded}/edit`);
   await expect(teacher.getByText("404")).toBeVisible();
+});
+
+test("an administrator edits a built-in problem, and it is marked as changed", async ({ page, baseURL }) => {
+  test.setTimeout(60_000);
+  const remove = () => withDb((db) => db.query(`DELETE FROM "Problem" WHERE slug = 'e2e-built-in'`));
+  await remove();
+  await withDb(async (db) => {
+    await db.query(
+      `INSERT INTO "User" (id, email, name, role, "updatedAt") VALUES ($1, $2, $3, 'ADMIN', now())
+       ON CONFLICT (id) DO UPDATE SET role = 'ADMIN'`,
+      [E2E_ADMIN.id, E2E_ADMIN.email, E2E_ADMIN.name],
+    );
+    await db.query(
+      `INSERT INTO "Problem" (id, slug, title, statement, "languageId", "referenceSolution", concepts, "updatedAt")
+       VALUES ('e2e-built-in', 'e2e-built-in', 'E2E 內建題', '讀入 n，輸出 n 的兩倍。', 'python-3', 'print(int(input()) * 2)', '{print,input}', now())`,
+    );
+    await db.query(
+      `INSERT INTO "TestCase" (id, "problemId", name, input, "expectedOutput", hidden, "order")
+       VALUES ('e2e-built-in-1', 'e2e-built-in', 'sample-1', '3', '6', false, 0), ('e2e-built-in-2', 'e2e-built-in', 'secret-1', '5', '10', true, 1)`,
+    );
+  });
+  try {
+    await signIn(page, baseURL ?? "http://localhost:3100", E2E_ADMIN, "ADMIN");
+    await page.goto("/teacher/problems");
+    await page.getByTestId("bank-problem").filter({ hasText: "E2E 內建題" }).getByRole("link", { name: "編輯「E2E 內建題」" }).click();
+    await expect(page.getByTestId("shared-problem-note")).toContainText("這是內建題目");
+    await page.getByRole("textbox", { name: "預設程式碼" }).fill("MORSE = {}");
+    await page.getByRole("button", { name: "驗證並儲存" }).click();
+    await expect(page.getByRole("status")).toContainText("題目已通過驗證並更新", { timeout: 30_000 });
+    const row = page.getByTestId("bank-problem").filter({ hasText: "E2E 內建題" });
+    await expect(row).toContainText("內建題目（已修改）");
+    await expect(row.getByRole("button", { name: /刪除/ })).toHaveCount(0);
+    const saved = await withDb(async (db) => (await db.query(`SELECT "starterCode", "authorId", "editedAt" FROM "Problem" WHERE slug = 'e2e-built-in'`)).rows[0]);
+    expect(saved).toMatchObject({ starterCode: "MORSE = {}\n", authorId: null, editedAt: expect.any(Date) });
+  } finally {
+    await remove();
+  }
 });
 
 test("a DOMjudge problem package fills the form, then saves after the usual check", async ({ teacher }) => {
