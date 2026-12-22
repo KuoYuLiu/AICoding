@@ -204,13 +204,23 @@ export interface BankChoice {
   assignmentId: string | null;
 }
 
-/** The course's assignments, by start time, then creation. */
+/** When an assignment opens: its start time, or when it was created if it has none (open from the start). */
+function openedAt(assignment: { startsAt: Date | null; createdAt: Date }): number {
+  return (assignment.startsAt ?? assignment.createdAt).getTime();
+}
+
+/** Newest first, by when each assignment opens; ties keep the newer one created first. */
+export function newestFirst<T extends { startsAt: Date | null; createdAt: Date }>(assignments: T[]): T[] {
+  return [...assignments].sort((a, b) => openedAt(b) - openedAt(a) || b.createdAt.getTime() - a.createdAt.getTime());
+}
+
+/** The course's assignments, newest first (the same order students see). */
 export async function listAssignments(courseId: string, now: Date = new Date()): Promise<TeacherAssignment[]> {
   const assignments = await getDb().assignment.findMany({
     where: { courseId },
-    orderBy: [{ startsAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
     select: {
       id: true,
+      createdAt: true,
       title: true,
       mode: true,
       startsAt: true,
@@ -233,7 +243,7 @@ export async function listAssignments(courseId: string, now: Date = new Date()):
       copies: { orderBy: { course: { name: "asc" } }, select: { course: { select: { id: true, name: true } } } },
     },
   });
-  return assignments.map(({ course, source, copies, ...assignment }) => ({
+  return newestFirst(assignments).map(({ course, source, copies, ...assignment }) => ({
     ...assignment,
     source: source ? { courseName: source.course.name, ownerName: source.course.owner.name ?? source.course.owner.email } : null,
     appliedTo: copies.map((copy) => ({ courseId: copy.course.id, courseName: copy.course.name })),

@@ -2,7 +2,7 @@
 
 import { AUTO_PUBLISH_DEFAULTS } from "@/lib/grading/auto-publish-rules";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ProblemPreviewDialog, type PreviewTarget } from "@/components/teacher/problem-preview-dialog";
 import type { ApplyChoice, BankChoice, TeacherAssignment } from "@/lib/courses/assignments";
 import { formatAssignmentWindow } from "@/lib/format/time";
@@ -119,6 +119,18 @@ export function CourseAssignments({
     };
   }, [needBank, courseId, bankTry]);
 
+  // The form sits above the list: bring it into view when it opens, and again once the bank is in and it has its full height.
+  const formArea = useRef<HTMLDivElement>(null);
+  const formOpen = editing !== null;
+  const formReady = formOpen && bank !== null;
+  useEffect(() => {
+    if (!formOpen) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    formArea.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    // The button that opened the form is disabled or gone now, so keyboard users continue from the form.
+    if (formReady) formArea.current?.querySelector<HTMLElement>("form h2")?.focus({ preventScroll: true });
+  }, [formOpen, formReady]);
+
   function startEdit(assignment: TeacherAssignment) {
     setNotice(null);
     setEditing({
@@ -175,48 +187,52 @@ export function CourseAssignments({
         )}
       </section>
 
-      {editing && bank === null && (
-        <section className={card} aria-busy={!bankError}>
-          {bankError ? (
-            <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
-              題庫載入失敗。
-              <button type="button" onClick={() => {
-                  setBankError(false);
-                  setBankProgress(null);
-                  setBankTry((value) => value + 1);
-                }} className={secondary}>
-                再試一次
-              </button>
-              <button type="button" onClick={() => setEditing(null)} className={secondary}>
-                取消
-              </button>
-            </p>
-          ) : (
-            <LoadingProgress label="載入題庫中" fraction={bankProgress} expectedMs={expectedMsForItems(BANK_SIZE_GUESS)} className="!mx-0" />
+      {editing && (
+        <div ref={formArea} data-testid="assignment-form-area" className="scroll-mt-28">
+          {bank === null && (
+            <section className={card} aria-busy={!bankError}>
+              {bankError ? (
+                <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
+                  題庫載入失敗。
+                  <button type="button" onClick={() => {
+                      setBankError(false);
+                      setBankProgress(null);
+                      setBankTry((value) => value + 1);
+                    }} className={secondary}>
+                    再試一次
+                  </button>
+                  <button type="button" onClick={() => setEditing(null)} className={secondary}>
+                    取消
+                  </button>
+                </p>
+              ) : (
+                <LoadingProgress label="載入題庫中" fraction={bankProgress} expectedMs={expectedMsForItems(BANK_SIZE_GUESS)} className="!mx-0" />
+              )}
+            </section>
           )}
-        </section>
-      )}
 
-      {editing && bank !== null && (
-        <AssignmentForm
-          key={editing.id ?? "new"}
-          courseId={courseId}
-          assignmentId={editing.id}
-          initial={editing.draft}
-          languageId={languageId}
-          bank={bank}
-          applyChoices={applyChoices}
-          assignments={assignments}
-          referenceChoices={referenceChoices}
-          onPreview={setPreview}
-          onDone={(text) => {
-            setEditing(null);
-            // Which assignment holds each problem may have changed; read the bank again next time.
-            setBank(null);
-            setBankProgress(null);
-            if (text) setNotice(text);
-          }}
-        />
+          {bank !== null && (
+            <AssignmentForm
+              key={editing.id ?? "new"}
+              courseId={courseId}
+              assignmentId={editing.id}
+              initial={editing.draft}
+              languageId={languageId}
+              bank={bank}
+              applyChoices={applyChoices}
+              assignments={assignments}
+              referenceChoices={referenceChoices}
+              onPreview={setPreview}
+              onDone={(text) => {
+                setEditing(null);
+                // Which assignment holds each problem may have changed; read the bank again next time.
+                setBank(null);
+                setBankProgress(null);
+                if (text) setNotice(text);
+              }}
+            />
+          )}
+        </div>
       )}
 
       {assignments.length === 0 ? (
@@ -511,7 +527,7 @@ function AssignmentForm({
 
   return (
     <form onSubmit={submit} aria-labelledby={`${ids}-heading`} className={`${card} space-y-5`} aria-busy={busy}>
-      <h2 id={`${ids}-heading`} className="text-sm font-semibold">
+      <h2 id={`${ids}-heading`} tabIndex={-1} className="text-sm font-semibold outline-none">
         {assignmentId ? "編輯作業" : "建立作業"}
       </h2>
       <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
