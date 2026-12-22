@@ -241,6 +241,17 @@ describe("deleteAssignment, listAssignments and listBankChoices", () => {
     expect(result.bank[0].concepts.map((concept) => concept.id)).toEqual(["for-range", "accumulator"]);
     expect(result.bank[0].concepts[0].name).toBeTruthy();
   });
+
+  it("lists the newest assignment first, by start time or, without one, by when it was created", async () => {
+    const row = (id: string, startsAt: string | null, createdAt: string) => ({ id, title: id, mode: "HOMEWORK", startsAt: startsAt ? new Date(startsAt) : null, endsAt: null, createdAt: new Date(createdAt), referenceConcepts: [], course: { languageId: "python-3" }, problems: [], source: null, copies: [] });
+    db.assignment.findMany.mockResolvedValueOnce([
+      row("week1", "2026-12-01T00:00:00Z", "2026-11-20T00:00:00Z"),
+      row("no-start", null, "2026-12-03T00:00:00Z"),
+      row("exam", "2026-12-20T00:00:00Z", "2026-11-20T00:00:00Z"),
+    ]);
+    const list = await listAssignments("c1", new Date("2026-12-05T00:00:00Z"));
+    expect(list.map((assignment) => assignment.id)).toEqual(["exam", "no-start", "week1"]);
+  });
 });
 
 describe("selfStudyFor", () => {

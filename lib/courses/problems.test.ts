@@ -7,8 +7,8 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import type { AssignmentState } from "./assignments";
-import { findStudentCourseProblem, listStudentCourses, markExpanded, newestFirst } from "./problems";
+import { newestFirst, type AssignmentState } from "./assignments";
+import { findStudentCourseProblem, listStudentCourses, markExpanded } from "./problems";
 
 const NOW = new Date("2026-12-05T00:00:00Z");
 const LATER = new Date("2026-12-06T00:00:00Z");
