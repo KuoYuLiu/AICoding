@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { PLATFORM_SAFETY_RULES } from "./guards";
 import { buildAssistantSystemPrompt, loadAssistantTemplate } from "./prompts";
-import { buildStatusMessage, numberCodeLines, REFLECTION_REMINDER, REQUIRED_APPROACH_REMINDER, reflectionReplies } from "./status";
+import { buildStatusMessage, numberCodeLines, REFLECTION_APPROACH_CHECK, REFLECTION_REMINDER, REQUIRED_APPROACH_REMINDER, reflectionReplies } from "./status";
 
 const problem = {
   statement: "# 從 1 加到 n\n讀入 n，輸出 1 + 2 + … + n。",
@@ -265,6 +265,16 @@ describe("approach the problem prescribes", () => {
 
   it("is repeated in the status of every turn", () => {
     for (const stage of [1, 5]) expect(buildStatusMessage({ stage, code: "", languageHints: "", run: null, submit: null })).toContain(REQUIRED_APPROACH_REMINDER);
+  });
+});
+
+describe("approach check during reflection", () => {
+  it("comes before the reflection reminder, and only in stage 5", () => {
+    const base = { code: "", languageHints: "", run: null, submit: null };
+    const status = buildStatusMessage({ ...base, stage: 5 });
+    expect(status).toContain(REFLECTION_APPROACH_CHECK);
+    expect(status.indexOf(REFLECTION_APPROACH_CHECK)).toBeLessThan(status.indexOf(REFLECTION_REMINDER));
+    expect(buildStatusMessage({ ...base, stage: 4 })).not.toContain(REFLECTION_APPROACH_CHECK);
   });
 });
 

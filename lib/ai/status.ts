@@ -58,7 +58,11 @@ export function numberCodeLines(code: string): string {
 
 /** Every turn: passing tests only compares output, so the assistant itself checks the approach the statement prescribes. */
 export const REQUIRED_APPROACH_REMINDER =
-  "題目限定提醒：回覆前先對照題目敘述，看題目有沒有限定解題方式（必須定義的類別或函式、必須使用或不可使用的語法），以及學生的做法與目前的程式碼是否符合。有限定就朝那個方式引導，沒有限定就不要自己加。測資判定只比對輸出，不會檢查這一點。";
+  "題目限定提醒：回覆前先對照題目敘述，看題目有沒有限定解題方式（必須定義的類別或函式、必須使用或不可使用的語法），以及學生的做法與目前的程式碼是否符合。有限定而學生的做法或程式不符合時，這一則就先說出題目的要求，再談其他細節；沒有限定就不要自己加。測資判定只比對輸出，不會檢查這一點。";
+
+/** Every turn in stage 5: a passing program may still ignore the prescribed approach. Asked once, before the next reflection question. */
+export const REFLECTION_APPROACH_CHECK =
+  "進入下一個回顧問題之前先檢查：目前的程式碼有沒有做到題目限定的解題方式（例如題目要求定義的類別或函式，程式碼裡有沒有）？沒有做到，而且這段對話裡你還沒有提醒過時，這一則先不問下一個回顧問題：肯定學生剛才的說明後，告訴他題目要求的是什麼、目前的程式還沒有做到，請他修改後重新提交測試，並問一個幫他開始修改的小問題。已經做到、題目沒有限定，或已經提醒過時，照下面的學習反饋提醒繼續。";
 
 /** Every turn in stage 5: three questions in order, none skipped, no wrap-up before the third (the assistant used to end after one or two). */
 export const REFLECTION_REMINDER =
@@ -93,7 +97,7 @@ export function buildStatusMessage({ stage, code, languageHints, run, submit, te
     `學生目前的程式碼${code.trim() ? `（每行開頭的數字是行號，不是程式的一部分；提到某一行時用這個行號）：\n\`\`\`\n${numberCodeLines(code)}\n\`\`\`` : "：（還沒有寫程式）"}`,
   ];
   parts.push(REQUIRED_APPROACH_REMINDER);
-  if (stage >= 5) parts.push(REFLECTION_REMINDER);
+  if (stage >= 5) parts.push(REFLECTION_APPROACH_CHECK, REFLECTION_REMINDER);
   if (stage >= 5 && reflectionReplies !== undefined) parts.push(reflectionProgressLine(reflectionReplies));
 
   if (run?.kind === "run") {

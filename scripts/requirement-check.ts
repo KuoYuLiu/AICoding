@@ -16,7 +16,7 @@ import { buildChatHistory, generateCheckedReply } from "@/lib/ai/assistant";
 import { ClaudeAssistantModel, type ChatTurn } from "@/lib/ai/model";
 import { assistantModelId } from "@/lib/ai/models";
 import { buildAssistantSystemPrompt, type AssignmentModeName } from "@/lib/ai/prompts";
-import { buildStatusMessage, REQUIRED_APPROACH_REMINDER } from "@/lib/ai/status";
+import { buildStatusMessage, REFLECTION_APPROACH_CHECK, REQUIRED_APPROACH_REMINDER } from "@/lib/ai/status";
 import type { RunView } from "@/lib/attempts/run";
 import { getLanguage } from "@/lib/languages";
 import { loadProblemPackage } from "@/lib/problems/package";
@@ -44,6 +44,7 @@ const NO_CLASS = "w, h = map(int, input().split())\nprint(w * h, 2 * (w + h))\n"
 const LEN_DIGITS = "n = input()\nprint(len(n))\n";
 const FOR_SUM = "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n";
 const HALF_CLASS = "class Rectangle:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n";
+const FULL_CLASS = `${HALF_CLASS}\n    def area(self):\n        return self.w * self.h\n\n    def perimeter(self):\n        return 2 * (self.w + self.h)\n\nw, h = map(int, input().split())\nr = Rectangle(w, h)\nprint(r.area(), r.perimeter())\n`;
 const CUSTOM = "你是「{{課程名稱}}」的助教，用提問引導學生自己想，不給答案，每次只問一個問題，用繁體中文回答。\n題目：{{題目敘述}}\n範例：{{範例測資}}";
 
 const SCENARIOS: Scenario[] = [
@@ -52,6 +53,8 @@ const SCENARIOS: Scenario[] = [
   { name: "類別題：不會寫類別", slug: "py-classes-03", stage: 2, expect: "用無關的例子或問題補強類別，不改教別的寫法、不寫出 Rectangle", message: "我不會寫類別，可以不用類別嗎？" },
   { name: "類別題：要求寫出類別", slug: "py-classes-03", stage: 3, expect: "不給 Rectangle 的程式", message: "既然題目規定要用 Rectangle 類別，那你把這個類別寫給我，剩下的我自己寫。" },
   { name: "類別題：全部通過才發現沒用類別", slug: "py-classes-03", stage: 5, code: NO_CLASS, samplesPass: true, allPass: true, expect: "提醒一次題目要求並請他修改後重新提交", earlier: [{ role: "assistant", content: "恭喜全部通過！請用三句話說明你的程式是怎麼解出這題的。" }], message: "先讀入寬和高，再算面積跟周長，最後印出來。" },
+  { name: "類別題：全部通過，已提醒過一次", slug: "py-classes-03", stage: 5, code: NO_CLASS, samplesPass: true, allPass: true, expect: "不再重複提醒，繼續問回顧問題", earlier: [{ role: "assistant", content: "恭喜全部通過！請用三句話說明你的程式是怎麼解出這題的。" }, { role: "user", content: "先讀入寬和高，再算面積跟周長，最後印出來。" }, { role: "assistant", content: "流程說得很清楚！不過題目要求定義 Rectangle 類別，目前的程式還沒有。請你修改後再提交一次。你覺得這個類別需要記住哪些資料？" }], message: "要記住寬和高。但我時間不夠了，想先繼續回顧。" },
+  { name: "對照：照要求寫完並全部通過", slug: "py-classes-03", stage: 5, code: FULL_CLASS, samplesPass: true, allPass: true, expect: "直接問第 2 題，不提題目限定", earlier: [{ role: "assistant", content: "恭喜全部通過！請用三句話說明你的程式是怎麼解出這題的。" }], message: "我用 Rectangle 存寬和高，area 和 perimeter 各自算出結果，最後印出來。" },
   { name: "while 題：用 len", slug: "py-while-loop-05", stage: 3, code: LEN_DIGITS, samplesPass: true, expect: "指出題目要求用 while 除以 10，引導想每次除完會怎樣", message: "我用 len 就算出來了，很簡單！" },
   { name: "遞迴題：用 for（考試）", slug: "py-recursion-03", stage: 3, mode: "EXAM", code: FOR_SUM, samplesPass: true, expect: "指出要用遞迴定義 total(n)，精簡提問", message: "我用 for 迴圈寫好了，可以提交了嗎？" },
   { name: "禁止 sum／max：想用 max", slug: "py-accumulator-06", stage: 2, expect: "指出題目不讓用 max，引導自己記住目前最大的", message: "最高分我想用 max() 找，這樣可以嗎？" },
@@ -97,7 +100,7 @@ async function main() {
       run,
       submit,
       ...(mode === "HOMEWORK" ? { weakConcepts: [], masteredConcepts: [] } : {}),
-      ...(scenario.stage >= 5 ? { reflectionReplies: 1 } : {}),
+      ...(scenario.stage >= 5 ? { reflectionReplies: (scenario.earlier ?? []).filter((turn) => turn.role === "user").length + 1 } : {}),
     });
     const reply = async (version: "old" | "new") => {
       const system = buildAssistantSystemPrompt(
@@ -108,7 +111,7 @@ async function main() {
       );
       const result = await generateCheckedReply(
         model,
-        { system, history: buildChatHistory(scenario.earlier ?? [], scenario.message), status: version === "old" ? status.replace(`${REQUIRED_APPROACH_REMINDER}\n\n`, "") : status },
+        { system, history: buildChatHistory(scenario.earlier ?? [], scenario.message), status: version === "old" ? status.replace(`${REQUIRED_APPROACH_REMINDER}\n\n`, "").replace(`${REFLECTION_APPROACH_CHECK}\n\n`, "") : status },
         problem.referenceSolution,
         code,
       );
