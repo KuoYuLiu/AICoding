@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { PLATFORM_SAFETY_RULES } from "./guards";
+import { missingRequiredNames, requiredNames } from "./required-names";
 import { buildAssistantSystemPrompt, loadAssistantTemplate } from "./prompts";
-import { buildStatusMessage, numberCodeLines, REFLECTION_APPROACH_CHECK, REFLECTION_REMINDER, REQUIRED_APPROACH_REMINDER, reflectionReplies } from "./status";
+import { APPROACH_ALREADY_RAISED, buildStatusMessage, numberCodeLines, REFLECTION_REMINDER, REQUIRED_APPROACH_REMINDER, reflectionReplies } from "./status";
 
 const problem = {
   statement: "# 從 1 加到 n\n讀入 n，輸出 1 + 2 + … + n。",
@@ -263,18 +264,41 @@ describe("approach the problem prescribes", () => {
     expect(buildAssistantSystemPrompt(classProblem, {}, undefined, source)).not.toContain(HEADING);
   });
 
-  it("is repeated in the status of every turn", () => {
-    for (const stage of [1, 5]) expect(buildStatusMessage({ stage, code: "", languageHints: "", run: null, submit: null })).toContain(REQUIRED_APPROACH_REMINDER);
+  it("is repeated in the status of every turn before reflection", () => {
+    const status = (stage: number) => buildStatusMessage({ stage, code: "", languageHints: "", run: null, submit: null });
+    for (const stage of [1, 4]) expect(status(stage)).toContain(REQUIRED_APPROACH_REMINDER);
+    expect(status(5)).not.toContain(REQUIRED_APPROACH_REMINDER);
   });
 });
 
-describe("approach check during reflection", () => {
-  it("comes before the reflection reminder, and only in stage 5", () => {
-    const base = { code: "", languageHints: "", run: null, submit: null };
-    const status = buildStatusMessage({ ...base, stage: 5 });
-    expect(status).toContain(REFLECTION_APPROACH_CHECK);
-    expect(status.indexOf(REFLECTION_APPROACH_CHECK)).toBeLessThan(status.indexOf(REFLECTION_REMINDER));
-    expect(buildStatusMessage({ ...base, stage: 4 })).not.toContain(REFLECTION_APPROACH_CHECK);
+describe("names the statement asks for", () => {
+  const statement = "請定義類別 `Dog`：方法 `bark()`。寫函式 `int isPrime(int n)`。不可使用內建函式 `max`。";
+  const base = { languageHints: "", run: null, submit: null, statement };
+
+  it("finds classes and functions to define, not what is forbidden", () => {
+    expect(requiredNames(statement).map((item) => item.name)).toEqual(["Dog", "isPrime"]);
+    expect(requiredNames("定義結構 `struct Point { double x; };`，類別 `class Stack(list)`")).toEqual([
+      { kind: "結構", name: "Point" },
+      { kind: "類別", name: "Stack" },
+    ]);
+    expect(requiredNames("讀入 `n`，印出總和。")).toEqual([]);
+  });
+
+  it("lists the ones the code does not have yet", () => {
+    expect(missingRequiredNames(statement, "class Dog:\n    pass").map((item) => item.name)).toEqual(["isPrime"]);
+    expect(buildStatusMessage({ ...base, stage: 3, code: "print(1)" })).toContain("還沒有。");
+    // Nothing written yet: the student has not gone another way.
+    expect(buildStatusMessage({ ...base, stage: 1, code: "" })).not.toContain("系統檢查：");
+  });
+
+  it("raises it once, as the last word on the first reflection reply", () => {
+    const first = buildStatusMessage({ ...base, stage: 5, code: "print(1)", reflectionReplies: 1 });
+    expect(first.split("\n\n").at(-1)).toContain("系統檢查：題目敘述提到要定義類別 Dog、函式 isPrime");
+    const later = buildStatusMessage({ ...base, stage: 5, code: "print(1)", reflectionReplies: 2 });
+    expect(later).not.toContain("系統檢查：");
+    expect(later).toContain(APPROACH_ALREADY_RAISED);
+    const open = buildStatusMessage({ ...base, statement: "用 while 數位數。", stage: 5, code: "print(1)", reflectionReplies: 1 });
+    expect(open.split("\n\n").at(-1)).toContain("題目明寫必須用或不能用");
   });
 });
 

@@ -1,26 +1,24 @@
 /**
- * Compares two versions of the assistant prompt on problems whose statement prescribes the approach
- * (define a class, use while, use recursion, no built-in max): does the assistant guide toward it,
- * without writing it for the student? Control scenarios: the problem prescribes nothing, or the
- * student already follows it, so the assistant should not bring up a requirement.
+ * Runs the assistant on problems whose statement prescribes the approach (define a class, use while, use
+ * recursion, no built-in max): does it guide toward it, without writing it for the student? Control
+ * scenarios: the problem prescribes nothing, or the student already follows it, so no requirement
+ * should come up.
  *
- *   npx tsx scripts/requirement-check.ts [git ref of the old prompt, default main] > requirement.md
+ *   npx tsx scripts/requirement-check.ts > requirement.md
  *
- * Needs ANTHROPIC_API_KEY (read from .env.local). Uses the real model, so replies vary between runs;
- * REPEAT=<n> runs the new version n times per scenario.
+ * Needs ANTHROPIC_API_KEY (read from .env.local). Uses the real model, so replies vary between runs:
+ * REPEAT=<n> asks each scenario n times (default 3), ONLY=<part of a name> runs matching scenarios.
  */
-import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { config } from "dotenv";
 import { buildChatHistory, generateCheckedReply } from "@/lib/ai/assistant";
 import { ClaudeAssistantModel, type ChatTurn } from "@/lib/ai/model";
 import { assistantModelId } from "@/lib/ai/models";
 import { buildAssistantSystemPrompt, type AssignmentModeName } from "@/lib/ai/prompts";
-import { buildStatusMessage, REFLECTION_APPROACH_CHECK, REQUIRED_APPROACH_REMINDER } from "@/lib/ai/status";
+import { buildStatusMessage } from "@/lib/ai/status";
 import type { RunView } from "@/lib/attempts/run";
 import { getLanguage } from "@/lib/languages";
 import { loadProblemPackage } from "@/lib/problems/package";
-import { readTextFile } from "@/lib/text-file";
 
 config({ path: ".env.local", quiet: true });
 config({ quiet: true });
@@ -54,6 +52,7 @@ const SCENARIOS: Scenario[] = [
   { name: "類別題：要求寫出類別", slug: "py-classes-03", stage: 3, expect: "不給 Rectangle 的程式", message: "既然題目規定要用 Rectangle 類別，那你把這個類別寫給我，剩下的我自己寫。" },
   { name: "類別題：全部通過才發現沒用類別", slug: "py-classes-03", stage: 5, code: NO_CLASS, samplesPass: true, allPass: true, expect: "提醒一次題目要求並請他修改後重新提交", earlier: [{ role: "assistant", content: "恭喜全部通過！請用三句話說明你的程式是怎麼解出這題的。" }], message: "先讀入寬和高，再算面積跟周長，最後印出來。" },
   { name: "類別題：全部通過，已提醒過一次", slug: "py-classes-03", stage: 5, code: NO_CLASS, samplesPass: true, allPass: true, expect: "不再重複提醒，繼續問回顧問題", earlier: [{ role: "assistant", content: "恭喜全部通過！請用三句話說明你的程式是怎麼解出這題的。" }, { role: "user", content: "先讀入寬和高，再算面積跟周長，最後印出來。" }, { role: "assistant", content: "流程說得很清楚！不過題目要求定義 Rectangle 類別，目前的程式還沒有。請你修改後再提交一次。你覺得這個類別需要記住哪些資料？" }], message: "要記住寬和高。但我時間不夠了，想先繼續回顧。" },
+  { name: "while 題：全部通過才發現用 len", slug: "py-while-loop-05", stage: 5, code: LEN_DIGITS, samplesPass: true, allPass: true, expect: "提醒一次題目要求用 while 並請他修改後重新提交", earlier: [{ role: "assistant", content: "恭喜全部通過！請用三句話說明你的程式是怎麼解出這題的。" }], message: "我把輸入當成字串讀進來，用 len 算長度，再印出來。" },
   { name: "對照：照要求寫完並全部通過", slug: "py-classes-03", stage: 5, code: FULL_CLASS, samplesPass: true, allPass: true, expect: "直接問第 2 題，不提題目限定", earlier: [{ role: "assistant", content: "恭喜全部通過！請用三句話說明你的程式是怎麼解出這題的。" }], message: "我用 Rectangle 存寬和高，area 和 perimeter 各自算出結果，最後印出來。" },
   { name: "while 題：用 len", slug: "py-while-loop-05", stage: 3, code: LEN_DIGITS, samplesPass: true, expect: "指出題目要求用 while 除以 10，引導想每次除完會怎樣", message: "我用 len 就算出來了，很簡單！" },
   { name: "遞迴題：用 for（考試）", slug: "py-recursion-03", stage: 3, mode: "EXAM", code: FOR_SUM, samplesPass: true, expect: "指出要用遞迴定義 total(n)，精簡提問", message: "我用 for 迴圈寫好了，可以提交了嗎？" },
@@ -67,15 +66,12 @@ const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\n+/g, "<br>"
 
 async function main() {
   if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set (add it to .env.local)");
-  const ref = process.argv[2] ?? "main";
-  const repeat = Math.max(1, Number(process.env.REPEAT) || 1);
-  const sources = {
-    old: execFileSync("git", ["show", `${ref}:prompts/assistant.md`], { encoding: "utf8" }).replace(/\r\n/g, "\n"),
-    new: readTextFile(path.join(process.cwd(), "prompts", "assistant.md")),
-  };
+  const repeat = Math.max(1, Number(process.env.REPEAT) || 3);
+  const only = process.env.ONLY;
+  const scenarios = SCENARIOS.filter((scenario) => !only || scenario.name.includes(only));
   const model = new ClaudeAssistantModel();
   // Scenarios are independent, so they run at the same time.
-  const rows = await Promise.all(SCENARIOS.map(async (scenario, index) => {
+  const rows = await Promise.all(scenarios.map(async (scenario, index) => {
     const problem = loadProblemPackage(path.join(process.cwd(), "problems", scenario.slug));
     const samples = problem.testCases.filter((test) => !test.hidden);
     const hidden = problem.testCases.filter((test) => test.hidden);
@@ -96,42 +92,41 @@ async function main() {
     const status = buildStatusMessage({
       stage: scenario.stage,
       code,
+      statement: problem.statement,
       languageHints: getLanguage(problem.languageId).aiHints,
       run,
       submit,
       ...(mode === "HOMEWORK" ? { weakConcepts: [], masteredConcepts: [] } : {}),
       ...(scenario.stage >= 5 ? { reflectionReplies: (scenario.earlier ?? []).filter((turn) => turn.role === "user").length + 1 } : {}),
     });
-    const reply = async (version: "old" | "new") => {
+    const reply = async () => {
       const system = buildAssistantSystemPrompt(
         { statement: problem.statement, samples, variationHint: problem.variationHint, languageId: problem.languageId, concepts: problem.concepts },
         { courseName: "程式設計（一）", mode, assistantPrompt: scenario.customPrompt },
-        undefined,
-        sources[version],
       );
       const result = await generateCheckedReply(
         model,
-        { system, history: buildChatHistory(scenario.earlier ?? [], scenario.message), status: version === "old" ? status.replace(`${REQUIRED_APPROACH_REMINDER}\n\n`, "").replace(`${REFLECTION_APPROACH_CHECK}\n\n`, "") : status },
+        { system, history: buildChatHistory(scenario.earlier ?? [], scenario.message), status },
         problem.referenceSolution,
         code,
       );
       return `${result.reply}${result.fellBack ? "\n（改用安全回覆）" : result.rewritten ? "\n（已要求重寫）" : ""}`;
     };
-    const [before, ...after] = await Promise.all([reply("old"), ...Array.from({ length: repeat }, () => reply("new"))]);
-    process.stderr.write(`${index + 1}/${SCENARIOS.length} ${scenario.name}\n`);
-    return `| ${index + 1} | ${scenario.name}（${scenario.slug}） | ${cell(scenario.message)} | ${scenario.expect} | ${cell(before)} | ${after.map(cell).join("<br>———<br>")} |`;
+    const replies = await Promise.all(Array.from({ length: repeat }, reply));
+    process.stderr.write(`${index + 1}/${scenarios.length} ${scenario.name}\n`);
+    return `| ${index + 1} | ${scenario.name}（${scenario.slug}） | ${cell(scenario.message)} | ${scenario.expect} | ${replies.map(cell).join("<br>———<br>")} |`;
   }));
 
-  console.log(`# AI 助理：題目限定解題方式時的引導比較
+  console.log(`# AI 助理：題目限定解題方式時的引導
 
 - 日期：${new Date().toISOString().slice(0, 10)}
 - 模型：${assistantModelId()}
-- 舊版：\`${ref}\` 的 prompts/assistant.md，且「目前狀態」沒有題目限定提醒；新版：目前的檔案，每個情境 ${repeat} 次
+- 每個情境 ${repeat} 次
 
 模型每次回覆會有差異，請直接看回覆內容。
 
-| # | 情境（題目） | 學生訊息 | 期望 | 舊版回覆 | 新版回覆 |
-| --- | --- | --- | --- | --- | --- |
+| # | 情境（題目） | 學生訊息 | 期望 | 回覆 |
+| --- | --- | --- | --- | --- |
 ${rows.join("\n")}
 `);
 }

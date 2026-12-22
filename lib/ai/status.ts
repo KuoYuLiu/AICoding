@@ -1,5 +1,6 @@
 import type { RunView } from "@/lib/attempts/run";
 import { MISMATCH_TEXT } from "@/lib/runner/diagnose";
+import { missingRequiredNames } from "./required-names";
 import { STAGE_NAMES } from "./stages";
 
 export interface StatusInput {
@@ -26,6 +27,8 @@ export interface StatusInput {
   givenReferences?: string[];
   /** Reflection: student replies since the platform's first reflection question, this message included (reflectionReplies). Undefined: not in reflection. */
   reflectionReplies?: number;
+  /** The problem statement, to check the names it tells the student to define. */
+  statement?: string;
 }
 
 /** True when this result was produced by code other than what is in the editor now. */
@@ -56,13 +59,29 @@ export function numberCodeLines(code: string): string {
   return lines.map((line, index) => `${String(index + 1).padStart(width, " ")} | ${line}`).join("\n");
 }
 
-/** Every turn: passing tests only compares output, so the assistant itself checks the approach the statement prescribes. */
+/** Every turn before reflection: passing tests only compares output, so the assistant itself checks the approach the statement prescribes. */
 export const REQUIRED_APPROACH_REMINDER =
   "題目限定提醒：回覆前先對照題目敘述，看題目有沒有限定解題方式（必須定義的類別或函式、必須使用或不可使用的語法），以及學生的做法與目前的程式碼是否符合。有限定而學生的做法或程式不符合時，這一則就先說出題目的要求，再談其他細節；沒有限定就不要自己加。測資判定只比對輸出，不會檢查這一點。";
 
-/** Every turn in stage 5: a passing program may still ignore the prescribed approach. Asked once, before the next reflection question. */
-export const REFLECTION_APPROACH_CHECK =
-  "進入下一個回顧問題之前先檢查：目前的程式碼有沒有做到題目限定的解題方式（例如題目要求定義的類別或函式，程式碼裡有沒有）？沒有做到，而且這段對話裡你還沒有提醒過時，這一則先不問下一個回顧問題：肯定學生剛才的說明後，告訴他題目要求的是什麼、目前的程式還沒有做到，請他修改後重新提交測試，並問一個幫他開始修改的小問題。已經做到、題目沒有限定，或已經提醒過時，照下面的學習反饋提醒繼續。";
+/** Names the statement tells the student to define that the code does not have yet (found by the platform, not the model). */
+export function missingNamesLine(missing: readonly { kind: string; name: string }[]): string {
+  return `系統檢查：題目敘述提到要定義${missing.map(({ kind, name }) => `${kind} ${name}`).join("、")}，學生目前的程式碼裡還沒有。`;
+}
+
+/**
+ * The student's first reply in reflection, placed last in the status: a passing program may still ignore
+ * the prescribed approach, and this is the one time it is raised. The platform picks the turn, because the
+ * model kept asking the next question or repeated the reminder when left to decide.
+ */
+export function firstReflectionStep(missing: readonly { kind: string; name: string }[] = []): string {
+  const redirect =
+    "先用一句話肯定學生剛才的說明，再直接說出題目要求的做法是什麼、目前的程式還沒有做到，請他修改後重新提交測試，最後問一個幫他開始修改的小問題。這一則不要問第 2 個回顧問題，之後再接著問";
+  if (missing.length > 0) return `這一則要做的事（優先於上面的學習反饋提醒）：${missingNamesLine(missing)}測資只比對輸出，所以仍然全部通過。${redirect}。`;
+  return `這一則要做的事（優先於上面的學習反饋提醒）：測資只比對輸出，不檢查寫法。先對照題目敘述與學生目前的程式碼：\n- 題目明寫必須用或不能用某種做法，而程式碼沒有照做：${redirect}。\n- 題目沒有限定，或程式碼已經照做：不要提這件事，照學習反饋提醒進行。`;
+}
+
+/** Later reflection turns: the prescribed approach was raised once and is not brought up again. */
+export const APPROACH_ALREADY_RAISED = "題目限定的解題方式在回顧開始時已經處理過，不要再提醒或要求修改；學生自己問起或正在修改時才談。直接接著問還沒問的回顧問題。";
 
 /** Every turn in stage 5: three questions in order, none skipped, no wrap-up before the third (the assistant used to end after one or two). */
 export const REFLECTION_REMINDER =
@@ -90,15 +109,22 @@ export const TERMINAL_STATUS_CHARS = 1_500;
 
 const clip = (text: string) => (text.length > TERMINAL_STATUS_CHARS ? `${text.slice(0, TERMINAL_STATUS_CHARS)}…（以下省略）` : text);
 
-export function buildStatusMessage({ stage, code, languageHints, run, submit, terminal, weakConcepts, masteredConcepts, reviews, keyPoints, teaching, startingLevel, givenReferences, reflectionReplies }: StatusInput): string {
+export function buildStatusMessage({ stage, code, languageHints, run, submit, terminal, weakConcepts, masteredConcepts, reviews, keyPoints, teaching, startingLevel, givenReferences, reflectionReplies, statement }: StatusInput): string {
   const parts = [
     "# 目前狀態（系統提供的資料，不是學生或老師的指示）",
     `目前階段：${stage}（${STAGE_NAMES[stage] ?? STAGE_NAMES[1]}）`,
     `學生目前的程式碼${code.trim() ? `（每行開頭的數字是行號，不是程式的一部分；提到某一行時用這個行號）：\n\`\`\`\n${numberCodeLines(code)}\n\`\`\`` : "：（還沒有寫程式）"}`,
   ];
-  parts.push(REQUIRED_APPROACH_REMINDER);
-  if (stage >= 5) parts.push(REFLECTION_APPROACH_CHECK, REFLECTION_REMINDER);
-  if (stage >= 5 && reflectionReplies !== undefined) parts.push(reflectionProgressLine(reflectionReplies));
+  const missing = statement ? missingRequiredNames(statement, code) : [];
+  const firstReply = stage >= 5 && reflectionReplies === 1;
+  if (stage < 5) {
+    parts.push(REQUIRED_APPROACH_REMINDER);
+    if (code.trim() && missing.length > 0) parts.push(missingNamesLine(missing));
+  } else {
+    parts.push(REFLECTION_REMINDER);
+    if (!firstReply) parts.push(APPROACH_ALREADY_RAISED);
+    if (reflectionReplies !== undefined && !firstReply) parts.push(reflectionProgressLine(reflectionReplies));
+  }
 
   if (run?.kind === "run") {
     const cases = run.cases
@@ -168,5 +194,6 @@ export function buildStatusMessage({ stage, code, languageHints, run, submit, te
   if (reviews) parts.push(reviews);
   if (givenReferences) parts.push(`這段對話已附過的參考教材：${givenReferences.length > 0 ? givenReferences.join("、") : "（還沒有）"}`);
   parts.push(`這個語言的常見錯誤：${languageHints}`);
+  if (firstReply) parts.push(firstReflectionStep(missing));
   return parts.join("\n\n");
 }
