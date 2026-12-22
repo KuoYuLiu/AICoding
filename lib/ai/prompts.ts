@@ -71,6 +71,17 @@ export function loadReferenceTemplate(source?: string): string | null {
   return markdown.includes("## 參考教材（課程模式附加）") ? textBlockUnder(markdown, "參考教材（課程模式附加）") : null;
 }
 
+const REQUIRED_APPROACH_HEADING = "題目限定的解題方式（由平台附加）";
+
+/**
+ * How to guide when the statement prescribes the approach (define a class, use while, no built-in sort).
+ * Added by the platform so courses with their own prompt follow it too. Null for an older prompts/assistant.md.
+ */
+export function loadRequiredApproachTemplate(source?: string): string | null {
+  const markdown = assistantMarkdown(source);
+  return markdown.includes(`## ${REQUIRED_APPROACH_HEADING}`) ? textBlockUnder(markdown, REQUIRED_APPROACH_HEADING) : null;
+}
+
 /**
  * English mode (the student chose it in the chat box): added by the platform after the output format,
  * so it wins over a main prompt's (or a teacher's own prompt's) "一律使用繁體中文". Null for an older
@@ -216,8 +227,9 @@ export function buildAssistantSystemPrompt(problem: ProblemForPrompt, course: Co
   const main = course.assistantPrompt || template || loadAssistantTemplate(source);
   const withMode = main.includes("{{作答模式}}") ? main : `${main.trim()}\n\n{{作答模式}}`;
   const filled = applyLanguageTerms(withMode, languageId).replace(/\{\{([^}]+)\}\}/g, (_, key: string) => values[key.trim()] ?? "");
+  const approachBlock = loadRequiredApproachTemplate(source);
   const languageBlock = loadChatLanguageTemplate(course.chatLanguage ?? "zh", source);
   return composeSystemPrompt(
-    `${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}\n${REVIEW_FORMAT[selfStudy ? "on" : "off"]}\n${REFERENCE_FORMAT[references.length > 0 ? "on" : "off"]}${languageBlock ? `\n\n${languageBlock.trim()}` : ""}`,
+    `${filled.trim()}\n\n${OUTPUT_FORMAT_BASE}\n${diagnosisFormat}\n${REVIEW_FORMAT[selfStudy ? "on" : "off"]}\n${REFERENCE_FORMAT[references.length > 0 ? "on" : "off"]}${approachBlock ? `\n\n${approachBlock.trim()}` : ""}${languageBlock ? `\n\n${languageBlock.trim()}` : ""}`,
   );
 }

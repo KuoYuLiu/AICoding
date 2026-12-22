@@ -206,6 +206,7 @@ export async function respond(
     stage: attempt.stage,
     code: attempt.code,
     starterCode: attempt.starterCode,
+    statement: attempt.problem.statement,
     languageHints: language.aiHints,
     run,
     submit,
