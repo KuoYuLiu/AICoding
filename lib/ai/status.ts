@@ -56,6 +56,10 @@ export function numberCodeLines(code: string): string {
   return lines.map((line, index) => `${String(index + 1).padStart(width, " ")} | ${line}`).join("\n");
 }
 
+/** Every turn: passing tests only compares output, so the assistant itself checks the approach the statement prescribes. */
+export const REQUIRED_APPROACH_REMINDER =
+  "題目限定提醒：回覆前先對照題目敘述，看題目有沒有限定解題方式（必須定義的類別或函式、必須使用或不可使用的語法），以及學生的做法與目前的程式碼是否符合。有限定就朝那個方式引導，沒有限定就不要自己加。測資判定只比對輸出，不會檢查這一點。";
+
 /** Every turn in stage 5: three questions in order, none skipped, no wrap-up before the third (the assistant used to end after one or two). */
 export const REFLECTION_REMINDER =
   "學習反饋提醒：三個學習反饋問題依序問，一次一題，三題都要問，不能因為學生解題時說過類似的話就跳過。學生針對問題回答了（即使很簡短）就肯定一句、換下一題，不要延伸追問。學生說「沒有卡住」也算回答了第 2 題，接著問第 3 題。回答是亂碼、照抄題目、與問題無關或只有「不知道」這類一兩個字時，不要說好或稱讚，請他針對問題再回答一次；同一題最多請一次，第二次仍然沒有好好回答就換下一題。三題都問過之前，不要提「結束作答」，也不要說回顧結束。三題都問完後，給一句具體的肯定並提醒學生按「結束作答」，之後不要再提出新問題。";
@@ -88,6 +92,7 @@ export function buildStatusMessage({ stage, code, languageHints, run, submit, te
     `目前階段：${stage}（${STAGE_NAMES[stage] ?? STAGE_NAMES[1]}）`,
     `學生目前的程式碼${code.trim() ? `（每行開頭的數字是行號，不是程式的一部分；提到某一行時用這個行號）：\n\`\`\`\n${numberCodeLines(code)}\n\`\`\`` : "：（還沒有寫程式）"}`,
   ];
+  parts.push(REQUIRED_APPROACH_REMINDER);
   if (stage >= 5) parts.push(REFLECTION_REMINDER);
   if (stage >= 5 && reflectionReplies !== undefined) parts.push(reflectionProgressLine(reflectionReplies));
 

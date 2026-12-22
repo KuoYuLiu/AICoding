@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { PLATFORM_SAFETY_RULES } from "./guards";
 import { buildAssistantSystemPrompt, loadAssistantTemplate } from "./prompts";
-import { buildStatusMessage, numberCodeLines, REFLECTION_REMINDER, reflectionReplies } from "./status";
+import { buildStatusMessage, numberCodeLines, REFLECTION_REMINDER, REQUIRED_APPROACH_REMINDER, reflectionReplies } from "./status";
 
 const problem = {
   statement: "# 從 1 加到 n\n讀入 n，輸出 1 + 2 + … + n。",
@@ -234,6 +235,36 @@ describe("buildStatusMessage", () => {
     const exam = buildAssistantSystemPrompt(problem, { assistantPrompt: "題目：{{題目敘述}}", mode: "EXAM" });
     expect(exam).toContain("作答模式：考試模式");
     expect(exam.indexOf("作答模式：考試模式")).toBeLessThan(exam.indexOf(PLATFORM_SAFETY_RULES));
+  });
+});
+
+describe("approach the problem prescribes", () => {
+  const HEADING = "# 題目限定的解題方式";
+  const classProblem = { ...problem, statement: "請定義類別 `Dog`，方法 `bark()` 回傳 `汪`。" };
+
+  it("is added in every mode, before the safety rules", () => {
+    for (const course of [{ mode: "HOMEWORK" }, { mode: "EXAM" }, { mode: "HOMEWORK", selfStudy: true }, { mode: "HOMEWORK", selfStudy: true, reviewConcept: "類別與物件" }] as const) {
+      const system = buildAssistantSystemPrompt(classProblem, course);
+      expect(system.split(HEADING)).toHaveLength(2);
+      expect(system).toContain("請定義類別 `Dog`");
+      expect(system.indexOf(HEADING)).toBeLessThan(system.indexOf(PLATFORM_SAFETY_RULES));
+      expect(system.endsWith(PLATFORM_SAFETY_RULES)).toBe(true);
+    }
+  });
+
+  it("also applies to a course with its own prompt, and stays before the English block", () => {
+    const custom = buildAssistantSystemPrompt(classProblem, { assistantPrompt: "題目：{{題目敘述}}", chatLanguage: "en" });
+    expect(custom).toContain(HEADING);
+    expect(custom.indexOf(HEADING)).toBeLessThan(custom.indexOf("# 對話語言：英文"));
+  });
+
+  it("is left out for an older prompt file without the block", () => {
+    const source = readFileSync("prompts/assistant.md", "utf8").replace("## 題目限定的解題方式（由平台附加）", "## 其他");
+    expect(buildAssistantSystemPrompt(classProblem, {}, undefined, source)).not.toContain(HEADING);
+  });
+
+  it("is repeated in the status of every turn", () => {
+    for (const stage of [1, 5]) expect(buildStatusMessage({ stage, code: "", languageHints: "", run: null, submit: null })).toContain(REQUIRED_APPROACH_REMINDER);
   });
 });
 
