@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CodeRunner, RunResult } from "@/lib/runner";
 
 const db = vi.hoisted(() => ({
-  problem: { create: vi.fn(), updateMany: vi.fn(), findFirst: vi.fn(), delete: vi.fn() },
+  problem: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn(), findFirst: vi.fn(), delete: vi.fn() },
   testCase: { createMany: vi.fn(), deleteMany: vi.fn() },
   $transaction: vi.fn(),
 }));
@@ -183,20 +183,37 @@ describe("saving", () => {
     await createProblem({ ...input, concepts: ["debugging"], difficulty: 3 }, "teacher-1");
     expect(db.problem.create.mock.calls[0][0].data.concepts).toEqual(["debugging"]);
     expect(db.problem.create.mock.calls[0][0].data.difficulty).toBe(3);
-    db.problem.updateMany.mockResolvedValueOnce({ count: 1 });
-    await updateProblem("p1", { ...input, concepts: ["lists", "functions"] }, "teacher-1");
-    expect(db.problem.updateMany.mock.calls[0][0].data.concepts).toEqual(["lists", "functions"]);
+    db.problem.findUnique.mockResolvedValueOnce({ authorId: "teacher-1", slug: "t-abc", concepts: [] });
+    await updateProblem("p1", { ...input, concepts: ["lists", "functions"] }, { id: "teacher-1", role: "TEACHER" });
+    expect(db.problem.update.mock.calls[0][0].data.concepts).toEqual(["lists", "functions"]);
   });
 
   it("updates only the author's own problem", async () => {
-    db.problem.updateMany.mockResolvedValueOnce({ count: 0 });
-    expect(await updateProblem("p1", input, "someone-else")).toEqual({ ok: false, reason: "not_found" });
-    expect(db.problem.updateMany.mock.calls[0][0].where).toEqual({ id: "p1", authorId: "someone-else" });
+    db.problem.findUnique.mockResolvedValue({ authorId: "teacher-1", slug: "t-abc", concepts: [] });
+    expect(await updateProblem("p1", input, { id: "someone-else", role: "TEACHER" })).toEqual({ ok: false, reason: "not_found" });
     expect(db.testCase.deleteMany).not.toHaveBeenCalled();
 
-    db.problem.updateMany.mockResolvedValueOnce({ count: 1 });
-    expect(await updateProblem("p1", input, "teacher-1")).toEqual({ ok: true });
+    expect(await updateProblem("p1", input, { id: "teacher-1", role: "TEACHER" })).toEqual({ ok: true });
+    expect(db.problem.update.mock.calls[0][0].data).not.toHaveProperty("editedAt");
     expect(db.testCase.deleteMany).toHaveBeenCalledWith({ where: { problemId: "p1" } });
+  });
+
+  it("lets an administrator edit a built-in problem, keeping its main knowledge point and marking it edited", async () => {
+    const builtIn = { authorId: null, slug: "py-dicts-15", concepts: ["dicts", "loops"] };
+    db.problem.findUnique.mockResolvedValue(builtIn);
+    expect(await updateProblem("p1", input, { id: "teacher-1", role: "TEACHER" })).toEqual({ ok: false, reason: "not_found" });
+    expect(db.problem.update).not.toHaveBeenCalled();
+    expect(await updateProblem("p1", { ...input, concepts: ["loops", "dicts"] }, { id: "admin-1", role: "ADMIN" })).toEqual({ ok: true });
+    const { data } = db.problem.update.mock.calls[0][0];
+    expect(data.concepts).toEqual(["dicts", "loops"]);
+    expect(data.editedAt).toBeInstanceOf(Date);
+    expect(data).not.toHaveProperty("authorId");
+  });
+
+  it("does not take a problem whose author's account is gone for a built-in one", async () => {
+    db.problem.findUnique.mockResolvedValue({ authorId: null, slug: "t-abc", concepts: [] });
+    expect(await updateProblem("p1", input, { id: "admin-1", role: "ADMIN" })).toEqual({ ok: true });
+    expect(db.problem.update.mock.calls[0][0].data).not.toHaveProperty("editedAt");
   });
 
   it("deletes only an unused problem of the author", async () => {

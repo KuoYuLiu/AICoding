@@ -4,17 +4,17 @@ import { checkProblemRequest } from "@/lib/problems/save-route";
 
 export const maxDuration = 120;
 
-const NOT_FOUND = () => Response.json({ error: "找不到這個題目，或你不是出題者" }, { status: 404 });
+const NOT_FOUND = () => Response.json({ error: "找不到這個題目，或你沒有權限修改" }, { status: 404 });
 
-/** The author updates their problem; the reference solution must pass every case again. */
+/** The author (or an administrator, for any problem) updates it; the reference solution must pass every case again. */
 export async function PUT(request: Request, context: RouteContext<"/api/teacher/problems/[id]">) {
   const check = await teacherFromRequest();
   if (!check.ok) return check.response;
   const { id } = await context.params;
-  if (!(await getEditableProblem(id, check.teacher.id))) return NOT_FOUND();
+  if (!(await getEditableProblem(id, check.teacher))) return NOT_FOUND();
   const checked = await checkProblemRequest(request);
   if (!checked.ok) return checked.response;
-  const result = await updateProblem(id, checked.input, check.teacher.id);
+  const result = await updateProblem(id, checked.input, check.teacher);
   return result.ok ? Response.json({ ok: true, results: checked.results }) : NOT_FOUND();
 }
 
