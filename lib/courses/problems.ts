@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import type { AssignmentMode, AttemptStatus } from "@/lib/generated/prisma/enums";
-import { assignmentState, type AssignmentState } from "./assignments";
+import { assignmentState, newestFirst, type AssignmentState } from "./assignments";
 
 // ---------------------------------------------------------------- student
 
@@ -134,16 +134,6 @@ export async function listStudentCourses(userId: string, now: Date = new Date(),
       };
     })),
   }));
-}
-
-/** When an assignment opens: its start time, or when it was created if it has none (open from the start). */
-function openedAt(assignment: { startsAt: Date | null; createdAt: Date }): number {
-  return (assignment.startsAt ?? assignment.createdAt).getTime();
-}
-
-/** Newest first, by when each assignment opens; ties keep the newer one created first. */
-export function newestFirst<T extends { startsAt: Date | null; createdAt: Date }>(assignments: T[]): T[] {
-  return [...assignments].sort((a, b) => openedAt(b) - openedAt(a) || b.createdAt.getTime() - a.createdAt.getTime());
 }
 
 /** Expands the first (newest) assignment the student can already open; upcoming ones have nothing to show. */
