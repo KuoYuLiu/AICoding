@@ -12,6 +12,7 @@ export const PROBLEM_LIMITS = {
   statement: 20_000,
   variationHint: 300,
   solution: 20_000,
+  starterCode: 5_000,
   samples: { min: 1, max: 10 },
   hidden: { min: 1, max: 30 },
   caseChars: 10_000,
@@ -28,6 +29,8 @@ export interface ProblemInput {
   statement: string;
   variationHint: string | null;
   referenceSolution: string;
+  /** What the student's editor starts with; "" for an empty editor, null to take it from the statement. */
+  starterCode: string | null;
   samples: CaseInput[];
   hidden: CaseInput[];
   /** Knowledge points the author chose, in catalog order. Empty: tagged from the reference solution. */
@@ -87,6 +90,9 @@ export function parseProblemInput(body: unknown): Parsed {
   if (variationHint.length > PROBLEM_LIMITS.variationHint) return { ok: false, error: `變化題提示最多 ${PROBLEM_LIMITS.variationHint} 字` };
   if (!referenceSolution.trim()) return { ok: false, error: "請輸入參考解答" };
   if (referenceSolution.length > PROBLEM_LIMITS.solution) return { ok: false, error: `參考解答最多 ${PROBLEM_LIMITS.solution.toLocaleString("en-US")} 字` };
+  const starterCode = typeof data.starterCode === "string" ? (text("starterCode").trim() ? `${text("starterCode").trimEnd()}\n` : "") : null;
+  if (starterCode && starterCode.length > PROBLEM_LIMITS.starterCode) return { ok: false, error: `預設程式碼最多 ${PROBLEM_LIMITS.starterCode.toLocaleString("en-US")} 字` };
+  if (starterCode && starterCode.trim() === referenceSolution.trim()) return { ok: false, error: "預設程式碼和參考解答相同，學生一打開就會看到答案" };
   const samples = parseCases(data.samples, "範例測資", PROBLEM_LIMITS.samples);
   if (typeof samples === "string") return { ok: false, error: samples };
   const hidden = parseCases(data.hidden, "隱藏測資", PROBLEM_LIMITS.hidden);
@@ -96,7 +102,7 @@ export function parseProblemInput(body: unknown): Parsed {
   const difficulty = parseDifficulty(data.difficulty);
   if (difficulty === "invalid") return { ok: false, error: "難易度要是 1 到 5 顆星" };
 
-  return { ok: true, value: { title, languageId, statement, variationHint: variationHint || null, referenceSolution, samples, hidden, concepts, difficulty } };
+  return { ok: true, value: { title, languageId, statement, variationHint: variationHint || null, referenceSolution, starterCode, samples, hidden, concepts, difficulty } };
 }
 
 /** Test cases in the stored order and naming the seed uses: sample-01…, secret-01…. */
@@ -148,6 +154,7 @@ function problemData(input: ProblemInput) {
     languageId: input.languageId,
     referenceSolution: input.referenceSolution,
     variationHint: input.variationHint,
+    starterCode: input.starterCode,
     difficulty: input.difficulty,
     // The author's choice; none chosen: from the reference solution, as for problems seeded without a concepts list.
     concepts: input.concepts.length > 0 ? input.concepts : detectConcepts(input.languageId, input.referenceSolution),
@@ -315,6 +322,7 @@ export async function getEditableProblem(id: string, authorId: string): Promise<
       statement: true,
       variationHint: true,
       referenceSolution: true,
+      starterCode: true,
       concepts: true,
       difficulty: true,
       testCases: { orderBy: { order: "asc" }, select: { input: true, expectedOutput: true, hidden: true } },
@@ -331,6 +339,7 @@ export async function getEditableProblem(id: string, authorId: string): Promise<
     statement: problem.statement,
     variationHint: problem.variationHint,
     referenceSolution: problem.referenceSolution,
+    starterCode: problem.starterCode,
     samples: cases(false),
     hidden: cases(true),
     concepts: orderConceptIds(problem.languageId, problem.concepts),

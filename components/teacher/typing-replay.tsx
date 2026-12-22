@@ -28,8 +28,8 @@ function describe(step: ReplayStep): string {
  * Plays back how the student typed the code: step by step, at real speed (long pauses shortened), or
  * by dragging the slider. The last change is highlighted; likely-pasted steps are marked.
  */
-export function TypingReplay({ steps, matches }: { steps: ReplayStep[]; matches: boolean }) {
-  const marks = useMemo(() => checkpoints(steps), [steps]);
+export function TypingReplay({ steps, matches, starterCode = "" }: { steps: ReplayStep[]; matches: boolean; starterCode?: string }) {
+  const marks = useMemo(() => checkpoints(steps, undefined, starterCode), [steps, starterCode]);
   const times = useMemo(() => playbackTimes(steps), [steps]);
   const flagged = useMemo(() => steps.flatMap((step, index) => (step.f ? [index + 1] : [])), [steps]);
   const [count, setCount] = useState(steps.length);

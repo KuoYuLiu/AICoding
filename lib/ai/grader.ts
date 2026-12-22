@@ -50,6 +50,8 @@ export interface GradingRecord {
   languageId?: string;
   statement: string;
   finalCode: string;
+  /** The problem's starter code the platform put in the editor; null or missing: none. */
+  starterCode?: string | null;
   /** Oldest first. Student identity is never part of this. */
   messages: { role: "STUDENT" | "ASSISTANT"; content: string; stage?: number }[];
   latestRun: RunView | null;
@@ -74,7 +76,14 @@ export interface GradingReview {
   completed: boolean;
   submit: { passed: number; total: number } | null;
   finalCode: string;
+  starterCode?: string | null;
   messages: { role: "STUDENT" | "ASSISTANT"; content: string; stage?: number }[];
+}
+
+/** After the final code: what the problem handed out, so it is not taken as the student's own work. */
+function starterNote(starterCode: string | null | undefined): string {
+  if (!starterCode?.trim()) return "";
+  return `\n題目提供的預設程式碼（由系統帶入，不是學生寫的；評分只看學生新增與修改的部分）：\n\`\`\`\n${starterCode.trimEnd()}\n\`\`\``;
 }
 
 /** The review problems for the grader: knowledge point, outcome, code and conversation (student identity never included). */
@@ -83,7 +92,7 @@ export function formatReviews(reviews: GradingReview[]): string {
     .map((review, index) => {
       const outcome = review.completed ? "已完成（通過全部隱藏測資）" : `沒有完成（${review.submit ? `隱藏測資 ${review.submit.passed}/${review.submit.total} 通過` : "沒有提交"}）`;
       const code = review.finalCode.trim() ? `\n\`\`\`\n${review.finalCode}\n\`\`\`` : "（空白）";
-      return `## 複習題 ${index + 1}：${review.title}（練習 ${review.conceptName}）\n結果：${outcome}\n最終程式碼：${code}\n對話：\n<review-transcript>\n${formatTranscript(review.messages)}\n</review-transcript>`;
+      return `## 複習題 ${index + 1}：${review.title}（練習 ${review.conceptName}）\n結果：${outcome}\n最終程式碼：${code}${starterNote(review.starterCode)}\n對話：\n<review-transcript>\n${formatTranscript(review.messages)}\n</review-transcript>`;
     })
     .join("\n\n");
 }
@@ -170,7 +179,7 @@ export function buildGraderPrompt(record: GradingRecord, loaded = loadGraderTemp
     評量尺規: loaded.rubric,
     題目敘述: record.statement.trim(),
     測資結果摘要: formatTestSummary(record),
-    最終程式碼: record.finalCode.trim() ? `\n\`\`\`\n${record.finalCode}\n\`\`\`` : "（空白）",
+    最終程式碼: `${record.finalCode.trim() ? `\n\`\`\`\n${record.finalCode}\n\`\`\`` : "（空白）"}${starterNote(record.starterCode)}`,
     對話紀錄: `\n<transcript>\n${formatTranscript(record.messages)}\n</transcript>`,
     編輯歷程摘要: `\n${formatEditSummary(record)}`,
     老師意見: record.teacherNote?.trim() || "（無）",
@@ -351,6 +360,7 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
     where: { id: attemptId },
     select: {
       code: true,
+      starterCode: true,
       status: true,
       startedAt: true,
       finishedAt: true,
@@ -364,6 +374,7 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
         select: {
           status: true,
           code: true,
+          starterCode: true,
           reviewConceptId: true,
           problem: { select: { title: true, languageId: true } },
           messages: { orderBy: { createdAt: "asc" }, select: { role: true, content: true } },
@@ -382,6 +393,7 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
     languageId: attempt.problem.languageId,
     statement: attempt.problem.statement,
     finalCode: attempt.code,
+    starterCode: attempt.starterCode,
     messages: attempt.messages,
     latestRun: latest("run"),
     latestSubmit: latest("submit"),
@@ -399,6 +411,7 @@ export async function loadGradingRecord(attemptId: string, teacherNote: string |
       completed: review.status === "COMPLETED",
       submit: review.runs[0] ? { passed: review.runs[0].passedCount, total: review.runs[0].totalCount } : null,
       finalCode: review.code,
+      starterCode: review.starterCode,
       messages: review.messages,
     })),
   };

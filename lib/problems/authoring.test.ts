@@ -36,6 +36,19 @@ describe("parseProblemInput", () => {
     expect(parsed.value.samples).toEqual([{ input: "1\n", output: "2\n" }]);
   });
 
+  it("keeps the starter code: null follows the statement, blank means an empty editor", () => {
+    const starter = (starterCode?: unknown) => {
+      const parsed = parseProblemInput({ ...valid, starterCode });
+      return parsed.ok ? parsed.value.starterCode : parsed.error;
+    };
+    expect(starter()).toBeNull();
+    expect(starter(null)).toBeNull();
+    expect(starter("  \n")).toBe("");
+    expect(starter("  n = 0\r\n\r\n")).toBe("  n = 0\n");
+    expect(starter("print(int(input()) * 2)")).toBe("預設程式碼和參考解答相同，學生一打開就會看到答案");
+    expect(starter("x".repeat(5_001))).toBe("預設程式碼最多 5,000 字");
+  });
+
   it.each([
     [{ title: "" }, "請輸入題目名稱"],
     [{ languageId: "cobol" }, "請選擇程式語言"],

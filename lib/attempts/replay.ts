@@ -1,7 +1,8 @@
 /**
  * Replaying how a student typed their code, for the teacher (components/teacher/typing-replay.tsx).
  * The editor saves each change with where it happened (`EditEvent.offset`) and what it put there
- * (`EditEvent.text`); applied in order from empty they rebuild the code step by step. Records saved
+ * (`EditEvent.text`); applied in order from what the editor started with
+ * (empty, or the problem's starter code) they rebuild the code step by step. Records saved
  * before this existed only have the counts, which still give the typing statistics.
  */
 
@@ -53,7 +54,7 @@ export function applyStep(code: string, step: Pick<ReplayStep, "o" | "d" | "x">)
 const changesText = (edit: StoredEdit) => edit.insertedChars > 0 || edit.deletedChars > 0;
 
 /** The replay of the editor's changes, checked against the code the student ended with. */
-export function buildReplay(edits: StoredEdit[], finalCode: string): Replay {
+export function buildReplay(edits: StoredEdit[], finalCode: string, starterCode = ""): Replay {
   const editor = edits.filter((edit) => edit.source === "editor" && changesText(edit));
   if (editor.length === 0) return { status: "none" };
   if (editor.some((edit) => edit.offset === null || edit.text === null)) return { status: "partial" };
@@ -66,14 +67,14 @@ export function buildReplay(edits: StoredEdit[], finalCode: string): Replay {
     k: edit.kind,
     f: edit.flagged,
   }));
-  const rebuilt = steps.reduce(applyStep, "");
+  const rebuilt = steps.reduce(applyStep, starterCode);
   return { status: "ok", startedAt: editor[0].createdAt.toISOString(), steps, matches: rebuilt === finalCode };
 }
 
 /** Code after every `every` steps, so jumping around the replay does not rebuild from the start. */
-export function checkpoints(steps: ReplayStep[], every = 200): string[] {
-  const list = [""];
-  let code = "";
+export function checkpoints(steps: ReplayStep[], every = 200, starterCode = ""): string[] {
+  const list = [starterCode];
+  let code = starterCode;
   steps.forEach((step, index) => {
     code = applyStep(code, step);
     if ((index + 1) % every === 0) list.push(code);

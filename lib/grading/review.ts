@@ -386,6 +386,7 @@ export async function getReviewDetail(attemptId: string, viewer: StaffViewer) {
       courseId: true,
       course: { select: { id: true, name: true, ownerId: true } },
       code: true,
+      starterCode: true,
       startedAt: true,
       finishedAt: true,
       leaveCount: true,

@@ -58,6 +58,11 @@ const goodValue = () => ({
 });
 
 describe("grader prompt", () => {
+  it("tells the grader which code came with the problem", () => {
+    expect(buildGraderPrompt({ ...record, starterCode: "n = 0\n" })).toContain("不是學生寫的；評分只看學生新增與修改的部分）：\n```\nn = 0\n```");
+    expect(buildGraderPrompt(record)).not.toContain("題目提供的預設程式碼");
+  });
+
   it("reads the template and rubric from prompts/grader.md", () => {
     const { template, rubric } = loadGraderTemplate();
     expect(template).toContain("{{對話紀錄}}");
