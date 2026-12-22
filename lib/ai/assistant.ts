@@ -204,6 +204,7 @@ export async function respond(
   const status = buildStatusMessage({
     stage: attempt.stage,
     code: attempt.code,
+    statement: attempt.problem.statement,
     languageHints: language.aiHints,
     run,
     submit,
