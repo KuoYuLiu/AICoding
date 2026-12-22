@@ -3,8 +3,12 @@
 export const PLATFORM_OPTIONS = [
   { value: "coding", label: "程式問思" },
   { value: "logic", label: "邏輯問思" },
-  { value: "both", label: "兩者都想了解" },
+  { value: "think", label: "思辨問思" },
+  { value: "several", label: "多個平台都想了解" },
 ] as const;
+
+/** Labels of values the form no longer offers but older requests still hold. */
+const RETIRED_PLATFORM_LABELS: Record<string, string> = { both: "程式問思與邏輯問思" };
 
 export const STUDENT_COUNT_OPTIONS = [
   { value: "under50", label: "50 人以下" },
@@ -84,7 +88,7 @@ export function parseTrialRequest(body: unknown): ParseResult {
 }
 
 export function platformLabel(value: string): string {
-  return PLATFORM_OPTIONS.find((option) => option.value === value)?.label ?? value;
+  return PLATFORM_OPTIONS.find((option) => option.value === value)?.label ?? RETIRED_PLATFORM_LABELS[value] ?? value;
 }
 
 export function studentCountLabel(value: string): string {

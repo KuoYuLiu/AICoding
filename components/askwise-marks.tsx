@@ -66,3 +66,21 @@ export function LogicMark({ size = 40, label, className }: MarkProps) {
     </svg>
   );
 }
+
+/** 思辨問思: a blue question mark in the middle (as on think.ai-learning.com.tw). */
+export function ThinkMark({ size = 40, label, className }: MarkProps) {
+  return (
+    <svg {...svgProps(size, label, className)}>
+      <Ring />
+      <path
+        d="M49 50 q0-11 10-11 t10 10 q0 6-6 9 q-4 2-4 7"
+        fill="none"
+        stroke="#2446E0"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="59" cy="76" r="4.6" fill="#2446E0" />
+    </svg>
+  );
+}

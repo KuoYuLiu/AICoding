@@ -9,9 +9,16 @@ export const PORTAL_ORIGIN = "https://ai-learning.com.tw";
 export const PORTAL_HOSTS = ["ai-learning.com.tw", "www.ai-learning.com.tw"];
 export const PORTAL_PATH = "/portal";
 
-/** Paths the portal domain serves itself: its page, its icon, and the daily cron (Vercel calls it there). */
+/**
+ * Paths the portal domain serves itself: its page, its icon and pictures (public/portal/), the trial
+ * request API, and the daily cron (Vercel calls it there).
+ */
 const PORTAL_OWN_PATHS = [PORTAL_PATH, "/askwise-icon.svg", "/api/trial-requests"];
-const PORTAL_OWN_PREFIXES = ["/_next/", "/api/cron/"];
+const PORTAL_OWN_PREFIXES = ["/_next/", "/api/cron/", `${PORTAL_PATH}/`];
+
+/** The other AI 問思學院 sites, linked from the portal. */
+export const LOGIC_ORIGIN = "https://logic.ai-learning.com.tw";
+export const THINK_ORIGIN = "https://think.ai-learning.com.tw";
 
 export type SiteRoute = { kind: "rewrite"; pathname: string } | { kind: "redirect"; url: string } | null;
 
