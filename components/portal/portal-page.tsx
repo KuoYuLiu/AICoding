@@ -102,7 +102,7 @@ const STEPS = [
 ];
 
 const FAQ = [
-  { q: "這些平台要一起用嗎？", a: "不用。每個平台各自獨立，可以只用其中一個，也可以依「思辨 → 邏輯 → 程式」的順序串成一條學習路徑。" },
+  { q: "這些平台要一起用嗎？", a: "不用。每個平台各自獨立，沒有先後順序，依課程需要選用其中一個或同時使用多個。" },
   { q: "思辨問思需要學生帳號嗎？", a: "不需要。老師在後台開場次，學生用手機掃 QR Code 或輸入 4 位數代碼加入，只填暱稱。" },
   { q: "學生會不會從 AI 助理拿到答案？", a: "程式問思的 AI 助理只提問與提示。回覆送出前會檢查是否有過長的程式碼，或與參考解答太接近，有的話要求重寫。" },
   { q: "AI 評分可以直接當成績嗎？", a: "預設要老師確認才公佈。老師也可以為作業開啟直接套用，遇到分數過高或過低、疑似貼上等情況仍會留給老師審核。" },
@@ -166,7 +166,7 @@ export function PortalPage() {
                 不替學生寫答案
               </h1>
               <p className="max-w-[34em] text-[17px] leading-[1.9] text-[#dcdcec]">
-                從認識 AI、學會邏輯，到自己寫出程式：每個平台都用提問引導學生自己想，老師看得到學生怎麼想、在哪裡卡住。
+                AI 素養、邏輯思維、程式設計：每個平台都用提問引導學生自己想，老師看得到學生怎麼想、在哪裡卡住。
               </p>
               <div className="mt-1 flex flex-wrap gap-3">
                 <a href="#apply" className="inline-flex min-h-12 items-center rounded-xl bg-[#FFCC1F] px-6 text-base font-bold text-[#1e2a44] hover:brightness-105">
@@ -203,13 +203,13 @@ export function PortalPage() {
         <Section id="platforms" label="問思學院的學習平台">
           <Heading
             kicker="Platforms"
-            title="一條學習路徑，多個學習平台"
-            lead="先學會和 AI 相處，再學會電腦怎麼想，最後自己寫出程式。每個平台可以單獨使用，也可以依序串成一門課的學習路徑。"
+            title="依課程需要，選用學習平台"
+            lead="AI 素養、邏輯思維、程式設計，每個平台各自獨立、沒有先後順序，依課程需要選用一個或同時使用多個。"
           />
           <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {PLATFORMS.map((platform, index) => (
+            {PLATFORMS.map((platform) => (
               <li key={platform.id} className="flex">
-                <PlatformCard platform={platform} step={index + 1} />
+                <PlatformCard platform={platform} />
               </li>
             ))}
           </ol>
@@ -397,7 +397,7 @@ function HeroTile({ platform, className, sizes }: { platform: Platform; classNam
   );
 }
 
-function PlatformCard({ platform, step }: { platform: Platform; step: number }) {
+function PlatformCard({ platform }: { platform: Platform }) {
   return (
     <a
       href={platform.href}
@@ -406,9 +406,6 @@ function PlatformCard({ platform, step }: { platform: Platform; step: number }) 
     >
       <div aria-hidden className="relative aspect-[16/9] overflow-hidden">
         <Art platform={platform} sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw" />
-        <span className={`${LATIN} absolute top-3 left-3 rounded-full bg-black/55 px-3 py-1 text-xs font-black tracking-[0.15em] text-white`}>
-          STEP {String(step).padStart(2, "0")}
-        </span>
       </div>
       <div className="flex flex-1 flex-col gap-4 p-6">
         <div className="flex items-center gap-3">
@@ -428,7 +425,7 @@ function PlatformCard({ platform, step }: { platform: Platform; step: number }) 
         </div>
         <p className="flex items-center gap-2 text-[15px] font-bold">
           <span aria-hidden className="size-2.5 flex-none rounded-full" style={{ background: platform.color }} />
-          {platform.stage}・{platform.compare.audience}
+          適合{platform.compare.audience}
         </p>
         <p className="text-[15px] leading-[1.85]">{platform.body}</p>
         <dl className="grid grid-cols-3 gap-2">

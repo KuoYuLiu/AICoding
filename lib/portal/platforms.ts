@@ -1,7 +1,8 @@
 import { APP_ORIGIN, LOGIC_ORIGIN, THINK_ORIGIN } from "@/lib/site";
 
 /**
- * The AI 問思學院 platforms shown on the portal, in learning-path order. The portal's hero, cards,
+ * The AI 問思學院 platforms shown on the portal. They are independent and have no order: schools pick
+ * whichever fit their courses (the user said so). The portal's hero, cards,
  * comparison table and footer are all drawn from this list, so a new platform is one more entry
  * here (plus its mark in components/askwise-marks.tsx and a picture in public/portal/).
  * Facts come from each platform's own site; keep them to what that site says.
@@ -21,7 +22,6 @@ export type Platform = {
   name: string;
   en: string;
   subtitle: string;
-  stage: string;
   body: string;
   stats: { value: string; label: string }[];
   tags: string[];
@@ -45,7 +45,6 @@ export const PLATFORMS: Platform[] = [
     name: "思辨問思",
     en: "ThinkWise",
     subtitle: "AI 素養與倫理・think.ai-learning.com.tw",
-    stage: "先學會和 AI 相處",
     body: "「思考不外包 THINK QUEST」：用手機闖關打怪，在情境題裡練習不外包作業、查證 AI、保護個資與誠實引用，再進一步看穿偏見與深偽、負責任地使用 AI。",
     stats: [
       { value: "4", label: "章" },
@@ -69,7 +68,6 @@ export const PLATFORMS: Platform[] = [
     name: "邏輯問思",
     en: "LogicWise",
     subtitle: "邏輯思維・logic.ai-learning.com.tw",
-    stage: "再學會電腦怎麼想",
     body: "「宜境・邏輯召喚師」：不用先會寫程式。學生帶著召喚獸夥伴在世界地圖上一章章闖關、打倒關主；同一段程式用積木、虛擬碼與 Python 並排，逐步執行看清楚電腦做了什麼。",
     stats: [
       { value: "9", label: "章主線" },
@@ -93,7 +91,6 @@ export const PLATFORMS: Platform[] = [
     name: "程式問思",
     en: "CodeWise",
     subtitle: "程式設計・coding.ai-learning.com.tw",
-    stage: "最後自己寫出程式",
     body: "學生在網頁上寫程式解題，AI 助理用提問引導、不給答案；作答結束後 AI 依五個面向評量思考過程，老師確認後公佈。支援作業、考試、自學模式與知識點學習地圖。",
     stats: [
       { value: "5", label: "種程式語言" },
