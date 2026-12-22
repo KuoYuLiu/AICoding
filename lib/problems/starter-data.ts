@@ -24,14 +24,14 @@ const isNumber = (value: string) => /^-?\d+(\.\d+)?$/.test(value);
 const isPlainNumber = (value: string) => isNumber(value) && !/^-?0\d/.test(value);
 const quote = (value: string) => JSON.stringify(value);
 
-/** Items on lines of at most about 88 characters. */
+/** Items on lines of at most about 60 characters, which fit the editor column on a laptop. */
 function wrapped(open: string, items: string[], close: string, indent = "    "): string {
   const single = `${open}${items.join(", ")}${close}`;
-  if (single.length <= 88) return single;
+  if (single.length <= 60) return single;
   const lines: string[] = [];
   let line = "";
   for (const item of items) {
-    if (line && indent.length + line.length + item.length + 3 > 88) {
+    if (line && indent.length + line.length + item.length + 3 > 60) {
       lines.push(line);
       line = "";
     }
