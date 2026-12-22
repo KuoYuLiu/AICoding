@@ -15,12 +15,16 @@ const recheck = process.argv.includes("--recheck");
 const PROBLEM_CONCURRENCY = 3;
 
 async function main() {
-  const problems = loadAllProblemPackages(path.join(process.cwd(), "problems"));
+  const packages = loadAllProblemPackages(path.join(process.cwd(), "problems"));
   const runner = skipVerify ? null : createRunner();
   const db = getDb();
 
   // Verify a few problems at a time, then save them one by one in folder order so the bank lists them in order.
   const saved = await loadSavedProblems(db);
+  // Built-in problems an administrator changed on the site keep that version.
+  const edited = new Set((await db.problem.findMany({ where: { editedAt: { not: null } }, select: { slug: true } })).map((row) => row.slug));
+  const problems = packages.filter((problem) => !edited.has(problem.slug));
+  for (const problem of packages) if (edited.has(problem.slug)) console.log(`- ${problem.slug}: edited on the site, left as it is`);
   const verified = new Set<string>();
   let next = 0;
   const worker = async () => {

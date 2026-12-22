@@ -23,7 +23,7 @@ const SAVED: Record<string, string> = { created: "題目已通過驗證並加入
 
 async function Bank({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireTeacher();
-  const [all, params] = await Promise.all([listBank(user.id), searchParams]);
+  const [all, params] = await Promise.all([listBank(user), searchParams]);
   const filter = parseBankFilter(params);
   const problems = filterBank(all, filter);
   const sort = parseBankSort(params.sort);
@@ -52,7 +52,7 @@ async function Bank({ searchParams }: { searchParams: Promise<Record<string, str
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">題庫</h1>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">所有老師共用。任何老師都可以新增題目；只有出題者可以修改或刪除自己的題目。</p>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">所有老師共用。任何老師都可以新增題目；{user.role === "ADMIN" ? "你是系統管理者，可以編輯所有題目；其他老師只能修改自己出的題目。" : "只有出題者可以修改或刪除自己的題目，內建題目由系統管理者修改。"}</p>
           </div>
           <Link
             href="/teacher/problems/new"
@@ -129,7 +129,7 @@ function ProblemRows({ problems, highlighted }: { problems: BankProblem[]; highl
             <p className="mt-0.5 text-sm text-zinc-500">
               {[
                 problem.languageName,
-                problem.mine ? "我出的題" : problem.authorName ? `出題：${problem.authorName}` : "內建題目",
+                problem.mine ? "我出的題" : problem.authorName ? `出題：${problem.authorName}` : problem.edited ? "內建題目（已修改）" : "內建題目",
                 `範例 ${problem.samples} 筆、隱藏 ${problem.hidden} 筆`,
                 problem.courses > 0 ? `${problem.courses} 門課使用` : "尚未指派",
               ].join(" · ")}
@@ -155,7 +155,7 @@ function ProblemRows({ problems, highlighted }: { problems: BankProblem[]; highl
             <Link href={`/problems/${problem.slug}`} className={link} aria-label={`預覽「${problem.title}」`}>
               預覽
             </Link>
-            {problem.mine && (
+            {problem.canEdit && (
               <Link href={`/teacher/problems/${problem.id}/edit`} className={link} aria-label={`編輯「${problem.title}」`}>
                 編輯
               </Link>
