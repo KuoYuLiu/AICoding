@@ -4,18 +4,19 @@ import { E2E_COURSE, E2E_STUDENT } from "./users";
 
 const SLUG = "py-debugging-03";
 const URL = `/courses/${E2E_COURSE.id}/problems/${SLUG}`;
+const MORSE = "py-dicts-15";
 const SHOTS = process.env.SCREENSHOT_DIR;
 
 test.describe.configure({ mode: "serial" });
 test.beforeAll(async () => {
   await resetStudentAttempts(E2E_STUDENT.id);
   await withDb((db) =>
-    db.query(`INSERT INTO "CourseProblem" ("courseId", "problemId", "assignmentId") SELECT $1, id, $1 || '-a' FROM "Problem" WHERE slug = $2 ON CONFLICT DO NOTHING`, [E2E_COURSE.id, SLUG]),
+    db.query(`INSERT INTO "CourseProblem" ("courseId", "problemId", "assignmentId") SELECT $1, id, $1 || '-a' FROM "Problem" WHERE slug = ANY($2) ON CONFLICT DO NOTHING`, [E2E_COURSE.id, [SLUG, MORSE]]),
   );
 });
 test.afterAll(async () => {
   await resetStudentAttempts(E2E_STUDENT.id);
-  await withDb((db) => db.query(`DELETE FROM "CourseProblem" WHERE "courseId" = $1 AND "problemId" = (SELECT id FROM "Problem" WHERE slug = $2)`, [E2E_COURSE.id, SLUG]));
+  await withDb((db) => db.query(`DELETE FROM "CourseProblem" WHERE "courseId" = $1 AND "problemId" IN (SELECT id FROM "Problem" WHERE slug = ANY($2))`, [E2E_COURSE.id, [SLUG, MORSE]]));
 });
 
 test("the problem's code is in the editor, is not taken for a paste, and never replaces the student's code", async ({ signedIn: page }) => {
@@ -45,6 +46,13 @@ test("the problem's code is in the editor, is not taken for a paste, and never r
   await page.reload();
   await expect(page.locator(".monaco-editor .view-lines")).toBeVisible();
   await expect.poll(async () => (await editorText(page)).trim()).toBe("");
+});
+
+test("a table given in the statement is in the editor as a dictionary", async ({ signedIn: page }) => {
+  await page.goto(`/courses/${E2E_COURSE.id}/problems/${MORSE}`);
+  await expect.poll(() => editorText(page)).toContain('"A": ".-", "B": "-..."');
+  await expect(page.getByTestId("blocked-toast")).toHaveCount(0);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/student-morse.png` });
 });
 
 test("the problem form takes the starter code from the statement until the teacher writes their own", async ({ teacher }) => {
