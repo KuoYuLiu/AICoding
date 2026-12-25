@@ -1,4 +1,4 @@
-import { APP_ORIGIN, LOGIC_ORIGIN, THINK_ORIGIN } from "@/lib/site";
+import { APP_ORIGIN, LOGIC_ORIGIN, NIHONGO_ORIGIN, THINK_ORIGIN } from "@/lib/site";
 
 /**
  * The AI 問思學院 platforms shown on the portal. They are independent and have no order: schools pick
@@ -32,8 +32,8 @@ export type Platform = {
 export const COMPARE_ROWS: { key: CompareKey; label: string }[] = [
   { key: "audience", label: "適合對象" },
   { key: "subject", label: "學什麼" },
-  { key: "format", label: "上課方式" },
-  { key: "joining", label: "學生怎麼加入" },
+  { key: "format", label: "學習方式" },
+  { key: "joining", label: "怎麼開始" },
   { key: "time", label: "建議時數" },
 ];
 
@@ -45,19 +45,19 @@ export const PLATFORMS: Platform[] = [
     name: "思辨問思",
     en: "ThinkWise",
     subtitle: "AI 素養與倫理・think.ai-learning.com.tw",
-    body: "「思考不外包 THINK QUEST」：用手機闖關打怪，在情境題裡練習不外包作業、查證 AI、保護個資與誠實引用，再進一步看穿偏見與深偽、負責任地使用 AI。",
+    body: "「思考不外包 THINK QUEST」：用手機闖關打怪，在情境題裡練習不外包作業、查證 AI、保護個資與誠實引用，再到看穿偏見與深偽、提防 AI 詐騙，想清楚自己和 AI 在未來工作裡怎麼分工。",
     stats: [
-      { value: "4", label: "章" },
-      { value: "16", label: "關魔王" },
-      { value: "160", label: "道情境題" },
+      { value: "6", label: "章" },
+      { value: "24", label: "關魔王" },
+      { value: "240", label: "道情境題" },
     ],
-    tags: ["對應 UNESCO 學生 AI 能力框架", "掃碼加入，只填暱稱", "全班即時闖關"],
+    tags: ["自學模式", "對應 UNESCO 學生 AI 能力框架", "也能全班即時闖關"],
     art: { kind: "image", src: "/portal/think-scene.webp", width: 880, height: 586, fit: "cover", background: "#2b2a5e" },
     compare: {
       audience: "高中生與大一新生",
       subject: "AI 素養與 AI 倫理",
-      format: "老師開場次，全班用手機闖關",
-      joining: "掃碼輸入場次代碼，只填暱稱",
+      format: "自己闖關，或跟著老師的場次全班一起",
+      joining: "直接用自學模式；跟課時掃碼輸入場次代碼，只填暱稱",
       time: "一章約 50 分鐘",
     },
   },
@@ -77,10 +77,10 @@ export const PLATFORMS: Platform[] = [
     tags: ["積木・虛擬碼・Python", "逐步執行", "教師後台"],
     art: { kind: "image", src: "/portal/logic-map.webp", width: 1000, height: 886, fit: "cover", background: "#100f26" },
     compare: {
-      audience: "還沒學過程式的學生",
+      audience: "還沒學過程式的人",
       subject: "邏輯與計算思維",
-      format: "學生與夥伴一起闖關",
-      joining: "Google 帳號登入",
+      format: "和召喚獸夥伴一起闖關",
+      joining: "直接開始冒險，進度存在這台裝置的瀏覽器",
       time: "一學期 14 週",
     },
   },
@@ -100,11 +100,34 @@ export const PLATFORMS: Platform[] = [
     tags: ["Python・C・C++・Java・C#", "內建分級練習題庫", "考試與防弊"],
     art: { kind: "code" },
     compare: {
-      audience: "程式設計課的學生",
+      audience: "修程式設計課的學生",
       subject: "寫程式解題",
-      format: "作業、考試與自學",
-      joining: "Google 帳號＋課程代碼",
+      format: "寫作業、考試與自學練習",
+      joining: "目前由老師開課，用 Google 帳號和課程代碼加入",
       time: "依課程安排",
+    },
+  },
+  {
+    id: "nihongo",
+    href: NIHONGO_ORIGIN,
+    color: "#7A4FB5",
+    name: "日語問思",
+    en: "NihongoWise",
+    subtitle: "日語學習・nihongo.ai-learning.com.tw",
+    body: "「達摩助教小達」：從五十音學起，依 JLPT 分級安排單字、文法、聽力與口說練習。每個單元分成學單字、找規則、聽對話、跟著說、小測驗五步；答錯時小達用提示陪學生找原因，不急著公布答案。目前開放五十音與 N5 第 1 單元，其他單元製作中。",
+    stats: [
+      { value: "5", label: "個小步驟一單元" },
+      { value: "N5", label: "起依 JLPT 分級" },
+      { value: "免費", label: "五十音入門" },
+    ],
+    tags: ["可重播、可放慢的示範發音", "錄音跟讀比對", "答錯的題目自動複習"],
+    art: { kind: "image", src: "/portal/nihongo-daruma.webp", width: 1000, height: 862, fit: "cover", background: "#7a4fb5" },
+    compare: {
+      audience: "想從零開始學日語的人",
+      subject: "日語，從五十音到 JLPT",
+      format: "依自己的進度，一次一個小步驟",
+      joining: "五十音免費開始學，Google 帳號登入",
+      time: "依個人進度",
     },
   },
 ];

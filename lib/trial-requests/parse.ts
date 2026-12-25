@@ -4,6 +4,7 @@ export const PLATFORM_OPTIONS = [
   { value: "coding", label: "程式問思" },
   { value: "logic", label: "邏輯問思" },
   { value: "think", label: "思辨問思" },
+  { value: "nihongo", label: "日語問思" },
   { value: "several", label: "多個平台都想了解" },
 ] as const;
 
