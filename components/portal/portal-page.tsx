@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { AskWiseMark, CodingMark, LogicMark, ThinkMark } from "@/components/askwise-marks";
+import { AskWiseMark, CodingMark, LogicMark, NihongoMark, ThinkMark } from "@/components/askwise-marks";
 import { TrialForm } from "@/components/portal/trial-form";
 import { COMPARE_ROWS, PLATFORMS, type Platform } from "@/lib/portal/platforms";
 import { APP_ORIGIN } from "@/lib/site";
@@ -36,6 +36,7 @@ function Heading({ kicker, title, lead }: { kicker?: string; title: string; lead
 /** Each platform's mark, by id; a platform without one shows the 問思學院 mark. */
 const MARKS: Record<string, (props: { size: number; label: string }) => ReactNode> = {
   think: ThinkMark,
+  nihongo: NihongoMark,
   logic: LogicMark,
   coding: CodingMark,
 };
@@ -62,18 +63,21 @@ function Art({ platform, sizes }: { platform: Platform; sizes: string }) {
   );
 }
 
+/** What the platforms teach, from each subtitle ("程式設計・coding…" → 程式設計). */
+const SUBJECTS = PLATFORMS.map((platform) => platform.subtitle.split("・")[0]).join("、");
+
 const PRINCIPLES = [
   {
     title: "先提問，不給答案",
-    body: "每個平台都讓學生自己想：思辨問思在情境裡做判斷，邏輯問思一步步推演，程式問思的 AI 助理只提問與提示。",
+    body: "卡住時，AI 先問你、給提示，讓你自己想出下一步：程式問思的 AI 助理只提問與提示，日語問思的小達答錯時先陪你找原因。",
   },
   {
-    title: "老師看得到過程",
-    body: "老師後台看得到學生的作答與卡關的地方；程式問思保留完整的對話與打字紀錄，AI 評分要老師確認才公佈。",
+    title: "答錯也算數",
+    body: "邏輯問思失敗也有經驗值；日語問思答錯的題目會回來找你複習；程式問思告訴你錯在哪一類，不直接給修正方式。",
   },
   {
-    title: "學生資料越少越好",
-    body: "思辨問思不需要帳號，也不收姓名或學號；程式問思送給 AI 的內容不含學生姓名、學號與 Email。",
+    title: "看得見自己的進度",
+    body: "邏輯問思的夥伴隨經驗值升級，日語問思從停下的地方繼續，程式問思的學習地圖標出你熟練與該複習的觀念。",
   },
 ];
 
@@ -87,39 +91,39 @@ const ADMIN_FEATURES = [
 ];
 
 const TRUST = [
-  { title: "送給 AI 的內容不含學生個資。", body: "程式問思不會把學生姓名、學號與 Email 放進給 AI 的內容。" },
-  { title: "不用帳號也能上課。", body: "思辨問思的學生只填暱稱就能加入場次，不收姓名或學號。" },
+  { title: "送給 AI 的內容不含個資。", body: "程式問思不會把學生姓名、學號與 Email 放進給 AI 的內容。" },
+  { title: "不用帳號也能開始。", body: "思辨問思的自學模式與場次只填暱稱，不收姓名或學號；邏輯問思的進度存在你自己的瀏覽器。" },
   { title: "答案不外流。", body: "程式問思的隱藏測資與參考解答不會傳到學生端，也不會給 AI 助理。" },
   { title: "成績由老師把關。", body: "AI 評分預設要老師確認才公佈，每次改分都留下紀錄。" },
   { title: "學生程式隔離執行。", body: "學生寫的程式送到獨立的執行環境，不在網站主機上執行。" },
 ];
 
-const STEPS = [
-  { title: "申請與說明", body: "填寫申請表，說明課程與學生，我們建議適合的平台。" },
-  { title: "開設試辦課", body: "建立教師帳號，開課或開場次，準備第一堂課。" },
-  { title: "課堂試用", body: "學生實際使用，老師在後台看進度、審核成績。" },
-  { title: "擴大使用", body: "確認適合後，再開設其他班級或加入其他平台。" },
-];
-
 const FAQ = [
-  { q: "這些平台要一起用嗎？", a: "不用。每個平台各自獨立，沒有先後順序，依課程需要選用其中一個或同時使用多個。" },
-  { q: "思辨問思需要學生帳號嗎？", a: "不需要。老師在後台開場次，學生用手機掃 QR Code 或輸入 4 位數代碼加入，只填暱稱。" },
-  { q: "學生會不會從 AI 助理拿到答案？", a: "程式問思的 AI 助理只提問與提示。回覆送出前會檢查是否有過長的程式碼，或與參考解答太接近，有的話要求重寫。" },
-  { q: "AI 評分可以直接當成績嗎？", a: "預設要老師確認才公佈。老師也可以為作業開啟直接套用，遇到分數過高或過低、疑似貼上等情況仍會留給老師審核。" },
-  { q: "老師可以用自己的題目嗎？", a: "程式問思可以。老師能在題庫新增題目，或匯入 DOMjudge 格式的題目；存檔前會用參考解答跑過所有測資。" },
-  { q: "學生使用時遇到問題怎麼辦？", a: "請先洽授課老師；學校的導入與帳號問題，可透過申請表與我們聯繫。" },
+  {
+    q: "一定要有老師才能用嗎？",
+    a: "大多不用。思辨問思有自學模式，邏輯問思可以直接開始冒險，日語問思用 Google 帳號登入就能學五十音；程式問思目前要由老師開課，用課程代碼加入。",
+  },
+  { q: "這些平台要一起用嗎？", a: "不用。每個平台各自獨立，沒有先後順序，依學習需要選用其中一個或同時使用多個。" },
+  { q: "AI 會直接給我答案嗎？", a: "不會。程式問思的 AI 助理回覆前會檢查是否有過長的程式碼，或與參考解答太接近，有的話要求重寫；其他平台也是先給提示，讓你自己想。" },
+  { q: "思辨問思需要帳號嗎？", a: "不需要。自學模式直接開始；跟著老師上課時，用手機掃 QR Code 或輸入 4 位數代碼加入，只填暱稱。" },
+  { q: "老師可以搭配課程使用嗎？", a: "可以。思辨問思由老師開場次全班闖關，程式問思由老師開課、出作業與考試，AI 評分要老師確認才公佈。學校可以填申請表試用。" },
+  { q: "學習時遇到問題怎麼辦？", a: "跟著課程使用的，請先洽授課老師；學校的導入與帳號問題，可透過申請表與我們聯繫。" },
 ];
 
 const NAV = [
   { href: "#platforms", label: "平台" },
   { href: "#compare", label: "怎麼選" },
-  { href: "#schools", label: "學校管理" },
+  { href: "#approach", label: "怎麼學" },
   { href: "#trust", label: "資料與安全" },
-  { href: "#adopt", label: "導入方式" },
+  { href: "#teachers", label: "給老師與學校" },
   { href: "#faq", label: "常見問題" },
 ];
 
-/** The AI 問思學院 portal at ai-learning.com.tw: for schools and teachers choosing a platform. */
+/**
+ * The AI 問思學院 portal at ai-learning.com.tw. It speaks to learners first (the user said learning
+ * comes first and personal use is the main audience); teachers and schools using a platform with a
+ * course come second, in their own section with the trial form.
+ */
 export function PortalPage() {
   return (
     <div className="askwise flex min-h-screen flex-col bg-[var(--aw-bg)] font-[family-name:var(--font-askwise-sans)] text-[var(--aw-ink)]">
@@ -143,10 +147,10 @@ export function PortalPage() {
             ))}
           </nav>
           <a
-            href="#apply"
+            href="#platforms"
             className="inline-flex min-h-11 items-center rounded-[10px] bg-[#C8442F] px-4 text-[15px] font-bold text-white hover:brightness-110"
           >
-            申請試用
+            開始學習
           </a>
         </div>
       </header>
@@ -159,24 +163,24 @@ export function PortalPage() {
           />
           <div className={`${WRAP} relative grid items-center gap-12 pt-12 pb-16 sm:pt-20 sm:pb-24 lg:grid-cols-[1.05fr_1fr]`}>
             <div className="flex flex-col gap-6">
-              <p className="text-sm font-bold tracking-[0.15em] text-[#FFCC1F]">AI 問思學院・給學校與老師的 AI 提問式學習平台</p>
+              <p className="text-sm font-bold tracking-[0.15em] text-[#FFCC1F]">AI 問思學院・用提問陪你學會的 AI 學習平台</p>
               <h1 className={`${SERIF} text-[38px] leading-[1.25] sm:text-[54px]`}>
-                讓 AI 陪學生思考
+                讓 AI 陪你思考
                 <br />
-                不替學生寫答案
+                不替你寫答案
               </h1>
               <p className="max-w-[34em] text-[17px] leading-[1.9] text-[#dcdcec]">
-                AI 素養、邏輯思維、程式設計：每個平台都用提問引導學生自己想，老師看得到學生怎麼想、在哪裡卡住。
+                想學 {SUBJECTS}？卡住時 AI 先問你、給提示，一步步陪你想出來，學會的是你自己。
               </p>
               <div className="mt-1 flex flex-wrap gap-3">
-                <a href="#apply" className="inline-flex min-h-12 items-center rounded-xl bg-[#FFCC1F] px-6 text-base font-bold text-[#1e2a44] hover:brightness-105">
-                  申請學校試用
+                <a href="#platforms" className="inline-flex min-h-12 items-center rounded-xl bg-[#FFCC1F] px-6 text-base font-bold text-[#1e2a44] hover:brightness-105">
+                  選一個平台開始
                 </a>
                 <a
-                  href="#platforms"
+                  href="#teachers"
                   className="inline-flex min-h-12 items-center rounded-xl border-[1.5px] border-white/30 px-6 text-base font-bold hover:bg-white/10"
                 >
-                  認識各平台
+                  老師搭配課程使用
                 </a>
               </div>
             </div>
@@ -188,9 +192,9 @@ export function PortalPage() {
           <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {[
               { title: "一套方法，多個平台", body: PLATFORMS.map((platform) => platform.name).join("、") },
-              { title: "老師確認才公佈", body: "AI 評分是建議，不是定案" },
-              { title: "學生個資不送 AI", body: "姓名、學號、Email 都不送" },
-              { title: "大學課堂試辦中", body: "大一程式設計與邏輯課程" },
+              { title: "先提問，不給答案", body: "卡住時先給提示，自己想出來" },
+              { title: "依自己的步調", body: "一次一個小關卡或小步驟" },
+              { title: "也能搭配課程", body: "老師開課或開場次，全班一起學" },
             ].map((item) => (
               <li key={item.title} className={`${CARD} flex flex-col gap-1 rounded-[14px] px-5 py-4 shadow-[0_8px_24px_rgba(20,26,54,0.08)]`}>
                 <b className="text-base">{item.title}</b>
@@ -203,10 +207,10 @@ export function PortalPage() {
         <Section id="platforms" label="問思學院的學習平台">
           <Heading
             kicker="Platforms"
-            title="依課程需要，選用學習平台"
-            lead="AI 素養、邏輯思維、程式設計，每個平台各自獨立、沒有先後順序，依課程需要選用一個或同時使用多個。"
+            title="依學習需要，選用合適平台"
+            lead={`${SUBJECTS}，每個平台各自獨立、沒有先後順序，依學習需要選用一個或同時使用多個。`}
           />
-          <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ol className={`grid gap-6 md:grid-cols-2 ${PLATFORMS.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
             {PLATFORMS.map((platform) => (
               <li key={platform.id} className="flex">
                 <PlatformCard platform={platform} />
@@ -216,7 +220,7 @@ export function PortalPage() {
         </Section>
 
         <Section id="compare" soft>
-          <Heading kicker="Compare" title="怎麼選平台" lead="依學生的程度與課程目標挑選，也可以向我們說明需求，一起規劃。" />
+          <Heading kicker="Compare" title="怎麼選平台" lead="依你想學的內容和現在的程度挑選，每個平台都能自己先試試看。" />
           <div className={`${CARD} overflow-x-auto`}>
             <table className="w-full border-collapse text-left text-[15px]" style={{ minWidth: 160 + PLATFORMS.length * 200 }}>
               <caption className="sr-only">平台比較</caption>
@@ -253,8 +257,8 @@ export function PortalPage() {
           </div>
         </Section>
 
-        <Section label="教學原則">
-          <Heading kicker="Our approach" title="同一套教學原則" lead="學生都在用 AI。問思學院要的，是讓 AI 幫學生學會，而不是替學生完成。" />
+        <Section id="approach" label="怎麼學">
+          <Heading kicker="How you learn" title="同一套學習方式" lead="AI 能替你寫答案，但學會要靠自己。問思學院讓 AI 幫你學會，而不是替你完成。" />
           <div className="grid gap-5 md:grid-cols-3">
             {PRINCIPLES.map((item, index) => (
               <div key={item.title} className={`${CARD} flex flex-col gap-3 rounded-[18px] p-6`}>
@@ -266,21 +270,9 @@ export function PortalPage() {
           </div>
         </Section>
 
-        <Section id="schools" soft>
-          <Heading kicker="For schools" title="給學校的管理功能" lead="從一門課開始，也能一次開設多個班級。以下功能目前在程式問思提供。" />
-          <div className="grid gap-5 md:grid-cols-3">
-            {ADMIN_FEATURES.map((item) => (
-              <div key={item.title} className={`${CARD} flex flex-col gap-2 p-5`}>
-                <h3 className="text-[17px] font-bold">{item.title}</h3>
-                <p className={`text-[15px] leading-[1.75] ${MUTED}`}>{item.body}</p>
-              </div>
-            ))}
-          </div>
-        </Section>
-
         <Section id="trust">
           <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr]">
-            <Heading kicker="Data & safety" title="資料與安全" lead="學校導入 AI，最在意學生資料與評分是否可靠。這些是平台目前的做法。" />
+            <Heading kicker="Data & safety" title="資料與安全" lead="用 AI 學習，最該在意的是自己的資料和學到的東西是否可靠。這些是平台目前的做法。" />
             <ul className="flex flex-col gap-4">
               {TRUST.map((item) => (
                 <li key={item.title} className="flex gap-3 text-[15px] leading-[1.75]">
@@ -295,22 +287,31 @@ export function PortalPage() {
           </div>
         </Section>
 
-        <Section id="adopt" soft>
-          <Heading kicker="Getting started" title="導入方式" lead="建議從一門課試辦開始，確認適合再擴大。方案依學校規模、班級數與使用量規劃，申請試用時一併說明。" />
-          <ol className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {STEPS.map((item, index) => (
-              <li key={item.title} className={`${CARD} flex flex-col gap-2 p-5`}>
-                <span className={`${LATIN} text-[22px] font-black text-[var(--aw-coral)]`}>{index + 1}</span>
-                <b className="text-base">{item.title}</b>
-                <span className={`text-sm leading-[1.7] ${MUTED}`}>{item.body}</span>
-              </li>
+        <Section id="teachers" soft label="給老師與學校">
+          <Heading
+            kicker="For teachers & schools"
+            title="給老師與學校：搭配課程使用"
+            lead="同樣的平台也能搭配課程：思辨問思由老師開場次、全班用手機即時闖關；程式問思由老師開課、出作業與考試。以下管理功能目前在程式問思提供。"
+          />
+          <div className="grid gap-5 md:grid-cols-3">
+            {ADMIN_FEATURES.map((item) => (
+              <div key={item.title} className={`${CARD} flex flex-col gap-2 p-5`}>
+                <h3 className="text-[17px] font-bold">{item.title}</h3>
+                <p className={`text-[15px] leading-[1.75] ${MUTED}`}>{item.body}</p>
+              </div>
             ))}
-          </ol>
+          </div>
+          <a
+            href="#apply"
+            className="mt-8 inline-flex min-h-12 items-center rounded-xl bg-[#C8442F] px-6 text-base font-bold text-white hover:brightness-110"
+          >
+            申請學校試用
+          </a>
         </Section>
 
         <Section id="apply">
           <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr]">
-            <Heading kicker="Apply" title="申請學校試用" lead="留下學校與課程資訊，我們會與您聯繫，安排說明與試辦。" />
+            <Heading kicker="Apply" title="申請學校試用" lead="想在課堂或學校使用？留下學校與課程資訊，我們會與您聯繫，安排說明與試辦。" />
             <TrialForm />
           </div>
         </Section>
@@ -335,7 +336,7 @@ export function PortalPage() {
               <AskWiseMark size={32} />
               <b className="text-base">AI 問思學院 AskWise</b>
             </span>
-            <p className="leading-relaxed">讓 AI 陪學生思考，不替學生寫答案。</p>
+            <p className="leading-relaxed">讓 AI 陪你思考，不替你寫答案。</p>
           </div>
           <div className="flex flex-col gap-2">
             <b className="text-[#fff6ec]">平台</b>
@@ -428,6 +429,10 @@ function PlatformCard({ platform }: { platform: Platform }) {
           適合{platform.compare.audience}
         </p>
         <p className="text-[15px] leading-[1.85]">{platform.body}</p>
+        <p className={`text-sm leading-relaxed ${MUTED}`}>
+          <b className="text-[var(--aw-ink)]">怎麼開始：</b>
+          {platform.compare.joining}
+        </p>
         <dl className="grid grid-cols-3 gap-2">
           {platform.stats.map((stat) => (
             <div key={stat.label} className="flex flex-col items-center rounded-xl bg-[var(--aw-chip)] px-2 py-2.5">
