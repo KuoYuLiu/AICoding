@@ -14,7 +14,7 @@ test.describe("AI 問思學院 portal", () => {
     for (const path of ["/", "/courses/abc?tab=1", "/teacher"]) {
       const response = await request.get(path, { headers: { host: "ai-learning.com.tw" }, maxRedirects: 0 });
       expect(response.status(), path).toBe(200);
-      expect(await response.text(), path).toContain("讓 AI 陪學生思考");
+      expect(await response.text(), path).toContain("讓 AI 陪你思考");
     }
 
     const onApp = await request.get("/portal", { headers: { host: "coding.ai-learning.com.tw" }, maxRedirects: 0 });
@@ -23,12 +23,12 @@ test.describe("AI 問思學院 portal", () => {
 
     // Any other host (previews, local development) keeps the app's own home page.
     const local = await request.get("/", { maxRedirects: 0 });
-    expect(await local.text()).not.toContain("讓 AI 陪學生思考");
+    expect(await local.text()).not.toContain("讓 AI 陪你思考");
   });
 
   test("a school sends a trial request and an administrator sees it", async ({ page, baseURL }) => {
     await page.goto("/portal");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("讓 AI 陪學生思考");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("讓 AI 陪你思考");
     const platforms = page.getByRole("region", { name: "問思學院的學習平台" });
     await expect(platforms.getByRole("link", { name: /思辨問思.*AI 素養與倫理・think\.ai-learning\.com\.tw/ })).toHaveAttribute(
       "href",
@@ -48,7 +48,7 @@ test.describe("AI 問思學院 portal", () => {
     );
     if (SCREENSHOTS) await page.screenshot({ path: `${SCREENSHOTS}/portal-desktop-light.png`, fullPage: true });
 
-    await page.getByRole("navigation", { name: "主要導覽" }).getByRole("link", { name: "導入方式" }).click();
+    await page.getByRole("navigation", { name: "主要導覽" }).getByRole("link", { name: "給老師與學校" }).click();
     await page.getByRole("main").getByRole("link", { name: "申請學校試用" }).click();
     await page.getByLabel("學校名稱").fill("測試大學");
     await page.getByLabel("聯絡人姓名").fill("王老師");
