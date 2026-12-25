@@ -50,6 +50,7 @@ describe("parseTrialRequest", () => {
 
   it("labels the options in Chinese", () => {
     expect(platformLabel("think")).toBe("思辨問思");
+    expect(platformLabel("nihongo")).toBe("日語問思");
     expect(platformLabel("both")).toBe("程式問思與邏輯問思");
     expect(studentCountLabel("over200")).toBe("200 人以上");
     expect(platformLabel("unknown")).toBe("unknown");

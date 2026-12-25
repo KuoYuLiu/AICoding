@@ -1,4 +1,4 @@
-import { APP_ORIGIN, LOGIC_ORIGIN, THINK_ORIGIN } from "@/lib/site";
+import { APP_ORIGIN, LOGIC_ORIGIN, NIHONGO_ORIGIN, THINK_ORIGIN } from "@/lib/site";
 
 /**
  * The AI 問思學院 platforms shown on the portal. They are independent and have no order: schools pick
@@ -105,6 +105,29 @@ export const PLATFORMS: Platform[] = [
       format: "作業、考試與自學",
       joining: "Google 帳號＋課程代碼",
       time: "依課程安排",
+    },
+  },
+  {
+    id: "nihongo",
+    href: NIHONGO_ORIGIN,
+    color: "#7A4FB5",
+    name: "日語問思",
+    en: "NihongoWise",
+    subtitle: "日語學習・nihongo.ai-learning.com.tw",
+    body: "「達摩助教小達」：從五十音學起，依 JLPT 分級安排單字、文法、聽力與口說練習。每個單元分成學單字、找規則、聽對話、跟著說、小測驗五步；答錯時小達用提示陪學生找原因，不急著公布答案。目前開放五十音與 N5 第 1 單元，其他單元製作中。",
+    stats: [
+      { value: "5", label: "個小步驟一單元" },
+      { value: "N5", label: "起依 JLPT 分級" },
+      { value: "免費", label: "五十音入門" },
+    ],
+    tags: ["可重播、可放慢的示範發音", "錄音跟讀比對", "答錯的題目自動複習"],
+    art: { kind: "image", src: "/portal/nihongo-daruma.webp", width: 1000, height: 862, fit: "cover", background: "#7a4fb5" },
+    compare: {
+      audience: "想從零開始學日語的學生",
+      subject: "日語，從五十音到 JLPT",
+      format: "學生依自己的進度練習",
+      joining: "Google 帳號登入",
+      time: "依個人進度",
     },
   },
 ];

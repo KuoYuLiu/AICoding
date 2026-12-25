@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { AskWiseMark, CodingMark, LogicMark, ThinkMark } from "@/components/askwise-marks";
+import { AskWiseMark, CodingMark, LogicMark, NihongoMark, ThinkMark } from "@/components/askwise-marks";
 import { TrialForm } from "@/components/portal/trial-form";
 import { COMPARE_ROWS, PLATFORMS, type Platform } from "@/lib/portal/platforms";
 import { APP_ORIGIN } from "@/lib/site";
@@ -36,6 +36,7 @@ function Heading({ kicker, title, lead }: { kicker?: string; title: string; lead
 /** Each platform's mark, by id; a platform without one shows the 問思學院 mark. */
 const MARKS: Record<string, (props: { size: number; label: string }) => ReactNode> = {
   think: ThinkMark,
+  nihongo: NihongoMark,
   logic: LogicMark,
   coding: CodingMark,
 };
@@ -62,14 +63,17 @@ function Art({ platform, sizes }: { platform: Platform; sizes: string }) {
   );
 }
 
+/** What the platforms teach, from each subtitle ("程式設計・coding…" → 程式設計). */
+const SUBJECTS = PLATFORMS.map((platform) => platform.subtitle.split("・")[0]).join("、");
+
 const PRINCIPLES = [
   {
     title: "先提問，不給答案",
-    body: "每個平台都讓學生自己想：思辨問思在情境裡做判斷，邏輯問思一步步推演，程式問思的 AI 助理只提問與提示。",
+    body: "每個平台都讓學生自己想：思辨問思在情境裡做判斷，邏輯問思一步步推演，程式問思的 AI 助理只提問與提示，日語問思答錯時先給提示、不急著公布答案。",
   },
   {
     title: "老師看得到過程",
-    body: "老師後台看得到學生的作答與卡關的地方；程式問思保留完整的對話與打字紀錄，AI 評分要老師確認才公佈。",
+    body: "有老師後台的平台看得到學生的作答與卡關的地方；程式問思保留完整的對話與打字紀錄，AI 評分要老師確認才公佈。",
   },
   {
     title: "學生資料越少越好",
@@ -166,7 +170,7 @@ export function PortalPage() {
                 不替學生寫答案
               </h1>
               <p className="max-w-[34em] text-[17px] leading-[1.9] text-[#dcdcec]">
-                AI 素養、邏輯思維、程式設計：每個平台都用提問引導學生自己想，老師看得到學生怎麼想、在哪裡卡住。
+                {SUBJECTS}：每個平台都用提問引導學生自己想，不直接給答案。
               </p>
               <div className="mt-1 flex flex-wrap gap-3">
                 <a href="#apply" className="inline-flex min-h-12 items-center rounded-xl bg-[#FFCC1F] px-6 text-base font-bold text-[#1e2a44] hover:brightness-105">
@@ -204,9 +208,9 @@ export function PortalPage() {
           <Heading
             kicker="Platforms"
             title="依課程需要，選用學習平台"
-            lead="AI 素養、邏輯思維、程式設計，每個平台各自獨立、沒有先後順序，依課程需要選用一個或同時使用多個。"
+            lead={`${SUBJECTS}，每個平台各自獨立、沒有先後順序，依課程需要選用一個或同時使用多個。`}
           />
-          <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ol className={`grid gap-6 md:grid-cols-2 ${PLATFORMS.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
             {PLATFORMS.map((platform) => (
               <li key={platform.id} className="flex">
                 <PlatformCard platform={platform} />

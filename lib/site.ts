@@ -19,6 +19,7 @@ const PORTAL_OWN_PREFIXES = ["/_next/", "/api/cron/", `${PORTAL_PATH}/`];
 /** The other AI 問思學院 sites, linked from the portal. */
 export const LOGIC_ORIGIN = "https://logic.ai-learning.com.tw";
 export const THINK_ORIGIN = "https://think.ai-learning.com.tw";
+export const NIHONGO_ORIGIN = "https://nihongo.ai-learning.com.tw";
 
 export type SiteRoute = { kind: "rewrite"; pathname: string } | { kind: "redirect"; url: string } | null;
 

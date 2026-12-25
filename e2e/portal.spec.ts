@@ -38,6 +38,10 @@ test.describe("AI 問思學院 portal", () => {
       "href",
       "https://coding.ai-learning.com.tw",
     );
+    await expect(platforms.getByRole("link", { name: /日語問思.*日語學習・nihongo\.ai-learning\.com\.tw/ })).toHaveAttribute(
+      "href",
+      "https://nihongo.ai-learning.com.tw",
+    );
     await expect(platforms.getByRole("link", { name: /邏輯問思.*邏輯思維・logic\.ai-learning\.com\.tw/ })).toHaveAttribute(
       "href",
       "https://logic.ai-learning.com.tw",
