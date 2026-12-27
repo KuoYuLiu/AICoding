@@ -18,6 +18,8 @@ import type { PublishedGradeView } from "@/lib/grading/student";
 import type { ReviewLink } from "@/lib/self-study/reviews";
 import { AssistantPane } from "./assistant-pane";
 import { ClosedNotice } from "./closed-notice";
+import { CompanionPanel, useCompanionMoments } from "./companion-panel";
+import type { WorkspaceCompanion } from "@/lib/companion/celebrate";
 import { ExamGuard, type ViolationNotice, type WarningKind } from "./exam-guard";
 import { anomalyStart, SnapshotHistory } from "@/lib/attempts/revert";
 import type { CompletionEntry } from "@/lib/languages";
@@ -70,6 +72,8 @@ interface WorkspaceProps {
   reviewOf?: { conceptName: string; href: string; title: string } | null;
   /** The conversation language the student chose for the AI assistant (kept on their account). */
   chatLanguage?: ChatLanguage;
+  /** The student's companion in this course; null in exams and before they chose one. */
+  companion?: WorkspaceCompanion | null;
 }
 
 function useMediaQuery(query: string): boolean | null {
@@ -113,7 +117,7 @@ function useTimeUp(deadline: string | null): boolean {
   return timeUp;
 }
 
-export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], references = [], exam = null, deadline = null, noCopy = false, automationCheck = true, sebToken = null, reviews = null, reviewOf = null, chatLanguage: initialChatLanguage = "zh" }: WorkspaceProps) {
+export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], references = [], exam = null, deadline = null, noCopy = false, automationCheck = true, sebToken = null, reviews = null, reviewOf = null, chatLanguage: initialChatLanguage = "zh", companion = null }: WorkspaceProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const dark = useMediaQuery("(prefers-color-scheme: dark)") ?? false;
   const [mobileTab, setMobileTab] = useState<MobileTab>("code");
@@ -165,7 +169,8 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     },
     [append],
   );
-  const { state: runner, execute, codeChanged } = useRunner(attempt.id, initialResults, attempt.code, openReflection);
+  const { moment, onSubmit: celebrate, skip: skipMoment } = useCompanionMoments(companion, chatLanguage);
+  const { state: runner, execute, codeChanged } = useRunner(attempt.id, initialResults, attempt.code, openReflection, celebrate);
   const [outputTab, setOutputTab] = useState<RunKind>(initialResults.submit && !initialResults.run ? "submit" : "run");
   // The terminal's input box; starts with the input of the last terminal run.
   const [terminalInput, setTerminalInput] = useState(initialResults.terminal?.kind === "terminal" ? initialResults.terminal.result.input : "");
@@ -366,7 +371,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       />
     </EditorPane>
   );
-  const assistantPane = (
+  const chatPane = (
     <AssistantPane
       chat={chat}
       disabled={readOnly}
@@ -383,6 +388,13 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       onLanguageChange={changeChatLanguage}
       closedNotice={readOnly ? reviewOf ? <ReviewClosedNotice href={reviewOf.href} title={reviewOf.title} /> : <ClosedNotice status={attempt.status} grade={grade} timeUp={timeUp} /> : undefined}
     />
+  );
+  const assistantPane = companion ? (
+    <CompanionPanel companion={companion} moment={moment} thinking={chat.sending || runner.running === "submit"} language={chatLanguage} onSkip={skipMoment}>
+      {chatPane}
+    </CompanionPanel>
+  ) : (
+    chatPane
   );
 
   return (

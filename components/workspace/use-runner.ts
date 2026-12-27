@@ -34,6 +34,8 @@ export function useRunner(
   initialCode: string,
   /** Called when a submission passes everything and the assistant opens the reflection stage. */
   onReflection?: (message: ChatMessageView) => void,
+  /** Called with every submission's result. */
+  onSubmitted?: (counts: { passed: number; total: number }) => void,
 ) {
   const [state, setState] = useState<RunnerState>(() => ({
     ...initial,
@@ -79,13 +81,14 @@ export function useRunner(
         views.current = { ...views.current, [kind]: result };
         setState((current) => ({ ...current, [kind]: result, running: null, error: null, outdated: { ...current.outdated, [kind]: false } }));
         if (reflection) onReflection?.(reflection);
+        if (result.kind === "submit") onSubmitted?.({ passed: result.passed, total: result.total });
       } catch {
         setState((current) => ({ ...current, running: null, error: { kind, message: "連線中斷，請檢查網路後再試一次。" } }));
       } finally {
         busy.current = false;
       }
     },
-    [attemptId, onReflection],
+    [attemptId, onReflection, onSubmitted],
   );
 
   return { state, execute, codeChanged };

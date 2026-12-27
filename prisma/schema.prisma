@@ -65,6 +65,7 @@ model User {
   problems     Problem[]
   staffOf      CourseStaff[]
   placements   PlacementTest[]
+  companions   Companion[]
 }
 
 /// 課程助教：開課老師指派，可在這門課查看資料、審核與確認成績，不能公佈成績或修改課程
@@ -112,6 +113,9 @@ model Course {
   attempts           Attempt[]
   materials          CourseMaterial[]
   staff              CourseStaff[]
+  plannedProblems    Int? /// 學習夥伴：老師預計整學期的作業題數，少於 80 題時進化門檻等比例降低；null 表示 80 題
+  companions         Companion[]
+  mythicSettlement   MythicSettlement?
 
   @@index([ownerId])
 }
@@ -158,6 +162,7 @@ model Assignment {
   autoPublishHigh   Int             @default(90) /// 直接套用時，總分達到這個分數以上留給老師審核
   autoPublishLow    Int             @default(50) /// 直接套用時，總分在這個分數以下留給老師審核
   referenceConcepts String[]        @default([]) /// 作業參考教材：平台預設教材（config/materials）的知識點 id；預設是題目的知識點，老師可增減
+  mythicWeight      Int             @default(1) /// 考試計入神獸經驗值的權重（0–10，各班分開設定）；一般作業不使用
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
   problems          CourseProblem[]
@@ -443,4 +448,55 @@ model TrialRequest {
 
   @@index([createdAt])
   @@index([email, createdAt])
+}
+
+/// 學習夥伴：學生在每門課選一隻，依學習成果累積經驗值並進化。只影響外觀，不影響 AI 助理的引導與成績。
+model Companion {
+  id           String             @id @default(cuid())
+  userId       String
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId     String
+  course       Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  species      String /// lib/companion/species.ts 的 id
+  name         String /// 學生取的名字
+  stage        Int                @default(0) /// 達到過的最高階段：0 蛋、1 幼年、2 成長、3 完全體、4 神獸級完全體；只升不降
+  stageSeen    Int                @default(0) /// 學生已看過進化畫面的階段
+  mythicAt     DateTime? /// 老師結算成為神獸級完全體的時間；取得後不收回
+  mythicPublic Boolean            @default(false) /// 學生選擇讓同班同學看到自己的神獸
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  events       CompanionXpEvent[]
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+/// 經驗值紀錄：由作答、知識點與已公佈成績算出，同一件事只給一次（成績改高時補差額，不會減少）
+model CompanionXpEvent {
+  id          String    @id @default(cuid())
+  companionId String
+  companion   Companion @relation(fields: [companionId], references: [id], onDelete: Cascade)
+  kind        String /// solve、reflection、review、mastery、recovery、grade
+  ref         String /// 同一種類裡的唯一對象：題目、作答或知識點 id
+  points      Int
+  label       String /// 給學生看的說明（題目或知識點名稱）
+  attemptId   String? /// 由哪一份作答得到（不設外鍵，作答刪除後紀錄仍保留）
+  createdAt   DateTime  @default(now())
+
+  @@unique([companionId, kind, ref])
+  @@index([attemptId])
+}
+
+/// 神獸結算：每門課期末由老師結算一次；成績更正後的補發記在 RosterLog（mythic_granted）
+model MythicSettlement {
+  id         String   @id @default(cuid())
+  courseId   String   @unique
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  actorEmail String
+  students   Int /// 結算當天已綁定的人數
+  quotaMin   Int
+  quotaMax   Int
+  cutoffXp   Int /// 入選者中最低的神獸經驗值
+  resultJson Json /// 結算當下每位學生的神獸經驗值與是否入選：[{ companionId, xp, eligible, selected }]
+  createdAt  DateTime @default(now())
 }

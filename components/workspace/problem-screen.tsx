@@ -20,6 +20,8 @@ import { getLanguage } from "@/lib/languages";
 import { canTeach } from "@/lib/auth/roles";
 import { findProblemId, getPublicProblem } from "@/lib/problems/repository";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
+import { loadWorkspaceCompanion, SAMPLE_COMPANION } from "@/lib/companion/workspace";
+import { loadSubmitHistory } from "@/lib/companion/repository";
 
 /**
  * The solving screen for one problem. `course` is where the attempt belongs; null is a teacher's
@@ -65,6 +67,12 @@ export async function ProblemScreen({
   ]);
   // Self-study homework: the review problems given so far, so the student can go back to an open one.
   const reviews = selfStudy && !exam?.exam ? await listReviews(attempt.id) : null;
+  // Exams have no companion; a teacher's preview shows a sample one.
+  const companion = exam?.exam
+    ? null
+    : course
+      ? await loadWorkspaceCompanion(user.id, course.id, { id: attempt.id, ended: attempt.status !== "IN_PROGRESS" })
+      : { ...SAMPLE_COMPANION, history: await loadSubmitHistory(attempt.id) };
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
@@ -118,6 +126,7 @@ export async function ProblemScreen({
         reviews={reviews}
         reviewOf={review ? { conceptName: review.conceptName, href: review.parent.href, title: review.parent.title } : null}
         chatLanguage={chatLanguage}
+        companion={companion}
       />
     </div>
   );

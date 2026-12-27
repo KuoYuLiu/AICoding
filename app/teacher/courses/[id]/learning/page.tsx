@@ -51,7 +51,15 @@ async function LearningMap({ params }: { params: Promise<{ id: string }> }) {
             <span aria-hidden className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
             <span aria-current="page" className="text-zinc-800 dark:text-zinc-200">學習地圖</span>
           </nav>
-          <h1 className="text-2xl font-semibold tracking-tight">學習地圖</h1>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight">學習地圖</h1>
+            <Link
+              href={`/teacher/courses/${data.course.id}/mythic`}
+              className="rounded-lg border border-indigo-300 px-3.5 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:border-indigo-500/50 dark:text-indigo-300 dark:hover:bg-indigo-500/10"
+            >
+              學習夥伴與神獸結算
+            </Link>
+          </div>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             依指派的作業整理出本課程涵蓋的知識點，並結合作答結果與 AI 助理在一般作業對話中的診斷，估計每位學生的掌握度。點學生姓名看個人學習報表。
           </p>

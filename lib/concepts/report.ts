@@ -37,6 +37,8 @@ export interface CourseProblemInfo {
 
 export interface StudentRecord {
   entryId: string;
+  /** The account bound to the entry; server-side only (never copied into a report). */
+  userId?: string | null;
   studentNumber: string;
   name: string;
   bound: boolean;
@@ -137,6 +139,7 @@ export async function loadCourseLearning(courseId: string, scope: { userId?: str
     problems,
     students: course.roster.map((entry) => ({
       entryId: entry.id,
+      userId: entry.userId,
       studentNumber: entry.studentNumber,
       name: entry.name,
       bound: entry.userId !== null,
