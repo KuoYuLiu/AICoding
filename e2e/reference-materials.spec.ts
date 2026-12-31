@@ -5,7 +5,11 @@ import { E2E_COURSE, E2E_STUDENT, STUDENT_PROBLEM_URL } from "./users";
 test.describe.configure({ mode: "serial" });
 
 // The shared course's assignment starts without references; other specs expect that, so it goes back after.
-const resetReferences = () => withDb((db) => db.query(`UPDATE "Assignment" SET "referenceConcepts" = '{}' WHERE "courseId" = $1`, [E2E_COURSE.id]));
+const resetReferences = () =>
+  withDb(async (db) => {
+    await db.query(`UPDATE "Assignment" SET "referenceConcepts" = '{}' WHERE "courseId" = $1`, [E2E_COURSE.id]);
+    await db.query(`UPDATE "User" SET "problemLanguage" = NULL, "chatLanguage" = 'ZH' WHERE id = $1`, [E2E_STUDENT.id]);
+  });
 test.beforeAll(async () => {
   await resetReferences();
   await withDb((db) => db.query(`DELETE FROM "Attempt" WHERE "userId" = $1`, [E2E_STUDENT.id]));
@@ -71,4 +75,33 @@ test("the student reads the references while solving and opens the one the assis
   const section = student.getByTestId("course-references");
   await expect(section).toContainText("第一次作業");
   await expect(section.getByTestId("builtin-material")).toHaveCount(2);
+});
+
+test("the references follow the language the student reads the problem in", async ({ signedIn: student }) => {
+  await student.goto(STUDENT_PROBLEM_URL);
+  const references = student.getByTestId("assignment-references");
+  await expect(references.getByRole("heading", { name: "作業參考教材" })).toBeVisible();
+  await student.getByTestId("problem-language").selectOption("en");
+  await expect(references.getByRole("heading", { name: "Reference materials" })).toBeVisible();
+  await references.getByText("for loops and range", { exact: true }).click();
+  await expect(references).toContainText("Common mistakes");
+  await expect(references.getByText("for 迴圈與 range")).toHaveCount(0);
+
+  // The assistant's pointer from the earlier conversation opens the same version.
+  await student.getByTestId("chat-reference").click();
+  const dialog = student.getByRole("dialog", { name: "for loops and range" });
+  await expect(dialog).toContainText("Check yourself");
+  await dialog.getByRole("button", { name: "Close" }).click();
+
+  const saved = student.waitForResponse((response) => response.url().endsWith("/api/me/problem-language") && response.ok());
+  await student.getByTestId("problem-language").selectOption("vi");
+  await saved;
+  await expect(references.getByText("Vòng lặp for và range", { exact: true })).toBeVisible();
+
+  // The course page uses the saved choice.
+  await student.goto(`/courses/${E2E_COURSE.id}?tab=materials`);
+  const section = student.getByTestId("course-references");
+  await expect(section.getByRole("heading", { name: "Tài liệu tham khảo" })).toBeVisible();
+  await section.getByText("Vòng lặp for và range", { exact: true }).click();
+  await expect(section).toContainText("Lỗi thường gặp");
 });

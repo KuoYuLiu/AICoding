@@ -1,7 +1,9 @@
 import { getDb } from "@/lib/db";
 import { selfStudyFor } from "@/lib/courses/assignments";
 import { relatedConceptIds } from "@/lib/self-study/teaching";
-import { materialIds, materialsFor, type BuiltinMaterial } from "./builtin";
+import { materialIds, materialsFor } from "./builtin";
+import type { TranslatableMaterial } from "./localized";
+import { withTranslations } from "./translated";
 
 /**
  * Which built-in materials an attempt's assignment points to (作業參考教材).
@@ -28,7 +30,7 @@ export function referenceIdsFor(input: {
   return materialIds(input.languageId, [...assigned, ...teaching]);
 }
 
-export async function loadAttemptReferences(attemptId: string): Promise<BuiltinMaterial[]> {
+export async function loadAttemptReferences(attemptId: string): Promise<TranslatableMaterial[]> {
   const db = getDb();
   const attempt = await db.attempt.findUnique({
     where: { id: attemptId },
@@ -55,13 +57,13 @@ export async function loadAttemptReferences(attemptId: string): Promise<BuiltinM
     assignment: row?.assignment ?? null,
     selfStudy: await selfStudyFor(attempt.courseId, attempt.problemId),
   });
-  return materialsFor(attempt.problem.languageId, ids);
+  return withTranslations(attempt.problem.languageId, materialsFor(attempt.problem.languageId, ids));
 }
 
 export interface AssignmentReferences {
   assignmentId: string;
   title: string;
-  materials: BuiltinMaterial[];
+  materials: TranslatableMaterial[];
 }
 
 /**
@@ -82,6 +84,6 @@ export async function listCourseReferences(courseId: string, now: Date = new Dat
   });
   if (!course) return [];
   return course.assignments
-    .map((assignment) => ({ assignmentId: assignment.id, title: assignment.title, materials: materialsFor(course.languageId, assignment.referenceConcepts) }))
+    .map((assignment) => ({ assignmentId: assignment.id, title: assignment.title, materials: withTranslations(course.languageId, materialsFor(course.languageId, assignment.referenceConcepts)) }))
     .filter((item) => item.materials.length > 0);
 }

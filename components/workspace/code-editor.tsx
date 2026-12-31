@@ -198,7 +198,9 @@ function attach(instance: editor.IStandaloneCodeEditor, monaco: typeof MonacoApi
     callbacks.current.onChange(instance.getValue(), edits);
   });
 
-  instance.focus();
+  // Ready to type at once, unless the student is already elsewhere (writing to the assistant, choosing a
+  // language): taking the focus then would send the rest of their typing into the code.
+  if (!document.activeElement || document.activeElement === document.body) instance.focus();
   const detach = () => {
     node.removeEventListener("paste", blockPaste, true);
     node.removeEventListener("drop", blockDrop, true);

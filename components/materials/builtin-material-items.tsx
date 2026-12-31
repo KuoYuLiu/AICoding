@@ -1,9 +1,10 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { BuiltinMaterial } from "@/lib/materials/source";
+import { HTML_LANG, MATERIAL_TEXT, type ShownMaterial } from "@/lib/materials/localized";
 
 /**
  * Platform reference materials (預設教材): each note expands in place, with its official links below.
+ * The labels follow the language each note is written in (Chinese unless it was localized).
  * `externalLinks` false (a guarded attempt, where leaving the page counts): the links are listed as
  * text to read later instead of opening a new tab.
  */
@@ -13,7 +14,7 @@ export function BuiltinMaterialItems({
   size = "compact",
   externalLinks = true,
 }: {
-  materials: BuiltinMaterial[];
+  materials: ShownMaterial[];
   className?: string;
   size?: "compact" | "large";
   externalLinks?: boolean;
@@ -27,6 +28,7 @@ export function BuiltinMaterialItems({
           key={material.conceptId}
           data-testid="builtin-material"
           data-concept={material.conceptId}
+          lang={HTML_LANG[material.language ?? "zh"]}
           className={`rounded-lg border border-zinc-200 dark:border-zinc-800 ${large ? "bg-white shadow-sm dark:bg-zinc-900" : ""}`}
         >
           <details className="group">
@@ -36,7 +38,7 @@ export function BuiltinMaterialItems({
                 <span className="mt-0.5 block text-xs leading-5 text-zinc-500 dark:text-zinc-400">{material.summary}</span>
               </span>
               <span className="flex shrink-0 items-center gap-2">
-                <span className="text-xs text-zinc-500 group-open:hidden">點開閱讀</span>
+                <span className="text-xs text-zinc-500 group-open:hidden">{MATERIAL_TEXT[material.language ?? "zh"].open}</span>
                 <span aria-hidden className="text-zinc-400 transition group-open:rotate-90">
                   ›
                 </span>
@@ -53,7 +55,8 @@ export function BuiltinMaterialItems({
 }
 
 /** One material's note and links; also shown in the dialog the assistant's link opens. */
-export function MaterialNote({ material, externalLinks = true, large = false }: { material: BuiltinMaterial; externalLinks?: boolean; large?: boolean }) {
+export function MaterialNote({ material, externalLinks = true, large = false }: { material: ShownMaterial; externalLinks?: boolean; large?: boolean }) {
+  const text = MATERIAL_TEXT[material.language ?? "zh"];
   return (
     <>
       <article className={`prose prose-zinc max-w-none dark:prose-invert prose-h2:mt-5 prose-h2:mb-2 prose-h2:text-base prose-table:text-sm prose-code:before:content-none prose-code:after:content-none ${large ? "prose-sm sm:prose-base" : "prose-sm"}`}>
@@ -61,8 +64,8 @@ export function MaterialNote({ material, externalLinks = true, large = false }: 
       </article>
       {material.links.length > 0 && (
         <section className="mt-4 rounded-lg bg-zinc-50 px-3 py-2.5 dark:bg-zinc-800/60">
-          <h3 className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">延伸閱讀</h3>
-          {!externalLinks && <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">作答中開啟新分頁會算離開畫面，請在作答前或作答後再看。</p>}
+          <h3 className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">{text.further}</h3>
+          {!externalLinks && <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">{text.readLater}</p>}
           <ul className="mt-1.5 space-y-1 text-sm">
             {material.links.map((link) => (
               <li key={link.url}>
@@ -75,7 +78,7 @@ export function MaterialNote({ material, externalLinks = true, large = false }: 
                   >
                     {link.title}
                     <span aria-hidden>↗</span>
-                    <span className="sr-only">（在新分頁開啟）</span>
+                    <span className="sr-only">{text.newTab}</span>
                   </a>
                 ) : (
                   <span className="text-zinc-700 dark:text-zinc-300">{link.title}</span>

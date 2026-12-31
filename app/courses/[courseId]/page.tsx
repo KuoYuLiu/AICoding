@@ -15,7 +15,10 @@ import { homeFor } from "@/lib/auth/view-as";
 import { getViewer } from "@/lib/auth/viewer";
 import { buildStudentProgress, loadCourseLearning } from "@/lib/concepts/report";
 import { listMaterials } from "@/lib/courses/materials";
+import { getChatLanguage } from "@/lib/ai/chat-language-store";
+import { HTML_LANG, localizeMaterial, MATERIAL_TEXT } from "@/lib/materials/localized";
 import { listCourseReferences } from "@/lib/materials/references";
+import { getProblemLanguage } from "@/lib/problems/translations";
 import { BuiltinMaterialItems } from "@/components/materials/builtin-material-items";
 import { listStudentCourses } from "@/lib/courses/problems";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
@@ -46,11 +49,15 @@ async function CoursePage({ params }: { params: Promise<{ courseId: string }> })
   }
   if (!course) notFound();
 
-  const [materials, learning, references] = await Promise.all([
+  const [materials, learning, references, problemLanguage, chatLanguage] = await Promise.all([
     listMaterials(courseId),
     loadCourseLearning(courseId, { userId: viewer.id, startedBy: now }),
     listCourseReferences(courseId, now),
+    getProblemLanguage(viewer.id),
+    getChatLanguage(viewer.id),
   ]);
+  // The same choice as the problem pane: the problem language, or the assistant's until one is picked.
+  const readingLanguage = problemLanguage ?? chatLanguage;
   const referenceCount = new Set(references.flatMap((item) => item.materials.map((material) => material.conceptId))).size;
   const student = learning?.students[0];
 
@@ -121,14 +128,16 @@ async function CoursePage({ params }: { params: Promise<{ courseId: string }> })
             )}
             {references.length > 0 && (
               <section className="space-y-3" aria-labelledby="assignment-references-heading" data-testid="course-references">
-                <h2 id="assignment-references-heading" className="text-base font-semibold">
-                  作業參考教材
+                <h2 id="assignment-references-heading" lang={HTML_LANG[readingLanguage]} className="text-base font-semibold">
+                  {MATERIAL_TEXT[readingLanguage].heading}
                 </h2>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">依每份作業用到的知識點整理的重點講義與官方文件，解題畫面也看得到。</p>
+                <p lang={HTML_LANG[readingLanguage]} className="text-sm text-zinc-600 dark:text-zinc-400">
+                  {MATERIAL_TEXT[readingLanguage].courseIntro}
+                </p>
                 {references.map((item) => (
                   <div key={item.assignmentId}>
                     <h3 className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">{item.title}</h3>
-                    <BuiltinMaterialItems materials={item.materials} size="large" />
+                    <BuiltinMaterialItems materials={item.materials.map((material) => localizeMaterial(material, readingLanguage))} size="large" />
                   </div>
                 ))}
               </section>

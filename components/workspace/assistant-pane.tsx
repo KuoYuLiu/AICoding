@@ -12,7 +12,7 @@ import type { BlockedInput } from "./code-editor";
 import { isProbe } from "@/lib/attempts/integrity-probe";
 import { insertedText, TypingMonitor, type Suspect } from "@/lib/attempts/paste-detect";
 import { anomalyStart, SnapshotHistory } from "@/lib/attempts/revert";
-import type { BuiltinMaterial } from "@/lib/materials/source";
+import type { ShownMaterial } from "@/lib/materials/localized";
 
 const STARTERS: Record<ChatLanguage, string[]> = {
   zh: ["我不太懂這題要做什麼", "我不知道要用什麼語法", "我的程式跑出錯誤了"],
@@ -115,8 +115,8 @@ interface AssistantPaneProps {
   /** Self-study homework: the assistant checks the problem's key points before guiding. */
   selfStudy?: boolean;
   /** The assignment's reference materials: a reply that points to one shows a button that opens it. */
-  references?: BuiltinMaterial[];
-  onOpenReference?: (material: BuiltinMaterial) => void;
+  references?: ShownMaterial[];
+  onOpenReference?: (material: ShownMaterial) => void;
   /** The conversation language the student chose (kept on their account). */
   language?: ChatLanguage;
   /** Switches the conversation language; left out, the switch is not shown. */
@@ -427,8 +427,8 @@ function Bubble({
 }: {
   role: ChatMessageView["role"];
   content: string;
-  reference?: BuiltinMaterial;
-  onOpenReference?: (material: BuiltinMaterial) => void;
+  reference?: ShownMaterial;
+  onOpenReference?: (material: ShownMaterial) => void;
   text: (typeof TEXT)[ChatLanguage];
 }) {
   if (role === "student") {
