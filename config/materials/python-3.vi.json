@@ -1,0 +1,449 @@
+{
+  "languageId": "python-3",
+  "materials": [
+    {
+      "conceptId": "accumulator",
+      "title": "Cộng dồn và đếm",
+      "summary": "Đặt giá trị ban đầu trước vòng lặp, trong vòng lặp cộng dần hoặc đếm; vị trí đặt và giá trị ban đầu quyết định kết quả đúng hay sai.",
+      "content": "## Điểm chính\n\n- Ba bước: đặt giá trị ban đầu **trước vòng lặp** → cập nhật **trong vòng lặp** → dùng kết quả **sau vòng lặp**.\n- Tính tổng thường bắt đầu từ 0; tính tích bắt đầu từ 1; tìm giá trị lớn nhất có thể bắt đầu bằng giá trị đầu tiên.\n- Đếm: khi thỏa điều kiện thì `count += 1`.\n- Nếu đặt giá trị ban đầu bên trong vòng lặp, nó sẽ bị đặt lại ở mỗi lượt và cuối cùng chỉ còn giá trị của lượt cuối.\n\n## Ví dụ\n\n```python\nscores = [70, 85, 92, 58]\npassed = 0\nfor s in scores:\n    if s >= 60:\n        passed += 1\nprint(\"Số người đạt:\", passed)   # 3\n```\n\n## Lỗi thường gặp\n\n- Đặt `passed = 0` trong vòng lặp nên kết quả luôn là 0 hoặc 1.\n- Tính tích nhưng giá trị ban đầu là 0 nên kết quả luôn bằng 0.\n- In kết quả ngay trong vòng lặp nên ra rất nhiều dòng. Khi đề chỉ cần đáp án cuối cùng, đặt `print` ngoài vòng lặp (không thụt lề).\n\n## Tự kiểm tra\n\n1. Muốn tính tích của một dãy số thì giá trị ban đầu của biến phải là bao nhiêu?\n2. Trong ví dụ, nếu thụt lề `print` vào trong for thì kết quả in ra sẽ như thế nào?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: câu lệnh for (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+        },
+        {
+          "title": "Tài liệu Python: hàm có sẵn sum() (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/functions.html#sum"
+        }
+      ]
+    },
+    {
+      "conceptId": "arithmetic",
+      "title": "Phép tính số học",
+      "summary": "Ý nghĩa của + - * / // % **; / luôn cho kết quả float, // là chia nguyên (làm tròn xuống), % là số dư.",
+      "content": "## Điểm chính\n\n| Toán tử | Ý nghĩa | Ví dụ | Kết quả |\n| --- | --- | --- | --- |\n| `+ - *` | cộng, trừ, nhân | `6 * 7` | `42` |\n| `/` | chia, kết quả luôn là float | `7 / 2` | `3.5` |\n| `//` | chia nguyên, làm tròn xuống | `7 // 2` | `3` |\n| `%` | số dư | `7 % 2` | `1` |\n| `**` | lũy thừa | `2 ** 10` | `1024` |\n\n- Nhân chia trước, cộng trừ sau, `**` được tính trước tiên. Khi không chắc thì thêm dấu ngoặc.\n- `x % 2 == 0` dùng để kiểm tra số chẵn; `n % 10` lấy chữ số hàng đơn vị, `n // 10` bỏ chữ số hàng đơn vị.\n- Viết tắt: `x += 3` giống `x = x + 3`, `-=` và `*=` cũng tương tự.\n\n## Ví dụ\n\n```python\nminutes = 135\nprint(minutes // 60, \"giờ\", minutes % 60, \"phút\")  # 2 giờ 15 phút\nprint(10 / 4, 10 // 4)                          # 2.5 2\nprint((2 + 3) * 4, 2 + 3 * 4)                   # 20 14\n```\n\n## Lỗi thường gặp\n\n- Đề cần kết quả là số nguyên nhưng lại dùng `/` nên in ra `5.0`.\n- `//` với số âm cũng làm tròn xuống: `-7 // 2` là `-4`, không phải `-3`.\n- Quên dấu ngoặc: trung bình phải viết `(a + b) / 2`, không phải `a + b / 2`.\n\n## Tự kiểm tra\n\n1. `17 // 5` và `17 % 5` lần lượt bằng bao nhiêu?\n2. Dùng `%` thế nào để kiểm tra một số có phải bội số của 3 không?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: dùng Python như máy tính (số) (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#numbers"
+        },
+        {
+          "title": "Tài liệu Python: thứ tự ưu tiên của toán tử (tiếng Anh)",
+          "url": "https://docs.python.org/3/reference/expressions.html#operator-precedence"
+        }
+      ]
+    },
+    {
+      "conceptId": "classes",
+      "title": "Lớp và đối tượng",
+      "summary": "Dùng class để định nghĩa kiểu của riêng mình; __init__ đặt thuộc tính khi tạo đối tượng, tham số đầu tiên self của phương thức là chính đối tượng đó.",
+      "content": "## Điểm chính\n\n- Lớp là bản thiết kế, đối tượng (thể hiện) là thứ được tạo ra theo bản thiết kế: `c = Counter()`.\n- `__init__(self, ...)` tự động chạy khi tạo đối tượng, dùng `self.thuộc_tính = giá_trị` để lưu dữ liệu.\n- Phương thức là hàm viết trong lớp, tham số đầu tiên luôn là `self`; khi gọi viết `đối_tượng.phương_thức()`, self được tự động truyền vào.\n- Mỗi đối tượng có thuộc tính riêng, không ảnh hưởng lẫn nhau.\n- Định nghĩa `__str__` để quyết định `print(đối_tượng)` in ra gì.\n\n## Ví dụ\n\n```python\nclass Lamp:\n    def __init__(self, room):\n        self.room = room\n        self.on = False\n\n    def toggle(self):\n        self.on = not self.on\n\ndesk = Lamp(\"Phòng đọc\")\ndesk.toggle()\nprint(desk.room, desk.on)   # Phòng đọc True\n```\n\n## Lỗi thường gặp\n\n- Quên viết tham số `self` trong phương thức, khi gọi sẽ báo `TypeError`.\n- Trong phương thức viết `on = True` thay vì `self.on = True` nên chỉ thay đổi biến cục bộ.\n- Viết sai `__init__` (thiếu một dấu gạch dưới) nên thuộc tính không được đặt.\n\n## Tự kiểm tra\n\n1. Tạo hai Lamp, gọi toggle với một cái thì on của cái còn lại có thay đổi không?\n2. `self` đại diện cho cái gì?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: làm quen với lớp (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/classes.html#a-first-look-at-classes"
+        },
+        {
+          "title": "Hướng dẫn Python: biến của lớp và biến của đối tượng (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/classes.html#class-and-instance-variables"
+        }
+      ]
+    },
+    {
+      "conceptId": "comparison-logic",
+      "title": "So sánh và phép logic",
+      "summary": "Phép so sánh (== != < > <= >=) cho kết quả True hoặc False; dùng and, or, not để kết hợp nhiều điều kiện.",
+      "content": "## Điểm chính\n\n- `==` là \"có bằng nhau không\", `!=` là \"có khác nhau không\"; một dấu bằng `=` là phép gán.\n- Kết quả so sánh là giá trị logic `True` hoặc `False`, có thể lưu vào biến hoặc đặt thẳng vào `if`.\n- `and`: cả hai bên đúng thì mới đúng; `or`: có một bên đúng là đúng; `not`: đảo ngược lại.\n- Python cho phép so sánh liên tiếp: `0 <= score <= 100` giống `0 <= score and score <= 100`.\n- Chuỗi cũng so sánh được, so theo thứ tự ký tự (`\"apple\" < \"banana\"` là True), và có phân biệt chữ hoa, chữ thường.\n\n## Ví dụ\n\n```python\ntemp = 28\nis_hot = temp >= 30\nprint(is_hot)                      # False\nweekend = True\nprint(weekend and not is_hot)      # True\nprint(10 <= temp <= 35)            # True\n```\n\n## Lỗi thường gặp\n\n- Viết `if x = 3:` trong điều kiện sẽ bị lỗi cú pháp.\n- `x == 1 or 2` luôn đúng: phải viết `x == 1 or x == 2`, hoặc `x in (1, 2)`.\n- So sánh chuỗi `\"10\"` với số `10`: kết quả là không bằng nhau (khác kiểu).\n\n## Tự kiểm tra\n\n1. Kết quả của `not (3 > 5) and 2 == 2` là gì?\n2. Viết \"tuổi từ 13 đến 19 (kể cả hai đầu)\" thành một điều kiện như thế nào?",
+      "links": [
+        {
+          "title": "Tài liệu Python: phép so sánh (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/stdtypes.html#comparisons"
+        },
+        {
+          "title": "Tài liệu Python: phép logic and, or, not (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/stdtypes.html#boolean-operations-and-or-not"
+        },
+        {
+          "title": "Hướng dẫn Python: thêm về điều kiện (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#more-on-conditions"
+        }
+      ]
+    },
+    {
+      "conceptId": "conditionals",
+      "title": "Câu điều kiện if",
+      "summary": "if / elif / else chỉ đi theo một nhánh; thụt lề quyết định dòng lệnh thuộc nhánh nào, điều kiện được kiểm tra từ trên xuống dưới.",
+      "content": "## Điểm chính\n\n- Cách viết: sau `if điều_kiện:` có dấu hai chấm, chỉ những dòng **thụt lề** bên dưới (thường 4 dấu cách) mới thuộc nhánh này.\n- `elif` là \"nếu không thì nếu\", `else` là \"tất cả điều kiện trên đều sai\". Cả nhóm if / elif / else chỉ chạy **một** nhánh.\n- Điều kiện được kiểm tra từ trên xuống, điều kiện đúng đầu tiên sẽ chạy và các điều kiện sau không được kiểm tra nữa. Vì vậy khi xét khoảng giá trị phải chú ý thứ tự.\n- Các câu `if` riêng biệt là những lần kiểm tra độc lập; chỉ `elif` mới loại trừ các điều kiện phía trước.\n\n## Ví dụ\n\n```python\nspeed = 72\nif speed > 100:\n    print(\"quá nhanh\")\nelif speed >= 60:\n    print(\"bình thường\")\nelse:\n    print(\"hơi chậm\")\n```\n\n## Lỗi thường gặp\n\n- Quên dấu hai chấm hoặc thụt lề không đều, xuất hiện `SyntaxError` hoặc `IndentationError`.\n- Xét khoảng giá trị sai thứ tự: nếu kiểm tra `>= 60` trước `>= 90` thì điểm 90 sẽ rơi vào điều kiện đầu tiên.\n- Cần `elif` nhưng lại viết nhiều `if`, một giá trị thỏa mãn nhiều điều kiện sẽ in ra nhiều dòng.\n\n## Tự kiểm tra\n\n1. Trong ví dụ trên, nếu `speed = 100` thì in ra gì?\n2. Viết hai câu `if` liên tiếp khác gì với `if` + `elif`?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: câu lệnh if (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#if-statements"
+        }
+      ]
+    },
+    {
+      "conceptId": "debugging",
+      "title": "Gỡ lỗi và trường hợp đặc biệt",
+      "summary": "Đọc hiểu loại lỗi và số dòng, dùng print để theo dõi biến, và tự thử các trường hợp như 0, số âm, dữ liệu rỗng, giá trị lớn nhất.",
+      "content": "## Điểm chính\n\n- Đọc thông báo lỗi từ **dòng cuối cùng**: trước dấu hai chấm là loại lỗi, sau đó là giải thích; `line số` ở phía trên là số dòng xảy ra lỗi.\n- Các loại lỗi thường gặp:\n  - `SyntaxError` / `IndentationError`: viết sai cú pháp hoặc thụt lề, chương trình chưa bắt đầu chạy.\n  - `NameError`: dùng tên chưa định nghĩa (hoặc viết sai).\n  - `TypeError`: kiểu dữ liệu không dùng như vậy được, ví dụ chuỗi cộng với số.\n  - `ValueError`: nội dung giá trị không phù hợp, ví dụ `int(\"abc\")`.\n  - `IndexError` / `KeyError`: chỉ số hoặc khóa không tồn tại.\n  - `ZeroDivisionError`: chia cho 0.\n- Dùng `print` in các biến ở giữa chương trình để xem bước nào khác với dự đoán (nhớ xóa trước khi nộp).\n- Chạy đúng ví dụ không có nghĩa là đúng tất cả. Hãy tự thử: giá trị nhỏ nhất, 0, số âm, chỉ có một phần tử, tất cả giống nhau, số rất lớn.\n\n## Ví dụ\n\n```python\ndata = [4, 8, 15]\ntotal = 0\nfor x in data:\n    total += x\n    print(\"hiện tại x =\", x, \"total =\", total)   # để gỡ lỗi, xong thì xóa\n```\n\n## Lỗi thường gặp\n\n- Chỉ nhìn dòng đầu của thông báo lỗi rồi đoán, không xem loại lỗi ở dòng cuối.\n- Quên xóa `print` dùng để gỡ lỗi, kết quả thừa nội dung nên bị tính là sai.\n- Thấy ví dụ chạy đúng là nghĩ đã xong, không nghĩ đến trường hợp đặc biệt.\n\n## Tự kiểm tra\n\n1. Khi thấy `ValueError: invalid literal for int() with base 10: '3.5'`, bạn sẽ kiểm tra dòng nào và giá trị nào trước?\n2. Khi dữ liệu vào là 0 hoặc chỉ có một phần tử, chương trình của bạn in ra gì?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: lỗi và ngoại lệ (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/errors.html"
+        },
+        {
+          "title": "Tài liệu Python: các ngoại lệ có sẵn (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/exceptions.html"
+        },
+        {
+          "title": "Python Tutor: xem chương trình chạy từng bước (tiếng Anh)",
+          "url": "https://pythontutor.com/visualize.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "dicts",
+      "title": "Từ điển dict",
+      "summary": "dict dùng \"khóa\" để tra \"giá trị\"; có thể thêm, sửa, kiểm tra khóa và dùng items() để duyệt cả khóa lẫn giá trị, thường dùng để đếm.",
+      "content": "## Điểm chính\n\n- Tạo từ điển: `stock = {\"bút\": 12, \"thước\": 5}`, từ điển rỗng là `{}`.\n- Tra giá trị `stock[\"bút\"]`; thêm hoặc sửa `stock[\"tẩy\"] = 8`.\n- Khi khóa không tồn tại, `stock[\"keo\"]` báo `KeyError`; hãy kiểm tra trước bằng `\"keo\" in stock`, hoặc dùng `stock.get(\"keo\", 0)`.\n- Duyệt: `for key in d:` lấy khóa; `for key, value in d.items():` lấy cả khóa và giá trị.\n- Cách viết để đếm: `counts[x] = counts.get(x, 0) + 1`.\n- Từ điển nhớ thứ tự thêm vào; muốn theo thứ tự khóa thì dùng `sorted(d)`.\n\n## Ví dụ\n\n```python\nvotes = [\"mèo\", \"chó\", \"mèo\", \"thỏ\", \"mèo\"]\ncounts = {}\nfor v in votes:\n    counts[v] = counts.get(v, 0) + 1\nfor animal, n in counts.items():\n    print(animal, n)      # mèo 3 / chó 1 / thỏ 1\n```\n\n## Lỗi thường gặp\n\n- Lấy giá trị bằng khóa không tồn tại, báo `KeyError`.\n- Muốn dùng giá trị để tìm khóa: từ điển chỉ tra được bằng khóa, muốn tra ngược phải tự duyệt.\n- Danh sách không thể làm khóa (báo `TypeError: unhashable type`), có thể dùng tuple.\n\n## Tự kiểm tra\n\n1. `{\"a\": 1}.get(\"b\", 0)` cho kết quả gì?\n2. Khi duyệt từ điển, muốn lấy cả khóa và giá trị thì gọi phương thức nào?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: từ điển (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries"
+        },
+        {
+          "title": "Hướng dẫn Python: kỹ thuật lặp (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#looping-techniques"
+        },
+        {
+          "title": "Tài liệu Python: kiểu ánh xạ dict (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/stdtypes.html#typesmapping"
+        }
+      ]
+    },
+    {
+      "conceptId": "exceptions",
+      "title": "Xử lý ngoại lệ",
+      "summary": "Dùng try / except để bắt lỗi có thể xảy ra khi chạy (ví dụ ValueError, ZeroDivisionError), giúp chương trình xử lý thay vì bị dừng đột ngột.",
+      "content": "## Điểm chính\n\n- Đặt đoạn lệnh có thể gây lỗi trong `try:`; khi có lỗi thì chuyển đến `except LoạiLỗi:` tương ứng để xử lý, chương trình không bị dừng đột ngột.\n- Hãy chỉ rõ loại lỗi (`except ValueError:`), đừng chỉ viết `except:` vì sẽ bắt mọi lỗi và che mất lỗi thật.\n- Có thể bắt nhiều loại: `except (ValueError, ZeroDivisionError):`.\n- `else:` chạy khi không có lỗi; `finally:` luôn luôn chạy.\n- `raise ValueError(\"giải thích\")` để tự ném ra lỗi.\n\n## Ví dụ\n\n```python\ntext = \"12a\"\ntry:\n    n = int(text)\n    print(100 / n)\nexcept ValueError:\n    print(\"không phải số nguyên\")\nexcept ZeroDivisionError:\n    print(\"không thể chia cho 0\")\n```\n\n## Lỗi thường gặp\n\n- Đặt quá nhiều lệnh trong `try` nên không biết dòng nào gây lỗi.\n- Viết sai loại lỗi nên không bắt được, chương trình vẫn bị dừng.\n- Không làm gì trong except (`pass`), khiến lỗi biến mất mà không ai biết.\n\n## Tự kiểm tra\n\n1. Trong ví dụ, khi `text = \"0\"` thì in ra gì?\n2. Vì sao nên viết `except ValueError:` thay vì chỉ viết `except:`?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: xử lý ngoại lệ (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/errors.html#handling-exceptions"
+        },
+        {
+          "title": "Hướng dẫn Python: ném ngoại lệ (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/errors.html#raising-exceptions"
+        },
+        {
+          "title": "Tài liệu Python: các ngoại lệ có sẵn (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/exceptions.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "file-io",
+      "title": "Đọc và ghi tệp",
+      "summary": "Mở tệp bằng with open(tên_tệp, chế_độ); \"r\" đọc, \"w\" ghi đè, \"a\" thêm vào cuối; đọc từng dòng, ghi bằng write, rời khỏi with thì tệp tự đóng.",
+      "content": "## Điểm chính\n\n- `with open(\"data.txt\", \"w\", encoding=\"utf-8\") as f:`, trong phần thụt lề dùng f để đọc hoặc ghi; rời khỏi with thì tệp tự đóng.\n- Chế độ: `\"r\"` đọc (mặc định), `\"w\"` ghi (**xóa sạch** nội dung cũ), `\"a\"` thêm vào cuối.\n- Ghi: `f.write(\"chữ\\n\")`, `write` không tự xuống dòng, phải tự thêm `\\n`.\n- Đọc: `f.read()` đọc toàn bộ thành một chuỗi; `for line in f:` đọc từng dòng, cuối mỗi dòng có `\\n` nên thường dùng kèm `line.strip()`.\n- Phải ghi xong và đóng tệp, rồi mở lại thì mới đọc được nội dung vừa ghi.\n\n## Ví dụ\n\n```python\nwith open(\"notes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"first\\n\")\n    f.write(\"second\\n\")\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        print(line.strip().upper())\n```\n\n## Lỗi thường gặp\n\n- Dùng `\"w\"` mở tệp đã có dữ liệu nên nội dung cũ bị xóa.\n- Quên `\\n` khi ghi nên tất cả dính trên một dòng.\n- Mỗi dòng đọc vào còn kèm `\\n`, in trực tiếp sẽ thừa một dòng trống.\n- Đọc tệp không tồn tại, báo `FileNotFoundError`.\n\n## Tự kiểm tra\n\n1. Muốn thêm một dòng vào cuối tệp mà không xóa nội dung cũ thì dùng chế độ nào?\n2. Vì sao khi đọc từng dòng thường viết `line.strip()`?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: đọc và ghi tệp (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"
+        },
+        {
+          "title": "Hướng dẫn Python: các phương thức của đối tượng tệp (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/inputoutput.html#methods-of-file-objects"
+        },
+        {
+          "title": "Tài liệu Python: hàm có sẵn open() (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/functions.html#open"
+        }
+      ]
+    },
+    {
+      "conceptId": "for-range",
+      "title": "Vòng lặp for và range",
+      "summary": "for lần lượt lấy từng giá trị để lặp; range(a, b) bắt đầu từ a, không gồm b; range(a, b, step) cho phép chọn bước nhảy.",
+      "content": "## Điểm chính\n\n- `for biến in dãy_giá_trị:` lần lượt đưa từng giá trị vào biến, mỗi giá trị chạy các dòng thụt lề một lần.\n- `range(5)` tạo ra 0, 1, 2, 3, 4 (5 số, **không gồm 5**).\n- `range(a, b)` đi từ a đến b-1; `range(a, b, step)` mỗi lần cộng step, step có thể là số âm (đếm ngược).\n- Muốn \"lặp n lần\" thì viết `for i in range(n):`.\n- Cũng có thể duyệt trực tiếp chuỗi hoặc danh sách: `for ch in \"abc\":`.\n\n## Ví dụ\n\n```python\nfor i in range(3):\n    print(\"lượt\", i)           # i là 0, 1, 2\nfor k in range(10, 0, -3):\n    print(k, end=\" \")          # 10 7 4 1\n```\n\n## Lỗi thường gặp\n\n- Muốn chạy từ 1 đến n nhưng viết `range(n)`: sẽ là từ 0 đến n-1. Muốn gồm cả n thì viết `range(1, n + 1)`.\n- Đếm ngược mà quên để step là số âm, `range(10, 0)` sẽ không chạy lần nào.\n- Các dòng trong vòng lặp không thụt lề nên chỉ chạy một lần.\n\n## Tự kiểm tra\n\n1. `range(2, 11, 2)` tạo ra những số nào?\n2. Muốn in ra 5, 4, 3, 2, 1 thì viết range thế nào?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: câu lệnh for (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+        },
+        {
+          "title": "Hướng dẫn Python: hàm range() (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#the-range-function"
+        }
+      ]
+    },
+    {
+      "conceptId": "functions",
+      "title": "Hàm với def",
+      "summary": "Dùng def để gói một đoạn chương trình thành hàm có tên, nhận dữ liệu qua tham số và dùng return để trả kết quả về nơi gọi.",
+      "content": "## Điểm chính\n\n- Định nghĩa: `def tên_hàm(tham_số):`, phần thụt lề bên dưới là nội dung hàm. Khi định nghĩa thì chưa chạy, chỉ khi **gọi** mới chạy.\n- `return giá_trị` trả kết quả về và kết thúc hàm; hàm không có return trả về `None`.\n- `print` là in ra màn hình, `return` là đưa giá trị cho nơi gọi, hai việc này khác nhau.\n- Biến tạo trong hàm chỉ có hiệu lực trong hàm (biến cục bộ); dữ liệu cần dùng thì truyền vào qua tham số.\n- Tham số có thể có giá trị mặc định: `def greet(name, times=1):`.\n\n## Ví dụ\n\n```python\ndef area(width, height):\n    return width * height\n\nroom = area(4, 3)\nprint(room, area(2, 5))   # 12 10\n```\n\n## Lỗi thường gặp\n\n- Trong hàm dùng `print` để in kết quả, nhưng bên ngoài lại lấy giá trị trả về để tính, nên nhận được `None`.\n- Gọi hàm với số lượng tham số không đúng, báo `TypeError: missing 1 required positional argument`.\n- Gọi trước, định nghĩa sau: hàm phải được định nghĩa trước khi gọi.\n- Đặt `return` trong vòng lặp nên hàm kết thúc ngay ở lượt đầu tiên.\n\n## Tự kiểm tra\n\n1. Một hàm chỉ có `print(x * 2)` và không có return. Nếu lưu kết quả gọi hàm vào biến thì trong biến là gì?\n2. Biến trong hàm có dùng trực tiếp ở ngoài hàm được không?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: định nghĩa hàm (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+        },
+        {
+          "title": "Hướng dẫn Python: giá trị mặc định của tham số (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values"
+        }
+      ]
+    },
+    {
+      "conceptId": "inheritance",
+      "title": "Kế thừa",
+      "summary": "Lớp con kế thừa thuộc tính và phương thức của lớp cha, có thể ghi đè (định nghĩa lại) phương thức và gọi bản của lớp cha bằng super().",
+      "content": "## Điểm chính\n\n- `class LớpCon(LớpCha):` lớp con tự động có các phương thức của lớp cha.\n- Lớp con định nghĩa phương thức cùng tên gọi là **ghi đè**, khi gọi sẽ dùng bản của lớp con.\n- `super().__init__(...)` để lớp cha đặt các thuộc tính chung trước, sau đó lớp con thêm thuộc tính của mình.\n- `isinstance(đối_tượng, Lớp)` kiểm tra đối tượng có thuộc một lớp (hoặc lớp con của nó) hay không.\n- Kế thừa phù hợp với quan hệ \"là một loại\": xe điện **là một loại** xe.\n\n## Ví dụ\n\n```python\nclass Vehicle:\n    def __init__(self, name):\n        self.name = name\n    def describe(self):\n        return self.name + \" có thể di chuyển\"\n\nclass Boat(Vehicle):\n    def describe(self):\n        return super().describe() + \" trên mặt nước\"\n\nprint(Boat(\"Thuyền nhỏ\").describe())   # Thuyền nhỏ có thể di chuyển trên mặt nước\n```\n\n## Lỗi thường gặp\n\n- Lớp con viết `__init__` riêng nhưng quên gọi `super().__init__(...)` nên không có thuộc tính của lớp cha.\n- Viết sai tên phương thức khi ghi đè nên lại gọi bản của lớp cha.\n- Dùng kế thừa cho quan hệ \"có một\" (ví dụ xe \"có\" bánh), trường hợp này thường dùng thuộc tính sẽ hợp hơn.\n\n## Tự kiểm tra\n\n1. Nếu Boat không định nghĩa describe thì `Boat(\"Thuyền nhỏ\").describe()` cho kết quả gì?\n2. Khi nào cần gọi `super().__init__()` trong `__init__` của lớp con?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: kế thừa (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/classes.html#inheritance"
+        },
+        {
+          "title": "Tài liệu Python: hàm có sẵn super() (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/functions.html#super"
+        }
+      ]
+    },
+    {
+      "conceptId": "input",
+      "title": "Đọc dữ liệu với input",
+      "summary": "input() đọc cả một dòng và trả về chuỗi; muốn dùng như số phải chuyển kiểu trước, một dòng có nhiều giá trị thì tách bằng split().",
+      "content": "## Điểm chính\n\n- Mỗi lần gọi `input()` đọc **một dòng**, kết quả luôn là **chuỗi** (kể cả khi người dùng nhập số).\n- Hệ thống chấm đưa dữ liệu vào từng dòng một. Nếu đề nói \"dòng thứ nhất… dòng thứ hai…\" thì gọi `input()` bấy nhiêu lần.\n- Khi giải bài, không đặt lời nhắc trong `input()`, ví dụ `input(\"Hãy nhập số: \")`. Lời nhắc sẽ bị in ra và làm kết quả thừa nội dung.\n- Khi một dòng có nhiều giá trị (cách nhau bằng dấu cách), dùng `input().split()` để tách thành danh sách các chuỗi.\n\n## Ví dụ\n\n```python\ncity = input()                 # đọc một dòng, ví dụ Taipei\nwords = input().split()        # \"red green blue\" thành ['red', 'green', 'blue']\nprint(city, len(words))\n```\n\n## Lỗi thường gặp\n\n- Cộng trực tiếp kết quả của `input()`: `\"3\" + \"4\"` cho ra `\"34\"`, không phải 7.\n- Hai số nằm trên một dòng nhưng lại gọi `input()` hai lần. Lần thứ hai sẽ đọc dòng tiếp theo, hoặc báo `EOFError` nếu không còn dữ liệu.\n- Đầu và cuối dữ liệu vào có thể thừa dấu cách, dùng `strip()` để bỏ đi.\n\n## Tự kiểm tra\n\n1. Nếu nhập `12` thì `input() * 2` cho kết quả gì? Vì sao?\n2. Nếu dòng nhập vào là `3 5`, làm thế nào để lấy hai giá trị riêng biệt?",
+      "links": [
+        {
+          "title": "Tài liệu Python: hàm có sẵn input() (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/functions.html#input"
+        },
+        {
+          "title": "Tài liệu Python: phương thức chuỗi str.split() (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/stdtypes.html#str.split"
+        }
+      ]
+    },
+    {
+      "conceptId": "lists",
+      "title": "Danh sách list",
+      "summary": "list lưu nhiều giá trị dưới một tên; lấy giá trị bằng chỉ số, thêm bằng append, tính độ dài bằng len và duyệt từng phần tử bằng for.",
+      "content": "## Điểm chính\n\n- Tạo danh sách: `nums = [3, 1, 4]`, danh sách rỗng là `[]`.\n- Chỉ số và lát cắt giống như chuỗi: `nums[0]`, `nums[-1]`, `nums[1:3]`.\n- Danh sách có thể sửa: `nums[0] = 10`, `nums.append(5)` (thêm vào cuối), `nums.pop()` (bỏ phần tử cuối).\n- `len(nums)`, `sum(nums)`, `max(nums)`, `min(nums)` rất hay dùng.\n- Duyệt: `for x in nums:` lấy giá trị; khi cần vị trí thì dùng `for i in range(len(nums)):` hoặc `for i, x in enumerate(nums):`.\n- Đọc nhiều số nguyên trên một dòng: `nums = list(map(int, input().split()))`.\n\n## Ví dụ\n\n```python\nfruits = [\"táo\", \"chuối\"]\nfruits.append(\"xoài\")\nfruits[1] = \"nho\"\nfor i, name in enumerate(fruits):\n    print(i, name)\nprint(len(fruits))   # 3\n```\n\n## Lỗi thường gặp\n\n- Chỉ số vượt quá phạm vi: danh sách có độ dài 3 thì phần tử cuối là `[2]`.\n- `nums = nums.append(5)` làm nums thành `None`: `append` sửa trực tiếp danh sách, không trả về danh sách mới.\n- Vừa duyệt vừa xóa phần tử sẽ bỏ sót một số giá trị, có thể tạo danh sách mới thay thế.\n\n## Tự kiểm tra\n\n1. `[5, 6, 7][-2]` bằng bao nhiêu?\n2. Bắt đầu từ danh sách rỗng, muốn thêm lần lượt từng giá trị đọc được thì dùng phương thức nào?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: danh sách (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#lists"
+        },
+        {
+          "title": "Hướng dẫn Python: tìm hiểu thêm về danh sách (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists"
+        }
+      ]
+    },
+    {
+      "conceptId": "modules",
+      "title": "Mô-đun và import",
+      "summary": "Dùng import để sử dụng chức năng có sẵn của thư viện chuẩn (ví dụ math); import math thì viết math.sqrt, from math import sqrt thì viết thẳng sqrt.",
+      "content": "## Điểm chính\n\n- Sau `import math`, dùng `math.tên`: `math.sqrt(16)`, `math.pi`, `math.ceil(2.1)`.\n- Sau `from math import sqrt, pi` có thể viết thẳng `sqrt(16)`.\n- `import` thường đặt ở đầu tệp.\n- Các mô-đun chuẩn hay dùng: `math` (toán), `random` (số ngẫu nhiên), `statistics` (trung bình, trung vị), `collections` (đếm bằng `Counter`).\n- Môi trường chấm chỉ có thư viện chuẩn, không dùng được các gói phải cài thêm.\n\n## Ví dụ\n\n```python\nimport math\nfrom statistics import mean\n\nprint(math.ceil(7 / 2))      # 4 (làm tròn lên)\nprint(math.gcd(12, 18))      # 6 (ước chung lớn nhất)\nprint(mean([2, 4, 9]))       # 5\n```\n\n## Lỗi thường gặp\n\n- Sau `import math` lại viết thẳng `sqrt(9)`, báo `NameError`.\n- Đặt tên tệp là `math.py` hoặc `random.py` sẽ che mất mô-đun chuẩn.\n- `math.sqrt` trả về float: `math.sqrt(16)` là `4.0`, khi cần số nguyên phải chuyển kiểu.\n\n## Tự kiểm tra\n\n1. Sau `from math import floor` thì gọi floor như thế nào?\n2. `math.ceil` và `math.floor` khác nhau ở điểm nào?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: mô-đun (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/modules.html"
+        },
+        {
+          "title": "Tài liệu Python: các hàm toán học math (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/math.html"
+        },
+        {
+          "title": "Tài liệu Python: tổng quan thư viện chuẩn (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/index.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "nested-lists",
+      "title": "Danh sách hai chiều",
+      "summary": "Danh sách chứa danh sách có thể biểu diễn bảng hoặc ma trận; grid[i][j] là hàng i cột j, dùng vòng lặp lồng nhau để duyệt từng ô.",
+      "content": "## Điểm chính\n\n- `grid = [[1, 2, 3], [4, 5, 6]]` có 2 hàng 3 cột; `grid[1][0]` là 4 (hàng trước, cột sau).\n- Số hàng là `len(grid)`, số cột là `len(grid[0])`.\n- Duyệt từng ô: vòng ngoài chạy theo hàng, vòng trong chạy theo cột.\n- Tạo bảng r hàng c cột toàn số 0: `[[0] * c for _ in range(r)]`.\n- **Không** viết `[[0] * c] * r`: mọi hàng sẽ là cùng một danh sách, sửa một ô thì cả cột đó thay đổi theo.\n\n## Ví dụ\n\n```python\nseats = [[\"A1\", \"A2\"], [\"B1\", \"B2\"], [\"C1\", \"C2\"]]\nfor r in range(len(seats)):\n    for c in range(len(seats[r])):\n        print(seats[r][c], end=\" \")\n    print()\nprint(seats[2][1])   # C2\n```\n\n## Lỗi thường gặp\n\n- Viết ngược thứ tự chỉ số hàng và cột, báo `IndexError` hoặc lấy sai giá trị.\n- Khi đọc bảng, mỗi hàng phải được `split()` và chuyển kiểu riêng, lưu thành một danh sách mới rồi mới `append` vào bảng.\n- Các hàng được sao chép bằng `* r` dùng chung một danh sách (xem phần điểm chính ở trên).\n\n## Tự kiểm tra\n\n1. `[[1, 2], [3, 4], [5, 6]]` có mấy hàng mấy cột? `[2][0]` bằng bao nhiêu?\n2. Muốn tính tổng của từng hàng thì phải đặt lại biến tổng ở vòng lặp nào?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: danh sách lồng nhau (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#lists"
+        },
+        {
+          "title": "Hướng dẫn Python: list comprehension lồng nhau (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions"
+        }
+      ]
+    },
+    {
+      "conceptId": "nested-loops",
+      "title": "Vòng lặp lồng nhau",
+      "summary": "Đặt vòng lặp trong vòng lặp: vòng ngoài đi một bước thì vòng trong chạy trọn vẹn từ đầu; thường dùng để xử lý \"từng ô của từng hàng\".",
+      "content": "## Điểm chính\n\n- Vòng ngoài `for i in range(3)`, vòng trong `for j in range(4)`: lệnh ở vòng trong chạy tổng cộng 3 × 4 = 12 lần.\n- Phạm vi của vòng trong có thể thay đổi theo biến vòng ngoài, ví dụ `range(i + 1)`, nhờ đó vẽ được hình tam giác.\n- In xong một hàng mới xuống dòng: vòng trong dùng `print(..., end=\"\")` để không xuống dòng, sau khi vòng trong kết thúc (ở mức thụt lề của vòng ngoài) mới gọi `print()`.\n- Hai vòng dùng tên biến khác nhau (ví dụ i và j), không trùng nhau.\n\n## Ví dụ\n\n```python\nfor row in range(1, 4):\n    for col in range(row):\n        print(\"#\", end=\"\")\n    print()\n# in ra:\n# #\n# ##\n# ###\n```\n\n## Lỗi thường gặp\n\n- Thụt lề sai mức cho lệnh `print()` xuống dòng: đặt ở vòng trong thì mỗi ô đều xuống dòng, đặt ngoài cả hai vòng thì chỉ xuống dòng một lần.\n- Hai vòng dùng cùng một tên biến nên ghi đè lên nhau.\n- Biến cần tính lại cho mỗi hàng (ví dụ tổng của từng hàng) phải được đặt lại trong vòng ngoài, trước vòng trong.\n\n## Tự kiểm tra\n\n1. Vòng ngoài chạy 5 lần, vòng trong chạy `range(row)` (row từ 1 đến 5), vòng trong chạy tổng cộng mấy lần?\n2. Muốn ví dụ in 3 dấu # ở mỗi hàng thì sửa chỗ nào?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: câu lệnh for (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+        },
+        {
+          "title": "Python Tutor: xem chương trình chạy từng bước (tiếng Anh)",
+          "url": "https://pythontutor.com/visualize.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "print",
+      "title": "Xuất dữ liệu với print",
+      "summary": "print in giá trị ra màn hình; giữa các giá trị có một dấu cách và in xong thì xuống dòng, có thể đổi bằng sep và end.",
+      "content": "## Điểm chính\n\n- `print(giá_trị)` in giá trị ra, in xong tự động xuống dòng.\n- Muốn in nhiều giá trị cùng lúc thì ngăn cách bằng dấu phẩy: `print(a, b)`. Mặc định giữa các giá trị có **một dấu cách**.\n- `sep` quyết định đặt gì giữa các giá trị, `end` quyết định in gì ở cuối (mặc định là xuống dòng `\\n`).\n- Chuỗi phải có dấu ngoặc kép. Không có dấu ngoặc kép thì đó là tên biến, và giá trị trong biến sẽ được in ra.\n\n## Ví dụ\n\n```python\nname = \"Mai\"\nprint(\"Xin chào\", name)         # Xin chào Mai\nprint(\"2026\", \"12\", \"31\", sep=\"/\")  # 2026/12/31\nprint(\"Đang tải\", end=\"...\")\nprint(\"xong\")                   # Đang tải...xong\n```\n\n## Lỗi thường gặp\n\n- Đề yêu cầu kết quả không có dấu cách nhưng lại dùng `print(a, b)` nên bị thừa một dấu cách. Có thể dùng `sep=\"\"` hoặc nối chuỗi trước.\n- In thêm lời giải thích, ví dụ `print(\"Đáp án là\", x)`. Hệ thống chấm chỉ so sánh nội dung đề yêu cầu, chữ thừa sẽ bị tính là sai.\n- Viết `print` thành `Print`: Python phân biệt chữ hoa và chữ thường.\n\n## Tự kiểm tra\n\n1. `print(\"A\", \"B\", sep=\"-\")` in ra gì?\n2. Muốn kết quả của hai lần `print` nằm trên cùng một dòng thì đổi tham số nào?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: những bước lập trình đầu tiên (cách dùng print) (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#first-steps-towards-programming"
+        },
+        {
+          "title": "Tài liệu Python: hàm có sẵn print() (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/functions.html#print"
+        }
+      ]
+    },
+    {
+      "conceptId": "recursion",
+      "title": "Đệ quy",
+      "summary": "Hàm tự gọi chính nó để giải bài toán cùng loại nhưng nhỏ hơn; phải có điều kiện dừng (base case) và mỗi lần gọi phải tiến gần tới đó.",
+      "content": "## Điểm chính\n\n- Đệ quy có hai phần:\n  1. **Điều kiện dừng**: khi bài toán đủ nhỏ để trả lời ngay thì `return` luôn.\n  2. **Bước đệ quy**: thu nhỏ bài toán một chút, gọi lại chính hàm đó, rồi dùng kết quả để ghép thành đáp án.\n- Khi nghĩ về đệ quy, hãy tự hỏi: \"Nếu đã có đáp án của bài toán nhỏ hơn một bậc, mình dùng nó thế nào để có đáp án hiện tại?\"\n- Mỗi lần gọi có tham số và biến riêng, kết quả được trả về dần từng tầng.\n- Nếu không có điều kiện dừng hoặc bài toán không nhỏ dần, sẽ báo `RecursionError: maximum recursion depth exceeded`.\n\n## Ví dụ\n\n```python\ndef countdown(n):\n    if n == 0:            # điều kiện dừng\n        print(\"Phóng!\")\n        return\n    print(n)\n    countdown(n - 1)      # bài toán nhỏ hơn\n\ncountdown(3)              # 3 2 1 Phóng!\n```\n\n## Lỗi thường gặp\n\n- Điều kiện dừng sai hoặc bỏ sót trường hợp (ví dụ chỉ kiểm tra `n == 0` nhưng n có thể thành số âm).\n- Khi tự gọi lại, quên `return` kết quả nên tầng trên nhận được `None`.\n- Tham số không nhỏ đi sau mỗi lần gọi nên không bao giờ dừng.\n\n## Tự kiểm tra\n\n1. Nếu đổi `countdown(n - 1)` trong ví dụ thành `countdown(n)` thì chuyện gì xảy ra?\n2. Trong hàm đệ quy của bạn, điều kiện dừng là gì? Mỗi lần gọi, bài toán nhỏ đi như thế nào?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: định nghĩa hàm (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+        },
+        {
+          "title": "Python Tutor: xem đệ quy chạy từng bước (tiếng Anh)",
+          "url": "https://pythontutor.com/visualize.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "sorting-searching",
+      "title": "Sắp xếp và tìm kiếm",
+      "summary": "Sắp xếp bằng sorted hoặc sort (key chọn tiêu chí, reverse đảo thứ tự); tìm lần lượt từng phần tử, hoặc tìm nhị phân khi dữ liệu đã sắp xếp.",
+      "content": "## Điểm chính\n\n- `sorted(dữ_liệu)` trả về **danh sách mới** đã sắp xếp; `lst.sort()` sắp xếp trực tiếp danh sách gốc và trả về `None`.\n- `reverse=True` sắp xếp từ lớn đến nhỏ.\n- `key=` chọn tiêu chí: `sorted(words, key=len)` theo độ dài; `key=lambda p: p[1]` theo giá trị thứ 2 của mỗi phần tử.\n- Nhiều tiêu chí: `key=lambda p: (-p[1], p[0])` xếp theo giá trị thứ 2 từ lớn đến nhỏ, nếu bằng nhau thì theo giá trị thứ 1 từ nhỏ đến lớn.\n- Tìm kiếm tuần tự: so sánh lần lượt từ đầu, tìm thấy thì dừng. `x in lst` và `lst.index(x)` cũng làm như vậy.\n- Tìm kiếm nhị phân: khi dữ liệu **đã sắp xếp**, mỗi lần xem phần tử ở giữa rồi thu hẹp phạm vi còn một nửa.\n\n## Ví dụ\n\n```python\ncities = [(\"Đài Trung\", 285), (\"Cơ Long\", 36), (\"Cao Hùng\", 273)]\nby_people = sorted(cities, key=lambda c: c[1], reverse=True)\nprint([name for name, _ in by_people])   # ['Đài Trung', 'Cao Hùng', 'Cơ Long']\nprint(sorted(\"dcab\"))                    # ['a', 'b', 'c', 'd']\n```\n\n## Lỗi thường gặp\n\n- `lst = lst.sort()` làm lst thành `None`.\n- Sắp xếp số ở dạng chuỗi: `sorted([\"10\", \"9\"])` là `['10', '9']` (so theo ký tự), phải đổi thành số trước.\n- Cập nhật sai biên trái hoặc biên phải khi tìm nhị phân (không +1 hoặc -1 cho `mid`) gây ra vòng lặp vô hạn.\n\n## Tự kiểm tra\n\n1. `sorted([3, 1, 2], reverse=True)` là gì?\n2. Vì sao phải sắp xếp dữ liệu trước khi tìm kiếm nhị phân?",
+      "links": [
+        {
+          "title": "Tài liệu Python: kỹ thuật sắp xếp (tiếng Anh)",
+          "url": "https://docs.python.org/3/howto/sorting.html"
+        },
+        {
+          "title": "Tài liệu Python: hàm có sẵn sorted() (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/functions.html#sorted"
+        },
+        {
+          "title": "Tài liệu Python: bisect tìm kiếm nhị phân (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/bisect.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "string-format",
+      "title": "Định dạng kết quả",
+      "summary": "Dùng f-string để đưa biến vào chuỗi, phần định dạng sau dấu hai chấm chỉnh số chữ số thập phân, độ rộng và căn lề, ví dụ f\"{x:.2f}\".",
+      "content": "## Điểm chính\n\n- Thêm `f` trước chuỗi, trong dấu ngoặc nhọn đặt biến hoặc biểu thức: `f\"Tổng cộng {count} cái\"`.\n- Sau dấu hai chấm viết định dạng:\n  - `{x:.2f}`: làm tròn đến 2 chữ số thập phân (luôn in đủ 2 chữ số, ví dụ `3.10`).\n  - `{n:5}`: rộng ít nhất 5 ký tự; `{s:>5}` căn phải, `{s:<5}` căn trái, `{s:^5}` căn giữa.\n  - `{n:05}`: nếu chưa đủ 5 chữ số thì thêm số 0 ở phía trước.\n  - `{n:,}`: thêm dấu phẩy sau mỗi ba chữ số.\n- `round(x, 2)` chỉ làm tròn con số, khi in có thể là `3.1`, không phải lúc nào cũng đủ hai chữ số. Muốn cố định số chữ số thì dùng định dạng.\n\n## Ví dụ\n\n```python\nprice = 12.5\nitem = \"Trà\"\nprint(f\"{item} có giá {price:.2f} đô la\")  # Trà có giá 12.50 đô la\nprint(f\"[{item:>5}]\")                      # [  Trà]\nprint(f\"{7:03}\")                           # 007\n```\n\n## Lỗi thường gặp\n\n- Quên thêm `f` trước chuỗi nên in ra nguyên văn `{price}`.\n- Đề cần 1 chữ số thập phân nhưng in ra rất nhiều chữ số: dùng `:.1f`.\n- Thiếu dấu hai chấm: phải viết `{x:.2f}`, không phải `{x.2f}`.\n\n## Tự kiểm tra\n\n1. `f\"{3.14159:.3f}\"` cho kết quả gì?\n2. Muốn số căn phải và chiếm 6 ký tự thì viết định dạng thế nào?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: chuỗi định dạng (f-string) (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals"
+        },
+        {
+          "title": "Tài liệu Python: ngôn ngữ mô tả định dạng (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/string.html#formatspec"
+        }
+      ]
+    },
+    {
+      "conceptId": "strings",
+      "title": "Xử lý chuỗi",
+      "summary": "Dùng chỉ số và lát cắt để lấy một phần chuỗi, và các phương thức như split, strip, join, replace, upper; bản thân chuỗi không sửa được.",
+      "content": "## Điểm chính\n\n- Chỉ số bắt đầu từ 0: `s[0]` là ký tự đầu tiên, `s[-1]` là ký tự cuối cùng.\n- Lát cắt `s[a:b]` lấy các ký tự từ chỉ số a đến b-1; `s[::-1]` đảo ngược chuỗi.\n- `len(s)` là độ dài của chuỗi.\n- Các phương thức thường dùng (đều trả về **chuỗi hoặc giá trị mới**, chuỗi gốc không đổi):\n  - `s.strip()` bỏ dấu cách ở hai đầu; `s.split()` tách theo dấu cách thành danh sách; `\"-\".join(list)` nối lại bằng dấu -.\n  - `s.upper()`, `s.lower()` đổi chữ hoa, chữ thường; `s.replace(\"a\", \"b\")` thay thế; `s.count(\"a\")` đếm số lần xuất hiện.\n- `ch in s` kiểm tra trong s có ch hay không; `ch.isdigit()`, `ch.isalpha()` kiểm tra loại ký tự.\n\n## Ví dụ\n\n```python\nword = \"Programming\"\nprint(word[0], word[-1])      # P g\nprint(word[3:7])              # gram\nprint(word.lower().count(\"m\"))  # 2\nparts = \"2026-12-31\".split(\"-\")\nprint(\"/\".join(parts))        # 2026/12/31\n```\n\n## Lỗi thường gặp\n\n- Muốn sửa trực tiếp một ký tự: `s[0] = \"A\"` báo `TypeError`, phải tạo chuỗi mới.\n- Gọi phương thức mà không lưu lại: `s.upper()` không làm thay đổi s, phải viết `s = s.upper()`.\n- Chỉ số vượt quá phạm vi thì báo `IndexError`: ký tự cuối cùng là `s[len(s) - 1]`.\n\n## Tự kiểm tra\n\n1. `\"banana\"[1:4]` là gì?\n2. Làm thế nào để bỏ dấu cách ở hai đầu của `\"  hi  \"`?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: văn bản (chuỗi, chỉ số và lát cắt) (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#text"
+        },
+        {
+          "title": "Tài liệu Python: các phương thức của chuỗi (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/stdtypes.html#string-methods"
+        }
+      ]
+    },
+    {
+      "conceptId": "tuples-sets",
+      "title": "Tuple và tập hợp set",
+      "summary": "tuple là nhóm giá trị không sửa được, có thể tách ra cho nhiều biến; set tự động bỏ phần tử trùng, tính được giao, hợp và hiệu.",
+      "content": "## Điểm chính\n\n- tuple: `point = (3, 4)`, tạo xong thì không sửa được; tách ra bằng `x, y = point`.\n- Hàm có thể dùng tuple để trả về nhiều giá trị cùng lúc: `return low, high`.\n- set: `s = {1, 2, 3}`, tập hợp rỗng phải viết `set()` (`{}` là từ điển rỗng).\n- set không có thứ tự và không có phần tử trùng: `set([3, 1, 3])` là `{1, 3}`.\n- Phép toán tập hợp: `a & b` giao, `a | b` hợp, `a - b` hiệu; kiểm tra `x in s` rất nhanh.\n- Muốn in kết quả theo thứ tự thì dùng `sorted(s)`.\n\n## Ví dụ\n\n```python\nsize = (1920, 1080)\nw, h = size\nprint(w * h)\nclub_a = {\"An\", \"Nam\", \"Mai\"}\nclub_b = {\"Nam\", \"Hoa\"}\nprint(sorted(club_a & club_b))   # ['Nam']\nprint(len(club_a | club_b))      # 4\n```\n\n## Lỗi thường gặp\n\n- Muốn sửa tuple: `size[0] = 1280` báo `TypeError`.\n- In trực tiếp set nên thứ tự khác với yêu cầu của đề: dùng `sorted()` trước rồi mới in.\n- tuple chỉ có một phần tử phải thêm dấu phẩy: `(5,)`.\n\n## Tự kiểm tra\n\n1. `len(set(\"hello\"))` bằng bao nhiêu?\n2. Dùng toán tử nào để lấy các phần tử có trong cả hai tập hợp?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: tuple và dãy (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences"
+        },
+        {
+          "title": "Hướng dẫn Python: tập hợp (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#sets"
+        }
+      ]
+    },
+    {
+      "conceptId": "type-conversion",
+      "title": "Kiểu dữ liệu và chuyển kiểu",
+      "summary": "Dữ liệu có các kiểu như int, float, str; chuyển đổi bằng int(), float(), str(). Không phải lúc nào cũng tính toán lẫn các kiểu khác nhau được.",
+      "content": "## Điểm chính\n\n| Kiểu | Ví dụ | Dùng cho |\n| --- | --- | --- |\n| `int` | `7`, `-3` | số nguyên |\n| `float` | `3.14`, `2.0` | số có phần thập phân |\n| `str` | `\"hello\"`, `\"42\"` | văn bản |\n| `bool` | `True`, `False` | đúng hoặc sai |\n\n- `type(x)` cho biết x thuộc kiểu gì.\n- `int(\"42\")` đổi chuỗi thành số nguyên, `float(\"2.5\")` đổi thành số thập phân, `str(42)` đổi số thành chuỗi.\n- `int(3.9)` **bỏ luôn phần thập phân** và cho ra 3, không làm tròn.\n- Để đọc nhiều số trên một dòng, thường viết `a, b = map(int, input().split())`: `map` áp dụng `int()` cho từng giá trị.\n\n## Ví dụ\n\n```python\nage_text = \"18\"\nage = int(age_text)\nprint(age + 1)           # 19\nprint(\"Tuổi năm sau: \" + str(age + 1))\nprint(int(7.8), float(3))  # 7 3.0\n```\n\n## Lỗi thường gặp\n\n- `int(\"3.5\")` báo `ValueError`: chuỗi có dấu thập phân thì phải dùng `float()` trước.\n- Cộng trực tiếp chuỗi với số: `\"Điểm: \" + 90` báo `TypeError`, phải dùng `str(90)` hoặc f-string.\n- In ra `5.0` trong khi đề cần số nguyên `5`: kiểm tra xem có dùng `/` hoặc `float()` không.\n\n## Tự kiểm tra\n\n1. Kết quả của `int(\"8\") + int(\"2\")` và `\"8\" + \"2\"` lần lượt là gì?\n2. Muốn đọc một số có thể có phần thập phân thì dùng hàm nào để chuyển kiểu?",
+      "links": [
+        {
+          "title": "Tài liệu Python: kiểu số int và float (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex"
+        },
+        {
+          "title": "Tài liệu Python: hàm có sẵn int() (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/functions.html#int"
+        },
+        {
+          "title": "Tài liệu Python: hàm có sẵn float() (tiếng Anh)",
+          "url": "https://docs.python.org/3/library/functions.html#float"
+        }
+      ]
+    },
+    {
+      "conceptId": "variables",
+      "title": "Biến và phép gán",
+      "summary": "Biến là tên dùng để lưu giá trị; = nghĩa là lưu giá trị bên phải vào tên bên trái, không phải dấu bằng trong toán học.",
+      "content": "## Điểm chính\n\n- `x = 5` nghĩa là \"lưu 5 vào tên x\". Tính vế phải trước, rồi lưu vào vế trái.\n- Có thể gán lại cho cùng một biến, giá trị mới sẽ thay giá trị cũ.\n- `x = x + 1` nghĩa là \"lấy giá trị hiện tại của x cộng 1, rồi lưu lại vào x\", rất hay gặp trong chương trình.\n- Tên biến có thể gồm chữ cái, chữ số và dấu gạch dưới, không được bắt đầu bằng chữ số, có phân biệt chữ hoa và chữ thường. Tên có ý nghĩa (ví dụ `price`, `count`) dễ đọc hơn `a`, `b`.\n- Gán nhiều biến cùng lúc: `a, b = 1, 2`; hoán đổi hai biến: `a, b = b, a`.\n\n## Ví dụ\n\n```python\napples = 3\napples = apples + 2   # tính 3 + 2 trước, rồi lưu lại vào apples\nprint(apples)         # 5\nleft, right = \"trái\", \"phải\"\nleft, right = right, left\nprint(left, right)    # phải trái\n```\n\n## Lỗi thường gặp\n\n- Dùng biến khi chưa gán giá trị, xuất hiện `NameError: name 'x' is not defined`.\n- Viết sai tên (`total` thành `totla`), Python sẽ coi đó là một biến khác.\n- Nhầm `=` (gán) với `==` (so sánh có bằng nhau không).\n\n## Tự kiểm tra\n\n1. Sau khi chạy `n = 4`, `n = n * 2`, `n = n - 1` thì n bằng bao nhiêu?\n2. Không dùng biến thứ ba, làm thế nào để hoán đổi giá trị của `a` và `b`?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: dùng Python như máy tính (biến) (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#numbers"
+        },
+        {
+          "title": "Hướng dẫn Python: những bước lập trình đầu tiên (gán nhiều biến) (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#first-steps-towards-programming"
+        }
+      ]
+    },
+    {
+      "conceptId": "while-loop",
+      "title": "Vòng lặp while",
+      "summary": "while lặp lại khi điều kiện còn đúng; trong vòng lặp phải có thay đổi làm điều kiện cuối cùng thành sai, nếu không sẽ lặp vô hạn.",
+      "content": "## Điểm chính\n\n- `while điều_kiện:` kiểm tra điều kiện trước mỗi lượt, đúng thì chạy một lượt, sai thì thoát.\n- Phù hợp khi \"không biết cần lặp bao nhiêu lần, chỉ biết khi nào dừng\", ví dụ đọc liên tục cho đến khi gặp ký hiệu kết thúc.\n- Trong vòng lặp phải thay đổi biến dùng trong điều kiện, nếu không điều kiện luôn đúng và chương trình không dừng (hệ thống chấm báo quá thời gian).\n- `break` thoát khỏi vòng lặp ngay; `continue` bỏ qua phần còn lại của lượt này và quay về kiểm tra điều kiện.\n\n## Ví dụ\n\n```python\nbattery = 100\nwhile battery > 20:\n    battery -= 30\n    print(\"còn lại\", battery)\nprint(\"Hãy sạc pin\")\n```\n\n## Lỗi thường gặp\n\n- Quên cập nhật biến (nếu ví dụ trên thiếu `battery -= 30` thì sẽ thành vòng lặp vô hạn).\n- Dùng `>=` hay `>` sẽ chênh nhau một lượt, khiến kết quả tính thừa hoặc thiếu một lần.\n- Dùng `while True:` nhưng không có `break` để thoát.\n\n## Tự kiểm tra\n\n1. Ví dụ trên in ra tổng cộng mấy dòng \"còn lại …\"?\n2. Trường hợp nào dùng while tự nhiên hơn for?",
+      "links": [
+        {
+          "title": "Hướng dẫn Python: những bước lập trình đầu tiên (vòng lặp while) (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#first-steps-towards-programming"
+        },
+        {
+          "title": "Hướng dẫn Python: break và continue (tiếng Anh)",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#break-and-continue-statements"
+        }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import { isProbe } from "@/lib/attempts/integrity-probe";
 import type { ChatMessageView } from "@/lib/ai/chat-constants";
 import { REFLECTION_OPENERS, type ChatLanguage } from "@/lib/ai/chat-language";
 import type { MaterialView } from "@/lib/courses/materials";
-import type { BuiltinMaterial } from "@/lib/materials/source";
+import { localizeMaterial, type ShownMaterial, type TranslatableMaterial } from "@/lib/materials/localized";
 import { MaterialDialog } from "./material-dialog";
 import type { PublicProblem } from "@/lib/problems/public";
 import type { PublishedGradeView } from "@/lib/grading/student";
@@ -56,7 +56,7 @@ interface WorkspaceProps {
   /** The course's reference materials; empty in a teacher's preview. */
   materials?: MaterialView[];
   /** The assignment's platform reference materials (作業參考教材). */
-  references?: BuiltinMaterial[];
+  references?: TranslatableMaterial[];
   /** Set when leaving the screen is limited: always in an exam, in homework when the teacher turned it on. */
   exam?: { leaveLimit: number; endsAt: string | null; isExam: boolean } | null;
   /** A student's attempt: copying (and cutting) out of the page is refused, like pasting in; the integrity checks run. */
@@ -140,7 +140,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
   const lastPasteReverted = useRef(false);
   const guarded = Boolean(exam) && attempt.status === "IN_PROGRESS";
   // The reference material the student opened from an assistant reply.
-  const [openReference, setOpenReference] = useState<BuiltinMaterial | null>(null);
+  const [openReference, setOpenReference] = useState<ShownMaterial | null>(null);
   const onPasteCounted = useCallback((counted: CountedViolation) => {
     if (counted.locked) setLockedBy("paste");
     else setNotice({ id: Date.now(), kind: "paste", leaveCount: counted.leaveCount, reverted: lastPasteReverted.current });
@@ -167,6 +167,8 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     void fetch("/api/me/chat-language", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: next }) }).catch(() => undefined);
   }, []);
   const reading = useProblemLanguage(attempt.id, chatLanguage, problemLanguage, translations);
+  // The reference materials follow the language the problem is read in.
+  const shownReferences = references.map((material) => localizeMaterial(material, reading.language));
   const { state: chat, send, append, dismissError } = useChat(attempt.id, { messages: initialChat, stage: attempt.stage, keyPoints: attempt.keyPoints }, addReview, chatLanguage);
   const openReflection = useCallback(
     (message: ChatMessageView) => {
@@ -352,7 +354,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     : { input: terminalInput, onInputChange: setTerminalInput, onRun: () => startRun("terminal", terminalInput), disabled: runner.running !== null };
 
   const problemPane = (
-    <ProblemPane problem={problem} languageName={language.name} limits={language.limits} materials={materials} references={references} externalLinks={!guarded} reading={reading} />
+    <ProblemPane problem={problem} languageName={language.name} limits={language.limits} materials={materials} references={shownReferences} externalLinks={!guarded} reading={reading} />
   );
   const editorPane = (
     <EditorPane
@@ -388,7 +390,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
       onFinish={readOnly ? undefined : () => setFinishOpen(true)}
       finishLabel={reviewOf ? "完成複習" : undefined}
       selfStudy={reviews !== null && !reviewOf}
-      references={references}
+      references={shownReferences}
       onOpenReference={setOpenReference}
       language={chatLanguage}
       onLanguageChange={changeChatLanguage}
