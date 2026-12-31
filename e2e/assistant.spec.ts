@@ -81,3 +81,18 @@ test("over-long messages cannot be sent", async ({ signedIn: page }) => {
   await expect(page.getByText("1001 / 1000")).toBeVisible();
   await expect(page.getByRole("button", { name: "送出" })).toBeDisabled();
 });
+
+test("the editor finishing its loading does not take the focus from the message box", async ({ signedIn: page }) => {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/monaco/**", async (route) => {
+    await released;
+    await route.continue();
+  });
+  await page.goto(STUDENT_PROBLEM_URL, { waitUntil: "commit" });
+  await input(page).pressSequentially("我先");
+  release();
+  await expect(page.locator(".monaco-editor .view-lines")).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.type("想想");
+  await expect(input(page)).toHaveValue("我先想想");
+});
