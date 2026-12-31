@@ -59,7 +59,9 @@ test("teacher opens a course, imports the roster and a new student joins with th
   // The right name joins; the course has no problems yet.
   await student.getByRole("textbox", { name: "姓名" }).fill(` ${E2E_NEW_STUDENT.name} `);
   await student.getByRole("button", { name: "加入課程" }).click();
-  // Joining leads to the placement test of the course language; the student skips it for now.
+  // Joining leads to choosing a companion (left for later here), then to the placement test of the course language; the student skips it for now.
+  await expect(student).toHaveURL(new RegExp(`/courses/${courseId}/companion\\?from=join$`));
+  await student.getByRole("link", { name: "稍後再選" }).click();
   await expect(student).toHaveURL(new RegExp(`/courses/${courseId}/placement\\?from=join$`));
   await expect(student.getByRole("heading", { name: "Python 起點檢測" })).toBeVisible();
   await student.getByRole("button", { name: "先略過" }).click();
