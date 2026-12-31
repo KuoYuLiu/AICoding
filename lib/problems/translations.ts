@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { chatLanguageFromDb, chatLanguageToDb, type ChatLanguage, type ForeignChatLanguage } from "@/lib/ai/chat-language";
 import { getDb } from "@/lib/db";
-import type { ProblemText } from "./translation-check";
+import { literalText, type ProblemText } from "./translation-check";
 import { createProblemTranslator, translateChecked, type ProblemTranslator } from "./translator";
 
 /**
@@ -57,12 +57,14 @@ export async function getTranslation(problemId: string, language: ForeignChatLan
 async function translateAndSave(problemId: string, language: ForeignChatLanguage, translator: ProblemTranslator): Promise<ProblemText | null> {
   const problem = await getDb().problem.findUnique({
     where: { id: problemId },
-    select: { title: true, statement: true, testCases: { where: { hidden: false }, select: { expectedOutput: true } } },
+    select: { title: true, statement: true, testCases: { select: { input: true, expectedOutput: true } } },
   });
   if (!problem) return null;
   const source = { title: problem.title, statement: problem.statement };
+  // Compared with here only: the model gets just the parts of the statement that must stay Chinese.
+  const literals = literalText(source.statement, problem.testCases.flatMap((item) => [item.input, item.expectedOutput]));
   try {
-    const translated = await translateChecked(translator, source, language, problem.testCases.map((item) => item.expectedOutput));
+    const translated = await translateChecked(translator, source, language, literals);
     if (!translated) return null;
     const data = { ...translated, sourceHash: sourceHash(source), model: translator.modelId };
     const dbLanguage = chatLanguageToDb(language);

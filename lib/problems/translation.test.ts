@@ -8,22 +8,22 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: () => db }));
 
-import { requiredOutputText, translationProblem } from "./translation-check";
+import { literalText, translationProblem } from "./translation-check";
 import { getTranslation, prepareAssignmentTranslations, savedTranslations, sourceHash } from "./translations";
 import { buildTranslatorPrompt, FakeProblemTranslator, translateChecked, type ProblemTranslator } from "./translator";
 
 const source = { title: "成績判定", statement: "## 題目敘述\n\n讀入分數 `score`（0 到 1,000），60 分以上印出「及格」。\n\n```python\nPASS = 60\n```" };
 const good = { title: "Pass or fail", statement: "## Problem\n\nRead the score `score` (0 to 1000). If it is 60 or more, print 「及格」 (meaning: pass).\n\n```python\nPASS = 60\n```" };
-const stored = (text = source, translations: unknown[] = []) => ({ ...text, translations, testCases: [{ expectedOutput: "及格\n" }] });
+const stored = (text = source, translations: unknown[] = []) => ({ ...text, translations, testCases: [{ input: "60\n", expectedOutput: "及格\n" }] });
 
 beforeEach(() => vi.resetAllMocks());
 
 describe("translationProblem", () => {
-  const check = (statement: string, title = good.title) => translationProblem(source, { title, statement }, "en", ["及格\n"]);
+  const check = (statement: string, title = good.title) => translationProblem(source, { title, statement }, "en", ["及格"]);
 
   it("accepts a translation that keeps code, numbers and the text to print", () => {
     expect(check(good.statement)).toBeNull();
-    expect(translationProblem(source, { title: "Xét kết quả", statement: good.statement.replace(/Read.*more, print/, "Nhập điểm `score` (từ 0 đến 1000). Nếu điểm từ 60 trở lên thì in ra") }, "vi", ["及格\n"])).toBeNull();
+    expect(translationProblem(source, { title: "Xét kết quả", statement: good.statement.replace(/Read.*more, print/, "Nhập điểm `score` (từ 0 đến 1000). Nếu điểm từ 60 trở lên thì in ra") }, "vi", ["及格"])).toBeNull();
   });
 
   it.each([
@@ -42,8 +42,16 @@ describe("translationProblem", () => {
     expect(check(good.statement, "成績判定")).toContain("題目名稱");
   });
 
-  it("asks only for output text the statement itself mentions", () => {
-    expect(requiredOutputText("印出「及格」", ["及格 60\n不及格\n"])).toEqual(["及格"]);
+  it("tells text to print from names of fields", () => {
+    const statement = "提款失敗時印 `餘額不足`，最後印出 `戶名 餘額`，再印 `答案是`。";
+    expect(literalText(statement, ["王小明\n", "餘額不足\nAmy 50\n答案是偶數\n"]).sort()).toEqual(["答案是", "餘額不足"].sort());
+  });
+
+  it("wants field names translated, not left in Chinese", () => {
+    const bank = { title: "帳戶", statement: "失敗時印 `餘額不足`，最後印出 `戶名 餘額`。" };
+    const english = (last: string) => ({ title: "Account", statement: `If it fails, print \`餘額不足\` (meaning: not enough balance). At the end, print ${last}.` });
+    expect(translationProblem(bank, english("`owner balance`"), "en", ["餘額不足"])).toBeNull();
+    expect(translationProblem(bank, english("`戶名 餘額`"), "en", ["餘額不足"])).toContain("戶名");
   });
 });
 
@@ -52,8 +60,8 @@ describe("translateChecked", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const translate = vi.fn().mockResolvedValueOnce({ ...good, statement: good.statement.replace("1000", "") }).mockResolvedValueOnce(good);
     const translator: ProblemTranslator = { modelId: "m", translate };
-    expect(await translateChecked(translator, source, "en", ["及格\n"])).toEqual(good);
-    expect(translate.mock.calls[1][2]).toContain("1000");
+    expect(await translateChecked(translator, source, "en", ["及格"])).toEqual(good);
+    expect(translate.mock.calls[1][3]).toContain("1000");
     translate.mockResolvedValue(null);
     expect(await translateChecked(translator, source, "en", [])).toBeNull();
     expect(translate).toHaveBeenCalledTimes(4);
@@ -61,7 +69,7 @@ describe("translateChecked", () => {
 
   it("the fake translator passes the check in both languages", async () => {
     const fake = new FakeProblemTranslator();
-    for (const language of ["en", "vi"] as const) expect(translationProblem(source, await fake.translate(source, language), language)).toBeNull();
+    for (const language of ["en", "vi"] as const) expect(translationProblem(source, await fake.translate(source, language, ["及格"]), language, ["及格"])).toBeNull();
   });
 
   it("names the target language and the headings in the prompt", () => {
