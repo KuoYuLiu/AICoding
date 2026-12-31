@@ -2,13 +2,11 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { MaterialItems } from "@/components/student/material-items";
 import { BuiltinMaterialItems } from "@/components/materials/builtin-material-items";
-import type { BuiltinMaterial } from "@/lib/materials/source";
+import { HTML_LANG as LANG, MATERIAL_TEXT, type ShownMaterial } from "@/lib/materials/localized";
 import type { MaterialView } from "@/lib/courses/materials";
 import { LANGUAGE_OPTIONS, type ChatLanguage } from "@/lib/ai/chat-language";
 import type { PublicProblem } from "@/lib/problems/public";
 import type { ProblemReading } from "./use-problem-language";
-
-const LANG: Record<ChatLanguage, string> = { zh: "zh-Hant", en: "en", vi: "vi" };
 
 const TEXT: Record<ChatLanguage, Record<"language" | "time" | "seconds" | "memory" | "samples" | "sample" | "input" | "output", string>> = {
   zh: { language: "語言", time: "時間限制", seconds: "秒", memory: "記憶體限制", samples: "範例", sample: "範例", input: "輸入", output: "輸出" },
@@ -36,8 +34,8 @@ interface ProblemPaneProps {
   languageName: string;
   limits: { timeSec: number; memoryMb: number };
   materials?: MaterialView[];
-  /** The assignment's platform reference materials. */
-  references?: BuiltinMaterial[];
+  /** The assignment's platform reference materials, already in the reading language. */
+  references?: ShownMaterial[];
   /** False while leaving the page counts as a violation: external links are not opened from here. */
   externalLinks?: boolean;
   /** The language menu and the version being read. */
@@ -99,10 +97,10 @@ export function ProblemPane({ problem, languageName, limits, materials = [], ref
 
         {references.length > 0 && (
           <section className="mt-8" aria-labelledby="references-heading" data-testid="assignment-references">
-            <h2 id="references-heading" className="text-base font-semibold">
-              作業參考教材
+            <h2 id="references-heading" lang={LANG[language]} className="text-base font-semibold">
+              {MATERIAL_TEXT[language].heading}
             </h2>
-            <p className="mt-1 text-xs text-zinc-500">依這份作業用到的知識點整理的重點講義與官方文件。卡住時點開讀一讀，AI 助理也會在適合的時候推薦你看哪一份。</p>
+            <p lang={LANG[language]} className="mt-1 text-xs text-zinc-500">{MATERIAL_TEXT[language].intro}</p>
             <BuiltinMaterialItems materials={references} externalLinks={externalLinks} className="mt-3" />
           </section>
         )}
