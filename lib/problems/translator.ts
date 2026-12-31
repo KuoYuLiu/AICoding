@@ -24,13 +24,13 @@ const TARGETS: Record<ForeignChatLanguage, { name: string; headings: string; exa
     name: "英文",
     headings: "題目敘述與題目說明 → Problem、解題限制 → Constraints、輸入（說明） → Input、輸出（說明） → Output、提示 → Hint",
     example: "輸出「及格」 → print 「及格」 (meaning: pass)",
-    placeholder: "印出 `姓名 分數` → print `name score`、`R 寬 高` → `R width height`",
+    placeholder: "印出 `姓名 分數` → print `name score`、`total 總面積` → `total total_area`",
   },
   vi: {
     name: "越南文",
     headings: "題目敘述與題目說明 → Đề bài、解題限制 → Ràng buộc、輸入（說明） → Dữ liệu vào、輸出（說明） → Kết quả ra、提示 → Gợi ý",
     example: "輸出「及格」 → in ra 「及格」 (nghĩa là: đạt)",
-    placeholder: "印出 `姓名 分數` → in ra `tên điểm`、`R 寬 高` → `R rộng cao`",
+    placeholder: "印出 `姓名 分數` → in ra `tên điểm`、`total 總面積` → `total tổng_diện_tích`",
   },
 };
 
@@ -43,7 +43,7 @@ export function buildTranslatorPrompt(language: ForeignChatLanguage): string {
 2. 程式碼區塊與不含中文的行內程式碼（反引號裡的內容）原樣保留，一個字都不改。
 3. 所有數字、範圍、變數名稱與符號都保留。數字照原文的寫法，不改小數點與千分位符號。
 4. keep 列出程式真的要印出或讀入的中文（測資會逐字比對）：保留中文原文，第一次出現時用括號附上意思。例：${target.example}。
-   其他反引號或引號裡的中文是欄位說明，不是要照印的字，要翻譯，英文字母與符號不變。例：${target.placeholder}。
+   其他反引號或引號裡的中文是欄位說明，不是要照印的字，要翻譯，英文字母與符號不變。一個欄位名稱有好幾個字時用底線連起來（空白只用來分隔欄位），意思不同的欄位用不同名稱。例：${target.placeholder}。
 5. 保留 Markdown 結構（標題、清單、表格、粗體）。標題這樣翻：${target.headings}。
 6. 除了程式碼區塊和 keep 列出的文字，不留任何中文。`;
 }
