@@ -19,6 +19,7 @@ import { assignmentEndsAt, codeHintsFor, selfStudyFor } from "@/lib/courses/assi
 import { getLanguage } from "@/lib/languages";
 import { canTeach } from "@/lib/auth/roles";
 import { findProblemId, getPublicProblem } from "@/lib/problems/repository";
+import { getProblemLanguage, savedTranslations } from "@/lib/problems/translations";
 import { closeEndedAssignmentsAndGrade } from "@/lib/exam/close-ended";
 
 /**
@@ -50,7 +51,7 @@ export async function ProblemScreen({
   if (course && !review && (await closeEndedAssignmentsAndGrade({ attemptId: attempt.id })) > 0) attempt = await getOrCreateAttempt(user.id, problemId, course.id);
   const language = getLanguage(problem.languageId);
   const deadlineProblemId = review ? await findProblemId(review.parent.slug) : problemId;
-  const [initialResults, initialChat, grade, materials, exam, hints, selfStudy, endsAt, references, chatLanguage] = await Promise.all([
+  const [initialResults, initialChat, grade, materials, exam, hints, selfStudy, endsAt, references, chatLanguage, problemLanguage, translations] = await Promise.all([
     latestRunViews(attempt.id, language.id),
     listChat(attempt.id),
     // A review problem has no grade of its own.
@@ -62,6 +63,8 @@ export async function ProblemScreen({
     course && deadlineProblemId ? assignmentEndsAt(course.id, deadlineProblemId) : null,
     loadAttemptReferences(attempt.id),
     getChatLanguage(user.id),
+    getProblemLanguage(user.id),
+    savedTranslations(problemId),
   ]);
   // Self-study homework: the review problems given so far, so the student can go back to an open one.
   const reviews = selfStudy && !exam?.exam ? await listReviews(attempt.id) : null;
@@ -118,6 +121,8 @@ export async function ProblemScreen({
         reviews={reviews}
         reviewOf={review ? { conceptName: review.conceptName, href: review.parent.href, title: review.parent.title } : null}
         chatLanguage={chatLanguage}
+        problemLanguage={problemLanguage}
+        translations={translations}
       />
     </div>
   );
