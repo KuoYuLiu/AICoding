@@ -54,6 +54,11 @@ export function graderModelId(env: Partial<NodeJS.ProcessEnv> = process.env): st
   return env.ANTHROPIC_GRADER_MODEL || "claude-opus-5-5";
 }
 
+/** Translates problem statements (once per problem and language, then kept). */
+export function translatorModelId(env: Partial<NodeJS.ProcessEnv> = process.env): string {
+  return env.ANTHROPIC_TRANSLATOR_MODEL || "claude-sonnet-5-5";
+}
+
 /** AI grading after a student finishes goes through batches unless turned off or using fake replies. */
 export function gradesInBatches(env: Partial<NodeJS.ProcessEnv> = process.env): boolean {
   return env.AI_PROVIDER !== "fake" && env.AI_GRADER_BATCH !== "off";

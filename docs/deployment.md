@@ -8,7 +8,7 @@
 | 資料庫 | Neon PostgreSQL（從 Vercel 的 Storage 安裝，連線字串自動帶入） | `DATABASE_URL`、`DATABASE_URL_UNPOOLED` |
 | 登入 | Google Cloud OAuth 用戶端 | `AUTH_SECRET`、`AUTH_GOOGLE_ID`、`AUTH_GOOGLE_SECRET` |
 | 執行學生程式 | Judge0 CE（RapidAPI 託管，或學校自架） | `JUDGE0_URL`、`JUDGE0_API_KEY` |
-| AI | Anthropic API | `ANTHROPIC_API_KEY`（模型可用 `ANTHROPIC_ASSISTANT_MODEL`、`ANTHROPIC_GRADER_MODEL` 改） |
+| AI | Anthropic API | `ANTHROPIC_API_KEY`（模型可用 `ANTHROPIC_ASSISTANT_MODEL`、`ANTHROPIC_GRADER_MODEL`、`ANTHROPIC_TRANSLATOR_MODEL` 改） |
 | AI 批次評分的每日排程 | Vercel Cron | `CRON_SECRET` |
 | 第一位系統管理者 | — | `ADMIN_EMAILS` |
 
@@ -91,6 +91,7 @@
 | --- | --- |
 | `ANTHROPIC_ASSISTANT_MODEL` | 想讓 AI 助理改用其他模型時。預設 `claude-haiku-5-5`；引導品質要更好可設 `claude-sonnet-5-5`（費用約 4 倍以上） |
 | `ANTHROPIC_GRADER_MODEL` | 想讓 AI 評分改用其他模型時。預設 `claude-opus-5-5` |
+| `ANTHROPIC_TRANSLATOR_MODEL` | 想讓題目翻譯改用其他模型時。預設 `claude-sonnet-5-5`；每題每種語言只翻譯一次（題目改過才重翻），估計約 US$0.01，不列入用量頁 |
 | `AI_GRADER_BATCH` | 設 `off` 表示學生結束作答後立即評分（一般價格）。不設則走半價批次，通常一小時內完成 |
 | `CONTACT_EMAIL` | 想在隱私權政策與服務條款頁顯示聯絡信箱時（公開可見）。不設則請使用者洽授課老師 |
 | `COURSE_NAME` | 舊版設定，已改用各課課名，可以不設 |
