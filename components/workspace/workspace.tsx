@@ -26,6 +26,7 @@ import { FinishDialog } from "./finish-dialog";
 import { finishCheck, reflectionRemaining, submitPassed } from "@/lib/attempts/finish-check";
 import { OutputPane } from "./output-pane";
 import { ProblemPane } from "./problem-pane";
+import { useProblemLanguage, type Translations } from "./use-problem-language";
 import { ReviewBanner } from "./review-banner";
 import { useAutosave, type CountedViolation, type SaveStatus } from "./use-autosave";
 import { useChat } from "./use-chat";
@@ -70,6 +71,10 @@ interface WorkspaceProps {
   reviewOf?: { conceptName: string; href: string; title: string } | null;
   /** The conversation language the student chose for the AI assistant (kept on their account). */
   chatLanguage?: ChatLanguage;
+  /** The language the student reads problems in; null: the same as the assistant's. */
+  problemLanguage?: ChatLanguage | null;
+  /** The problem's versions in other languages written so far. */
+  translations?: Translations;
 }
 
 function useMediaQuery(query: string): boolean | null {
@@ -113,7 +118,7 @@ function useTimeUp(deadline: string | null): boolean {
   return timeUp;
 }
 
-export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], references = [], exam = null, deadline = null, noCopy = false, automationCheck = true, sebToken = null, reviews = null, reviewOf = null, chatLanguage: initialChatLanguage = "zh" }: WorkspaceProps) {
+export function Workspace({ problem, attempt, language, initialResults, initialChat, grade, materials = [], references = [], exam = null, deadline = null, noCopy = false, automationCheck = true, sebToken = null, reviews = null, reviewOf = null, chatLanguage: initialChatLanguage = "zh", problemLanguage = null, translations = {} }: WorkspaceProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const dark = useMediaQuery("(prefers-color-scheme: dark)") ?? false;
   const [mobileTab, setMobileTab] = useState<MobileTab>("code");
@@ -157,6 +162,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     setChatLanguage(next);
     void fetch("/api/me/chat-language", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: next }) }).catch(() => undefined);
   }, []);
+  const reading = useProblemLanguage(attempt.id, chatLanguage, problemLanguage, translations);
   const { state: chat, send, append, dismissError } = useChat(attempt.id, { messages: initialChat, stage: attempt.stage, keyPoints: attempt.keyPoints }, addReview, chatLanguage);
   const openReflection = useCallback(
     (message: ChatMessageView) => {
@@ -341,7 +347,7 @@ export function Workspace({ problem, attempt, language, initialResults, initialC
     : { input: terminalInput, onInputChange: setTerminalInput, onRun: () => startRun("terminal", terminalInput), disabled: runner.running !== null };
 
   const problemPane = (
-    <ProblemPane problem={problem} languageName={language.name} limits={language.limits} materials={materials} references={references} externalLinks={!guarded} />
+    <ProblemPane problem={problem} languageName={language.name} limits={language.limits} materials={materials} references={references} externalLinks={!guarded} reading={reading} />
   );
   const editorPane = (
     <EditorPane

@@ -13,6 +13,13 @@ export function isChatLanguage(value: unknown): value is ChatLanguage {
   return typeof value === "string" && (CHAT_LANGUAGES as readonly string[]).includes(value);
 }
 
+/** The language menus' entries, each in its own language. */
+export const LANGUAGE_OPTIONS: { id: ChatLanguage; label: string }[] = [
+  { id: "zh", label: "中文" },
+  { id: "en", label: "English" },
+  { id: "vi", label: "Tiếng Việt" },
+];
+
 /** The database enum (ZH／EN／VI) and the API value (zh／en／vi). */
 export function chatLanguageFromDb(value: string | null | undefined): ChatLanguage {
   const language = value?.toLowerCase();
