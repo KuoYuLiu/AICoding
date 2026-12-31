@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ auth: vi.fn(), getCourse: vi.fn(), save: vi.fn(), remove: vi.fn() }));
+const mocks = vi.hoisted(() => ({ auth: vi.fn(), getCourse: vi.fn(), save: vi.fn(), remove: vi.fn(), after: vi.fn() }));
+vi.mock("next/server", () => ({ after: mocks.after }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/courses/repository", () => ({ getStaffCourse: mocks.getCourse }));
 vi.mock("@/lib/courses/assignments", async (importOriginal) => ({
@@ -35,6 +36,8 @@ describe("assignment routes", () => {
     mocks.save.mockResolvedValueOnce({ ok: true, id: "a1" });
     const created = await POST(request("POST"), courseContext);
     expect(created.status).toBe(201);
+    // Translations for the class are prepared after the response, and only once something was saved.
+    expect(mocks.after).toHaveBeenCalledTimes(1);
     expect(mocks.save).toHaveBeenCalledWith({ id: "c1", languageId: "python-3", access: "OWNER" }, expect.objectContaining({ title: "第一週", problemIds: ["p1"] }), "t@example.test");
   });
 

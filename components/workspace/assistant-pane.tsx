@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type R
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { MAX_MESSAGE_CHARS as MAX_CHARS, type ChatMessageView } from "@/lib/ai/chat-constants";
-import { greetingFor, type ChatLanguage } from "@/lib/ai/chat-language";
+import { greetingFor, LANGUAGE_OPTIONS, type ChatLanguage } from "@/lib/ai/chat-language";
 import type { KeyPoint } from "@/lib/self-study/key-points";
 import { STAGES, stageText } from "./stages";
 import type { ChatState } from "./use-chat";
@@ -523,12 +523,6 @@ function KeyPointList({ points, language }: { points: KeyPoint[]; language: Chat
     </details>
   );
 }
-
-const LANGUAGE_OPTIONS: { id: ChatLanguage; label: string }[] = [
-  { id: "zh", label: "中文" },
-  { id: "en", label: "English" },
-  { id: "vi", label: "Tiếng Việt" },
-];
 
 /** 中文／English／Tiếng Việt: the student's conversation language, kept on their account for every chat box. */
 function LanguageSwitch({ language, onChange }: { language: ChatLanguage; onChange: (language: ChatLanguage) => void }) {

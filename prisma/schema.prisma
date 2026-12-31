@@ -50,21 +50,22 @@ enum ChatLanguage {
 }
 
 model User {
-  id           String          @id @default(cuid())
-  email        String          @unique
-  name         String?
-  image        String?
-  role         Role            @default(STUDENT)
-  lastSignInAt DateTime? /// 最近一次 Google 登入；null 表示匯入後還沒登入過
-  chatLanguage ChatLanguage    @default(ZH) /// 學生在 AI 助理對話框選的對話語言（EN：英文、VI：越南文對話模式）
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
-  attempts     Attempt[]
-  roster       RosterEntry[]
-  ownedCourses Course[]
-  problems     Problem[]
-  staffOf      CourseStaff[]
-  placements   PlacementTest[]
+  id              String          @id @default(cuid())
+  email           String          @unique
+  name            String?
+  image           String?
+  role            Role            @default(STUDENT)
+  lastSignInAt    DateTime? /// 最近一次 Google 登入；null 表示匯入後還沒登入過
+  chatLanguage    ChatLanguage    @default(ZH) /// 學生在 AI 助理對話框選的對話語言（EN：英文、VI：越南文對話模式）
+  problemLanguage ChatLanguage? /// 閱讀題目的語言；null 表示跟著對話語言
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  attempts        Attempt[]
+  roster          RosterEntry[]
+  ownedCourses    Course[]
+  problems        Problem[]
+  staffOf         CourseStaff[]
+  placements      PlacementTest[]
 }
 
 /// 課程助教：開課老師指派，可在這門課查看資料、審核與確認成績，不能公佈成績或修改課程
@@ -217,26 +218,43 @@ model RosterLog {
 }
 
 model Problem {
-  id                String          @id @default(cuid())
-  slug              String          @unique
+  id                String               @id @default(cuid())
+  slug              String               @unique
   title             String
   statement         String /// Markdown
   languageId        String /// config/languages 的 id，例如 python-3
   referenceSolution String /// 只存在伺服器端，不送前端也不送 AI 助理
   variationHint     String? /// 學習反饋階段的變化題提示
   starterCode       String? /// 學生開題時編輯器裡的預設程式碼；null 表示由題目敘述的程式碼自動帶入，空字串表示不帶入
-  concepts          String[]        @default([]) /// 知識點 id（config/concepts）：problem.json 指定，否則由參考解答辨識
+  concepts          String[]             @default([]) /// 知識點 id（config/concepts）：problem.json 指定，否則由參考解答辨識
   difficulty        Int? /// 難易度 1–5 顆星；null 表示未設定
   authorId          String? /// 在網站上新增題目的老師；null 表示由 problems/ 目錄 seed
-  aiGenerated       Boolean         @default(false) /// 自學模式由 AI 出的複習題（作者記為該課開課老師）
-  aiReviewPending   Boolean         @default(false) /// AI 出題還沒經老師檢查；老師在題庫存檔後清除
+  aiGenerated       Boolean              @default(false) /// 自學模式由 AI 出的複習題（作者記為該課開課老師）
+  aiReviewPending   Boolean              @default(false) /// AI 出題還沒經老師檢查；老師在題庫存檔後清除
   editedAt          DateTime? /// 內建題目由系統管理者在網站上修改的時間；有值時 seed 不再覆蓋
-  author            User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
+  author            User?                @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
   testCases         TestCase[]
   attempts          Attempt[]
   courses           CourseProblem[]
+  translations      ProblemTranslation[]
+}
+
+/// 題目的英文／越南文版本：第一次有人需要時由 AI 翻譯並檢查，之後共用
+model ProblemTranslation {
+  id         String       @id @default(cuid())
+  problemId  String
+  language   ChatLanguage
+  title      String
+  statement  String /// Markdown
+  sourceHash String /// 翻譯所依據的中文名稱與說明的雜湊；題目改過就重新翻譯
+  model      String
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  problem    Problem      @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([problemId, language])
 }
 
 model TestCase {
