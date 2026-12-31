@@ -5,13 +5,14 @@
  *   npx tsx scripts/check-material-links.ts
  */
 import { getBuiltinMaterials } from "../lib/materials/builtin";
+import { withTranslations } from "../lib/materials/translated";
 import { listLanguages } from "../lib/languages";
 
 async function main() {
   const links = new Map<string, string[]>();
   for (const language of listLanguages()) {
-    for (const material of getBuiltinMaterials(language.id)) {
-      for (const link of material.links) links.set(link.url, [...(links.get(link.url) ?? []), `${language.id}/${material.conceptId}`]);
+    for (const material of withTranslations(language.id, getBuiltinMaterials(language.id))) {
+      for (const link of [material, material.translations?.en, material.translations?.vi].flatMap((version) => version?.links ?? [])) links.set(link.url, [...(links.get(link.url) ?? []), `${language.id}/${material.conceptId}`]);
     }
   }
   const pages = new Map<string, Promise<{ status: number; html: string }>>();

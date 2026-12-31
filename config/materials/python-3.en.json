@@ -1,0 +1,449 @@
+{
+  "languageId": "python-3",
+  "materials": [
+    {
+      "conceptId": "accumulator",
+      "title": "Adding up and counting",
+      "summary": "Set a starting value before the loop, then add to it or count inside the loop. Where it starts, and at what value, decides whether the result is right.",
+      "content": "## Key points\n\n- Three steps: set the starting value **before the loop** → update it **inside the loop** → use the result **after the loop**.\n- A sum usually starts at 0 and a product at 1. To find the largest value, you can start with the first value.\n- Counting: `count += 1` when the condition is true.\n- If the starting value is set inside the loop, it is reset every round and only the last round remains.\n\n## Example\n\n```python\nscores = [70, 85, 92, 58]\npassed = 0\nfor s in scores:\n    if s >= 60:\n        passed += 1\nprint(\"passed:\", passed)   # 3\n```\n\n## Common mistakes\n\n- Putting `passed = 0` inside the loop, so the result is always 0 or 1.\n- Starting a product at 0, so the result is always 0.\n- Printing inside the loop, which gives many lines. If the problem wants only the final answer, put `print` outside the loop (not indented).\n\n## Check yourself\n\n1. To multiply a list of numbers together, what should the starting value be?\n2. In the example, what does the output look like if `print` is indented inside the for loop?",
+      "links": [
+        {
+          "title": "Python tutorial: for statements",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+        },
+        {
+          "title": "Python docs: built-in function sum()",
+          "url": "https://docs.python.org/3/library/functions.html#sum"
+        }
+      ]
+    },
+    {
+      "conceptId": "arithmetic",
+      "title": "Arithmetic",
+      "summary": "What + - * / // % ** do: / always gives a float, // is integer division (rounds down), and % is the remainder.",
+      "content": "## Key points\n\n| Operator | Meaning | Example | Result |\n| --- | --- | --- | --- |\n| `+ - *` | add, subtract, multiply | `6 * 7` | `42` |\n| `/` | divide; the result is always a float | `7 / 2` | `3.5` |\n| `//` | integer division, rounds down | `7 // 2` | `3` |\n| `%` | remainder | `7 % 2` | `1` |\n| `**` | power | `2 ** 10` | `1024` |\n\n- Multiplication and division come before addition and subtraction, and `**` comes first. If you are not sure, add parentheses.\n- `x % 2 == 0` checks for an even number. `n % 10` gives the last digit, and `n // 10` removes the last digit.\n- Short forms: `x += 3` is the same as `x = x + 3`. `-=` and `*=` work the same way.\n\n## Example\n\n```python\nminutes = 135\nprint(minutes // 60, \"h\", minutes % 60, \"min\")  # 2 h 15 min\nprint(10 / 4, 10 // 4)                          # 2.5 2\nprint((2 + 3) * 4, 2 + 3 * 4)                   # 20 14\n```\n\n## Common mistakes\n\n- Using `/` when the problem wants a whole number, so `5.0` is printed.\n- `//` rounds down for negative numbers too: `-7 // 2` is `-4`, not `-3`.\n- Forgetting parentheses: an average is `(a + b) / 2`, not `a + b / 2`.\n\n## Check yourself\n\n1. What are `17 // 5` and `17 % 5`?\n2. How do you use `%` to check whether a number is a multiple of 3?",
+      "links": [
+        {
+          "title": "Python tutorial: Using Python as a calculator (numbers)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#numbers"
+        },
+        {
+          "title": "Python docs: operator precedence",
+          "url": "https://docs.python.org/3/reference/expressions.html#operator-precedence"
+        }
+      ]
+    },
+    {
+      "conceptId": "classes",
+      "title": "Classes and objects",
+      "summary": "class defines your own type. __init__ sets the attributes when an object is made, and self, the first parameter of a method, is the object itself.",
+      "content": "## Key points\n\n- A class is a design, and an object (instance) is something made from it: `c = Counter()`.\n- `__init__(self, ...)` runs automatically when an object is made. Store data with `self.attribute = value`.\n- A method is a function inside a class, and its first parameter is always `self`. Call it with `object.method()`; self is filled in for you.\n- Each object has its own attributes, separate from other objects.\n- Define `__str__` to decide what `print(object)` shows.\n\n## Example\n\n```python\nclass Lamp:\n    def __init__(self, room):\n        self.room = room\n        self.on = False\n\n    def toggle(self):\n        self.on = not self.on\n\ndesk = Lamp(\"study\")\ndesk.toggle()\nprint(desk.room, desk.on)   # study True\n```\n\n## Common mistakes\n\n- Leaving out the `self` parameter in a method, which gives `TypeError` when you call it.\n- Writing `on = True` in a method instead of `self.on = True`, which changes only a local variable.\n- Misspelling `__init__` (one underscore missing), so the attributes are not set.\n\n## Check yourself\n\n1. If you make two Lamps and call toggle on one of them, does the other one's on change?\n2. What does `self` stand for?",
+      "links": [
+        {
+          "title": "Python tutorial: A first look at classes",
+          "url": "https://docs.python.org/3/tutorial/classes.html#a-first-look-at-classes"
+        },
+        {
+          "title": "Python tutorial: Class and instance variables",
+          "url": "https://docs.python.org/3/tutorial/classes.html#class-and-instance-variables"
+        }
+      ]
+    },
+    {
+      "conceptId": "comparison-logic",
+      "title": "Comparison and logic",
+      "summary": "Comparisons (== != < > <= >=) give True or False; and, or and not combine several conditions.",
+      "content": "## Key points\n\n- `==` means \"is equal to\" and `!=` means \"is not equal to\". A single `=` assigns a value.\n- A comparison gives the Boolean value `True` or `False`. You can store it in a variable or use it directly in an `if`.\n- `and`: true only when both sides are true. `or`: true when at least one side is true. `not`: the opposite.\n- Python lets you chain comparisons: `0 <= score <= 100` is the same as `0 <= score and score <= 100`.\n- Strings can be compared too, character by character (`\"apple\" < \"banana\"` is True). Upper and lower case are different.\n\n## Example\n\n```python\ntemp = 28\nis_hot = temp >= 30\nprint(is_hot)                      # False\nweekend = True\nprint(weekend and not is_hot)      # True\nprint(10 <= temp <= 35)            # True\n```\n\n## Common mistakes\n\n- Writing `if x = 3:` in a condition is a syntax error.\n- `x == 1 or 2` is always true. Write `x == 1 or x == 2`, or `x in (1, 2)`.\n- Comparing the string `\"10\"` with the number `10`: they are not equal, because the types are different.\n\n## Check yourself\n\n1. What is the result of `not (3 > 5) and 2 == 2`?\n2. How do you write \"age is from 13 to 19, including both\" as one condition?",
+      "links": [
+        {
+          "title": "Python docs: comparisons",
+          "url": "https://docs.python.org/3/library/stdtypes.html#comparisons"
+        },
+        {
+          "title": "Python docs: Boolean operations and, or, not",
+          "url": "https://docs.python.org/3/library/stdtypes.html#boolean-operations-and-or-not"
+        },
+        {
+          "title": "Python tutorial: More on conditions",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#more-on-conditions"
+        }
+      ]
+    },
+    {
+      "conceptId": "conditionals",
+      "title": "Conditions with if",
+      "summary": "if / elif / else follows only one path. Indentation shows which lines belong to a branch, and conditions are checked from top to bottom.",
+      "content": "## Key points\n\n- Write `if condition:` with a colon. Only the **indented** lines below it (usually 4 spaces) belong to that branch.\n- `elif` means \"otherwise, if\", and `else` means \"none of the above\". A whole if / elif / else group runs **only one** branch.\n- Conditions are checked from top to bottom. The first true one runs and the rest are skipped, so the order matters when you check ranges.\n- Separate `if` statements are independent checks. Only `elif` excludes the conditions before it.\n\n## Example\n\n```python\nspeed = 72\nif speed > 100:\n    print(\"too fast\")\nelif speed >= 60:\n    print(\"normal\")\nelse:\n    print(\"slow\")\n```\n\n## Common mistakes\n\n- Forgetting the colon or mixing indentation: `SyntaxError` or `IndentationError`.\n- Checking ranges in the wrong order: if you check `>= 60` before `>= 90`, a score of 90 is caught by the first condition.\n- Writing several `if` statements where you need `elif`. A value that meets several conditions then prints several lines.\n\n## Check yourself\n\n1. In the example above, what is printed if `speed = 100`?\n2. What is the difference between two `if` statements in a row and `if` + `elif`?",
+      "links": [
+        {
+          "title": "Python tutorial: if statements",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#if-statements"
+        }
+      ]
+    },
+    {
+      "conceptId": "debugging",
+      "title": "Debugging and edge cases",
+      "summary": "Read the type and line number in an error message, watch variables with print, and test special cases such as 0, negatives, empty input and the maximum.",
+      "content": "## Key points\n\n- Read an error message from the **last line**: the error type is before the colon and the explanation after it. The `line number` above it shows where it happened.\n- Common error types:\n  - `SyntaxError` / `IndentationError`: the code or indentation is written wrongly, and the program has not started.\n  - `NameError`: a name that is not defined (or is misspelled).\n  - `TypeError`: a type cannot be used this way, such as a string plus a number.\n  - `ValueError`: the value itself is not suitable, such as `int(\"abc\")`.\n  - `IndexError` / `KeyError`: the index or key does not exist.\n  - `ZeroDivisionError`: dividing by 0.\n- Print variables along the way with `print` to see which step differs from what you expect (remove these lines before you submit).\n- Passing the examples does not mean everything is right. Try the smallest value, 0, negative numbers, a single item, all items the same, and very large numbers.\n\n## Example\n\n```python\ndata = [4, 8, 15]\ntotal = 0\nfor x in data:\n    total += x\n    print(\"now x =\", x, \"total =\", total)   # for debugging; delete it later\n```\n\n## Common mistakes\n\n- Guessing from the first line of the error message without reading the error type on the last line.\n- Forgetting to delete the debugging `print`, so the extra output is marked wrong.\n- Thinking you are done when the examples pass, without considering special cases.\n\n## Check yourself\n\n1. When you see `ValueError: invalid literal for int() with base 10: '3.5'`, which line and which value do you check first?\n2. What does your program print when the input is 0 or has only one item?",
+      "links": [
+        {
+          "title": "Python tutorial: Errors and exceptions",
+          "url": "https://docs.python.org/3/tutorial/errors.html"
+        },
+        {
+          "title": "Python docs: built-in exceptions",
+          "url": "https://docs.python.org/3/library/exceptions.html"
+        },
+        {
+          "title": "Python Tutor: watch a program run step by step",
+          "url": "https://pythontutor.com/visualize.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "dicts",
+      "title": "Dictionaries",
+      "summary": "A dict looks up a value by its key. You can add, change and check keys, and go through keys and values with items(). It is often used for counting.",
+      "content": "## Key points\n\n- Create one: `stock = {\"pen\": 12, \"ruler\": 5}`. An empty dictionary is `{}`.\n- Look up `stock[\"pen\"]`. Add or change `stock[\"eraser\"] = 8`.\n- If the key does not exist, `stock[\"glue\"]` gives `KeyError`. Check first with `\"glue\" in stock`, or use `stock.get(\"glue\", 0)`.\n- Going through it: `for key in d:` gives the keys. `for key, value in d.items():` gives keys and values together.\n- Counting: `counts[x] = counts.get(x, 0) + 1`.\n- A dictionary remembers the order in which keys were added. Use `sorted(d)` to go in key order.\n\n## Example\n\n```python\nvotes = [\"cat\", \"dog\", \"cat\", \"rabbit\", \"cat\"]\ncounts = {}\nfor v in votes:\n    counts[v] = counts.get(v, 0) + 1\nfor animal, n in counts.items():\n    print(animal, n)      # cat 3 / dog 1 / rabbit 1\n```\n\n## Common mistakes\n\n- Looking up a key that does not exist: `KeyError`.\n- Trying to find a key from a value. A dictionary only looks up by key, so you must go through it yourself.\n- A list cannot be a key (`TypeError: unhashable type`). Use a tuple instead.\n\n## Check yourself\n\n1. What does `{\"a\": 1}.get(\"b\", 0)` give?\n2. Which method gives both the key and the value when you go through a dictionary?",
+      "links": [
+        {
+          "title": "Python tutorial: Dictionaries",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries"
+        },
+        {
+          "title": "Python tutorial: Looping techniques",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#looping-techniques"
+        },
+        {
+          "title": "Python docs: mapping type dict",
+          "url": "https://docs.python.org/3/library/stdtypes.html#typesmapping"
+        }
+      ]
+    },
+    {
+      "conceptId": "exceptions",
+      "title": "Handling exceptions",
+      "summary": "try / except catches errors that may happen while the program runs (such as ValueError or ZeroDivisionError), so it can respond instead of crashing.",
+      "content": "## Key points\n\n- Put code that may fail inside `try:`. When an error happens, the matching `except ErrorType:` handles it and the program does not crash.\n- Name the error type (`except ValueError:`). A bare `except:` catches everything and hides real mistakes.\n- Catch several types: `except (ValueError, ZeroDivisionError):`.\n- `else:` runs when there was no error. `finally:` always runs.\n- `raise ValueError(\"explanation\")` raises an error yourself.\n\n## Example\n\n```python\ntext = \"12a\"\ntry:\n    n = int(text)\n    print(100 / n)\nexcept ValueError:\n    print(\"not an integer\")\nexcept ZeroDivisionError:\n    print(\"cannot divide by 0\")\n```\n\n## Common mistakes\n\n- Putting too much code in `try`, so you cannot tell which line failed.\n- Naming the wrong error type, so the error is not caught and the program still crashes.\n- Doing nothing in except (`pass`), so the error disappears silently.\n\n## Check yourself\n\n1. In the example, what is printed when `text = \"0\"`?\n2. Why is `except ValueError:` better than just `except:`?",
+      "links": [
+        {
+          "title": "Python tutorial: Handling exceptions",
+          "url": "https://docs.python.org/3/tutorial/errors.html#handling-exceptions"
+        },
+        {
+          "title": "Python tutorial: Raising exceptions",
+          "url": "https://docs.python.org/3/tutorial/errors.html#raising-exceptions"
+        },
+        {
+          "title": "Python docs: built-in exceptions",
+          "url": "https://docs.python.org/3/library/exceptions.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "file-io",
+      "title": "Reading and writing files",
+      "summary": "Open a file with with open(name, mode): \"r\" reads, \"w\" overwrites, \"a\" appends. Read line by line, write with write; leaving with closes the file.",
+      "content": "## Key points\n\n- `with open(\"data.txt\", \"w\", encoding=\"utf-8\") as f:` lets the indented lines read or write with f. The file closes when you leave with.\n- Modes: `\"r\"` read (the default), `\"w\"` write (**erases** the old content), `\"a\"` add at the end.\n- Writing: `f.write(\"text\\n\")`. `write` does not start a new line, so add `\\n` yourself.\n- Reading: `f.read()` reads everything into one string. `for line in f:` reads line by line. Each line ends with `\\n`, so `line.strip()` is often used.\n- Finish writing and close the file first. Then open it again to read what you just wrote.\n\n## Example\n\n```python\nwith open(\"notes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"first\\n\")\n    f.write(\"second\\n\")\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        print(line.strip().upper())\n```\n\n## Common mistakes\n\n- Opening a file that has data with `\"w\"`, which erases the old content.\n- Forgetting `\\n` when writing, so everything is on one line.\n- Each line you read still has `\\n`, so printing it directly adds an empty line.\n- Reading a file that does not exist: `FileNotFoundError`.\n\n## Check yourself\n\n1. Which mode adds a line at the end without deleting the old content?\n2. Why do people often write `line.strip()` when reading line by line?",
+      "links": [
+        {
+          "title": "Python tutorial: Reading and writing files",
+          "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"
+        },
+        {
+          "title": "Python tutorial: Methods of file objects",
+          "url": "https://docs.python.org/3/tutorial/inputoutput.html#methods-of-file-objects"
+        },
+        {
+          "title": "Python docs: built-in function open()",
+          "url": "https://docs.python.org/3/library/functions.html#open"
+        }
+      ]
+    },
+    {
+      "conceptId": "for-range",
+      "title": "for loops and range",
+      "summary": "for takes each value in turn and repeats. range(a, b) starts at a and does not include b; range(a, b, step) sets the step.",
+      "content": "## Key points\n\n- `for variable in values:` puts each value into the variable in turn and runs the indented lines once for each.\n- `range(5)` gives 0, 1, 2, 3, 4 (5 numbers, **not including 5**).\n- `range(a, b)` goes from a to b-1. `range(a, b, step)` adds step each time, and step can be negative (counting down).\n- To repeat something n times, write `for i in range(n):`.\n- You can also go through a string or list directly: `for ch in \"abc\":`.\n\n## Example\n\n```python\nfor i in range(3):\n    print(\"round\", i)          # i is 0, 1, 2\nfor k in range(10, 0, -3):\n    print(k, end=\" \")          # 10 7 4 1\n```\n\n## Common mistakes\n\n- Writing `range(n)` to go from 1 to n: it goes from 0 to n-1. To include n, write `range(1, n + 1)`.\n- Forgetting the negative step when counting down. `range(10, 0)` does not run at all.\n- Not indenting the lines in the loop, so they run only once.\n\n## Check yourself\n\n1. Which numbers does `range(2, 11, 2)` give?\n2. How do you write range to print 5, 4, 3, 2, 1?",
+      "links": [
+        {
+          "title": "Python tutorial: for statements",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+        },
+        {
+          "title": "Python tutorial: the range() function",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#the-range-function"
+        }
+      ]
+    },
+    {
+      "conceptId": "functions",
+      "title": "Functions with def",
+      "summary": "def gives a name to a piece of code. It receives data through parameters and hands the result back to the caller with return.",
+      "content": "## Key points\n\n- Define it with `def name(parameters):`. The indented lines are the body. Nothing runs when you define it, only when you **call** it.\n- `return value` hands back the result and ends the function. A function without return gives back `None`.\n- `print` shows something on the screen, while `return` gives a value to the caller. They are not the same.\n- Variables created in a function exist only inside it (local variables). Pass in the data it needs as parameters.\n- A parameter can have a default value: `def greet(name, times=1):`.\n\n## Example\n\n```python\ndef area(width, height):\n    return width * height\n\nroom = area(4, 3)\nprint(room, area(2, 5))   # 12 10\n```\n\n## Common mistakes\n\n- Printing the result inside the function with `print`, then using its return value outside: you get `None`.\n- Calling with the wrong number of arguments: `TypeError: missing 1 required positional argument`.\n- Calling before defining. A function must be defined before it is called.\n- Putting `return` inside a loop, so the function ends in the first round.\n\n## Check yourself\n\n1. A function has only `print(x * 2)` and no return. If you store the result of calling it, what is in the variable?\n2. Can you use a function's own variables outside the function?",
+      "links": [
+        {
+          "title": "Python tutorial: Defining functions",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+        },
+        {
+          "title": "Python tutorial: Default argument values",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values"
+        }
+      ]
+    },
+    {
+      "conceptId": "inheritance",
+      "title": "Inheritance",
+      "summary": "A subclass gets the attributes and methods of its parent class. It can override (redefine) a method and call the parent's version with super().",
+      "content": "## Key points\n\n- `class Child(Parent):` gives the subclass all the methods of the parent class.\n- Defining a method with the same name in the subclass **overrides** it, so the subclass version is used.\n- `super().__init__(...)` lets the parent class set the shared attributes first. The subclass then adds its own.\n- `isinstance(object, Class)` checks whether an object belongs to a class (or one of its subclasses).\n- Inheritance fits an \"is a\" relationship: an electric car **is a** car.\n\n## Example\n\n```python\nclass Vehicle:\n    def __init__(self, name):\n        self.name = name\n    def describe(self):\n        return self.name + \" can move\"\n\nclass Boat(Vehicle):\n    def describe(self):\n        return super().describe() + \" on water\"\n\nprint(Boat(\"Kayak\").describe())   # Kayak can move on water\n```\n\n## Common mistakes\n\n- The subclass has its own `__init__` but does not call `super().__init__(...)`, so the parent's attributes do not exist.\n- Misspelling the method name when overriding, so the parent's version is called.\n- Using inheritance for a \"has a\" relationship (a car \"has\" wheels). An attribute is usually a better fit.\n\n## Check yourself\n\n1. If Boat does not define describe, what does `Boat(\"Kayak\").describe()` give?\n2. When do you need to call `super().__init__()` in the subclass's `__init__`?",
+      "links": [
+        {
+          "title": "Python tutorial: Inheritance",
+          "url": "https://docs.python.org/3/tutorial/classes.html#inheritance"
+        },
+        {
+          "title": "Python docs: built-in function super()",
+          "url": "https://docs.python.org/3/library/functions.html#super"
+        }
+      ]
+    },
+    {
+      "conceptId": "input",
+      "title": "Reading input with input",
+      "summary": "input() reads one whole line and returns a string. Convert it before using it as a number, and use split() when a line has several values.",
+      "content": "## Key points\n\n- Each call to `input()` reads **one line**. The result is always a **string**, even if the user typed a number.\n- The judge sends the test data line by line. If the problem says \"the first line… the second line…\", call `input()` that many times.\n- When solving problems, do not put a prompt inside `input()`, such as `input(\"Enter a number: \")`. The prompt is printed too, so your output has extra text.\n- When a line has several values separated by spaces, use `input().split()` to get a list of strings.\n\n## Example\n\n```python\ncity = input()                 # reads one line, such as Taipei\nwords = input().split()        # \"red green blue\" becomes ['red', 'green', 'blue']\nprint(city, len(words))\n```\n\n## Common mistakes\n\n- Adding the results of `input()` directly: `\"3\" + \"4\"` gives `\"34\"`, not 7.\n- Calling `input()` twice when both numbers are on one line. The second call reads the next line, or fails with `EOFError` if there is no more data.\n- The input may have extra spaces at the start or end. Remove them with `strip()`.\n\n## Check yourself\n\n1. If the input is `12`, what does `input() * 2` give? Why?\n2. If the line is `3 5`, how do you get two separate values?",
+      "links": [
+        {
+          "title": "Python docs: built-in function input()",
+          "url": "https://docs.python.org/3/library/functions.html#input"
+        },
+        {
+          "title": "Python docs: string method str.split()",
+          "url": "https://docs.python.org/3/library/stdtypes.html#str.split"
+        }
+      ]
+    },
+    {
+      "conceptId": "lists",
+      "title": "Lists",
+      "summary": "A list keeps many values under one name. Get a value by index, add with append, get the length with len, and go through it with for.",
+      "content": "## Key points\n\n- Create one: `nums = [3, 1, 4]`. An empty list is `[]`.\n- Indexes and slices work as in strings: `nums[0]`, `nums[-1]`, `nums[1:3]`.\n- A list can be changed: `nums[0] = 10`, `nums.append(5)` (add at the end), `nums.pop()` (remove the last one).\n- `len(nums)`, `sum(nums)`, `max(nums)` and `min(nums)` are very useful.\n- Going through it: `for x in nums:` gives the values. When you need positions, use `for i in range(len(nums)):` or `for i, x in enumerate(nums):`.\n- Read several integers on one line: `nums = list(map(int, input().split()))`.\n\n## Example\n\n```python\nfruits = [\"apple\", \"banana\"]\nfruits.append(\"mango\")\nfruits[1] = \"grape\"\nfor i, name in enumerate(fruits):\n    print(i, name)\nprint(len(fruits))   # 3\n```\n\n## Common mistakes\n\n- Index out of range: in a list of length 3, the last one is `[2]`.\n- `nums = nums.append(5)` makes nums `None`: `append` changes the list itself and does not return a new one.\n- Removing items while going through the list skips some values. Build a new list instead.\n\n## Check yourself\n\n1. What is `[5, 6, 7][-2]`?\n2. Which method adds values one by one to an empty list?",
+      "links": [
+        {
+          "title": "Python tutorial: Lists",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#lists"
+        },
+        {
+          "title": "Python tutorial: More on lists",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists"
+        }
+      ]
+    },
+    {
+      "conceptId": "modules",
+      "title": "Modules and import",
+      "summary": "import lets you use ready-made features of the standard library, such as math. After import math write math.sqrt; after from math import sqrt just write sqrt.",
+      "content": "## Key points\n\n- After `import math`, use `math.name`: `math.sqrt(16)`, `math.pi`, `math.ceil(2.1)`.\n- After `from math import sqrt, pi`, you can write `sqrt(16)` directly.\n- `import` usually goes at the top of the file.\n- Common standard modules: `math` (maths), `random` (random numbers), `statistics` (mean, median), `collections` (counting with `Counter`).\n- The judge has only the standard library. You cannot use packages that need to be installed.\n\n## Example\n\n```python\nimport math\nfrom statistics import mean\n\nprint(math.ceil(7 / 2))      # 4 (rounds up)\nprint(math.gcd(12, 18))      # 6 (greatest common divisor)\nprint(mean([2, 4, 9]))       # 5\n```\n\n## Common mistakes\n\n- Writing `sqrt(9)` after `import math`: `NameError`.\n- Naming your file `math.py` or `random.py`, which hides the standard module.\n- `math.sqrt` returns a float: `math.sqrt(16)` is `4.0`. Convert it when you need an integer.\n\n## Check yourself\n\n1. After `from math import floor`, how do you call floor?\n2. What is the difference between `math.ceil` and `math.floor`?",
+      "links": [
+        {
+          "title": "Python tutorial: Modules",
+          "url": "https://docs.python.org/3/tutorial/modules.html"
+        },
+        {
+          "title": "Python docs: math functions",
+          "url": "https://docs.python.org/3/library/math.html"
+        },
+        {
+          "title": "Python docs: overview of the standard library",
+          "url": "https://docs.python.org/3/library/index.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "nested-lists",
+      "title": "Two-dimensional lists",
+      "summary": "A list of lists can hold a table or matrix. grid[i][j] is row i, column j; use nested loops to visit every cell.",
+      "content": "## Key points\n\n- `grid = [[1, 2, 3], [4, 5, 6]]` has 2 rows and 3 columns. `grid[1][0]` is 4 (row first, then column).\n- The number of rows is `len(grid)`, and the number of columns is `len(grid[0])`.\n- To visit every cell, the outer loop goes over rows and the inner loop over columns.\n- Make a table of r rows and c columns filled with 0: `[[0] * c for _ in range(r)]`.\n- Do **not** write `[[0] * c] * r`: every row is then the same list, so changing one cell changes that whole column.\n\n## Example\n\n```python\nseats = [[\"A1\", \"A2\"], [\"B1\", \"B2\"], [\"C1\", \"C2\"]]\nfor r in range(len(seats)):\n    for c in range(len(seats[r])):\n        print(seats[r][c], end=\" \")\n    print()\nprint(seats[2][1])   # C2\n```\n\n## Common mistakes\n\n- Swapping the row and column indexes, which gives `IndexError` or the wrong value.\n- When reading a table, `split()` and convert each row separately, store it as a new list, then `append` it to the table.\n- Rows copied with `* r` share one list (see the key points above).\n\n## Check yourself\n\n1. How many rows and columns does `[[1, 2], [3, 4], [5, 6]]` have? What is `[2][0]`?\n2. To add up each row, in which loop do you reset the total?",
+      "links": [
+        {
+          "title": "Python tutorial: Nested lists",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#lists"
+        },
+        {
+          "title": "Python tutorial: Nested list comprehensions",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions"
+        }
+      ]
+    },
+    {
+      "conceptId": "nested-loops",
+      "title": "Nested loops",
+      "summary": "A loop inside a loop: for each step of the outer loop, the inner loop runs completely from the start. Often used for \"every cell in every row\".",
+      "content": "## Key points\n\n- Outer `for i in range(3)`, inner `for j in range(4)`: the inner lines run 3 × 4 = 12 times.\n- The inner range can depend on the outer variable, such as `range(i + 1)`. This lets you draw a triangle.\n- To end the line after each row, use `print(..., end=\"\")` in the inner loop, then `print()` after the inner loop (at the outer loop's indentation).\n- Use different variable names for the two loops (such as i and j).\n\n## Example\n\n```python\nfor row in range(1, 4):\n    for col in range(row):\n        print(\"#\", end=\"\")\n    print()\n# prints:\n# #\n# ##\n# ###\n```\n\n## Common mistakes\n\n- Wrong indentation for the `print()` that ends the line: in the inner loop it breaks after every cell, and outside both loops it breaks only once.\n- Using the same variable name in both loops, so they overwrite each other.\n- A variable that starts again for each row (such as a row total) must be reset inside the outer loop, before the inner loop.\n\n## Check yourself\n\n1. If the outer loop runs 5 times and the inner loop runs `range(row)` (row from 1 to 5), how many times does the inner part run in total?\n2. What do you change in the example to print 3 # in every row?",
+      "links": [
+        {
+          "title": "Python tutorial: for statements",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+        },
+        {
+          "title": "Python Tutor: watch a program run step by step",
+          "url": "https://pythontutor.com/visualize.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "print",
+      "title": "Output with print",
+      "summary": "print shows values on the screen. It puts one space between values and ends the line; sep and end change that.",
+      "content": "## Key points\n\n- `print(value)` shows the value and then moves to a new line.\n- To print several values, separate them with commas: `print(a, b)`. By default there is **one space** between values.\n- `sep` sets what goes between the values. `end` sets what is printed at the end (the default is a new line, `\\n`).\n- Text needs quotation marks. A word without quotation marks is a variable name, so its value is printed.\n\n## Example\n\n```python\nname = \"Mia\"\nprint(\"Hello\", name)            # Hello Mia\nprint(\"2026\", \"12\", \"31\", sep=\"/\")  # 2026/12/31\nprint(\"Loading\", end=\"...\")\nprint(\"done\")                   # Loading...done\n```\n\n## Common mistakes\n\n- The required output has no spaces, but `print(a, b)` adds one. Use `sep=\"\"` or join the text first.\n- Printing extra words, such as `print(\"The answer is\", x)`. The judge compares only what the problem asks for, so extra text is marked wrong.\n- Writing `Print` instead of `print`: Python treats upper and lower case as different.\n\n## Check yourself\n\n1. What does `print(\"A\", \"B\", sep=\"-\")` print?\n2. Which parameter do you change so that two `print` calls show their results on the same line?",
+      "links": [
+        {
+          "title": "Python tutorial: First steps towards programming (using print)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#first-steps-towards-programming"
+        },
+        {
+          "title": "Python docs: built-in function print()",
+          "url": "https://docs.python.org/3/library/functions.html#print"
+        }
+      ]
+    },
+    {
+      "conceptId": "recursion",
+      "title": "Recursion",
+      "summary": "A function calls itself to solve a smaller problem of the same kind. It needs a base case that stops, and every call must get closer to it.",
+      "content": "## Key points\n\n- Recursion has two parts:\n  1. **Base case**: when the problem is small enough to answer directly, just `return`.\n  2. **Recursive step**: make the problem a little smaller, call the function itself, and build the answer from the result.\n- Ask yourself: \"If I already had the answer to the problem one size smaller, how would I use it to get this answer?\"\n- Each call has its own parameters and variables, and results are passed back one level at a time.\n- Without a base case, or if the problem does not get smaller, you get `RecursionError: maximum recursion depth exceeded`.\n\n## Example\n\n```python\ndef countdown(n):\n    if n == 0:            # base case\n        print(\"Go!\")\n        return\n    print(n)\n    countdown(n - 1)      # a smaller problem\n\ncountdown(3)              # 3 2 1 Go!\n```\n\n## Common mistakes\n\n- A base case that is wrong or misses some cases (for example checking only `n == 0` when n can become negative).\n- Forgetting to `return` the result of the recursive call, so the level above gets `None`.\n- The argument does not get smaller, so the calls never stop.\n\n## Check yourself\n\n1. What happens if you change `countdown(n - 1)` in the example to `countdown(n)`?\n2. In your own recursive function, what is the base case? How does the problem get smaller in each call?",
+      "links": [
+        {
+          "title": "Python tutorial: Defining functions",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+        },
+        {
+          "title": "Python Tutor: watch recursion run step by step",
+          "url": "https://pythontutor.com/visualize.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "sorting-searching",
+      "title": "Sorting and searching",
+      "summary": "Sort with sorted or sort (key sets what to sort by, reverse turns the order around). Search one by one, or use binary search on sorted data.",
+      "content": "## Key points\n\n- `sorted(data)` returns a **new sorted list**. `lst.sort()` sorts the list itself and returns `None`.\n- `reverse=True` sorts from largest to smallest.\n- `key=` sets what to sort by: `sorted(words, key=len)` by length, `key=lambda p: p[1]` by the 2nd value of each item.\n- Several rules: `key=lambda p: (-p[1], p[0])` sorts by the 2nd value from large to small, and for ties by the 1st value from small to large.\n- Linear search: compare one by one from the start and stop when found. `x in lst` and `lst.index(x)` work this way too.\n- Binary search: when the data is **already sorted**, look at the middle each time and cut the range in half.\n\n## Example\n\n```python\ncities = [(\"Taichung\", 285), (\"Keelung\", 36), (\"Kaohsiung\", 273)]\nby_people = sorted(cities, key=lambda c: c[1], reverse=True)\nprint([name for name, _ in by_people])   # ['Taichung', 'Kaohsiung', 'Keelung']\nprint(sorted(\"dcab\"))                    # ['a', 'b', 'c', 'd']\n```\n\n## Common mistakes\n\n- `lst = lst.sort()` makes lst `None`.\n- Sorting numbers stored as strings: `sorted([\"10\", \"9\"])` is `['10', '9']` (compared character by character). Convert them to numbers first.\n- Updating the ends wrongly in binary search (no +1 or -1 on `mid`) causes an endless loop.\n\n## Check yourself\n\n1. What is `sorted([3, 1, 2], reverse=True)`?\n2. Why must the data be sorted before a binary search?",
+      "links": [
+        {
+          "title": "Python docs: Sorting techniques",
+          "url": "https://docs.python.org/3/howto/sorting.html"
+        },
+        {
+          "title": "Python docs: built-in function sorted()",
+          "url": "https://docs.python.org/3/library/functions.html#sorted"
+        },
+        {
+          "title": "Python docs: bisect (binary search)",
+          "url": "https://docs.python.org/3/library/bisect.html"
+        }
+      ]
+    },
+    {
+      "conceptId": "string-format",
+      "title": "Formatted output",
+      "summary": "An f-string puts variables inside text, and a format after the colon controls decimals, width and alignment, for example f\"{x:.2f}\".",
+      "content": "## Key points\n\n- Put `f` before the string and write a variable or expression inside the braces: `f\"{count} in total\"`.\n- Write the format after a colon:\n  - `{x:.2f}`: round to 2 decimals (always shows 2 decimals, such as `3.10`).\n  - `{n:5}`: at least 5 characters wide. `{s:>5}` aligns right, `{s:<5}` left, `{s:^5}` centre.\n  - `{n:05}`: fill with zeros in front up to 5 digits.\n  - `{n:,}`: a comma every three digits.\n- `round(x, 2)` only rounds the number. It may print as `3.1`, not always with two decimals. Use a format when you need a fixed number of decimals.\n\n## Example\n\n```python\nprice = 12.5\nitem = \"tea\"\nprint(f\"{item} costs {price:.2f} dollars\")  # tea costs 12.50 dollars\nprint(f\"[{item:>5}]\")                       # [  tea]\nprint(f\"{7:03}\")                            # 007\n```\n\n## Common mistakes\n\n- Forgetting the `f` before the string, so `{price}` itself is printed.\n- Printing many decimals when the problem wants 1: use `:.1f`.\n- Leaving out the colon: write `{x:.2f}`, not `{x.2f}`.\n\n## Check yourself\n\n1. What does `f\"{3.14159:.3f}\"` give?\n2. How do you write a format that aligns a number to the right in 6 characters?",
+      "links": [
+        {
+          "title": "Python tutorial: formatted string literals (f-strings)",
+          "url": "https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals"
+        },
+        {
+          "title": "Python docs: format specification mini-language",
+          "url": "https://docs.python.org/3/library/string.html#formatspec"
+        }
+      ]
+    },
+    {
+      "conceptId": "strings",
+      "title": "Working with strings",
+      "summary": "Use an index or a slice to take part of a string, and methods such as split, strip, join, replace and upper. A string itself cannot be changed.",
+      "content": "## Key points\n\n- Indexes start at 0: `s[0]` is the first character and `s[-1]` is the last.\n- The slice `s[a:b]` takes the characters from index a to b-1. `s[::-1]` reverses the string.\n- `len(s)` is the length of the string.\n- Common methods (each returns a **new string or value**; the original does not change):\n  - `s.strip()` removes spaces at both ends. `s.split()` splits at spaces into a list. `\"-\".join(list)` joins with -.\n  - `s.upper()` and `s.lower()` change case. `s.replace(\"a\", \"b\")` replaces. `s.count(\"a\")` counts.\n- `ch in s` checks whether s contains ch. `ch.isdigit()` and `ch.isalpha()` check the kind of character.\n\n## Example\n\n```python\nword = \"Programming\"\nprint(word[0], word[-1])      # P g\nprint(word[3:7])              # gram\nprint(word.lower().count(\"m\"))  # 2\nparts = \"2026-12-31\".split(\"-\")\nprint(\"/\".join(parts))        # 2026/12/31\n```\n\n## Common mistakes\n\n- Trying to change one character: `s[0] = \"A\"` gives `TypeError`. Build a new string instead.\n- Not storing the result of a method: `s.upper()` does not change s. Write `s = s.upper()`.\n- An index out of range gives `IndexError`. The last character is `s[len(s) - 1]`.\n\n## Check yourself\n\n1. What is `\"banana\"[1:4]`?\n2. How do you remove the spaces at both ends of `\"  hi  \"`?",
+      "links": [
+        {
+          "title": "Python tutorial: Text (strings, indexes and slices)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#text"
+        },
+        {
+          "title": "Python docs: string methods",
+          "url": "https://docs.python.org/3/library/stdtypes.html#string-methods"
+        }
+      ]
+    },
+    {
+      "conceptId": "tuples-sets",
+      "title": "Tuples and sets",
+      "summary": "A tuple is a group of values that cannot be changed and can be unpacked into variables. A set removes duplicates and supports set operations.",
+      "content": "## Key points\n\n- tuple: `point = (3, 4)` cannot be changed after it is made. Unpack it with `x, y = point`.\n- A function can return several values at once as a tuple: `return low, high`.\n- set: `s = {1, 2, 3}`. Write an empty set as `set()` (`{}` is an empty dictionary).\n- A set has no order and no duplicates: `set([3, 1, 3])` is `{1, 3}`.\n- Set operations: `a & b` intersection (in both), `a | b` union (in either), `a - b` difference (only in a). Checking `x in s` is fast.\n- To print the values in order, use `sorted(s)`.\n\n## Example\n\n```python\nsize = (1920, 1080)\nw, h = size\nprint(w * h)\nclub_a = {\"Amy\", \"Jay\", \"Ken\"}\nclub_b = {\"Jay\", \"Lily\"}\nprint(sorted(club_a & club_b))   # ['Jay']\nprint(len(club_a | club_b))      # 4\n```\n\n## Common mistakes\n\n- Trying to change a tuple: `size[0] = 1280` gives `TypeError`.\n- Printing a set directly, so the order differs from what the problem wants. Use `sorted()` first.\n- A tuple with one item needs a comma: `(5,)`.\n\n## Check yourself\n\n1. What is `len(set(\"hello\"))`?\n2. Which operator gives the items that are in both sets?",
+      "links": [
+        {
+          "title": "Python tutorial: Tuples and sequences",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences"
+        },
+        {
+          "title": "Python tutorial: Sets",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#sets"
+        }
+      ]
+    },
+    {
+      "conceptId": "type-conversion",
+      "title": "Types and conversion",
+      "summary": "Values have types such as int, float and str. Convert with int(), float() and str(); values of different types cannot always be mixed.",
+      "content": "## Key points\n\n| Type | Examples | Used for |\n| --- | --- | --- |\n| `int` | `7`, `-3` | whole numbers |\n| `float` | `3.14`, `2.0` | numbers with decimals |\n| `str` | `\"hello\"`, `\"42\"` | text |\n| `bool` | `True`, `False` | true or false |\n\n- `type(x)` tells you the type of x.\n- `int(\"42\")` turns a string into a whole number, `float(\"2.5\")` into a decimal number, and `str(42)` turns a number into a string.\n- `int(3.9)` **cuts off the decimals** and gives 3. It does not round.\n- To read several numbers on one line, people often write `a, b = map(int, input().split())`: `map` applies `int()` to every value.\n\n## Example\n\n```python\nage_text = \"18\"\nage = int(age_text)\nprint(age + 1)           # 19\nprint(\"Next year: \" + str(age + 1))\nprint(int(7.8), float(3))  # 7 3.0\n```\n\n## Common mistakes\n\n- `int(\"3.5\")` gives `ValueError`. If the string has a decimal point, use `float()` first.\n- Adding a string and a number: `\"Score: \" + 90` gives `TypeError`. Use `str(90)` or an f-string.\n- Printing `5.0` when the problem wants the whole number `5`. Check whether you used `/` or `float()`.\n\n## Check yourself\n\n1. What are the results of `int(\"8\") + int(\"2\")` and `\"8\" + \"2\"`?\n2. Which function do you use to convert input that may have decimals?",
+      "links": [
+        {
+          "title": "Python docs: numeric types int and float",
+          "url": "https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex"
+        },
+        {
+          "title": "Python docs: built-in function int()",
+          "url": "https://docs.python.org/3/library/functions.html#int"
+        },
+        {
+          "title": "Python docs: built-in function float()",
+          "url": "https://docs.python.org/3/library/functions.html#float"
+        }
+      ]
+    },
+    {
+      "conceptId": "variables",
+      "title": "Variables and assignment",
+      "summary": "A variable is a name that holds a value; = stores the value on the right in the name on the left. It is not \"equals\" in maths.",
+      "content": "## Key points\n\n- `x = 5` means \"store 5 in the name x\". The right side is worked out first, then stored on the left.\n- You can assign to the same variable again. The new value replaces the old one.\n- `x = x + 1` means \"take the current value of x, add 1, and store it back in x\". This is very common in programs.\n- Names can use letters, digits and underscores, but cannot start with a digit. Upper and lower case are different. Meaningful names (such as `price` or `count`) are easier to read than `a` or `b`.\n- Assign several at once: `a, b = 1, 2`. Swap two variables: `a, b = b, a`.\n\n## Example\n\n```python\napples = 3\napples = apples + 2   # work out 3 + 2, then store it in apples\nprint(apples)         # 5\nleft, right = \"L\", \"R\"\nleft, right = right, left\nprint(left, right)    # R L\n```\n\n## Common mistakes\n\n- Using a variable before giving it a value: `NameError: name 'x' is not defined`.\n- Misspelling a name (`totla` instead of `total`). Python treats it as a different variable.\n- Mixing up `=` (assign) and `==` (compare whether two values are equal).\n\n## Check yourself\n\n1. After `n = 4`, `n = n * 2` and `n = n - 1`, what is n?\n2. How do you swap `a` and `b` without a third variable?",
+      "links": [
+        {
+          "title": "Python tutorial: Using Python as a calculator (variables)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#numbers"
+        },
+        {
+          "title": "Python tutorial: First steps towards programming (multiple assignment)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#first-steps-towards-programming"
+        }
+      ]
+    },
+    {
+      "conceptId": "while-loop",
+      "title": "while loops",
+      "summary": "while repeats as long as its condition is true. Something inside the loop must make the condition false in the end, or it never stops.",
+      "content": "## Key points\n\n- `while condition:` checks the condition before every round. If it is true, one round runs. If not, the loop ends.\n- Use it when you do not know how many rounds you need, only when to stop, for example when reading until an end mark.\n- Change the variables used in the condition inside the loop. Otherwise the condition stays true and the program never stops (the judge reports a time limit).\n- `break` leaves the loop at once. `continue` skips the rest of this round and goes back to the condition.\n\n## Example\n\n```python\nbattery = 100\nwhile battery > 20:\n    battery -= 30\n    print(\"left:\", battery)\nprint(\"Please charge\")\n```\n\n## Common mistakes\n\n- Forgetting to update the variable (without `battery -= 30` above, the loop is endless).\n- Using `>=` instead of `>` changes the number of rounds by one, so you count once too many or too few.\n- Writing `while True:` with no `break` to get out.\n\n## Check yourself\n\n1. How many \"left: …\" lines does the example print?\n2. When is while more natural than for?",
+      "links": [
+        {
+          "title": "Python tutorial: First steps towards programming (while loop)",
+          "url": "https://docs.python.org/3/tutorial/introduction.html#first-steps-towards-programming"
+        },
+        {
+          "title": "Python tutorial: break and continue statements",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#break-and-continue-statements"
+        }
+      ]
+    }
+  ]
+}

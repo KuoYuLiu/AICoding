@@ -33,7 +33,10 @@ describe("loadAttemptReferences", () => {
   it("reads the assignment of the attempt's problem", async () => {
     db.attempt.findUnique.mockResolvedValueOnce({ courseId: "c1", problemId: "p1", reviewConceptId: null, problem: { concepts: ["input"], languageId: "python-3" } });
     db.courseProblem.findUnique.mockResolvedValueOnce({ assignment: { referenceConcepts: ["while-loop"] } });
-    expect((await loadAttemptReferences("t1")).map((material) => material.conceptId)).toEqual(["while-loop"]);
+    const references = await loadAttemptReferences("t1");
+    expect(references.map((material) => material.conceptId)).toEqual(["while-loop"]);
+    expect(references[0].translations?.en?.content).toContain("## Key points");
+    expect(references[0].translations?.vi?.content).toContain("## Điểm chính");
     db.attempt.findUnique.mockResolvedValueOnce(null);
     expect(await loadAttemptReferences("none")).toEqual([]);
   });
